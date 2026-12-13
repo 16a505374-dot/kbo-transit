@@ -1,0 +1,3238 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뚜벅이 야구장</title>
+<meta name="description" content="기차·버스로 떠나는 KBO 야구장 원정 가이드. 1군 9개·2군 11개 구장의 가는 길, 막차 시간, 1루·3루 응원석, 근처 맛집까지 한 화면에.">
+<meta name="theme-color" content="#1c2836">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="뚜벅이야구장">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<style>
+  :root{
+    --night:#0d1620;
+    --night2:#152434;
+    --paper:#f6f0e2;
+    --paper2:#ede3ce;
+    --ink:#1b2733;
+    --muted:#53606e;
+    --led:#ffb545;
+    --led-dim:#a3742e;
+    --turf:#2e6b43;
+    --line:#d9ccb1;
+    --card-r:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0; background:var(--night); color:#f3ede0;
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;
+    font-size:15px; line-height:1.55; -webkit-font-smoothing:antialiased;}
+  body{
+    min-height:100dvh;
+    background:
+      radial-gradient(120% 45% at 50% 0%, #1c3147 0%, rgba(28,49,71,0) 65%),
+      linear-gradient(180deg, #0b131c 0%, #0f1b28 100%);
+    padding-bottom:calc(36px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:760px; margin:0 auto; padding:10px 14px 0;}
+
+  /* ── 전광판 상단 ── */
+  .score{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 13px; border-radius:12px;
+    background:#091018; border:1px solid rgba(255,181,69,.28);
+    margin-bottom:10px;
+  }
+  .score .lbl{font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.14em; color:#c4d2e0; text-transform:uppercase;}
+  .score .val{font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:15px; color:var(--led); letter-spacing:.04em;}
+  .score .val small{font-family:'Barlow Condensed',sans-serif; font-size:11px; color:#d7b47c; letter-spacing:.08em; margin-left:4px;}
+
+  /* ── 히어로 배너 ── */
+  .hero{
+    position:relative; border-radius:18px; overflow:hidden;
+    background:linear-gradient(135deg, #f8f2e4 0%, #efe5cf 100%);
+    color:var(--ink); padding:14px 14px 12px;
+    border:1px solid #dfd2b5;
+    box-shadow:0 14px 32px -18px rgba(0,0,0,.7);
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  }
+  .hero-txt{flex:1; min-width:190px;}
+  .kicker{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:#2b633f;
+    background:rgba(46,107,67,.11); padding:3px 9px; border-radius:999px; margin-bottom:6px;}
+  .kicker i{width:6px; height:6px; border-radius:50%; background:#2e6b43; display:inline-block;}
+  .hero h1{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; line-height:1.18; margin:0 0 5px; color:#13202c;}
+  .hero h1 em{font-style:normal; color:#2b633f;}
+  .hero p{margin:0; font-size:12px; color:#525f6c; max-width:34ch;}
+  .dubi{width:88px; height:auto; flex:0 0 88px; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(0,0,0,.12));}
+  .stub{
+    flex:0 0 100%; margin-top:4px; padding-top:8px; border-top:1.5px dashed #d2c4a5;
+    font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:11px; letter-spacing:.08em; color:#7c6844;
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap;
+  }
+  .stub b{color:#2b633f;}
+
+  /* ── 초보자 가이드 박스 ── */
+  .guide-box{
+    margin-top:10px; padding:10px 12px; border-radius:12px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.11);
+    font-size:12px; color:#c8d5e2; line-height:1.5;
+  }
+  .guide-box b{color:#ffd282; font-weight:600;}
+
+  /* ── 선택형 컨트롤 패널 ── */
+  .selector-panel{
+    margin-top:10px; padding:12px; border-radius:16px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
+  }
+  .step-lbl{
+    font-family:'Do Hyeon',sans-serif; font-size:13px; color:#f2d7a6;
+    margin:0 0 7px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+  .step-lbl span.sub{font-family:'Pretendard',sans-serif; font-size:11px; color:#8fa0b0; font-weight:400;}
+
+  /* 1단계: 리그 탭 */
+  .tabs{display:flex; gap:7px; margin-bottom:12px;}
+  .tab{
+    flex:1; appearance:none; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06);
+    color:#d0dce7; border-radius:11px; padding:10px 6px; font-family:'Do Hyeon',sans-serif; font-size:13.5px;
+    display:flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;
+  }
+  .tab b{font-family:'Barlow Condensed',sans-serif; font-size:11px; color:var(--led-dim); font-weight:700;}
+  .tab.on{background:linear-gradient(#f7d9a3,#e9b96b); color:#20180a; border-color:#e9b96b; box-shadow:0 6px 16px -8px rgba(233,185,107,.85);}
+  .tab.on b{color:#6b4c17;}
+
+  /* 2단계: 구단 선택 칩 */
+  .team-grid{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;}
+  .tchip{
+    appearance:none; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.055);
+    color:#dce6f0; border-radius:999px; padding:6px 10px; font-size:12px; font-weight:600;
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer;
+  }
+  .tchip i{width:8px; height:8px; border-radius:50%; display:inline-block; flex:0 0 8px;}
+  .tchip.on{background:#f6f0e2; color:#13202c; border-color:#f6f0e2; box-shadow:0 4px 12px -4px rgba(0,0,0,.5);}
+
+  /* 3단계: 경기장 드롭다운 + 선택 칩 */
+  .stad-select-wrap{margin-bottom:8px; display:flex; gap:7px; align-items:center;}
+  .stad-select{
+    flex:1; min-width:0; appearance:none;
+    background:#101c28; color:#f7efe0; border:1.5px solid rgba(255,181,69,.45);
+    border-radius:11px; padding:10px 34px 10px 12px; font-family:'Do Hyeon',sans-serif; font-size:14.5px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23ffb545' stroke-width='2.4'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat; background-position:right 10px center;
+  }
+  .favbtn{
+    appearance:none; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.07);
+    color:#d8e3ee; border-radius:11px; padding:10px 11px; font-size:12.5px; font-weight:600; cursor:pointer; white-space:nowrap;
+  }
+  .favbtn.on{background:rgba(255,181,69,.22); border-color:var(--led); color:#ffd282;}
+
+  .stad-pills{display:flex; flex-wrap:wrap; gap:6px;}
+  .spill{
+    appearance:none; border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04);
+    color:#c6d4e1; border-radius:9px; padding:6px 10px; font-size:12px; cursor:pointer;
+    display:inline-flex; align-items:center; gap:5px;
+  }
+  .spill.on{background:rgba(46,107,67,.9); border-color:#4fb372; color:#fff; font-weight:700;}
+  .spill .tier-b{font-size:10px; opacity:.8; background:rgba(0,0,0,.22); padding:1px 5px; border-radius:4px;}
+
+  /* ── 선택된 구장 상세 뷰 ── */
+  .detail-area{margin-top:12px;}
+  .pass{
+    border-radius:15px; padding:14px; margin-bottom:12px;
+    background:linear-gradient(140deg,var(--paper),var(--paper2)); color:var(--ink);
+    border-left:7px solid var(--tc, #2e6b43);
+    box-shadow:0 12px 26px -18px #000;
+  }
+  .pass-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:8px;}
+  .pass-title{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:21px; color:#14212c; line-height:1.2;}
+  .pass-sub{margin:3px 0 0; font-size:12px; color:#6d5936; font-weight:600;}
+  .star-lg{
+    appearance:none; border:1px solid #d5c6a7; background:rgba(255,255,255,.6); color:#9c8d71;
+    border-radius:10px; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap;
+  }
+  .star-lg.on{background:#ffb545; border-color:#e09a2b; color:#231807;}
+
+  .pass .row{display:flex; gap:10px; font-size:12.5px; padding:3px 0; color:#424e59;}
+  .pass .row b{flex:0 0 60px; color:#8a6b2f; font-weight:700; font-size:11.5px;}
+  .pass .tags{display:flex; flex-wrap:wrap; gap:5px; margin-top:9px;}
+  .chip{
+    font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:11px; letter-spacing:.03em;
+    border:1px solid var(--line); color:#4c5864; border-radius:5px; padding:2px 7px; background:rgba(255,255,255,.5);
+  }
+  .chip.k{background:#2c3a45; color:#f3e9d4; border-color:#2c3a45;}
+
+  .segs{display:flex; gap:6px; margin:0 0 12px;}
+  .seg{appearance:none; flex:1; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05);
+    color:#b9c7d4; border-radius:10px; padding:9px 4px; font-size:12.5px; font-family:'Do Hyeon',sans-serif; cursor:pointer;}
+  .seg.on{background:rgba(255,181,69,.92); color:#20180a; border-color:var(--led);}
+
+  .sec{margin:0 0 12px; border-radius:14px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.1); overflow:hidden;}
+  .sec[hidden]{display:none;}
+  .sec-h{display:flex; align-items:center; gap:9px; padding:11px 13px 9px; border-bottom:1px solid rgba(255,255,255,.07);}
+  .sec-h .ico{width:24px; height:24px; border-radius:7px; display:grid; place-items:center; background:rgba(255,181,69,.14); color:var(--led); flex:0 0 24px;}
+  .sec-h h3{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:15px; color:#f0e5d2;}
+  .sec-h .sub{margin-left:auto; font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.12em; color:#6d7d8d; text-transform:uppercase;}
+  .sec-b{padding:10px 13px 12px;}
+  .item + .item{margin-top:10px; padding-top:10px; border-top:1px dashed rgba(255,255,255,.09);}
+  .item .t{font-size:13px; font-weight:600; color:#f2d7a6;}
+  .item .d{font-size:12.5px; color:#c8d3de; margin-top:3px; line-height:1.58;}
+  .item .d b{color:#ffffff; font-weight:600;}
+  .note{font-size:11px; color:#8395a5; margin-top:8px; line-height:1.5;}
+  .links{display:flex; flex-wrap:wrap; gap:7px;}
+  .lnk{display:inline-flex; align-items:center; gap:6px; text-decoration:none; font-size:12px; color:#0d1620;
+    background:linear-gradient(#f7d9a3,#e9b96b); border-radius:9px; padding:8px 11px; font-weight:700;}
+  .lnk.ghost{background:rgba(255,255,255,.08); color:#dfe8f0; border:1px solid rgba(255,255,255,.16); font-weight:500;}
+  .empty{color:#9fb0c0; font-size:13px; padding:26px 12px; text-align:center; line-height:1.7; background:rgba(255,255,255,.03); border-radius:14px; border:1px dashed rgba(255,255,255,.14);}
+  .foot{margin-top:16px; font-size:10.5px; color:#6b7c8c; line-height:1.7; text-align:center; padding:0 6px;}
+  .foot b{color:#93a4b4; font-weight:600;}
+  @media (min-width:620px){ .dubi{width:118px; flex:0 0 118px;} .hero h1{font-size:27px;} }
+
+  /* ── 입장료 표 ── */
+  .tk-head{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:10.5px; letter-spacing:.09em; color:#8fa0b0; margin-bottom:6px;}
+  .ptbl{width:100%; border-collapse:collapse; font-size:12.5px;}
+  .ptbl th{font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.1em; color:#93a4b4; font-weight:600; text-align:left; padding:0 0 5px; border-bottom:1px solid rgba(255,255,255,.14);}
+  .ptbl th.num, .ptbl td.num{text-align:right;}
+  .ptbl td{padding:6px 0; border-bottom:1px dashed rgba(255,255,255,.08);}
+  .ptbl tr:last-child td{border-bottom:0;}
+  .ptbl td.seat{color:#c8d3de; padding-right:8px;}
+  .ptbl td.num{font-family:'JetBrains Mono','Barlow Condensed',monospace; color:#ffe0a8; white-space:nowrap; font-size:11.5px;}
+  .tk-free{display:flex; align-items:center; gap:11px; padding:11px 13px; border-radius:12px;
+    background:rgba(46,107,67,.2); border:1px solid rgba(79,179,114,.42);}
+  .tk-free .big{font-family:'Do Hyeon',sans-serif; font-size:19px; color:#9be3b6; flex:0 0 auto;}
+  .tk-free .cap{font-size:11.5px; color:#bcd9c6; line-height:1.45;}
+
+  /* ── 구장별 맛집 공유 게시판 ── */
+  .fb-wrap{padding:11px 13px 13px;}
+  .fb-hint{margin:0 0 10px; font-size:11.5px; color:#93a4b4; line-height:1.55;}
+  .fb-form{display:grid; gap:7px; padding:10px; border-radius:12px;
+    background:rgba(255,181,69,.07); border:1px dashed rgba(255,181,69,.38);}
+  .fb-in, .fb-ta{
+    width:100%; min-width:0; appearance:none; -webkit-appearance:none;
+    font-family:'Pretendard',-apple-system,sans-serif; font-size:13px; line-height:1.4;
+    background:#0d1a26; color:#f3ede0; border:1px solid rgba(255,255,255,.16); border-radius:9px; padding:9px 10px;
+  }
+  .fb-ta{min-height:56px; resize:vertical;}
+  .fb-in::placeholder, .fb-ta::placeholder{color:#6f8194;}
+  .fb-in:focus, .fb-ta:focus{outline:none; border-color:var(--led);}
+  .fb-send{
+    appearance:none; -webkit-appearance:none; border:0; border-radius:9px; padding:10px;
+    font-family:'Do Hyeon',sans-serif; font-size:14px; letter-spacing:.01em;
+    background:linear-gradient(#f7d9a3,#e9b96b); color:#20180a; cursor:pointer;
+  }
+  .fb-send:disabled{opacity:.55;}
+  .fb-msg{font-size:11.5px; color:#ffd282; margin-top:8px; line-height:1.5;}
+  .fb-msg.err{color:#ff9d9d;}
+  .fb-list{display:grid; gap:8px; margin-top:10px;}
+  .fb-card{position:relative; border-radius:11px; padding:9px 11px 10px;
+    background:linear-gradient(140deg,var(--paper),var(--paper2)); color:var(--ink);
+    border-left:5px solid var(--tc,#2e6b43); box-shadow:0 9px 20px -15px #000;}
+  .fb-card .fb-top{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap;}
+  .fb-nick{font-family:'Do Hyeon',sans-serif; font-size:13px; color:#2b633f; word-break:break-word;}
+  .fb-when{margin-left:auto; font-family:'Barlow Condensed','JetBrains Mono',sans-serif; font-size:10.5px; letter-spacing:.06em; color:#8a7a5c;}
+  .fb-place{margin-top:2px; font-size:13.5px; font-weight:700; color:#14212c; word-break:break-word;}
+  .fb-tip{margin-top:3px; font-size:12.5px; color:#424e59; line-height:1.55; white-space:pre-wrap; word-break:break-word;}
+  .fb-del{
+    appearance:none; -webkit-appearance:none;
+    border:1px solid #d5c6a7; background:rgba(255,255,255,.65); color:#9c8d71;
+    border-radius:7px; padding:3px 8px; font-size:10.5px; cursor:pointer; font-family:'Pretendard',sans-serif;
+  }
+  .fb-actions{display:flex; justify-content:flex-end; margin-top:6px;}
+  .fb-del[data-armed="1"]{background:#ffb545; border-color:#e09a2b; color:#231807; font-weight:700;}
+  .fb-empty{font-size:12px; color:#9fb0c0; text-align:center; padding:15px 10px; line-height:1.6;
+    border:1px dashed rgba(255,255,255,.14); border-radius:11px;}
+  .fb-ro{display:none; margin-top:10px; font-size:11px; color:#8ba0b2; line-height:1.55;}
+
+  /* ── 오류 제보 · 피드백 ── */
+  .fkb-cats{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;}
+  .fkb-chip{
+    appearance:none; -webkit-appearance:none; border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.055); color:#dce6f0; border-radius:999px; padding:6px 11px;
+    font-size:12px; font-weight:600; cursor:pointer; font-family:'Pretendard',sans-serif;
+  }
+  .fkb-chip.on{background:#f6f0e2; color:#13202c; border-color:#f6f0e2; box-shadow:0 4px 12px -6px rgba(0,0,0,.5);}
+  .fkb-bar{display:flex; align-items:center; gap:8px; margin-top:7px;}
+  .fkb-count{margin-left:auto; font-family:'Barlow Condensed','JetBrains Mono',sans-serif; font-size:11px; letter-spacing:.06em; color:#7d8fa0;}
+  .fkb-send{flex:1;}
+  .fkb-head{margin-top:11px; font-size:11.5px; color:#93a4b4; line-height:1.5;}
+  .fkb-badge{
+    font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:10.5px; letter-spacing:.04em;
+    background:#2c3a45; color:#f3e9d4; border-radius:5px; padding:2px 6px; flex:0 0 auto;
+  }
+  .fkb-body{margin-top:4px; font-size:12.5px; color:#424e59; line-height:1.55; white-space:pre-wrap; word-break:break-word;}
+  .fkb-mine{margin-top:5px; font-size:10.5px; color:#8a7a5c;}
+
+  button > * { pointer-events: none; }
+  .tab, .tchip, .spill, .seg, .favbtn, .star-lg { cursor:pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: rgba(255,181,69,.25); }
+
+  .stad-photo{
+    border-radius:14px; overflow:hidden; margin-bottom:10px;
+    border:1px solid rgba(255,255,255,.14); background:#0c1520;
+    position:relative;
+  }
+  .stad-photo img{
+    display:block; width:100%; height:180px; object-fit:cover;
+  }
+  .stad-photo .cap{
+    padding:6px 11px; font-size:11px; color:#a9bacb;
+    background:rgba(9,16,24,.88); display:flex; justify-content:space-between; align-items:center; gap:8px;
+  }
+
+
+  .mtabs{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; margin:0 0 12px;}
+  .mtab{
+    appearance:none; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06);
+    color:#c9d6e2; border-radius:11px; padding:9px 4px; font-family:'Do Hyeon',sans-serif; font-size:11.5px; white-space:nowrap;
+    text-align:center; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:rgba(255,181,69,.25);
+  }
+  .mtab.on{background:linear-gradient(#f7d9a3,#e9b96b); color:#20180a; border-color:#e9b96b; box-shadow:0 5px 14px -6px rgba(233,185,69,.8);}
+  .rec-card{padding:10px 11px; border-radius:11px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);}
+  .rec-card + .rec-card{margin-top:8px;}
+  .rec-top{display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:4px;}
+  .rec-name{font-size:13.5px; font-weight:700; color:#f7dfaf;}
+  .rbadge{font-size:10.5px; font-weight:700; padding:2px 6px; border-radius:999px;}
+  .rbadge.kind{background:rgba(255,181,69,.18); color:#ffd282; border:1px solid rgba(255,181,69,.35);}
+  .rbadge.solo{background:rgba(46,160,90,.22); color:#8be4ab; border:1px solid rgba(46,160,90,.42);}
+  .rec-meta{font-size:12px; color:#c8d4e0; line-height:1.5;}
+  .rec-addr{font-size:11px; color:#8ba0b4; margin-top:3px;}
+  .static-wrap[hidden]{display:none !important;}
+
+
+  .gbox{border-radius:14px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); padding:13px; margin-bottom:12px;}
+  .gstats{display:flex; justify-content:space-between; gap:6px; margin-bottom:10px; flex-wrap:wrap;}
+  .gstat{flex:1; min-width:70px; background:rgba(0,0,0,.25); border:1px solid rgba(255,255,255,.08); border-radius:10px; padding:7px 8px; text-align:center;}
+  .gstat b{display:block; font-size:10px; color:#c4d2e0; font-weight:600;}
+  .gstat span{font-family:'DSEG7 Classic','JetBrains Mono',sans-serif; font-size:15px; color:var(--led); font-weight:700;}
+  .field{
+    position:relative; height:240px; border-radius:12px; overflow:hidden;
+    background:linear-gradient(180deg, #102436 0%, #1d492d 72%, #2b633f 100%);
+    border:1px solid rgba(255,255,255,.14); margin-bottom:10px;
+  }
+  .zone{
+    position:absolute; left:50%; bottom:18px; transform:translateX(-50%);
+    width:54px; height:54px; border-radius:50%;
+    border:2px dashed rgba(255,181,69,.7); background:rgba(255,181,69,.08);
+    display:grid; place-items:center; font-size:10px; color:#ffd282;
+  }
+  .ball{
+    position:absolute; left:50%; top:10px; transform:translate(-50%, 0);
+    width:24px; height:24px; border-radius:50%;
+    background:#fff; border:2px solid #d63a2f; box-shadow:0 0 12px rgba(255,255,255,.7);
+    display:grid; place-items:center; font-size:14px;
+  }
+  .gmsg{text-align:center; font-family:'Do Hyeon',sans-serif; font-size:16px; color:#ffd282; min-height:24px; margin-bottom:9px;}
+  .gbtns{display:flex; gap:8px;}
+  .gbtn{
+    flex:1; appearance:none; border:none; border-radius:11px; padding:12px 10px;
+    font-family:'Do Hyeon',sans-serif; font-size:15px; cursor:pointer; touch-action:manipulation;
+  }
+  .gbtn.pitch{background:rgba(255,255,255,.12); color:#f2ede0; border:1px solid rgba(255,255,255,.2);}
+  .gbtn.swing{background:linear-gradient(#f7d9a3,#e9b96b); color:#20180a;}
+  .gbtn:disabled{opacity:.45;}
+  .card-pull{
+    border-radius:13px; padding:13px; text-align:center;
+    background:linear-gradient(140deg, #1b2d3f, #111d29); border:1.5px solid rgba(255,181,69,.45);
+    margin-bottom:10px;
+  }
+  .card-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px;}
+  .pcard{
+    border-radius:10px; padding:8px 6px; text-align:center;
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.1);
+  }
+  .pcard.got{background:rgba(255,181,69,.1); border-color:rgba(255,181,69,.45);}
+  .pcard .emo{font-size:22px; line-height:1.2;}
+  .pcard .cn{font-size:11px; font-weight:700; color:#f3e9d4; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pcard .cr{font-size:9.5px; color:#ffb545; font-weight:700;}
+  .pcard.locked{opacity:.42;}
+
+
+  details.rule-box{border-radius:14px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); margin-bottom:12px; overflow:hidden;}
+  details.rule-box summary{list-style:none; cursor:pointer; padding:12px 13px; font-family:'Do Hyeon',sans-serif; font-size:15px; color:#f0e5d2; display:flex; align-items:center; justify-content:space-between; gap:8px;}
+  details.rule-box summary::-webkit-details-marker{display:none;}
+  details.rule-box .rule-list{padding:0 13px 13px; border-top:1px solid rgba(255,255,255,.07);}
+  details.rule-box .rule-item{padding-top:9px; font-size:12.5px; color:#c8d3de; line-height:1.55;}
+  details.rule-box .rule-item b{color:#ffd282;}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="score">
+    <div><div class="lbl">Away Trip Guide</div><div class="val">9<span style="color:var(--led-dim)">+</span>11 <small>STADIUMS</small></div></div>
+    <div style="text-align:right"><div class="lbl">Ticket Type</div><div class="val">뚜벅이 <small>NO CAR</small></div></div>
+  </div>
+
+  <section class="hero">
+    <div class="hero-txt">
+      <div class="kicker"><i></i>원정 길잡이 뚜비</div>
+      <h1>기차 타고 <em>야구장</em>까지,<br>뚜벅이 원정 가이드</h1>
+      <p>구단이나 경기장을 고르면 역·터미널에서 가는 길, 밤 복귀, 짐 보관소, 포토스팟이 바로 나와요.</p>
+    </div>
+    <img class="dubi" src="mascot.png" alt="뚜비" width="118" height="118">
+    <div class="stub"><b>뚜비</b> <span>·</span> AWAY GAME GUIDE <span>·</span> 1군 9개 + 2군 11개 구장 <span>·</span> 입장료 수록</div>
+  </section>
+
+  <div class="guide-box" id="tierHelp">
+    <b>야구 초보 안내:</b> <b>1군</b>은 TV에 나오는 메인 프로야구 구장, <b>2군(퓨처스)</b>은 낮 경기 위주의 소규모 구장이에요.
+  </div>
+
+  <div class="tabs" id="appModeTabs" style="margin-bottom:10px;">
+    <button type="button" class="tab on" data-mode="stadium" style="flex:1;justify-content:center;padding:10px;font-size:13.5px;">🏟️ 구장 정보</button>
+    <button type="button" class="tab" data-mode="game" style="flex:1;justify-content:center;padding:10px;font-size:13.5px;">⚾ 뚜비 미니게임</button>
+  </div>
+  <div class="selector-panel" id="selectorPanel">
+    <div class="step-lbl">1. 리그 선택 <span class="sub">1군 / 2군</span></div>
+    <div class="tabs" id="tierTabs">
+      <button type="button" class="tab on" data-tier="0">전체 <b>20</b></button>
+      <button type="button" class="tab" data-tier="1">1군 정규 <b>9</b></button>
+      <button type="button" class="tab" data-tier="2">2군 퓨처스 <b>11</b></button>
+    </div>
+
+    <div class="step-lbl">2. 구단 · 경기장 선택 <span class="sub">골라서 바로 보기</span></div>
+    <div class="stad-select-wrap">
+      <select class="stad-select" id="teamSelect" style="flex:0.85"></select>
+      <select class="stad-select" id="stadSelect" style="flex:1.15"></select>
+      <button type="button" class="favbtn" id="favFilter">★ 찜만</button>
+    </div>
+
+    <details class="rule-box" style="margin:6px 0 0;background:rgba(255,255,255,.03);">
+      <summary style="padding:8px 11px;font-size:12.5px;color:#dce6f0;"><span>구단 · 경기장 버튼으로 펼쳐 보기</span><span style="font-size:11px;color:#ffb545;">펼치기 ▾</span></summary>
+      <div style="padding:8px 10px 10px;">
+        <div class="team-grid" id="teamGrid" style="margin-bottom:8px;"></div>
+        <div class="stad-pills" id="stadPills"></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="detail-area" id="detailArea"></div>
+
+  <div id="staticMoreWrap" class="static-wrap" hidden>
+  <details class="rule-box">
+    <summary><span>⚾ 야구 초보자를 위한 소소한 룰 6가지</span><span style="font-size:11px;color:#ffb545;">눌러서 펼치기 ▾</span></summary>
+    <div class="rule-list">
+      <div class="rule-item"><b>1. 1루 vs 3루 자리 고르기</b> · 대부분 홈팀 응원석이 1루, 원정팀이 3루예요. (잠실·대구 등 일부 구장은 예외가 있으니 예매할 때 꼭 확인!)</div>
+      <div class="rule-item"><b>2. 초·말 공격 순서</b> · 원정팀이 먼저 치는 게 '초', 홈팀이 나중에 치는 게 '말'이에요. 9회말에 홈팀이 이미 이기고 있으면 9회말은 안 하고 끝나요!</div>
+      <div class="rule-item"><b>3. 볼카운트 &amp; 파울</b> · 스트라이크 3개면 아웃, 볼 4개면 1루 진출! 2스트라이크 이후엔 파울을 쳐도 삼진 아웃이 안 돼요(번트 파울 제외).</div>
+      <div class="rule-item"><b>4. 연장전</b> · 9회까지 동점이면 KBO 정규시즌은 최대 11회까지 연장전을 해요. 11회도 같으면 무승부!</div>
+      <div class="rule-item"><b>5. 우천취소 기준</b> · 경기 중 비가 와서 중단됐을 때, 5회까지 끝난 상태면 그때 점수로 정식 경기로 인정돼요.</div>
+      <div class="rule-item"><b>6. 직관 필수 매너</b> · 파울볼이 빠르고 강하게 날아오니 타격 순간엔 공을 주시하고, 캔·병 음료는 반입이 제한돼요.</div>
+    </div>
+  </details>
+
+<section class="sec" id="staticTransitLinks">
+    <div class="sec-h">
+      <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
+      <h3>기차 · 버스 시간표 바로가기</h3>
+      <span class="sub">TIMETABLE</span>
+    </div>
+    <div class="sec-b">
+      <div class="links">
+        <a class="lnk" href="https://www.korail.com">코레일 (KTX·기차)</a>
+        <a class="lnk" href="https://etk.srail.kr">SRT 예매</a>
+        <a class="lnk" href="https://www.kobus.co.kr">고속버스 (kobus)</a>
+        <a class="lnk" href="https://txbus.t-money.co.kr">시외버스 (txbus)</a>
+        <a class="lnk ghost" href="https://map.naver.com">네이버지도 길찾기</a>
+        <a class="lnk ghost" href="https://map.kakao.com">카카오맵 길찾기</a>
+      </div>
+      <div class="note">기차·고속버스 시간표는 출발지와 요일에 따라 매일 달라져요. 위 버튼을 누르면 공식 예매·지도 화면이 열립니다.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="staticTicketLinks">
+    <div class="sec-h">
+      <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div>
+      <h3>야구장 티켓 예매 바로가기</h3>
+      <span class="sub">BOOKING</span>
+    </div>
+    <div class="sec-b">
+      <div class="links">
+        <a class="lnk" href="https://www.ticketlink.co.kr/sports/baseball">티켓링크 (LG·KT·한화·삼성·KIA)</a>
+        <a class="lnk" href="https://tickets.interpark.com/sports">NOL 티켓 (두산·키움)</a>
+        <a class="lnk ghost" href="https://www.ssg.com">쓱닷컴 (SSG)</a>
+        <a class="lnk ghost" href="https://ticket.giantsclub.com">롯데 자이언츠</a>
+        <a class="lnk ghost" href="https://www.ncdinos.com">NC 다이노스</a>
+      </div>
+      <div class="note">2군(퓨처스)은 고양 주말 경기만 현장 매표하며, 나머지 10곳은 무료 현장 입장입니다.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="staticStoreLinks">
+    <div class="sec-h">
+      <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4l3 1.8L15 4l4 2.6-2 2.9V20H7V9.5L5 6.6z"/><path d="M9 4a3 3 0 0 0 6 0"/></svg></div>
+      <h3>구단 공식 온라인 스토어 바로가기</h3>
+      <span class="sub">TEAM STORE</span>
+    </div>
+    <div class="sec-b">
+      <div class="links">
+        <a class="lnk ghost" href="https://www.lgtwins.com/shop">LG 트윈스 (온라인샵)</a>
+        <a class="lnk ghost" href="https://www.doosanbearswefan.shop/">두산 베어스 (위팬샵)</a>
+        <a class="lnk ghost" href="https://nolmdshop.com/category/%ED%82%A4%EC%9B%80%ED%9E%88%EC%96%B4%EB%A1%9C%EC%A6%88/29/">키움 히어로즈 (히어로즈샵)</a>
+        <a class="lnk ghost" href="https://landerscorestore.co.kr/">SSG 랜더스 (by CORE)</a>
+        <a class="lnk ghost" href="https://ktwizstore.co.kr/">KT 위즈 (위즈 스토어)</a>
+        <a class="lnk ghost" href="https://eaglesshop.kr/">한화 이글스 (이글스샵)</a>
+        <a class="lnk ghost" href="https://link.berriz.in/web/shop/lionsteamstore">삼성 라이온즈 (Berriz)</a>
+        <a class="lnk ghost" href="https://www.lotteon.com/p/display/seller/sellerShop/lottegiants">롯데 자이언츠 (롯데온)</a>
+        <a class="lnk ghost" href="https://store.ncdinos.com/">NC 다이노스 (팀스토어)</a>
+        <a class="lnk ghost" href="https://teamstore.tigers.co.kr/">KIA 타이거즈 (팀스토어)</a>
+      </div>
+      <div class="note">10개 구단은 판매처 구조가 제각각이에요(구단 홈페이지 안 샵·단독 몰·대형 쇼핑몰 입점·통합몰 코너). 주소는 2026년 12월 확인 기준이고, 주문·배송 문의는 산 쇼핑몰 고객센터로 하면 빨라요.</div>
+    </div>
+  </section>
+
+  <section class="sec" id="feedbackSec">
+    <div class="sec-h">
+      <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H8l-5 4V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></div>
+      <h3>불편한 점 · 피드백 남기기</h3>
+      <span class="sub">FEEDBACK</span>
+    </div>
+    <div class="fb-wrap">
+      <p class="fb-hint">정보가 틀렸거나 길찾기가 헷갈렸던 곳을 알려 주세요. 확인해서 바로 고칠게요.</p>
+      <div id="fkbForm">
+        <div class="fkb-cats" id="fkbCats">
+          <button type="button" class="fkb-chip on" data-cat="정보 오류">정보 오류</button>
+          <button type="button" class="fkb-chip" data-cat="길찾기 개선">길찾기 개선</button>
+          <button type="button" class="fkb-chip" data-cat="기능 추가">기능 추가</button>
+          <button type="button" class="fkb-chip" data-cat="기타">기타</button>
+        </div>
+        <textarea class="fb-ta" id="fkbContent" maxlength="300" placeholder="어떤 점이 불편했는지 적어 주세요 (최대 300자)"></textarea>
+        <div class="fkb-bar">
+          <button type="button" class="fb-send fkb-send" id="fkbSend">피드백 보내기</button>
+          <span class="fkb-count" id="fkbCount">0 / 300</span>
+        </div>
+      </div>
+      <div class="fb-msg" id="fkbMsg" style="display:none"></div>
+      <div class="fkb-head" id="fkbHead"></div>
+      <div class="fb-list" id="fkbList"></div>
+      <div class="fb-ro" id="fkbRo">지금은 보기 전용 화면이에요. 피드백은 앱에서 열어 남겨 주세요.</div>
+    </div>
+  </section>
+
+  </div>
+<div class="foot">
+    <b>수록</b> 1군 9개 구장 · 2군 11개 구장<br>
+    교통·보관함·관광안내소 정보는 2026년 12월 공개 자료 기준, 입장료는 2026 시즌 각 구단 공식 요금표 기준입니다. 요금·운영시간은 현장 안내가 우선이에요. 구단 로고·엠블럼은 쓰지 않았습니다.
+  </div>
+</div>
+
+<script>
+/* ─────────────────────────────────────────────────────────────
+   뚜벅이 야구장 · 스탠드얼론 저장소 폴백
+   웹 서버가 없는 환경(Capacitor 앱·정적 호스팅)에서 api/load,
+   api/posts, api/feedback 요청을 기기 localStorage 로 처리한다.
+   서버를 붙이려면 이 스크립트보다 먼저
+     window.DUBI_API_BASE = 'https://api.example.com';
+   을 지정하면 그 서버를 먼저 쓰고, 연결이 실패할 때만 기기 저장소로
+   넘어간다. 지정이 없으면 처음부터 기기 저장소만 쓴다.
+   api/score · api/leaderboard 는 기기에 저장된 내 기록 한 줄로 답한다.
+   저장 키: dubi.board.v1 (글·피드백·내 기록), dubi.device_id (익명 기기 ID)
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  var BASE = (typeof window.DUBI_API_BASE === 'string') ? window.DUBI_API_BASE.replace(/\/+$/, '') : '';
+  var DB_KEY = 'dubi.board.v1';
+  var UID_KEY = 'dubi.device_id';
+  var nativeFetch = (typeof window.fetch === 'function') ? window.fetch.bind(window) : null;
+  var memory = {};
+
+  function lsGet(k) {
+    try { return window.localStorage.getItem(k); } catch (e) { return (k in memory) ? memory[k] : null; }
+  }
+  function lsSet(k, v) {
+    try { window.localStorage.setItem(k, v); } catch (e) { memory[k] = v; }
+  }
+
+  function uid() {
+    var v = lsGet(UID_KEY);
+    if (!v) {
+      var hex = '';
+      try {
+        var a = new Uint8Array(8);
+        window.crypto.getRandomValues(a);
+        for (var i = 0; i < a.length; i++) hex += (a[i] < 16 ? '0' : '') + a[i].toString(16);
+      } catch (e) { hex = ''; }
+      v = 'local-' + (hex || String(Date.now()));
+      lsSet(UID_KEY, v);
+    }
+    return v;
+  }
+
+  function db() {
+    var d = null;
+    try { d = JSON.parse(lsGet(DB_KEY) || 'null'); } catch (e) { d = null; }
+    if (!d || typeof d !== 'object') d = {};
+    if (!Array.isArray(d.posts)) d.posts = [];
+    if (!Array.isArray(d.feedbacks)) d.feedbacks = [];
+    if (typeof d.seq !== 'number') d.seq = 0;
+    if (d.score && typeof d.score !== 'object') d.score = null;
+    return d;
+  }
+  function persist(d) {
+    try { lsSet(DB_KEY, JSON.stringify(d)); } catch (e) {}
+  }
+
+  function reply(body, status) {
+    var code = status || 200;
+    var json = JSON.stringify(body);
+    return {
+      ok: code >= 200 && code < 300,
+      status: code,
+      statusText: code === 201 ? 'Created' : (code >= 400 ? 'Error' : 'OK'),
+      headers: { get: function (n) { return String(n).toLowerCase() === 'content-type' ? 'application/json' : null; } },
+      url: '',
+      clone: function () { return reply(body, code); },
+      text: function () { return Promise.resolve(json); },
+      json: function () { return Promise.resolve(JSON.parse(json)); }
+    };
+  }
+
+  function clean(v, limit, single) {
+    var s = (typeof v === 'string') ? v : '';
+    if (single) s = s.replace(/\s+/g, ' ');
+    else s = s.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    s = s.trim();
+    if (s.length > limit) s = s.slice(0, limit).trim();
+    return s;
+  }
+
+  function nowIso() {
+    return new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  }
+
+  function desc(a, b) { return b.id - a.id; }
+
+  function board(d) {
+    if (!d.score) return [];
+    return [{
+      nickname: d.score.nickname,
+      team: d.score.team,
+      level: d.score.level,
+      best_score: d.score.best_score,
+      hof: !!d.score.hof
+    }];
+  }
+
+  function bodyOf(init) {
+    var raw = init && init.body;
+    if (typeof raw === 'string') {
+      try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
+    }
+    return {};
+  }
+
+  function handle(route, method, init) {
+    var d = db();
+    var you = uid();
+
+    if (route.res === 'load') {
+      return reply({ posts: d.posts.slice().sort(desc) });
+    }
+
+    if (route.res === 'posts') {
+      if (method === 'GET') {
+        return reply({ posts: d.posts.slice().sort(desc), you: you, role: 'member' });
+      }
+      if (method === 'POST') {
+        var b = bodyOf(init);
+        var stadium = clean(b.stadium_id, 40, true);
+        var nickname = clean(b.nickname, 16, true);
+        var place = clean(b.place, 40, true);
+        var tip = clean(b.menu_tip, 200, false);
+        if (!stadium) return reply({ ok: false, error: '구장 정보가 없어요.' }, 400);
+        if (!nickname) return reply({ ok: false, error: '닉네임을 입력해 주세요.' }, 400);
+        if (!place) return reply({ ok: false, error: '가게 이름을 입력해 주세요.' }, 400);
+        d.seq += 1;
+        var post = { id: d.seq, stadium_id: stadium, nickname: nickname, place: place, menu_tip: tip, author_id: you, created_at: nowIso() };
+        d.posts.push(post);
+        persist(d);
+        return reply({ ok: true, post: post }, 201);
+      }
+      if (method === 'DELETE' && route.id) {
+        for (var i = 0; i < d.posts.length; i++) {
+          if (d.posts[i].id === route.id) {
+            if (d.posts[i].author_id !== you) return reply({ ok: false, error: '내가 쓴 글만 지울 수 있어요.' }, 403);
+            d.posts.splice(i, 1);
+            persist(d);
+            return reply({ ok: true, deleted: route.id });
+          }
+        }
+        return reply({ ok: false, error: '이미 지워진 글이에요.' }, 404);
+      }
+    }
+
+    if (route.res === 'leaderboard' && method === 'GET') {
+      return reply({ ok: true, leaderboard: board(d) });
+    }
+
+    if (route.res === 'score' && method === 'POST') {
+      var sc = bodyOf(init);
+      var scNick = clean(sc.nickname, 12, true) || '뚜비';
+      var scTeam = clean(sc.team, 24, true);
+      var lv = Math.max(1, Math.min(50, parseInt(sc.level, 10) || 1));
+      var best = Math.max(0, Math.min(999999, parseInt(sc.best_score, 10) || 0));
+      var hof = sc.hof ? 1 : 0;
+      if (!d.score) d.score = { nickname: scNick, team: scTeam, level: lv, best_score: best, hof: hof, updated_at: nowIso() };
+      else {
+        d.score.nickname = scNick;
+        d.score.team = scTeam;
+        d.score.level = Math.max(d.score.level || 1, lv);
+        d.score.best_score = Math.max(d.score.best_score || 0, best);
+        d.score.hof = Math.max(d.score.hof || 0, hof);
+        d.score.updated_at = nowIso();
+      }
+      persist(d);
+      return reply({ ok: true, leaderboard: board(d) });
+    }
+
+    if (route.res === 'feedback') {
+      if (method === 'GET') {
+        var mine = d.feedbacks.filter(function (f) { return f.author_id === you; }).sort(desc);
+        return reply({ items: mine, scope: 'mine', you: you, role: 'member' });
+      }
+      if (method === 'POST') {
+        var fb = bodyOf(init);
+        var cat = clean(fb.category, 30, true);
+        var content = clean(fb.content, 300, false);
+        if (['정보 오류', '길찾기 개선', '기능 추가', '기타'].indexOf(cat) < 0) cat = '기타';
+        if (!content) return reply({ ok: false, error: '내용을 적어 주세요.' }, 400);
+        d.seq += 1;
+        var item = { id: d.seq, category: cat, content: content, author_id: you, created_at: nowIso() };
+        d.feedbacks.push(item);
+        persist(d);
+        return reply({ ok: true, feedback: item }, 201);
+      }
+    }
+
+    return reply({ ok: false, error: '없는 주소예요.' }, 404);
+  }
+
+  function routeOf(url) {
+    var m = /^\.?\/?\/?api\/(load|posts|feedback|score|leaderboard)(?:\/(\d+))?\/?(?:[?#].*)?$/.exec(url);
+    if (!m) return null;
+    return { res: m[1], id: m[2] ? parseInt(m[2], 10) : null };
+  }
+
+  window.DUBI_LOCAL_ONLY = !BASE;
+
+  // 외부 링크(코레일·지도·티켓 등)는 앱 화면 안이 아니라 기기 기본 브라우저로 연다.
+  // @capacitor/browser 플러그인이 설치된 앱에서만 동작하고, 없으면 원래대로 둔다.
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('click', function (e) {
+      var el = e.target;
+      while (el && el.nodeName !== 'A') el = el.parentNode;
+      if (!el || !el.href || !/^https?:/i.test(el.href)) return;
+      var plugins = (window.Capacitor && window.Capacitor.Plugins) || null;
+      var B = plugins && (plugins.Browser || plugins.CapacitorBrowser);
+      if (!B || typeof B.open !== 'function') return;
+      e.preventDefault();
+      try { B.open({ url: el.href }); } catch (err) {}
+    }, true);
+  }
+
+  window.fetch = function (input, init) {
+    var url = (typeof input === 'string') ? input : ((input && input.url) || '');
+    var route = routeOf(url);
+    if (!route) {
+      return nativeFetch ? nativeFetch(input, init) : Promise.reject(new Error('네트워크를 쓸 수 없어요.'));
+    }
+    var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
+    if (!BASE || !nativeFetch) {
+      try { return Promise.resolve(handle(route, method, init)); }
+      catch (e) { return Promise.reject(e); }
+    }
+    var target = BASE + '/' + url.replace(/^\.?\/+/, '');
+    return nativeFetch(target, init).catch(function (err) {
+      if (err && /failed to fetch|networkerror|load failed|network request failed/i.test(String(err.message || err))) {
+        return handle(route, method, init);
+      }
+      throw err;
+    });
+  };
+})();
+</script>
+<script>
+const ICON = {
+  train:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 11h14M8 20l2-4M16 20l-2-4"/><circle cx="9" cy="7.5" r="1"/><circle cx="15" cy="7.5" r="1"/></svg>',
+  bus:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="12" rx="2.5"/><path d="M4 12h16M7 20v-2M17 20v-2"/><circle cx="8" cy="9" r=".8"/><circle cx="16" cy="9" r=".8"/></svg>',
+  moon:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+  bag:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="8" width="16" height="12" rx="2.5"/><path d="M9 8V6a3 3 0 0 1 6 0v2M12 12v4"/></svg>',
+  cam:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>',
+  link:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3A4 4 0 0 0 12.3 5L11 6.3"/><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3A4 4 0 0 0 11.7 19L13 17.7"/></svg>',
+  info:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg>',
+  ticket:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4z"/><path d="M13.5 6v2.5M13.5 11v2M13.5 15.5V18"/></svg>',
+  food:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 3v7a2 2 0 0 0 2 2v9"/><path d="M11 3v7a2 2 0 0 1-4 0"/><path d="M17.5 3c-1.3 1.4-2 3.1-2 4.8 0 1.5.8 2.4 2 2.4s2-.9 2-2.4c0-1.7-.7-3.4-2-4.8z"/><path d="M17.5 10.2V21"/></svg>',
+  store:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4l3 1.8L15 4l4 2.6-2 2.9V20H7V9.5L5 6.6z"/><path d="M9 4a3 3 0 0 0 6 0"/></svg>'
+};
+const LINKS_RAIL = [
+  {n:'코레일 열차시간표·예매', u:'https://www.korail.com'},
+  {n:'SRT 예매', u:'https://etk.srail.kr'},
+  {n:'네이버지도 길찾기', u:'https://map.naver.com'}
+];
+const LINKS_BUS = [
+  {n:'고속버스 예매(kobus)', u:'https://www.kobus.co.kr'},
+  {n:'시외버스 예매(txbus)', u:'https://txbus.t-money.co.kr'},
+  {n:'카카오맵 길찾기', u:'https://map.kakao.com'}
+];
+const LINKS_ALL = [
+  {n:'코레일', u:'https://www.korail.com'},
+  {n:'고속버스 kobus', u:'https://www.kobus.co.kr'},
+  {n:'시외버스 txbus', u:'https://txbus.t-money.co.kr'},
+  {n:'네이버지도', u:'https://map.naver.com'},
+  {n:'카카오맵', u:'https://map.kakao.com'}
+];
+
+const STADIUMS = [
+/* ══════════════ 1군 ══════════════ */
+{
+  id:'jamsil', tier:1, name:'잠실야구장', team:'LG 트윈스 · 두산 베어스', color:'#a3192f',
+  city:'서울 송파구', addr:'서울 송파구 올림픽로 25 (서울종합운동장)',
+  tags:['2·9호선','도보 168m','락커 2곳'],
+  rail:{items:[
+    {t:'KTX·SRT 수서역 → 잠실', d:'수서역 <b>5번 출구</b> 앞에서 <b>6900번</b> 직행좌석버스 → <b>잠실종합운동장</b> 하차, 약 <b>19분</b>(환승 없음). 수서역에서 지하철로 갈 경우 3호선→2호선 1회 환승.'},
+    {t:'KTX 서울역 → 잠실', d:'지하철 <b>1회 환승</b>으로 <b>2호선 종합운동장역</b>까지 약 <b>40분</b>(서울역 기준). 서울역에서 택시는 약 17km·40~50분·2만원 안팎(추정).'},
+    {t:'내리는 역', d:'<b>2호선·9호선 종합운동장역 5·6번 출구</b>에서 구장까지 약 <b>168m</b>. 9호선 9번 출구 쪽은 주경기장 방향 약 1km라 5·6번 출구가 가까워요.'}
+  ]},
+  bus:{items:[
+    {t:'동서울종합터미널 → 잠실', d:'도보로 <b>2호선 강변역</b> → <b>종합운동장역</b> 4정거장, 약 <b>17분</b>.'},
+    {t:'터미널에서 바로', d:'시외버스로 서울 도착 시 <b>2호선·9호선</b> 환승이 가장 간단. 강변·잠실 방면 노선버스도 5·6번 출구 앞에 다수 정차.'}
+  ]},
+  night:{items:[
+    {t:'막차 여유 있음', d:'2호선 종합운동장역 막차는 <b>자정을 넘겨</b> 있어(내선 00:58경·외선 00:46경, 2026년 10월 확인 자료) 21시경 종료 후에도 지하철로 복귀 가능.'},
+    {t:'주의', d:'<b>9호선</b>은 2호선보다 막차가 이릅니다. 9호선으로 갈아탈 계획이면 경기 종료 직후 바로 이동하세요.'},
+    {t:'혼잡 팁', d:'종료 후 5·6번 출구는 매우 혼잡. <b>1번·8번 출구</b> 쪽으로 돌아가면 덜 붐벼요.'}
+  ]},
+  lock:{items:[
+    {t:'구장 안 코인락커', d:'<b>3루 쪽</b>에 코인락커 있음. 1회 <b>1,500원</b>, <b>500원 동전만</b> 사용(옆에 동전 교환기). 경기 종료 후 1시간까지 보관.'},
+    {t:'종합운동장역 T-Locker', d:'3곳·101칸(대형 14칸), <b>05:00~24:00</b>. 2호선 5번 출구 주변·6번 출구 주변, 9호선 B1 대합실. 기본 4시간 <b>평일 소 2,200·대 4,400원 / 주말 소 3,100·대 6,100원</b>.'},
+    {t:'서울역 락커', d:'KTX 2층 세 곳(남부화장실 옆·2번 출구 부근·서부화장실 앞) 기본 <b>2시간 소 1,000~특대 3,000원</b>. 짐캐리(2층 3번 출구 안쪽, 08:00~21:50, S 4시간 5,000원).'}
+  ]},
+  photo:{items:[
+    {t:'외야 전광판 앞', d:'7회말 응원 타임에 전광판을 배경으로 찍는 사진이 잠실 대표 컷. 경기 시작 전에 자리를 잡으면 사람이 적어요.'},
+    {t:'구장 밖 야간 외관', d:'경기 후 조명이 켜진 구장 외관과 올림픽주경기장 방향 광장이 인증샷 스팟.'}
+  ]},
+  tip:'서울 도심에서 가장 접근성 좋은 구장. 2호선·9호선 두 노선이라 경기 후 분산이 빨라요.',
+  ticket:{ head:'2026 시즌 · 성인 1인', sum:'외야 10,000원~ · 테이블 62,000원', seats:[
+    {n:'그린석(외야)', w:'10,000원', e:'11,000원'},
+    {n:'네이비석(내야 상단)', w:'16,000원', e:'18,000원'},
+    {n:'레드석', w:'19,000원', e:'21,000원'},
+    {n:'오렌지석(응원)', w:'22,000원', e:'24,000원'},
+    {n:'테이블석', w:'56,000원', e:'62,000원'},
+    {n:'프리미엄석', w:'100,000원', e:'100,000원'}
+  ], book:'LG 홈경기 티켓링크 · 두산 홈경기 NOL 티켓', note:'주중은 화~목, 주말은 금·토·일·공휴일 요금이에요. 예매 수수료가 장당 1,000원 안팎 붙어요. 2026 시즌이 지금 잠실에서 보는 마지막 시즌이에요.', links:[{n:'티켓링크(LG 홈)',u:'https://www.ticketlink.co.kr'},{n:'NOL 티켓(두산 홈)',u:'https://nol.interpark.com/ticket'}]}
+},
+{
+  id:'gocheok', tier:1, name:'고척스카이돔', team:'키움 히어로즈', color:'#7b1f2b',
+  city:'서울 구로구', addr:'서울 구로구 경인로 430',
+  tags:['1호선 구일역','도보 3분','실내 돔'],
+  rail:{items:[
+    {t:'KTX 서울역 → 구일역', d:'<b>1호선 직통</b>으로 서울역→구일역 약 <b>20~25분</b>(9정거장). 이후 <b>2번 출구에서 약 100m·도보 3분</b>, 고척돔 정면 게이트로 바로 들어갑니다.'},
+    {t:'다른 역', d:'개봉역 2번 출구 도보 15분(마을버스 06), 구로역 2번 출구 도보 20분(5712·5626번), 신도림역 1·5번 출구 버스 3정거장(160번 등 10개 노선).'}
+  ]},
+  bus:{items:[
+    {t:'부천종합버스터미널 → 고척', d:'7호선 신중동→온수, <b>160번</b> 버스 환승으로 약 <b>44분</b>. 짐이 많으면 온수역에서 택시(약 8km·20분).'},
+    {t:'버스 정류장', d:'<b>동양미래대학·구로성심병원</b> 하차. 간선 160·600·662·660, 지선 5626·5712·6713 등.'}
+  ]},
+  night:{items:[
+    {t:'돔이라 날씨 무관', d:'비 와도 경기가 열려 원정 계획을 잡기 쉬운 구장. 종료 후 구일역까지 <b>도보 3분</b>이라 복귀가 가장 편한 축.'},
+    {t:'막차 팁', d:'1호선 구일역은 서울역 방면 막차가 자정 무렵까지. <b>2호선 환승(신도림)</b>이 필요하면 2호선 막차를 미리 확인하세요.'}
+  ]},
+  lock:{items:[
+    {t:'돔 안 물품보관함', d:'내야 <b>A게이트·E게이트 매점 옆</b> 2개소(서울시설공단 안내).'},
+    {t:'Keep24 고척돔점', d:'정문 광장 앞 먹자골목 지하, 도보 약 220m, <b>24시간</b>. 3시간 기준 소 2,000·중 3,000·대 4,500원.'},
+    {t:'1호선 구일역 락커', d:'2층 2번 출입구 서측, 2시간 기준 소 1,000·중 1,500·대 3,000원.'}
+  ]},
+  photo:{items:[
+    {t:'야구공 조형물', d:"정문 광장의 야구공 조형물이 고척 대표 인증샷(사직 '사직야구장' 글자와 함께 원정 팬 필수 코스로 꼽히는 곳)."},
+    {t:'웰컴게이트', d:'입장 직전 대형 모니터·조명이 있는 웰컴게이트에서 한 컷.'}
+  ]},
+  tip:'전국에서 유일한 돔 구장. 우천 취소 걱정 없이 원정 날짜를 잡을 수 있어요.',
+  ticket:{ head:'2026 시즌 · 성인 1인', sum:'외야 7,000원~ · R.d클럽 99,000원', seats:[
+    {n:'외야 지정석 상단', w:'7,000원', e:'10,000원'},
+    {n:'외야 지정석', w:'9,000원', e:'13,000원'},
+    {n:'4층 지정석', w:'9,000원', e:'13,000원'},
+    {n:'3층 지정석', w:'14,000원', e:'21,000원'},
+    {n:'버건디석', w:'18,000원', e:'25,000원'},
+    {n:'NAVER 2층 테이블석', w:'45,000원', e:'72,000원'},
+    {n:'요기요 R.d클럽석', w:'60,000원', e:'99,000원'}
+  ], book:'NOL 티켓(놀티켓) · 키움 히어로즈 앱', note:'5월 19일~9월 6일 하절기에는 전 좌석이 10~15% 올라요(3층 지정석 17,000·24,000원).', links:[{n:'NOL 티켓',u:'https://nol.interpark.com/ticket'}]}
+},
+{
+  id:'incheon', tier:1, name:'인천 SSG랜더스필드', team:'SSG 랜더스', color:'#c8102e',
+  city:'인천 미추홀구', addr:'인천 미추홀구 매소홀로 618',
+  tags:['인천1호선','도보 5분','터미널 도보 10분'],
+  rail:{items:[
+    {t:'KTX로 인천까지', d:'인천발 KTX는 <b>아직 개통 전</b>(2027년 예정, 송도역 기점). 지금은 서울역에서 공항철도·1호선으로 <b>부평·계양</b> 방면 이동 후 <b>인천1호선</b>으로 환승하는 게 일반적입니다.'},
+    {t:'인천1호선 문학경기장역', d:'<b>2번 출구에서 약 450m·도보 5~6분</b>. 3루 매표소 450m, 1루 600m, 외야 400m.'},
+    {t:'부평역·주안역에서', d:'부평역 <b>111-2번</b> → 문학경기장 하차. 주안역 <b>63·522번</b> → 문학경기장(박태환수영장) 하차.'}
+  ]},
+  bus:{items:[
+    {t:'인천종합터미널 → 구장', d:'<b>인천1호선 인천터미널역 → 문학경기장역 1정거장</b>. 아니면 <b>도보 약 10분</b>(공식 안내). 외지 원정팬에게 가장 편한 동선.'},
+    {t:'정류장', d:'문학경기장(북문) 4·5·11·27·46·82·111-2·515번 / 문학경기장(박태환수영장) 63·754·780-2·522·523·303번.'}
+  ]},
+  night:{items:[
+    {t:'1정거장이면 터미널', d:'종료 후 <b>문학경기장역 → 인천터미널역</b> 한 정거장. 터미널 근처 숙소를 잡으면 복귀가 가장 수월해요.'},
+    {t:'혼잡 팁', d:'경기 1시간 전부터 주변 도로가 크게 막힙니다. 버스보다 <b>인천1호선</b>이 예측 가능.'}
+  ]},
+  lock:{items:[
+    {t:'문학경기장역 보관함', d:'<b>2번 출구</b> 보관함, 소 2,000·중 3,000원.'},
+    {t:'구장 안', d:'게이트 입장 후 <b>6·7번 게이트</b>에 보관 공간(게이트마다 본인 자물쇠·보관증 방식이 다름).'},
+    {t:'인천역 락커', d:'B1 역무실 앞·수인선 역무실 앞, 기본 소 1,000·대 2,000·특대 3,000원.'}
+  ]},
+  photo:{items:[
+    {t:'프론티어 스퀘어', d:'1루 매표소 앞 광장. 2026년 신설된 상설 무대와 바닥 대형 엠블럼, 대형 에어벌룬 포토존이 있는 구장 대표 광장.'},
+    {t:'3루 측 외관', d:'문학경기장역 2번 출구에서 구장으로 들어오는 길목이 외관 배경으로 인기.'}
+  ]},
+  tip:'터미널과 구장이 도보 10분. 고속버스로 오는 원정에 가장 유리한 구장이에요.',
+  ticket:{ head:'2026 시즌 · 성인 1인', sum:'SKY뷰 13,000원~ · 라이브존 75,000원', seats:[
+    {n:'4층 SKY뷰석', w:'13,000원', e:'15,000원'},
+    {n:'외야필드석', w:'15,000원', e:'18,000원'},
+    {n:'내야필드석', w:'16,000원', e:'19,000원'},
+    {n:'으쓱이존(응원)', w:'19,000원', e:'22,000원'},
+    {n:'노브랜드 테이블석(2층)', w:'47,000원', e:'55,000원'},
+    {n:'랜더스 라이브존', w:'60,000원', e:'75,000원'}
+  ], book:'쓱닷컴 앱·웹(SSG 자체예매)', note:'경기 5일 전 11시 일반예매, 1인 6매예요. 랜디·베티 등 멤버십 선예매는 구단 앱에서만 돼요.', links:[{n:'쓱닷컴 티켓',u:'https://ticket.ssg.com'}]}
+},
+{
+  id:'suwon', tier:1, name:'수원 KT위즈파크', team:'KT 위즈', color:'#231f20',
+  city:'경기 수원시', addr:'경기 수원시 장안구 경수대로 893',
+  tags:['수원역 버스 10분','화서역 택시 10분','물품보관 2곳'],
+  rail:{items:[
+    {t:'KTX 수원역 → 구장', d:'수원역 <b>7번 출구</b>에서 <b>7770번</b>(또는 300·900·7-2·777·2007번) → <b>수원KT위즈파크</b> 하차, 약 <b>23분</b>. 7770번은 사당역 4번 출구 출발 노선이라 서울 남부에서도 한 번에 옵니다(배차 평일 4~7분).'},
+    {t:'화서역 → 구장', d:'1호선 화서역에서 <b>택시 약 10분</b>(약 3km, 7,000~8,000원) 또는 19번 버스. 수원역 택시는 약 15~20분·9,000원.'},
+    {t:'성균관대역', d:'62-1·99-2번 버스로 환승.'}
+  ]},
+  bus:{items:[
+    {t:'수원버스터미널 → 구장', d:'<b>300-1·900·5·300번</b> 버스. 서수원터미널에서는 62-1번.'},
+    {t:'서울에서', d:'강남역 3000번, 사당역 7770번이 구장 앞 정류장에 서는 직행 노선.'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'경기 후 <b>7770번 사당역 방면 막차</b>와 수원역 방면 버스 막차를 확인하세요. 여름 워터페스티벌 등 늦게 끝나는 날은 택시 대기가 깁니다.'},
+    {t:'택시 승강장', d:'구장 앞 도로보다 <b>수원종합운동장 방향</b>으로 조금 걸어 나가면 잡기 쉽습니다.'}
+  ]},
+  lock:{items:[
+    {t:'구장 안', d:'1층 <b>1루·3루 메인게이트 안쪽</b>에 물품 및 유모차 보관소(전자결제 무인 보관함 포함).'},
+    {t:'수원역 락커', d:'2층 천경약국 앞·우측, B1 6번 출입구 근처. 기본 2시간 <b>소 1,000·중 1,500·대 2,000·특대 3,000원</b>.'},
+    {t:'수원역 관광안내소', d:'<b>수원역 4번 출구·노보텔 옆</b>, 09:00~18:00(1월 1일·설·추석 당일 휴무). 031-228-4672.'}
+  ]},
+  photo:{items:[
+    {t:'외야 커피 로스터스 앞', d:'외야 쪽 카페에서 선수 훈련을 배경으로 찍는 컷이 인기. 여름 <b>워터페스티벌</b> 물줄기와 함께 찍는 사진도 수원 명물.'}
+  ]},
+  tip:'KTX 수원역에서 버스 한 번. 서울 사당·강남에서도 직행버스로 바로 옵니다.',
+  ticket:{ head:'2026 시즌 · 성인 1인', sum:'스카이존 12,000원~ · 테이블 70,000원', seats:[
+    {n:'스카이존(내야 5층)', w:'12,000원', e:'14,000원'},
+    {n:'외야 잔디자유석', w:'12,000원', e:'14,000원'},
+    {n:'응원지정석', w:'20,000원', e:'24,000원'},
+    {n:'익사이팅·하이파이브존', w:'27,000원', e:'32,000원'},
+    {n:'티빙테이블석(외야)', w:'30,000원', e:'35,000원'},
+    {n:'비씨카드존(중앙 테이블)', w:'60,000원', e:'70,000원'}
+  ], book:'티켓링크 · WIZ 앱', note:'경기 7일 전 16시에 열려 다른 구단보다 늦은 편이에요. 금요일도 주말 요금이에요.', links:[{n:'티켓링크',u:'https://www.ticketlink.co.kr'}]}
+},
+{
+  id:'daejeon', tier:1, name:'대전 한화생명 볼파크', team:'한화 이글스', color:'#f37321',
+  city:'대전 중구', addr:'대전 중구 대종로 373',
+  tags:['2025 신구장','대전역 버스 12분','무료 짐보관'],
+  rail:{items:[
+    {t:'KTX 대전역 → 볼파크', d:'대전역에서 <b>급행4번</b> → <b>한밭종합운동장</b> 하차, 약 <b>12분</b>(버스 5분·도보 포함). 볼파크가 정류장 바로 앞이라 하차 후 도보 3분.'},
+    {t:'지하철', d:'1호선 <b>중앙로역 3번 출구</b>에서 도보 약 21분 또는 604번 환승. 볼파크 앞을 지나는 도시철도는 아직 없습니다.'}
+  ]},
+  bus:{items:[
+    {t:'대전복합터미널 → 볼파크', d:'<b>급행4번</b>으로 약 <b>19분</b> 한 번에. 또는 <b>501번</b> 탑승 후 부사오거리 하차·도보 450m.'},
+    {t:'경기 후', d:'급행4번은 만차가 잦습니다. <b>부사오거리</b>로 내려가 501·802번 등 다른 노선을 타는 편이 빨라요.'}
+  ]},
+  night:{items:[
+    {t:'막차', d:'시내버스 막차 이후에는 택시·지하철뿐. 중앙로역 방향 도보 20분 코스가 비상용으로 쓸 만합니다.'},
+    {t:'정체', d:'경기 1시간 전부터 보문산 방면 도로가 크게 막힙니다. 버스가 멈추면 내려서 걷는 게 빠를 때도 있어요.'}
+  ]},
+  lock:{items:[
+    {t:'대전역 물품보관함', d:'역사 안 3곳(카페 맞은편, 3·4번 타는 곳 부근, 성심당 대전역점 맞은편). 기본 2시간 <b>소 1,000·중 1,500·대 2,000·특대 3,000원</b>.'},
+    {t:'대전 트래블라운지', d:'대전역 <b>도보 5분</b>(중앙로 187-1), 09:00~21:00. <b>무료 짐보관</b>(보증금 3,000원, 당일 20:40까지, 음식물·귀중품 불가). 여행자 쉼터 역할까지 하는 곳.'},
+    {t:'대전역 관광안내소', d:'대전역 <b>3층</b>, 09:00~21:00(11:30~12:30 휴게).'}
+  ]},
+  photo:{items:[
+    {t:'인피니티 풀', d:'4층 3루 내야석 부근의 야구장 안 수영장(가로 15m·깊이 1.5m). 그라운드를 배경으로 찍는 대전 볼파크 시그니처 컷.'},
+    {t:'몬스터월', d:'우측 펜스 높이 8m 몬스터월 앞에서. 신구장에서 가장 사진이 많이 나오는 배경.'}
+  ]},
+  tip:'2025년 개장한 신구장. KTX 대전역에서 버스 한 번, 짐은 트래블라운지에 무료로 맡길 수 있어요.',
+  ticket:{ head:'2026 시즌 · 경기 구간제', cols:['1구간','스페셜'], sum:'외야 12,000원~ · 포수후면 86,500원', seats:[
+    {n:'외야지정석', w:'12,000원', e:'18,000원'},
+    {n:'내야지정석B', w:'15,500원', e:'24,000원'},
+    {n:'내야지정석A', w:'18,000원', e:'28,500원'},
+    {n:'응원단석(카스존)', w:'20,000원', e:'32,000원'},
+    {n:'내야탁자석(4층)', w:'27,000원', e:'44,000원'},
+    {n:'중앙탁자석', w:'52,000원', e:'68,000원'},
+    {n:'포수후면석', w:'52,500원', e:'86,500원'}
+  ], book:'티켓링크 · 한화이글스 홈페이지', note:'요일이 아니라 경기 중요도에 따라 1~4구간·스페셜로 값이 달라져요. 주말·인기 경기일수록 높은 구간이 적용돼요. 1인 4매.', links:[{n:'티켓링크',u:'https://www.ticketlink.co.kr'}]}
+},
+{
+  id:'daegu', tier:1, name:'대구 삼성라이온즈파크', team:'삼성 라이온즈', color:'#074ca1',
+  city:'대구 수성구', addr:'대구 수성구 야구전설로 1',
+  tags:['2호선 도보 50m','동대구역 버스 26분','락커 113칸'],
+  rail:{items:[
+    {t:'KTX·SRT 동대구역 → 라팍', d:'동대구역(복합환승센터) 3·4번 출구 앞에서 <b>399·909·937번</b> → <b>수성알파시티역(옛 대공원역)</b> 하차, 약 <b>26~35분</b>. 937번은 배차 9분(평일)이지만 만차가 잦습니다.'},
+    {t:'지하철로', d:'동대구역 <b>1호선 → 반월당역 환승 → 2호선 수성알파시티역</b>, 약 35~38분. 역에서 구장까지 <b>약 50m</b>.'},
+    {t:'택시', d:'동대구역에서 약 8.5km·15~20분·<b>8,700~9,700원</b>. 3인 이상이면 택시가 이득.'}
+  ]},
+  bus:{items:[
+    {t:'동대구복합환승센터', d:'고속버스가 내리는 동대구복합환승센터는 동대구역과 붙어 있어 <b>버스 399·909·937번</b> 승차장이 같습니다.'},
+    {t:'경산 방면', d:'경산시외버스터미널·영남대정류소에서 2호선 이용이 빠릅니다.'}
+  ]},
+  night:{items:[
+    {t:'막차', d:'2호선 막차 시간을 먼저 확인하세요. 종료 후 <b>수성알파시티역 통제</b>가 있을 수 있고, 역이 만원이면 다음 역까지 걷는 편이 빠릅니다.'},
+    {t:'택시', d:'경기 직후 택시는 사실상 잡기 어렵습니다. <b>범어역</b> 방향으로 2호선을 한 정거장 이동한 뒤 호출하는 방법이 현실적.'}
+  ]},
+  lock:{items:[
+    {t:'동대구역 락커', d:'B1 대합실 임대매장 근처 2곳(2번·3번 출입구 방향), <b>113칸</b>(대형 17). <b>소 2,000·중 3,000·대 4,000원</b>.'},
+    {t:'동대구역 관광안내소', d:'<b>동대구역 광장</b>, 09:00~19:00·연중무휴. 통역 서비스 운영(053-939-0080).'},
+    {t:'구장 안 보관', d:'구장 내 물품보관 위치는 공식 안내로 확인되지 않았습니다. 큰 짐은 동대구역 락커에 맡기고 오세요.'}
+  ]},
+  photo:{items:[
+    {t:'LIONS PARK 조형물', d:'정문 푸른 글자 조형물의 <b>‘I’ 자리에 서서</b> 찍는 게 라팍 인증샷 필수 코스. 줄이 길어도 한 번은.'},
+    {t:'팔각 외야', d:'국내 유일 좌우대칭 팔각 구장. 외야에서 각진 펜스를 배경으로.'}
+  ]},
+  tip:'지하철 2호선이 구장 바로 앞. KTX 동대구역에서는 버스 399·909·937번이 한 번에 갑니다.',
+  ticket:{ head:'2026 시즌 · 성인 1인', sum:'외야 7,000원~ · VIP 30,000원', seats:[
+    {n:'외야 자유석·입석', w:'7,000원', e:'8,000원'},
+    {n:'외야 지정석', w:'8,000원', e:'9,000원'},
+    {n:'1·3루 내야 지정석', w:'9,000원', e:'11,000원'},
+    {n:'블루존(응원석)', w:'9,000원', e:'11,000원'},
+    {n:'1·3루 익사이팅석', w:'22,000원', e:'27,000원'},
+    {n:'VIP석', w:'25,000원', e:'30,000원'}
+  ], book:'티켓링크', note:'KBO에서 가장 싼 편이에요. 시리즈 첫 경기만 7일 전 11시, 이후 경기는 하루 전 11시에 열려요. 1인 6매.', links:[{n:'티켓링크',u:'https://www.ticketlink.co.kr'}]}
+},
+{
+  id:'sajik', tier:1, name:'부산 사직야구장', team:'롯데 자이언츠', color:'#041e42',
+  city:'부산 동래구', addr:'부산 동래구 사직로 45',
+  tags:['3호선 사직역','도보 5~10분','역 락커'],
+  rail:{items:[
+    {t:'KTX 부산역 → 사직', d:'1호선 부산역 → <b>연산역</b> 하차 후 <b>54번</b> 버스 → 사직실내수영장 하차, 약 <b>46분</b>. 지하철만 쓰면 1호선 연산 → 3호선 사직역(환승 1회).'},
+    {t:'내리는 역', d:'<b>3호선 사직역 1번 출구</b> 또는 <b>종합운동장역 9번 출구</b>. 내야는 사직역, <b>외야는 종합운동장역</b>이 더 가깝습니다(도보 5~10분).'},
+    {t:'택시', d:'부산역에서 약 12.6km·25~30분. 4인 이동이면 택시가 편합니다.'}
+  ]},
+  bus:{items:[
+    {t:'부산종합버스터미널(노포동) → 사직', d:'1호선 노포 → <b>교대역</b> 환승 <b>189번</b> → 사직야구장, 약 <b>42분</b>.'},
+    {t:'구장 앞 정류장', d:'사직야구장 정류장에 10·44·50·57·80·111·131·189번, 급행 1002번 정차.'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'3호선 사직역·종합운동장역 모두 자정 전후까지 운행. 종료 후 <b>외야 쪽은 종합운동장역</b>으로 빠지면 덜 막힙니다.'},
+    {t:'혼잡', d:'정문 쪽은 인파가 몰립니다. <b>후문(전광판 뒤)</b>으로 나오면 한산.'}
+  ]},
+  lock:{items:[
+    {t:'사직역 물품보관함', d:'B1 <b>1번 출구 방향</b>, 38칸. 3시간 기준 <b>소 2,000·대 4,000·특대 6,000원</b>.'},
+    {t:'구장 안 락커', d:'관람객용 물품보관함 운영(경기 관람객 아니어도 사용 가능한 형태).'},
+    {t:'부산역 관광안내소', d:'<b>부산역 2층</b>, 09:00~18:00(설·추석 당일 휴무). 영어·중국어·일본어 안내(051-441-6565).'}
+  ]},
+  photo:{items:[
+    {t:'‘사직야구장’ 글자 조형물', d:'구장 외곽 대형 글자 앞. 원정 팬들이 가장 많이 남기는 인증샷.'},
+    {t:'부산 갈매기 응원', d:'외야 응원석에서 갈매기 응원가에 맞춰 찍는 사진이 부산 원정의 상징.'}
+  ]},
+  tip:'3호선 두 역이 구장을 감싸고 있어 복귀가 편한 구장. 외야석이면 종합운동장역을 기억하세요.',
+  ticket:{ head:'2026 시즌 · 성인 1인', sum:'외야 8,000원~ · 에비뉴엘 150,000원', seats:[
+    {n:'1루 외야석', w:'8,000원', e:'10,000원'},
+    {n:'중앙상단석', w:'10,000원', e:'12,000원'},
+    {n:'1루 내야상단석', w:'13,000원', e:'17,000원'},
+    {n:'내야필드석', w:'15,000원', e:'20,000~22,000원'},
+    {n:'중앙탁자석', w:'40,000원', e:'55,000원'},
+    {n:'에비뉴엘석(그라운드)', w:'120,000원', e:'150,000원'}
+  ], book:'롯데 자이언츠 앱·웹(자체예매)', note:'시리즈 2주 전 14시에 열어 10개 구단 중 가장 빨라요. 1인 8매(선예매 포함).', links:[{n:'롯데 자이언츠 티켓',u:'https://ticket.giantsclub.com'}]}
+},
+{
+  id:'changwon', tier:1, name:'창원 NC파크', team:'NC 다이노스', color:'#315288',
+  city:'경남 창원시', addr:'경남 창원시 마산회원구 삼호로 63',
+  tags:['마산역 택시 6분','순환버스 540-1','짐캐리'],
+  rail:{items:[
+    {t:'KTX 창원중앙역 → NC파크', d:'창원중앙역에서 <b>경전선 열차로 마산역</b>까지 약 10분, 마산역에서 택시 약 6분(2km, 5,000~6,000원). 바로 택시를 타면 약 25분·1만원 안팎.'},
+    {t:'KTX 마산역이 더 가까움', d:'마산역에서 구장까지 <b>2km</b>. 택시 6분, 도보 25~30분. 버스는 46·108·50·60번 등.'},
+    {t:'창원중앙역에서 버스', d:'<b>211·506·703번</b> → 창원NC파크 하차.'}
+  ]},
+  bus:{items:[
+    {t:'540-1번 순환버스', d:'<b>창원NC파크 ↔ 마산역 ↔ 마산시외버스터미널 ↔ 고속버스터미널</b>을 잇는 노선(2025년 신설). 경기일 운행 시간표는 당일 지도 앱·창원버스정보에서 확인.'},
+    {t:'터미널에서', d:'마산시외버스터미널·고속버스터미널에서 540-1번 또는 택시(10~15분·8,000~10,000원).'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'경기 종료 후 구장 앞 <b>마산회원구청 정류장</b>에서 540-1번이 출발한 사례가 있어요(운행 여부는 당일 확인). 택시는 종료 직후 호출이 몰리니 미리 앱 호출.'},
+    {t:'주의', d:'지하철이 없는 도시라 막차 개념이 버스 막차뿐. 늦게 끝나면 택시를 전제로 계획하세요.'}
+  ]},
+  lock:{items:[
+    {t:'짐캐리 물품보관소', d:'<b>전광판 뒷면</b>. 유인보관소는 주중 경기 2시간 전~종료 후 1시간(주말·공휴일 3시간 전~), 무인보관함은 그 이전에도 이용. <b>구장 안에는 보관소가 없어 입장 전에 맡겨야</b> 합니다.'},
+    {t:'역 락커', d:'마산역·창원중앙역은 공개 자료에 물품보관함이 등록돼 있지 않습니다. 큰 짐은 구장 짐캐리를 권장.'},
+    {t:'관광안내소', d:'<b>마산역 역사건물</b>(055-253-3695), <b>창원중앙역 경남관광안내소</b>(09:00~18:00, 055-289-8815). 둘 다 영어·일본어·중국어 안내.'}
+  ]},
+  photo:{items:[
+    {t:'구장 외관', d:'마산야구센터 외관과 ‘창원NC파크’ 사인 앞. 야간 조명이 켜지면 배경이 가장 예쁩니다.'},
+    {t:'전광판 뒤 광장', d:'짐캐리 옆 넓은 광장이 사람이 적어 단체 사진 찍기 좋아요.'}
+  ]},
+  tip:'지하철이 없어 마산역 기준으로 동선을 짜는 게 핵심. 짐은 반드시 입장 전에 맡기세요.',
+  ticket:{ head:'2026 시즌 · 성인 1인', sum:'내야 4층 7,000원~ · 프리미엄 70,000원', seats:[
+    {n:'내야석 4층', w:'7,000원', e:'10,000원'},
+    {n:'내야석 3층', w:'9,000원', e:'13,000원'},
+    {n:'외야잔디석', w:'9,000원', e:'11,000원'},
+    {n:'외야석', w:'10,000원', e:'13,000원'},
+    {n:'내야석 1~2층', w:'14,000원', e:'20,000원'},
+    {n:'테이블석(3루)', w:'35,000원', e:'45,000원'},
+    {n:'프리미엄 테이블석', w:'55,000원', e:'70,000원'}
+  ], book:'NC 다이노스 앱·웹(자체예매)', note:'NC는 요일·상대·날씨에 따라 값이 매일 바뀌는 다이나믹 프라이싱이에요. 위 값은 공개된 기본 요금이고, 정확한 금액은 예매 화면에서 확인해요. 1인 4매.', links:[{n:'NC 다이노스 티켓',u:'https://ticket.ncdinos.com'}]}
+},
+{
+  id:'gwangju', tier:1, name:'광주 기아챔피언스필드', team:'KIA 타이거즈', color:'#ea0029',
+  city:'광주 북구', addr:'광주 북구 서림로 10',
+  tags:['도보권 역 없음','유스퀘어 12분','물품보관 3곳'],
+  rail:{items:[
+    {t:'KTX 광주송정역 → 챔필', d:'1호선 광주송정역 → <b>금남로4가역</b> 하차 후 <b>51번</b> 버스, 약 <b>52분</b>. 또는 <b>송정98번</b> 직행으로 <b>무등야구장</b>(후문) 하차·도보 5분.'},
+    {t:'지하철+택시', d:'광주송정역 → <b>농성역</b> 하차 후 택시(가장 빠름). 송정역에서 택시로 바로 오면 약 30분.'},
+    {t:'광주역(일반열차)', d:'광주역에서 228번·송정98번 → 무등야구장 하차, 도보 약 35분 거리.'}
+  ]},
+  bus:{items:[
+    {t:'유스퀘어(광주종합버스터미널) → 챔필', d:'<b>매월16번</b> → 광주기아챔피언스필드 정문 하차, 총 <b>약 12분</b>(도보 3분). 매월26·일곡38·송암47·상무64번은 제2광천교 하차 후 도보 6분.'},
+    {t:'터미널에서 도보', d:'버스터미널에서 구장까지 도보 약 30분. 짐이 있으면 버스 한 번이 낫습니다.'}
+  ]},
+  night:{items:[
+    {t:'막차', d:'광주 1호선 막차는 <b>소태 방면 23:46, 23:41(평동)</b> 수준(농성역 기준). 경기 후 지하철로 시내 복귀 계획이면 서두르세요.'},
+    {t:'복귀 팁', d:'정문 정류장은 종료 직후 만차. <b>제2광천교</b> 쪽으로 걸어 노선을 바꿔 타는 방법이 있어요.'}
+  ]},
+  lock:{items:[
+    {t:'구장 안 물품보관함 3곳', d:'<b>4출입구 아래</b>, <b>3출입구 옆</b>, <b>3매표소 옆</b>.'},
+    {t:'광주송정역 락커', d:'맞이방 물품보관함(유비라커 운영). 크기·요금은 현장 확인.'},
+    {t:'농성역 락커', d:'B1 대합실 고객센터 맞은편, 소·중 1,000·대 2,000원.'},
+    {t:'광주송정역 관광안내소', d:'<b>광주송정역 2층</b>, 09:00~18:00·연중무휴. 영어·일본어·중국어·러시아어 안내(062-944-9044).'}
+  ]},
+  photo:{items:[
+    {t:'구장 앞 꽃밭·외벽', d:'봄 시즌 구장 앞 유채꽃밭과 외벽 디자인이 사진 명소. 꽃이 없을 때도 외벽 앞이 대표 배경.'},
+    {t:'인크커피 포토존', d:'구장 1층 카페 안 구단 협업 굿즈 포토존(야구공빵이 시그니처).'}
+  ]},
+  tip:'유스퀘어 터미널에서 버스 12분. KTX 송정역에서는 지하철+버스로 50분 안팎이에요.',
+  ticket:{ head:'2026 시즌 · 성인 1인', sum:'외야 10,000원~ · 챔피언석 60,000원', seats:[
+    {n:'EV4석(5층)', w:'10,000원', e:'13,000원'},
+    {n:'외야석', w:'10,000원', e:'13,000원'},
+    {n:'K5석', w:'12,000원', e:'16,000원'},
+    {n:'K8석', w:'14,000원', e:'18,000원'},
+    {n:'응원특별석', w:'15,000원', e:'19,000원'},
+    {n:'중앙 테이블석', w:'45,000원', e:'55,000원'},
+    {n:'챔피언석', w:'50,000원', e:'60,000원'}
+  ], book:'티켓링크 · KIA 타이거즈 앱', note:'경기 7일 전 11시, 1인 8매. PC에서는 일반석, 앱에서는 특별석까지 예매돼요.', links:[{n:'티켓링크',u:'https://www.ticketlink.co.kr'}]}
+},
+/* ══════════════ 2군 ══════════════ */
+{
+  id:'icheon-doosan', tier:2, name:'이천 두산베어스파크', team:'두산 베어스 2군', color:'#131230',
+  city:'경기 이천시', addr:'경기 이천시 백사면 원적로 668',
+  tags:['경강선 신둔도예촌','셔틀버스','배차 적음'],
+  rail:{items:[
+    {t:'경강선 신둔도예촌역 → 구장', d:'가장 가까운 역. 경기일에는 <b>신둔도예촌역 1번 출구 건너편 셔틀버스</b>가 운행(시범경기 기준 확인). 셔틀이 없으면 <b>택시 약 10분</b>.'},
+    {t:'이천역(경강선) → 구장', d:'<b>21-3번</b>(08:40·12:45·16:50), <b>21-30번</b>(20:05) 버스로 <b>경사1리</b> 하차. 하루 3~5회뿐이라 시간 맞추기가 어렵습니다.'}
+  ]},
+  bus:{items:[
+    {t:'이천종합버스터미널 → 구장', d:'시내버스 21-3·2801·2805번 계열로 백사면 방면. 배차가 하루 몇 회라 <b>터미널에서 택시</b>가 현실적.'},
+    {t:'서울에서', d:'G2100번(잠실광역환승센터)·3401번(강남역)으로 이천역·터미널까지 온 뒤 환승.'}
+  ]},
+  night:{items:[
+    {t:'막차 없음에 가깝습니다', d:'경사1리 방면 버스 막차가 <b>20시 전후</b>. 경기 후에는 <b>택시 호출을 미리</b> 걸어두세요. 산속이라 빈 택시가 지나가지 않습니다.'},
+    {t:'2군 경기 시간', d:'퓨처스 경기는 주로 낮 경기. 밤까지 남는 일은 드물지만, 늦어질 경우를 대비해 택시 앱을 켜 두세요.'}
+  ]},
+  lock:{items:[
+    {t:'역 락커 없음', d:'이천역·부발역 모두 공개 자료에 물품보관함이 없습니다. 짐은 최소로.'}
+  ]},
+  photo:{items:[
+    {t:'구장 입구 사인', d:'산자락에 자리한 구장 입구의 베어스파크 사인과 초록 배경이 인증샷 포인트.'}
+  ]},
+  tip:'경기일 셔틀이 있으면 가장 편하고, 없으면 신둔도예촌역에서 택시. 대중교통만으로는 하루 3~5회 버스에 맞춰야 해요.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람석 전 좌석 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'퓨처스 경기가 있는 날만 개방하고 경기 1시간 전부터 들어갈 수 있어요. 주차도 무료예요.'}
+},
+{
+  id:'icheon-lg', tier:2, name:'이천 LG챔피언스파크', team:'LG 트윈스 2군', color:'#c30452',
+  city:'경기 이천시', addr:'경기 이천시 대월면 대평로255번길 69',
+  tags:['경강선 부발역','배차 하루 6회','택시 권장'],
+  rail:{items:[
+    {t:'경강선 부발역 → 구장', d:'<b>28-51번</b>(평일 1일 6회·주말 5회)이 부발역을 경유해 구장 앞 <b>LG챔피언스파크</b> 정류장에 섭니다. 그 외 28-55·28-56번은 하루 1~2회.'},
+    {t:'현실적 방법', d:'부발역에서 <b>택시 약 10분</b>(약 4~5km). 배차가 맞지 않으면 이게 가장 확실합니다.'}
+  ]},
+  bus:{items:[
+    {t:'이천터미널 → 구장', d:'<b>28-50번</b>·28-51번으로 부발역 경유 후 구장 앞 하차.'},
+    {t:'대월면 방면', d:'28-5·28-53·28-54번은 하루 1~2회 수준. 시간표를 미리 확인해야 합니다.'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'버스 막차가 매우 이름니다. 경기 전에 <b>택시 호출</b>을 예약하거나 구장 앞에서 앱 호출하세요.'},
+    {t:'참고', d:'관람석 874석 규모의 2군 전용 구장. 경기일 안내는 구단 SNS 공지를 확인.'}
+  ]},
+  lock:{items:[
+    {t:'역 락커 없음', d:'부발역·이천역 모두 물품보관함이 등록돼 있지 않습니다.'}
+  ]},
+  photo:{items:[
+    {t:'관람석', d:'내야 900석 규모의 관람석에서 그라운드를 배경으로. 시설이 깨끗해 사진이 잘 나옵니다.'}
+  ]},
+  tip:'부발역에서 버스가 하루 6회뿐. 시간이 안 맞으면 택시가 정답이에요.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람석 전 좌석 무료 · 입장료·주차비 없음', book:'현장 입장 (예매 없음)', note:'경기 1시간 전부터 자유롭게 들어가요. 서머리그 일부 경기는 잠실에서 5,000원 정액으로 열리기도 해요.'}
+},
+{
+  id:'goyang', tier:2, name:'고양 국가대표야구훈련장', team:'키움 히어로즈 2군', color:'#570514',
+  city:'경기 고양시', addr:'경기 고양시 일산서구 중앙로 1601',
+  tags:['3호선 대화역','도보 10분','관람석 390석'],
+  rail:{items:[
+    {t:'3호선 대화역 → 구장', d:'<b>4번 출구에서 도보 10분</b>. 또는 4번 출구 앞 정류장에서 <b>65·88A·88B·92-1·1001·9707번</b> → <b>일산서부경찰서</b> 하차(1정거장).'},
+    {t:'KTX로', d:'서울역에서 GTX-A·3호선으로 <b>대화역</b>까지 약 40분. KTX 행신역에서도 3호선 환승으로 접근.'}
+  ]},
+  bus:{items:[
+    {t:'버스로', d:'<b>일산서부경찰서</b> 정류장 하차. 직행 1001·9707·1100, 일반 20-1·77·88A·88B·92·92-1, 마을 057·063.'},
+    {t:'터미널에서', d:'일산 방면 시외버스는 대화역·백석역 경유 노선을 이용하면 환승이 짧습니다.'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'3호선 대화역이 종점이라 막차가 늦은 편. 도보 10분 코스로 대화역까지 걸으면 사실상 막차 걱정이 없습니다.'},
+    {t:'참고', d:'홈경기일에는 구장 내 주차가 불가(주차 70면). 대중교통 이용이 공식 안내.'}
+  ]},
+  lock:{items:[
+    {t:'역 락커', d:'대화역 보관함 정보는 공개 자료에서 확인되지 않았습니다. 서울에서 올 때는 출발역 락커를 이용하세요.'}
+  ]},
+  photo:{items:[
+    {t:'본부석 관람석', d:'390석 소규모 구장이라 선수와 거리가 가깝습니다. 그물 너머 그라운드를 배경으로 찍는 컷이 2군만의 매력.'}
+  ]},
+  tip:'서울에서 지하철 한 번으로 갈 수 있는 몇 안 되는 2군 구장. 대화역 도보 10분이 가장 간단해요.',
+  ticket:{ head:'퓨처스리그 · 주말 요금', cols:['주중','주말(토·일)'], sum:'주중 무료 · 주말 3,000원~', seats:[
+    {n:'프리미엄석', w:'미개방', e:'10,000원'},
+    {n:'버건디·다크버건디', w:'무료', e:'3,000원'},
+    {n:'초등학생', w:'무료', e:'1,000원'}
+  ], book:'경기 1시간 전 현장 판매만', note:'주중 경기는 전 좌석 무료, 주말(토·일)만 유료예요. 미취학 아동은 무료(좌석 없음)이고 프리미엄석을 뺀 좌석은 비지정석이에요.'}
+},
+{
+  id:'ganghwa', tier:2, name:'강화 SSG퓨처스필드', team:'SSG 랜더스 2군', color:'#b01c2e',
+  city:'인천 강화군', addr:'인천 강화군 길상면 길상로 242-30',
+  tags:['철도 없음','강화터미널 경유','도보 12분'],
+  rail:{items:[
+    {t:'기차로 갈 수 없습니다', d:'강화도에는 철도가 없습니다. <b>강화터미널</b>이 유일한 환승 거점.'},
+    {t:'강화터미널 → 구장', d:'<b>70번</b> 버스로 온수리 방면 약 36분 → 하차 후 <b>도보 약 12분</b>. 전체 1시간 20분 안팎. 택시는 약 25분.'}
+  ]},
+  bus:{items:[
+    {t:'서울 → 강화터미널', d:'<b>3000번</b>(신촌역 출발, 합정·홍대 경유)이 강화터미널까지 직행.'},
+    {t:'인천 → 강화터미널', d:'<b>800번</b>(인천종합터미널, 30분 간격), 부평역 <b>90번</b>, 영등포 <b>88번</b>.'}
+  ]},
+  night:{items:[
+    {t:'막차가 이릅니다', d:'강화 방면 시내버스는 배차가 길고 막차가 이릅니다. 경기 후에는 <b>택시로 강화터미널</b>로 나간 뒤 3000·800번 막차 시간을 확인하세요.'},
+    {t:'2군 경기', d:'주말 11시·평일 13시 시작이 일반적(경기 1시간 전 입장). 낮 경기라 복귀는 상대적으로 여유.'}
+  ]},
+  lock:{items:[
+    {t:'역 락커 없음', d:'강화터미널·구장 모두 공개된 물품보관함 정보가 없습니다. 짐은 들고 다닐 수 있게 최소로.'}
+  ]},
+  photo:{items:[
+    {t:'관람석', d:'농촌 풍경에 둘러싸인 관람석. 보조구장 ‘루키필드’와 주 경기장 사이 길도 사진이 잘 나옵니다.'}
+  ]},
+  tip:'KBO 2군 구장 중 가장 북쪽. 강화터미널에서 버스 한 번 + 도보 12분이에요.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람석 전 좌석 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'경기 1시간 전부터 입장해요. 주말 11시, 평일 13시 시작. 매점과 응원단은 없어요.'}
+},
+{
+  id:'seosan', tier:2, name:'서산 한화이글스파크', team:'한화 이글스 2군', color:'#f37321',
+  city:'충남 서산시', addr:'충남 서산시 성연면 성연3로 240-72',
+  tags:['철도 없음','터미널 버스 20분','택시 1.3만'],
+  rail:{items:[
+    {t:'기차역이 없습니다', d:'서산에는 여객 철도역이 없어 <b>서산공용버스터미널</b>로 오는 게 기본입니다.'},
+    {t:'터미널 → 구장', d:'<b>37X·380번 또는 좌석 930번</b> → <b>서산대우이안아파트</b> 하차 후 <b>도보 10~15분</b>(버스 20~30분). <b>385번</b>은 마성산업 하차 시 구장이 바로 보입니다. 택시 15~20분·<b>12,000~15,000원</b>.'}
+  ]},
+  bus:{items:[
+    {t:'서울 → 서산', d:'서울남부터미널·센트럴시티에서 서산행 고속·시외버스. 2026년 5월부터 <b>서울(호남)-대산</b> 노선이 성연을 경유(1일 4회)해 힐스테이트 정류장에서 내리면 도보 900m.'},
+    {t:'참고', d:'구장 주변에 편의점이 거의 없습니다. 터미널에서 음식·물을 준비하세요.'}
+  ]},
+  night:{items:[
+    {t:'막차 주의', d:'서산 시내버스 막차가 <b>21시 조금 넘는 수준</b>. 저녁 경기(서머리그) 후에는 택시를 전제로 계획하세요.'},
+    {t:'고속버스 막차', d:'서울행 고속버스 막차가 21:50 전후라 저녁 경기 관람 후 당일 서울 복귀는 어렵습니다. 숙소를 잡는 편이 안전.'}
+  ]},
+  lock:{items:[
+    {t:'역 락커 없음', d:'철도역이 없고, 터미널 물품보관함 정보도 확인되지 않았습니다.'}
+  ]},
+  photo:{items:[
+    {t:'구장 사인·관람석', d:'테크노밸리 안에 있는 구장 입구. 넓은 잔디와 하늘이 배경이 됩니다.'}
+  ]},
+  tip:'2군 구장 중 이동이 가장 까다로운 곳. 터미널에서 택시를 아끼지 않는 게 시간을 법니다.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람석 전 좌석 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'퓨처스 경기는 무료예요. 경기 중에는 간이매점을 열어요.'}
+},
+{
+  id:'iksan', tier:2, name:'익산 국가대표야구장', team:'KT 위즈 2군', color:'#231f20',
+  city:'전북 익산시', addr:'전북 익산시 무왕로 1397',
+  tags:['KTX 익산역','택시 20분','배차 드묾'],
+  rail:{items:[
+    {t:'KTX 익산역 → 구장', d:'버스 59번 등으로 종합경기장 하차(배차 드묾). <b>택시 20~25분·8,000~9,000원</b>이 현실적입니다.'},
+    {t:'버스 노선', d:'종합경기장 정류장에 40·57·59·102-1·105·555번 등이 서지만 대부분 <b>1일 몇 회</b> 수준.'}
+  ]},
+  bus:{items:[
+    {t:'익산터미널 → 구장', d:'40·57번(시청·중앙시장 경유) 또는 102-1번. 터미널에서도 택시 20분 안팎.'},
+    {t:'참고', d:'구장 입구에 GS25 편의점 하나뿐. 먹거리는 시내에서 준비하세요.'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'시내버스 막차가 이르고 배차가 길어 경기 후에는 <b>택시 호출</b>이 필수. 카카오T 또는 지역 콜(서동 063-855-1000, 보석 063-857-1000).'},
+    {t:'KTX 막차', d:'익산역 KTX 막차 시간을 먼저 확인하고, 늦으면 역 근처 숙소를 고려.'}
+  ]},
+  lock:{items:[
+    {t:'익산역 물품보관함', d:'익산맞이방 물품보관함(유비라커 운영). 크기·요금은 현장 확인.'}
+  ]},
+  photo:{items:[
+    {t:'관람석 740석', d:'인조잔디 구장과 내야 관람석. 여자야구·사회인 대회가 열리는 날이면 경기 장면을 담기 좋아요.'}
+  ]},
+  tip:'익산역에서 택시 20분. 버스는 하루 몇 회뿐이라 시간 맞추기보다 택시가 낫습니다.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'전 좌석 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'익산시가 지원해 전 좌석을 무료로 열어요. 서머리그 때는 1군 응원단이 오는 이벤트도 있었어요.'}
+},
+{
+  id:'gyeongsan', tier:2, name:'삼성라이온즈 볼파크', team:'삼성 라이온즈 2군', color:'#074ca1',
+  city:'경북 경산시', addr:'경북 경산시 진량읍 일연로 640',
+  tags:['경산역','918번 도보 15분','역 락커'],
+  rail:{items:[
+    {t:'경산역 → 볼파크', d:'<b>399번</b>이 볼파크 앞 정류장까지(하루 몇 회) 또는 <b>918번</b>으로 <b>진량윤성1차A</b> 하차 후 <b>도보 약 15분</b>. 918번이 가장 현실적입니다.'},
+    {t:'동대구역 → 볼파크', d:'<b>399번</b>이 동대구역·경산역·라이온즈파크를 잇는 노선. 2군 경기일에는 배차를 꼭 확인.'},
+    {t:'택시', d:'경산역에서 약 10분 거리(공단 안). 버스 기다리는 시간보다 빠를 수 있어요.'}
+  ]},
+  bus:{items:[
+    {t:'정류장', d:'<b>삼성볼파크</b> 정류장에 399·918·진량1번이 서지만 합쳐서 <b>1일 7회</b> 수준(918번 본선은 진량윤성1차A 경유).'},
+    {t:'경산시외버스터미널', d:'시외버스 도착 후 918번으로 환승하거나 택시.'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'공단 안이라 저녁에는 버스가 거의 없습니다. <b>택시를 미리 호출</b>하고, 경산역 KTX 막차를 확인하세요.'},
+    {t:'참고', d:'구장 앞 도로는 대형 화물차 통행이 많습니다. 어두워지면 공단 길 대신 진량윤성1차A 쪽으로 나오세요.'}
+  ]},
+  lock:{items:[
+    {t:'경산역 물품보관함', d:'3층 맞이방 입구 옆. 기본 <b>소 1,000·중 1,500·대 2,000·특대 3,000원</b>.'}
+  ]},
+  photo:{items:[
+    {t:'관람석', d:'외곽 공단에 있어 배경이 단순하고 그라운드가 잘 담깁니다. 조용한 2군 직관 사진에 좋아요.'}
+  ]},
+  tip:'918번 타고 진량윤성1차A에서 15분 걷는 코스가 가장 확실. 경산역에 락커가 있어요.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람석 전 좌석 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'11시 경기는 10시부터, 13시 경기는 11시 30분부터 들어갈 수 있어요. 구장 안 주차는 관계자만 가능해요.'}
+},
+{
+  id:'hampyeong', tier:2, name:'함평 기아챌린저스필드', team:'KIA 타이거즈 2군', color:'#ea0029',
+  city:'전남 함평군', addr:'전남 함평군 학교면 대곡길 88-41',
+  tags:['KTX 함평역','택시 11분','역 시설 최소'],
+  rail:{items:[
+    {t:'KTX·호남선 함평역 → 구장', d:'함평역에서 구장까지 <b>6.6km</b>. <b>택시 약 11분</b>. 버스 100번은 26분 달리고 내려서 27분을 더 걸어야 해 비추천.'},
+    {t:'참고', d:'함평역은 하루 28회 정차하는 작은 역. 종합안내센터·물품보관함이 없습니다.'}
+  ]},
+  bus:{items:[
+    {t:'함평공영터미널 → 구장', d:'시외버스로 함평공영터미널 도착 후 <b>택시 약 10분</b>. 야구장 근처에 서는 버스가 사실상 없습니다.'},
+    {t:'준비물', d:'구장 주변에 편의시설이 거의 없습니다. 터미널 근처에서 음식·물을 사 두세요(키친205 본점도 터미널 근처).'}
+  ]},
+  night:{items:[
+    {t:'막차', d:'함평역 방면 버스 100번 막차가 <b>20시 무렵</b>. 경기 후에는 택시로 역·터미널로 나가야 합니다.'},
+    {t:'주 경기장·보조경기장', d:'오전 11시·오후 1시 주 경기장, 저녁 6시 보조경기장으로 나뉩니다. 입구에서 당일 장소를 확인하세요.'}
+  ]},
+  lock:{items:[
+    {t:'보관함 없음', d:'함평역·공영터미널 모두 물품보관함 정보가 확인되지 않았습니다. 짐은 최소로.'}
+  ]},
+  photo:{items:[
+    {t:'영산강 줄기', d:'영산강을 따라 지은 구장이라 강과 들판이 배경. 2군 구장 중 자연 풍경이 가장 좋습니다.'}
+  ]},
+  tip:'함평역에서 택시 11분. 버스로는 사실상 갈 수 없어요. 구장 안에 먹을 게 없다는 점도 기억하세요.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'주·보조 경기장 모두 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'주 경기장은 좌석, 보조 경기장은 서서 보는 입석이에요. 입구에서 당일 경기가 어디인지 확인하세요.'}
+},
+{
+  id:'masan', tier:2, name:'마산야구장', team:'NC 다이노스 2군', color:'#315288',
+  city:'경남 창원시', addr:'경남 창원시 마산회원구 삼호로 63',
+  tags:['NC파크 옆','마산역 6분','지하철 없음'],
+  rail:{items:[
+    {t:'마산역 → 마산야구장', d:'NC파크와 같은 부지(삼호로 63) 옆입니다. 마산역에서 <b>2km·택시 6분</b>, 도보 25~30분.'},
+    {t:'KTX 창원중앙역', d:'경전선으로 마산역까지 10분 이동 후 택시. 창원중앙역에서 바로 오면 약 25분.'}
+  ]},
+  bus:{items:[
+    {t:'버스', d:'마산역에서 46·108·50·60번 등. 구장 앞 정류장은 ‘마산야구센터’·‘마산종합운동장’ 이름으로도 검색됩니다.'},
+    {t:'터미널에서', d:'마산시외버스터미널·고속버스터미널에서 540-1번 또는 택시 10~15분.'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'NC파크와 같은 구역이라 <b>NC파크 1군 경기일과 겹치면</b> 도로·주차가 크게 혼잡합니다. 택시 호출을 미리.'},
+    {t:'주의', d:'지하철이 없어 버스 막차 이후엔 택시뿐입니다.'}
+  ]},
+  lock:{items:[
+    {t:'역 락커 없음', d:'마산역은 물품보관함이 공개 자료에 없습니다. 옆 NC파크의 <b>짐캐리</b>(전광판 뒷면)는 1군 홈경기일에 운영됩니다.'}
+  ]},
+  photo:{items:[
+    {t:'옛 마산야구장 외관', d:'NC파크와 나란히 선 옛 구장의 외관과 관람석. 1군 구장 옆에서 옛 추억을 담는 컷.'}
+  ]},
+  tip:'NC파크와 같은 부지. 1군 경기일과 겹치면 사람이 많아지니 시간을 여유 있게 잡으세요.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람석 전 좌석 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'옛 1군 홈구장이라 좌석이 넉넉해요. NC파크 1군 경기일과 겹치면 주변 도로가 혼잡해져요.'}
+},
+{
+  id:'sangdong', tier:2, name:'롯데자이언츠 상동야구장', team:'롯데 자이언츠 2군', color:'#041e42',
+  city:'경남 김해시', addr:'경남 김해시 상동면 장척로 678',
+  tags:['경전철 가야대','72번 버스','택시 12분'],
+  rail:{items:[
+    {t:'부산김해경전철 가야대역 → 구장', d:'<b>72번</b> 버스로 약 20분(하차 후 도보 있음) 또는 <b>택시 약 12분</b>. 관람석에 지붕이 있어 여름에도 볼 만합니다.'},
+    {t:'구포역(경부선) → 구장', d:'<b>70번</b> 버스로 상동면 행정복지센터 하차 후 <b>도보 20분</b>.'}
+  ]},
+  bus:{items:[
+    {t:'김해터미널 → 구장', d:'<b>상동공영1번</b>이 김해터미널을 경유해 상동야구장 정류장에 섭니다. 배차는 외동 기점 <b>08:10·11:30·14:20·17:45·20:20</b> 수준.'},
+    {t:'김해공항·김해여객터미널', d:'공항에서도 택시로 접근 가능(약 30분).'}
+  ]},
+  night:{items:[
+    {t:'막차', d:'상동공영1번 막차가 20시대. 경기 후에는 <b>택시</b>로 가야대역 방면으로 나가 경전철·버스를 타세요.'},
+    {t:'참고', d:'구장 근처 식음료 시설이 거의 없습니다. 상동면 행정복지센터 근처 식당·카페를 이용.'}
+  ]},
+  lock:{items:[
+    {t:'역 락커', d:'가야대역·김해터미널 보관함 정보는 확인되지 않았습니다. 짐은 최소로.'}
+  ]},
+  photo:{items:[
+    {t:'지붕 있는 관람석', d:'230여 석 규모. 지붕 아래에서 그라운드를 배경으로 찍으면 햇빛 부담이 없습니다.'}
+  ]},
+  tip:'부산 도심(가야대역)에서 택시 12분. 버스는 하루 몇 회뿐이라 시간표를 꼭 확인하세요.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람석 전 좌석 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'지붕 있는 230여 석 규모예요. 구장 근처에 먹을 곳이 거의 없어요.'}
+},
+{
+  id:'mungyeong', tier:2, name:'문경 상무야구장', team:'상무 피닉스', color:'#4b5320',
+  city:'경북 문경시', addr:'경북 문경시 호계면 상무로 101 (국군체육부대)',
+  tags:['점촌터미널 택시 10분','신분증 필수','보안 서약'],
+  rail:{items:[
+    {t:'점촌역·점촌터미널 → 구장', d:'<b>택시 약 10분</b>이 가장 간단. 버스는 초록버스 21·24·32·34·90·92번으로 <b>신기우체국</b> 하차, 94-1번은 <b>견탄</b> 하차.'},
+    {t:'동대구역에서', d:'시외버스로 점촌터미널까지 온 뒤 택시. KTX 직통은 없습니다.'}
+  ]},
+  bus:{items:[
+    {t:'점촌터미널', d:'문경 시내버스는 1일 1~5회 수준의 노선이 많습니다. 시간표(문경여객) 확인 후 택시를 병행하세요.'},
+    {t:'준비물', d:'구장 근처에 편의시설이 없어 점촌터미널 근처에서 식사·간식을 해결해야 합니다.'}
+  ]},
+  night:{items:[
+    {t:'복귀', d:'버스 막차가 매우 이릅니다. 경기 후에는 <b>택시</b>로 점촌터미널로 나가는 것을 전제로 계획하세요.'},
+    {t:'출입 절차', d:'국군체육부대 안이라 <b>위병소 행정안전실에서 출입 신고</b> 후 신분증 제출·보안 서약서 작성, 방문증 목걸이 수령. 관람은 무료(100여 석).'}
+  ]},
+  lock:{items:[
+    {t:'보관함 없음', d:'점촌역·터미널 모두 물품보관함 정보가 없습니다. 부대 안 반입도 제한되니 짐은 최소로.'}
+  ]},
+  photo:{items:[
+    {t:'관람석', d:'조용한 군 부대 구장. 그라운드와 산세를 배경으로 찍는 담백한 사진이 어울립니다(부대 내부 촬영은 안내에 따르세요).'}
+  ]},
+  tip:'군부대 안 구장이라 신분증이 필수. 점촌터미널에서 택시 10분이 가장 확실해요.',
+  ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람 무료 · 위병소 출입 절차 필요', book:'현장 입장 (예매 없음)', note:'위병소 행정안전실에서 출입 신고 후 신분증 제출·보안서약서 작성, 방문증을 받아야 들어갈 수 있어요. 관람석은 100여 석이에요.'}
+}
+];
+
+const PHOTO_META = {"jamsil": {"src": "photos/jamsil.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Cyberdoomslayer)"}, "gocheok": {"src": "photos/gocheok.jpg", "cap": "공개 사진 · CC BY-SA 2.0 (redlegsfan21 from Vandalia, OH, United States)"}, "incheon": {"src": "photos/incheon.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Alvis Jean)"}, "suwon": {"src": "photos/suwon.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Jpbarrass)"}, "daejeon": {"src": "photos/daejeon.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Seohae1999)"}, "daegu": {"src": "photos/daegu.jpg", "cap": "공개 사진 · CC BY-SA 3.0 (한림)"}, "sajik": {"src": "photos/sajik.jpg", "cap": "공개 사진 · CC0"}, "changwon": {"src": "photos/changwon.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Rienzi)"}, "gwangju": {"src": "photos/gwangju.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Kastrot)"}, "masan": {"src": "photos/masan.jpg", "cap": "공개 사진 · CC0"}, "seosan": {"src": "photos/seosan.jpg", "cap": "공개 사진 · CC BY-SA 3.0 (Khshim)"}};
+const RECOMMENDED_FOOD = {"jamsil": {"name": "잠실야구장", "items": [{"name": "24시장수설렁탕", "kind": "착한가격업소", "address": "서울 송파구 백제고분로 148", "distance_m": 1349, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "설렁탕", "price": "6,000원", "solo_ok": true, "solo_note": "설렁탕 한 그릇 메뉴라 1인 식사에 맞아요.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "옥이네 김밥&라면", "kind": "착한가격업소", "address": "서울 송파구 백제고분로14길 3 (잠실동) 103호", "distance_m": 1381, "walk_min_est": 23, "distance_note": "구장에서 직선 약 1.4km · 도보 약 23분(추정)", "menu": "라면", "price": "4,000원", "solo_ok": true, "solo_note": "라면·김밥 위주 분식집이라 혼자 들르기 좋아요.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "긴밀", "kind": "착한가격업소", "address": "서울 송파구 삼전로9길 19 (잠실동) 1층 102호", "distance_m": 1475, "walk_min_est": 25, "distance_note": "구장에서 직선 약 1.5km · 도보 약 25분(추정)", "menu": "오일파스타", "price": "13,000원", "solo_ok": true, "solo_note": "파스타 단품 위주 매장.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "gocheok": {"name": "고척스카이돔", "items": [{"name": "동명", "kind": "착한가격업소", "address": "서울 구로구 경인로47길 6 1층", "distance_m": 203, "walk_min_est": 3, "distance_note": "구장에서 직선 약 203m · 도보 약 3분(추정)", "menu": "등심카츠", "price": "6,900원", "solo_ok": true, "solo_note": "돈카츠 정식 단품이라 혼밥 가능.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "해피분식", "kind": "착한가격업소", "address": "서울 구로구 중앙로1길 18-19 (고척동)", "distance_m": 385, "walk_min_est": 6, "distance_note": "구장에서 직선 약 385m · 도보 약 6분(추정)", "menu": "백반", "price": "7,000원", "solo_ok": true, "solo_note": "백반·분식집.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "고척칼국수", "kind": "착한가격업소", "address": "서울 구로구 경인로47가길 5 (고척동)", "distance_m": 410, "walk_min_est": 7, "distance_note": "구장에서 직선 약 410m · 도보 약 7분(추정)", "menu": "멸치칼국수", "price": "7,000원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "incheon": {"name": "인천 SSG랜더스필드", "items": [{"name": "김밥나라 문학점", "kind": "착한가격업소", "address": "인천 미추홀구 소성로350번길 17 (문학동)", "distance_m": 443, "walk_min_est": 7, "distance_note": "구장에서 직선 약 443m · 도보 약 7분(추정)", "menu": "원조김밥", "price": "2,500원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "삼팔뚝배기", "kind": "착한가격업소", "address": "인천 미추홀구 매소홀로576번길 16 (문학동)", "distance_m": 515, "walk_min_est": 9, "distance_note": "구장에서 직선 약 515m · 도보 약 9분(추정)", "menu": "소고기미역국", "price": "6,800원", "solo_ok": true, "solo_note": "뚝배기 단품 메뉴.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "청해루", "kind": "착한가격업소", "address": "인천 미추홀구 학익소로61번길 21-19 (학익동)", "distance_m": 1953, "walk_min_est": 33, "distance_note": "구장에서 직선 약 2.0km · 도보 약 33분(추정)", "menu": "짬뽕", "price": "6,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "suwon": {"name": "수원 KT위즈파크", "items": [{"name": "신화춘", "kind": "착한가격업소", "address": "경기 수원시 장안구 송원로 83 (조원동) B동 108호", "distance_m": 301, "walk_min_est": 5, "distance_note": "구장에서 직선 약 301m · 도보 약 5분(추정)", "menu": "짬뽕", "price": "8,500원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "사랑이네 베트남쌀국수", "kind": "착한가격업소", "address": "경기 수원시 장안구 조원로89번길 44-2 (조원동)", "distance_m": 381, "walk_min_est": 6, "distance_note": "구장에서 직선 약 381m · 도보 약 6분(추정)", "menu": "쌀국수", "price": "5,000원", "solo_ok": true, "solo_note": "쌀국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "고향순대국", "kind": "백년가게", "address": "경기 수원시 장안구 수성로370번길 52 (영화동)", "distance_m": 979, "walk_min_est": 16, "distance_note": "구장에서 직선 약 979m · 도보 약 16분(추정)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(순대국). 메뉴·가격은 공식 데이터에 없어 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}]}, "daejeon": {"name": "대전 한화생명 볼파크", "items": [{"name": "한우엄니곰탕", "kind": "착한가격업소", "address": "대전 중구 충무로 102-1 (대사동)", "distance_m": 71, "walk_min_est": 1, "distance_note": "구장에서 직선 약 71m · 도보 약 1분(추정)", "menu": "곰탕", "price": "7,000원", "solo_ok": true, "solo_note": "곰탕 한 그릇. 구장 바로 옆.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "맷돌가마솥추어탕", "kind": "착한가격업소", "address": "대전 중구 사득로 7 (부사동)", "distance_m": 799, "walk_min_est": 13, "distance_note": "구장에서 직선 약 799m · 도보 약 13분(추정)", "menu": "추어탕", "price": "7,000원", "solo_ok": true, "solo_note": "추어탕 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "고려회관", "kind": "백년가게·착한가격업소", "address": "대전 중구 중앙로109번길 30 (선화동) 2층", "distance_m": 1383, "walk_min_est": 23, "distance_note": "구장에서 직선 약 1.4km · 도보 약 23분(추정)", "menu": "백반정식", "price": "10,000원", "solo_ok": true, "solo_note": "백년가게이면서 착한가격업소로도 등록된 곳.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "daegu": {"name": "대구 삼성라이온즈파크", "items": [{"name": "전주식콩나물해장국", "kind": "착한가격업소", "address": "대구 수성구 시지로3길 62 (시지동)", "distance_m": 1331, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "해장국", "price": "7,000원", "solo_ok": true, "solo_note": "해장국 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "조양숙보리밥", "kind": "착한가격업소", "address": "대구 수성구 신매로16길 76 (신매동) 1층 102호", "distance_m": 2638, "walk_min_est": 44, "distance_note": "구장에서 직선 약 2.6km · 차량·버스 이용 권장(도보 약 44분)", "menu": "보리밥정식(무한리필)", "price": "6,000원", "solo_ok": true, "solo_note": "보리밥 정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "욱수정", "kind": "착한가격업소", "address": "대구 수성구 욱수천로 91 (신매동)", "distance_m": 2865, "walk_min_est": 48, "distance_note": "구장에서 직선 약 2.9km · 차량·버스 이용 권장(도보 약 48분)", "menu": "갈비탕", "price": "10,000원", "solo_ok": true, "solo_note": "갈비탕 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "sajik": {"name": "부산 사직야구장", "items": [{"name": "서울칼국수", "kind": "착한가격업소", "address": "부산 동래구 사직북로 23-3 (사직동) 1층", "distance_m": 393, "walk_min_est": 7, "distance_note": "구장에서 직선 약 393m · 도보 약 7분(추정)", "menu": "칼국수", "price": "4,500원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "이수밀면", "kind": "착한가격업소", "address": "부산 동래구 여고로 13 (사직동) 1층", "distance_m": 519, "walk_min_est": 9, "distance_note": "구장에서 직선 약 519m · 도보 약 9분(추정)", "menu": "물밀면", "price": "8,000원", "solo_ok": true, "solo_note": "밀면 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "부원돼지국밥", "kind": "착한가격업소", "address": "부산 동래구 여고로91번길 90 (사직동) 1층", "distance_m": 1333, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "돼지국밥", "price": "8,000원", "solo_ok": true, "solo_note": "돼지국밥.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "changwon": {"name": "창원 NC파크", "items": [{"name": "함안갈비&곱창(백년전골)", "kind": "백년가게", "address": "경남 창원시 마산회원구 봉양로 15 (양덕동) 2층", "distance_m": 609, "walk_min_est": 10, "distance_note": "구장에서 직선 약 609m · 도보 약 10분(추정)", "menu": null, "price": null, "solo_ok": false, "solo_note": "백년가게 지정 업소(갈비·곱창). 1인 메뉴·가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}, {"name": "행복손칼국수", "kind": "착한가격업소", "address": "경남 창원시 마산회원구 삼호로 185 (석전동) 101호", "distance_m": 1057, "walk_min_est": 18, "distance_note": "구장에서 직선 약 1.1km · 도보 약 18분(추정)", "menu": "칼국수", "price": "6,500원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "우정분식식당", "kind": "착한가격업소", "address": "경남 창원시 마산회원구 양덕북3길 14 (양덕동)", "distance_m": 1286, "walk_min_est": 21, "distance_note": "구장에서 직선 약 1.3km · 도보 약 21분(추정)", "menu": "김치찌개", "price": "6,000원", "solo_ok": true, "solo_note": "김치찌개·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "gwangju": {"name": "광주 기아챔피언스필드", "items": [{"name": "백련옥", "kind": "백년가게", "address": "광주 북구 용봉로 30 (신안동) 1층", "distance_m": 1059, "walk_min_est": 18, "distance_note": "구장에서 직선 약 1.1km · 도보 약 18분(추정)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(한식). 메뉴·가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}, {"name": "소중대", "kind": "착한가격업소", "address": "광주 북구 자미로66번길 15 (신안동) 1층", "distance_m": 1534, "walk_min_est": 26, "distance_note": "구장에서 직선 약 1.5km · 도보 약 26분(추정)", "menu": "짜장면", "price": "6,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "그여자의 밥상", "kind": "착한가격업소", "address": "광주 북구 설죽로214번길 123 (용봉동) 1층", "distance_m": 1701, "walk_min_est": 28, "distance_note": "구장에서 직선 약 1.7km · 도보 약 28분(추정)", "menu": "돈부리", "price": "6,900원", "solo_ok": true, "solo_note": "덮밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "icheon-doosan": {"name": "이천 두산베어스파크", "items": [{"name": "천안문", "kind": "착한가격업소", "address": "경기 이천시 백사면 이여로 269", "distance_m": 1907, "walk_min_est": 32, "distance_note": "구장에서 직선 약 1.9km · 도보 약 32분(추정)", "menu": "짜장면", "price": "5,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "덕분분식", "kind": "착한가격업소", "address": "경기 이천시 백사면 청백리로 58", "distance_m": 3536, "walk_min_est": 59, "distance_note": "구장에서 직선 약 3.5km · 차량·버스 이용 권장(도보 약 59분)", "menu": "김밥", "price": "3,000원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "오모가리해물순두부", "kind": "착한가격업소", "address": "경기 이천시 신둔면 원적로 4 1층", "distance_m": 5288, "walk_min_est": 88, "distance_note": "구장에서 직선 약 5.3km · 차량·버스 이용 권장(도보 약 88분)", "menu": "해물순두부", "price": "10,000원", "solo_ok": true, "solo_note": "순두부 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "icheon-lg": {"name": "이천 LG챔피언스파크", "items": [{"name": "김성래피자", "kind": "백년가게", "address": "경기 이천시 부발읍 경충대로2041번길 52 1층", "distance_m": 2407, "walk_min_est": 40, "distance_note": "구장에서 직선 약 2.4km · 차량·버스 이용 권장(도보 약 40분)", "menu": "피자", "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(피자). 가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}, {"name": "현대식당 이천신하점", "kind": "착한가격업소", "address": "경기 이천시 부발읍 신아로 1", "distance_m": 3932, "walk_min_est": 66, "distance_note": "구장에서 직선 약 3.9km · 차량·버스 이용 권장(도보 약 66분)", "menu": "순댓국", "price": "9,000원", "solo_ok": true, "solo_note": "순댓국.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "이천원칼국수", "kind": "착한가격업소", "address": "경기 이천시 부발읍 대산로 524", "distance_m": 4313, "walk_min_est": 72, "distance_note": "구장에서 직선 약 4.3km · 차량·버스 이용 권장(도보 약 72분)", "menu": "손칼국수", "price": "5,000원", "solo_ok": true, "solo_note": "손칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "goyang": {"name": "고양 국가대표야구훈련장", "items": [{"name": "기분좋은집", "kind": "착한가격업소", "address": "경기 고양시 일산서구 중앙로 1547 (대화동) 109호", "distance_m": 682, "walk_min_est": 11, "distance_note": "구장에서 직선 약 682m · 도보 약 11분(추정)", "menu": "김밥", "price": "3,500원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "오늘은 바다", "kind": "착한가격업소", "address": "경기 고양시 일산서구 대화로 136 (대화동) 103호", "distance_m": 908, "walk_min_est": 15, "distance_note": "구장에서 직선 약 908m · 도보 약 15분(추정)", "menu": "연어초밥", "price": "16,000원", "solo_ok": true, "solo_note": "초밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "먹거리마당", "kind": "백년가게", "address": "경기 고양시 일산서구 일청로12번길 10 (일산동)", "distance_m": 2711, "walk_min_est": 45, "distance_note": "구장에서 직선 약 2.7km · 차량·버스 이용 권장(도보 약 45분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(한식). 메뉴·가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}]}, "ganghwa": {"name": "강화 SSG퓨처스필드", "items": [{"name": "장흥리식당", "kind": "착한가격업소", "address": "인천 강화군 길상면 길상로 236-1 1층", "distance_m": 170, "walk_min_est": 3, "distance_note": "구장에서 직선 약 170m · 도보 약 3분(추정)", "menu": "쭈꾸미정식", "price": "11,000원", "solo_ok": true, "solo_note": "쭈꾸미정식 1인. 구장에서 가장 가까운 식당.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "잔잔한 식탁", "kind": "착한가격업소", "address": "인천 강화군 길상면 삼랑성길 7 1층", "distance_m": 724, "walk_min_est": 12, "distance_note": "구장에서 직선 약 724m · 도보 약 12분(추정)", "menu": "김치찜(1인분)", "price": "10,000원", "solo_ok": true, "solo_note": "김치찜 1인분 메뉴.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "seosan": {"name": "서산 한화이글스파크", "items": [{"name": "경양돈가스", "kind": "착한가격업소", "address": "충남 서산시 성연면 성연5로 92-7 상가동 1층 114호", "distance_m": 826, "walk_min_est": 14, "distance_note": "구장에서 직선 약 826m · 도보 약 14분(추정)", "menu": "돈가스", "price": "8,500원", "solo_ok": true, "solo_note": "돈가스 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "명성식당", "kind": "착한가격업소", "address": "충남 서산시 관아문길 19 (읍내동)", "distance_m": 4605, "walk_min_est": 77, "distance_note": "구장에서 직선 약 4.6km · 차량·버스 이용 권장(도보 약 77분)", "menu": "된장찌개", "price": "8,000원", "solo_ok": true, "solo_note": "된장찌개 백반.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "동문칼국수", "kind": "착한가격업소", "address": "충남 서산시 시장1로 4-6 (동문동)", "distance_m": 4691, "walk_min_est": 78, "distance_note": "구장에서 직선 약 4.7km · 차량·버스 이용 권장(도보 약 78분)", "menu": "칼국수", "price": "7,000원", "solo_ok": true, "solo_note": "칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "iksan": {"name": "익산 국가대표야구장", "items": [{"name": "아리울정육식당", "kind": "착한가격업소", "address": "전북특별자치도 익산시 무왕로 1247", "distance_m": 1537, "walk_min_est": 26, "distance_note": "구장에서 직선 약 1.5km · 도보 약 26분(추정)", "menu": "한우버섯불고기(점심)", "price": "9,000원", "solo_ok": true, "solo_note": "점심 불고기 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "밥하지마", "kind": "착한가격업소", "address": "전북특별자치도 익산시 하나로6길 27 (어양동)", "distance_m": 2609, "walk_min_est": 43, "distance_note": "구장에서 직선 약 2.6km · 차량·버스 이용 권장(도보 약 43분)", "menu": "한우 소고기무국밥", "price": "6,500원", "solo_ok": true, "solo_note": "국밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "배불뚝집 어양본점", "kind": "백년가게", "address": "전북특별자치도 익산시 하나로6길 19 (어양동)", "distance_m": 2654, "walk_min_est": 44, "distance_note": "구장에서 직선 약 2.7km · 차량·버스 이용 권장(도보 약 44분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(찌개·전골). 1인 메뉴·가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}]}, "gyeongsan": {"name": "삼성라이온즈 볼파크", "items": [{"name": "선화소곰탕", "kind": "백년가게", "address": "경북 경산시 진량읍 동자길 65 1층", "distance_m": 1013, "walk_min_est": 17, "distance_note": "구장에서 직선 약 1.0km · 도보 약 17분(추정)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(곰탕). 가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}, {"name": "토속정", "kind": "착한가격업소", "address": "경북 경산시 진량읍 낙산길 29", "distance_m": 1434, "walk_min_est": 24, "distance_note": "구장에서 직선 약 1.4km · 도보 약 24분(추정)", "menu": "정식", "price": "7,000원", "solo_ok": true, "solo_note": "한정식 정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "간식촌", "kind": "착한가격업소", "address": "경북 경산시 진량읍 공단2로 25 1층", "distance_m": 1631, "walk_min_est": 27, "distance_note": "구장에서 직선 약 1.6km · 도보 약 27분(추정)", "menu": "떡볶이", "price": "4,500원", "solo_ok": true, "solo_note": "분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "hampyeong": {"name": "함평 기아챌린저스필드", "items": [{"name": "장터해장국", "kind": "착한가격업소", "address": "전남광주통합특별시 함평군 함평읍 함평천우길 32", "distance_m": 8590, "walk_min_est": 143, "distance_note": "구장에서 직선 약 8.6km · 차량·버스 이용 권장(도보 약 143분)", "menu": "콩나물해장국", "price": "8,000원", "solo_ok": true, "solo_note": "해장국 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "전통시장국밥", "kind": "착한가격업소", "address": "전남광주통합특별시 함평군 함평읍 시장길 49 1호", "distance_m": 8695, "walk_min_est": 145, "distance_note": "구장에서 직선 약 8.7km · 차량·버스 이용 권장(도보 약 145분)", "menu": "콩나물국밥", "price": "8,000원", "solo_ok": true, "solo_note": "국밥 단품(함평천지전통시장 안).", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "전주식당", "kind": "백년가게", "address": "전남광주통합특별시 함평군 함평읍 신기산길 22", "distance_m": 9058, "walk_min_est": 151, "distance_note": "구장에서 직선 약 9.1km · 차량·버스 이용 권장(도보 약 151분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(한식). 메뉴·가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}]}, "masan": {"name": "마산야구장", "items": [{"name": "화성갈비", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 오동서7길 36 (중성동)", "distance_m": 1608, "walk_min_est": 27, "distance_note": "구장에서 직선 약 1.6km · 도보 약 27분(추정)", "menu": "한우갈비(250g)", "price": "30,000원", "solo_ok": false, "solo_note": "백년가게이자 착한가격업소. 갈비 단위 메뉴라 1인 식사는 불리.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "불로식당", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 남성로 137 (동성동)", "distance_m": 1869, "walk_min_est": 31, "distance_note": "구장에서 직선 약 1.9km · 도보 약 31분(추정)", "menu": "한정식 1인", "price": "20,000원", "solo_ok": true, "solo_note": "1인 한정식 가격이 공식 등록돼 있어 혼자도 가능.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "중앙분식", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 어시장7길 18 (신포동2가) 55호", "distance_m": 2368, "walk_min_est": 39, "distance_note": "구장에서 직선 약 2.4km · 차량·버스 이용 권장(도보 약 39분)", "menu": "김치찌개", "price": "7,000원", "solo_ok": true, "solo_note": "김치찌개·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "sangdong": {"name": "롯데자이언츠 상동야구장", "items": [{"name": "똘똘이식당", "kind": "백년가게", "address": "경남 김해시 대동면 동남로49번길 7-5", "distance_m": 8976, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(한식). 메뉴·가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}, {"name": "대동할매국수", "kind": "백년가게", "address": "경남 김해시 대동면 동남로45번길 8", "distance_m": 9001, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(국수). 가격 미확인.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do"}, {"name": "서울분식", "kind": "착한가격업소", "address": "경남 김해시 대동면 동남로45번길 12 주2동 1층", "distance_m": 9006, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": "칼국수", "price": "6,000원", "solo_ok": true, "solo_note": "칼국수·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}, "mungyeong": {"name": "문경 상무야구장", "items": [{"name": "고향식당", "kind": "착한가격업소", "address": "경북 문경시 호서로 61 (점촌동)", "distance_m": 6345, "walk_min_est": 106, "distance_note": "구장에서 직선 약 6.3km · 차량·버스 이용 권장(도보 약 106분)", "menu": "순두부", "price": "8,000원", "solo_ok": true, "solo_note": "순두부 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "보릿고개식당", "kind": "착한가격업소", "address": "경북 문경시 신흥시장길 23 (흥덕동)", "distance_m": 6395, "walk_min_est": 107, "distance_note": "구장에서 직선 약 6.4km · 차량·버스 이용 권장(도보 약 107분)", "menu": "정식", "price": "8,000원", "solo_ok": true, "solo_note": "정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}, {"name": "창조식당", "kind": "착한가격업소", "address": "경북 문경시 상신로 20 (점촌동)", "distance_m": 6587, "walk_min_est": 110, "distance_note": "구장에서 직선 약 6.6km · 차량·버스 이용 권장(도보 약 110분)", "menu": "해물칼국수", "price": "6,000원", "solo_ok": true, "solo_note": "칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do"}]}};
+const RECOMMENDED_CAFES = {"jamsil": [{"name": "HOWS Seoul", "address": "서울 송파구 백제고분로9길 5", "note": "구장에서 직선 약 750m · 도보 약 11분(추정). 백제고분로9길 골목 카페. 경기 전 일찍 도착해 앉아 있기 좋은 구장 서편 동선이에요."}, {"name": "로즈베이", "address": "서울 송파구 백제고분로9길 8", "note": "구장에서 직선 약 780m · 도보 약 11분(추정). HOWS Seoul과 같은 골목의 작은 카페. 앞 곳이 붐비면 바로 옆으로 옮겨 앉기 좋아요."}], "gocheok": [{"name": "메가MGC커피 고척중앙점", "address": "서울 구로구 경인로 403", "note": "구장에서 직선 약 240m · 도보 약 3분(추정). 경인로 대로변 저가 커피 체인. 테이크아웃해 들고 입장하기 좋아요."}, {"name": "캘리클럽 고척점", "address": "서울 구로구 경인로43길 49 아이파크몰 고척점 C동 1층", "note": "구장에서 직선 약 510m · 도보 약 7분(추정). 아이파크몰 고척점 1층 카페. 몰 안이라 비 오는 날에도 경기 전후로 들르기 편해요."}], "incheon": [{"name": "투썸플레이스 인천문학점", "address": "인천 미추홀구 매소홀로 590", "note": "구장에서 직선 약 520m · 도보 약 7분(추정). 매소홀로 대로변 투썸플레이스. 문학경기장역 방향이라 대중교통으로 오갈 때 들르기 좋아요."}, {"name": "텐퍼센트커피 문학큰나무점", "address": "인천 미추홀구 문학길 9-9", "note": "구장에서 직선 약 1070m · 도보 약 15분(추정). 문학길 쪽 커피 전문점. 경기 전 문학동 쪽으로 걸어가며 한잔하기 좋아요."}], "suwon": [{"name": "카페디아즈 수원종합운동장점", "address": "경기 수원시 장안구 경수대로 910", "note": "구장에서 직선 약 160m · 도보 약 2분(추정). 수원종합운동장 단지 안쪽 카페. 야구장과 같은 단지라 경기 전 들르기 가장 쉬워요."}, {"name": "카페 혜시", "address": "경기 수원시 장안구 조원로89번길 46 4층", "note": "구장에서 직선 약 350m · 도보 약 5분(추정). 조원로89번길 건물 4층 카페. 조원동 주택가 안쪽이라 한산한 편이에요."}], "daejeon": [{"name": "라이즈커피로스터즈", "address": "대전 중구 부사동 94-30", "note": "구장에서 직선 약 160m · 도보 약 2분(추정). 볼파크 담장 바로 옆 부사동 로스터리. 경기 직전 마지막 커피로 동선이 가장 짧아요."}, {"name": "점선면", "address": "대전 중구 부용로 44", "note": "구장에서 직선 약 730m · 도보 약 10분(추정). 부용로 쪽 카페. 구장 앞 혼잡을 피해 앉고 싶을 때 좋아요."}], "daegu": [{"name": "PACEPOPO", "address": "대구 수성구 시지동 196-2", "note": "구장에서 직선 약 610m · 도보 약 9분(추정). 시지동 쪽 카페. 라이온즈파크와 시지 생활권 사이에 있어요."}, {"name": "아로케 대구시지점", "address": "대구 수성구 달구벌대로 3058", "note": "구장에서 직선 약 910m · 도보 약 13분(추정). 달구벌대로변 카페. 경기 전후로 들르기 좋은 대로변 위치예요."}], "sajik": [{"name": "스타벅스 사직구장점", "address": "부산 동래구 사직북로 4", "note": "구장에서 직선 약 230m · 도보 약 3분(추정). 사직야구장 담장 앞 스타벅스. 경기 전 사람 만나기 좋은 지표 같은 자리예요."}, {"name": "카페히타로", "address": "부산 동래구 사직북로 42", "note": "구장에서 직선 약 630m · 도보 약 9분(추정). 사직북로 42의 동네 카페. 사직동 주택가 쪽이에요."}], "changwon": [{"name": "사랑해베이글 마산양덕점", "address": "경남 창원시 마산회원구 양덕서8길 56", "note": "구장에서 직선 약 880m · 도보 약 13분(추정). 양덕서8길 베이글 카페. NC파크에서 양덕동 시가지 쪽으로 걸어가며 들르기 좋아요."}, {"name": "로프트커피", "address": "경남 창원시 마산회원구 양덕북4길 44", "note": "구장에서 직선 약 1.5km · 도보 약 22분(추정). 양덕동 주택가 쪽 카페. 구장에서 걸어가기에는 조금 있는 편이에요."}], "gwangju": [{"name": "인크커피 광주기아챔피언스필드점", "address": "전남광주통합특별시 북구 서림로 10", "note": "구장에서 직선 약 110m · 도보 약 2분(추정). 챔피언스필드 서림로 쪽에 붙은 카페. 경기 전 가장 가까운 선택지예요."}, {"name": "필로스팅하우스", "address": "전남광주통합특별시 북구 무등로 20-1 2층", "note": "구장에서 직선 약 310m · 도보 약 4분(추정). 무등로 2층 로스터리 카페. 구장에서 금방 닿는 거리예요."}], "icheon-doosan": [{"name": "렛뚜로스터리", "address": "경기 이천시 백사면 원적로 751-10", "note": "구장에서 직선 약 980m · 도보 약 14분(추정). 원적로 로스터리 카페. 베어스파크에서 원적로를 따라 내려오면 나와요."}, {"name": "카페&갤러리 가인", "address": "경기 이천시 백사면 원적로780번길 103-12", "note": "구장에서 직선 약 1090m · 도보 약 16분(추정). 원적로780번길 갤러리 카페. 카페 안에 전시 공간이 함께 있는 형태예요."}], "icheon-lg": [{"name": "작은뜰카페", "address": "경기 이천시 대월면 대평로 217-13", "note": "구장에서 직선 약 820m · 도보 약 12분(추정). 대평로 쪽 카페. 챔피언스파크에서 대월면 방향이에요."}, {"name": "오슬로우 이천대월점", "address": "경기 이천시 대월면 대월로 816", "note": "구장에서 직선 약 960m · 도보 약 14분(추정). 대월로 로스터리 카페. 챔피언스파크에서 대월면 시가지 방향이에요."}], "goyang": [{"name": "앙트레누스", "address": "경기 고양시 일산서구 대화동 2133-11", "note": "구장에서 직선 약 1100m · 도보 약 16분(추정). 대화동 카페. 훈련장에서 대화동 시가지 쪽이에요."}, {"name": "Chaudi", "address": "경기 고양시 일산서구 호수로856번길 37-19", "note": "구장에서 직선 약 1150m · 도보 약 16분(추정). 호수로856번길 카페. 일산 호수공원 방향이라 경기 전 산책 겸 들르기 좋아요."}], "ganghwa": [{"name": "카페이림", "address": "인천 강화군 길상면 장흥리 497-5", "note": "구장에서 직선 약 280m · 도보 약 4분(추정). 장흥리 카페. SSG퓨처스필드에서 가장 가까운 카페예요."}, {"name": "우트우트", "address": "인천 강화군 길상면 마니산로 12", "note": "구장에서 직선 약 990m · 도보 약 14분(추정). 마니산로 초입 카페. 구장에서 마니산 방향으로 조금 걸어가면 나와요."}], "seosan": [{"name": "브리이에", "address": "충남 서산시 성연면 성연4로 27-8", "note": "구장에서 직선 약 400m · 도보 약 6분(추정). 성연4로 카페. 이글스파크에서 가장 가까운 카페 중 하나예요."}, {"name": "이디야커피 서산테크노밸리점", "address": "충남 서산시 성연면 성연1로 21 1층 103호", "note": "구장에서 직선 약 930m · 도보 약 13분(추정). 테크노밸리 쪽 이디야. 성연1로 21 건물 1층이에요."}], "iksan": [{"name": "커피플라워", "address": "전북특별자치도 익산시 부송동 414-12", "note": "구장에서 직선 약 1.3km · 도보 약 18분(추정). 부송동 시가지 쪽 카페. 익산야구장에서 가장 가까운 카페예요."}, {"name": "바닐라크림", "address": "전북특별자치도 익산시 무왕로25길 9", "note": "구장에서 직선 약 1.4km · 도보 약 20분(추정). 무왕로25길 카페. 부송동에서 야구장으로 오는 길목이에요."}], "gyeongsan": [{"name": "Cafe View", "address": "경북 경산시 진량읍 선화리 407", "note": "구장에서 직선 약 850m · 도보 약 12분(추정). 진량읍 선화리 카페. 볼파크에서 진량 시가지 방향이에요."}, {"name": "CAFE 돌코롱", "address": "경북 경산시 진량읍 황제1길 98-5", "note": "구장에서 직선 약 1.2km · 도보 약 17분(추정). 진량읍 황제1길 카페. 진량 공단 쪽에서 볼파크로 오는 길목이에요."}], "hampyeong": [{"name": "건강드림카페", "address": "전남광주통합특별시 함평군 학교면 학다리길 316", "note": "구장에서 직선 약 3.4km · 차량·버스 이용 권장. 학교면 학다리길 카페. 구장에서 3km 넘어 차량으로 움직이는 편이 좋아요."}, {"name": "함평천지몽베르", "address": "전남광주통합특별시 함평군 학교면 둔기길 59-26", "note": "구장에서 직선 약 3.8km · 차량·버스 이용 권장. 학교면 죽정리 쪽 카페. 차량으로 4km 안쪽이라 경기 전 들렀다 오기 괜찮아요."}], "masan": [{"name": "메가MGC커피 마산롯데캐슬골드점", "address": "경남 창원시 마산회원구 양덕로 48", "note": "구장에서 직선 약 1110m · 도보 약 16분(추정). 양덕로 48 저가 커피 체인. 아파트 단지 상가라 주차가 편해요."}, {"name": "카페인중독 창원양덕점", "address": "경남 창원시 마산회원구 양덕로 140", "note": "구장에서 직선 약 1160m · 도보 약 17분(추정). 양덕로 카페인중독. NC파크와 마산야구장 사이 양덕동 쪽이에요."}], "sangdong": [{"name": "카페노바", "address": "경남 김해시 상동면 상동로543번길 32", "note": "구장에서 직선 약 1.4km · 도보 약 20분(추정). 상동로543번길 카페. 상동면 시가지 방향이에요."}, {"name": "금란다원", "address": "경남 김해시 상동면 장척로 150", "note": "구장에서 직선 약 3.3km · 차량·버스 이용 권장. 장척로 150의 다원 카페. 3km 넘어 차량 이동이 편해요."}], "mungyeong": [{"name": "Vietnam Coffee Mungyeong", "address": "경북 문경시 호계면 태봉1길 3", "note": "구장에서 직선 약 1100m · 도보 약 16분(추정). 호계면 카페. 상무야구장에서 호계면 방향이에요."}, {"name": "더블유비알", "address": "경북 문경시 호계면 대학길 1", "note": "구장에서 직선 약 2.2km · 도보 약 32분(추정). 호계면 대학길 카페. 문경대 방향이라 경기 전 들르기 좋아요."}]};
+let mainTab = 'transit';
+
+function escHtml(v){
+  return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function setMainTab(t){
+  mainTab = t;
+  renderDetail();
+  syncStaticMore();
+}
+function syncStaticMore(){
+  var el = document.getElementById('staticMoreWrap');
+  if (!el) return;
+  if (mainTab === 'more') el.removeAttribute('hidden');
+  else el.setAttribute('hidden', '');
+}
+
+
+var CHEER_SEATS = {
+  jamsil:   '홈 1루 오렌지석(2층 205~208)·외야 그린응원석 / 원정 3루 오렌지석(2층 219~222) · 📌2027~2031 잠실주경기장 임시 이전 예정',
+  gocheok:  '홈 1루 다크버건디석(101~105·201~203) / 원정 3루 버건디석(110~114·208~210)',
+  incheon:  '홈 1루 으쓱이존(1~6블록·N1~N4) / 원정 3루 원정응원석(27~32블록)',
+  suwon:    '홈 1루 응원지정석(106~110·206~210) / 원정 3루 응원지정석',
+  daejeon:  '홈 1루 카스존 응원단석(103~108블록) / 원정 3루 원정응원단석(117~119블록)',
+  daegu:    '홈 3루 블루존(3-1~3-7)·5층 SKY 블루존(U20~U24) / 원정 1루 원정응원석(1-1~1-5)',
+  sajik:    '홈 1루 내야필드·응원단상(111~115·121~125·131)·외야응원단상 / 원정 3루 내야필드석 · 📌2028~2030 재건축 예정',
+  changwon: '홈 1루 내야(104~110)·2026 외야 응원단상(133구역, 지정경기) / 원정 3루(119~121)',
+  gwangju:  '홈 3루 응원특별석(120~122블록) / 원정 1루 단상 앞(108~109블록)'
+};
+function cheerSeatLine(s){
+  return CHEER_SEATS[s.id] || '내야 자유석 / 지정석 (별도 응원단석 없음)';
+}
+
+function dugoutLine(s){
+  var is3rd = (s.id === 'daegu' || s.id === 'gwangju');
+  var homeSide = is3rd ? '3루 측' : '1루 측';
+  var awaySide = is3rd ? '1루 측' : '3루 측';
+  var warn = is3rd ? ' <b style="color:#c92a2a;">(⚠️ 타 구장과 반대!)</b>' : (s.tier===2 ? ' <span style="color:#53606e;font-size:11.5px;">(행사 시 변동 가능)</span>' : '');
+  return '🏠 <b>홈 ' + homeSide + '</b> · 🚌 <b>원정 ' + awaySide + '</b>' + warn;
+}
+
+function recFoodSec(s){
+  var entry = RECOMMENDED_FOOD[s.id];
+  var list = Array.isArray(entry) ? entry : (entry && entry.items ? entry.items : []);
+  if (!list.length) return '';
+  var cards = list.map(function(it){
+    var soloBadge = it.solo_ok ? '<span class="rbadge solo">혼밥 OK</span>' : '';
+    var menuStr = it.menu ? ('<b>대표:</b> ' + escHtml(it.menu) + (it.price ? ' (' + escHtml(it.price) + ')' : '')) : '';
+    var distStr = it.distance_note ? escHtml(it.distance_note) : (it.distance_m ? ('구장에서 약 ' + it.distance_m + 'm') : '');
+    var noteStr = it.solo_note ? (' · ' + escHtml(it.solo_note)) : '';
+    return '<div class="rec-card">'
+      + '<div class="rec-top"><span class="rec-name">' + escHtml(it.name) + '</span>'
+      + '<span class="rbadge kind">' + escHtml(it.kind || '추천') + '</span>' + soloBadge + '</div>'
+      + '<div class="rec-meta">' + [menuStr, distStr].filter(Boolean).join(' · ') + noteStr + '</div>'
+      + '<div class="rec-addr">' + escHtml(it.address || '') + '</div>'
+      + '</div>';
+  }).join('');
+  return sec('info', '착한가게 · 백년가게 추천 맛집 (' + list.length + '곳)', 'OFFICIAL PICK',
+    cards + '<div class="note">행정안전부 착한가격업소·소상공인시장진흥공단 백년가게 공식 자료 기준이에요. 방문 전 영업 여부를 확인해 주세요.</div>');
+}
+
+const TEAMS = [
+  {id:'all', name:'전체 구단', color:'#ffb545'},
+  {id:'lg', name:'LG 트윈스', color:'#c30452', ids:['jamsil','icheon-lg']},
+  {id:'doosan', name:'두산 베어스', color:'#131230', ids:['jamsil','icheon-doosan']},
+  {id:'ssg', name:'SSG 랜더스', color:'#ce0e2d', ids:['incheon','ganghwa']},
+  {id:'kt', name:'KT 위즈', color:'#231f20', ids:['suwon','iksan']},
+  {id:'kiwoom', name:'키움 히어로즈', color:'#570514', ids:['gocheok','goyang']},
+  {id:'hanwha', name:'한화 이글스', color:'#f37321', ids:['daejeon','seosan']},
+  {id:'samsung', name:'삼성 라이온즈', color:'#074ca1', ids:['daegu','gyeongsan']},
+  {id:'lotte', name:'롯데 자이언츠', color:'#041e42', ids:['sajik','sangdong']},
+  {id:'nc', name:'NC 다이노스', color:'#315288', ids:['changwon','masan']},
+  {id:'kia', name:'KIA 타이거즈', color:'#ea0029', ids:['gwangju','hampyeong']},
+  {id:'sangmu', name:'상무 피닉스', color:'#4b5320', ids:['mungyeong']}
+];
+
+const K = id => 'fav:' + id;
+const isFav = id => { try { return localStorage.getItem(K(id)) === '1'; } catch(e){ return false; } };
+const setFav = (id, v) => {
+  try {
+    if (v) localStorage.setItem(K(id), '1');
+    else localStorage.removeItem(K(id));
+  } catch(e){}
+};
+
+let tier = 0; // 0=전체, 1=1군, 2=2군
+let appMode = 'stadium';
+let teamId = '';
+let favOnly = false;
+let selectedId = '';
+let transitMode = 'all'; // all | rail | bus
+
+/* 구장별 맛집 공유 게시판 상태 */
+let fbPosts = [];          // 지금까지 받아 둔 글 (전체 구장)
+let fbYou = null;          // 현재 호출자 식별자 (X-User, 서버가 정해 줌)
+let fbRole = 'member';     // owner | member
+let fbMode = 'unknown';    // unknown | live | readonly
+let fbBusy = false;        // 목록 불러오는 중
+let fbSending = false;     // 글 올리는 중
+let fbMsgText = '';
+let fbMsgErr = false;
+
+function recCafeSec(s){
+  var list = RECOMMENDED_CAFES[s.id] || [];
+  if (!list.length) return '';
+  var cards = list.map(function(c){
+    return '<div class="rec-card">'
+      + '<div class="rec-top"><span class="rec-name">☕ ' + escHtml(c.name) + '</span><span class="rbadge" style="background:rgba(255,210,130,.16);color:#ffd282;border:1px solid rgba(255,210,130,.35);">추천 카페</span></div>'
+      + '<div class="rec-meta">' + escHtml(c.note || '') + '</div>'
+      + '<div class="rec-meta" style="color:#b8c7d6;font-size:11.5px;">📍 ' + escHtml(c.address || '') + '</div>'
+      + '</div>';
+  }).join('');
+  return '<div class="sec">'
+    + '<div class="sec-h"><div class="ico">☕</div><h3>구장 근처 추천 카페</h3><span class="sub">2곳</span></div>'
+    + cards
+    + '</div>';
+}
+
+function nearText(s){
+  if (s.id==='jamsil') return '2·9호선 종합운동장역 5·6번 출구 · 도보 168m';
+  if (s.id==='gocheok') return '1호선 구일역 2번 출구 · 도보 3분';
+  if (s.id==='incheon') return '인천1호선 문학경기장역 2번 출구 · 도보 5분';
+  if (s.id==='suwon') return '수원역 7번 출구 7770번 · 약 23분';
+  if (s.id==='daejeon') return '대전역 급행4번 · 약 12분';
+  if (s.id==='daegu') return '2호선 수성알파시티역 · 도보 50m';
+  if (s.id==='sajik') return '3호선 사직역 1번 출구 · 도보 5~10분';
+  if (s.id==='changwon') return '마산역 택시 6분 · 540-1번 순환';
+  if (s.id==='gwangju') return '유스퀘어 매월16번 · 약 12분';
+  if (s.id==='icheon-doosan') return '경강선 신둔도예촌역 셔틀·택시 10분';
+  if (s.id==='icheon-lg') return '경강선 부발역 28-51번·택시 10분';
+  if (s.id==='goyang') return '3호선 대화역 4번 출구 · 도보 10분';
+  if (s.id==='ganghwa') return '강화터미널 70번 · 도보 12분';
+  if (s.id==='seosan') return '서산터미널 버스 20~30분 · 도보 15분';
+  if (s.id==='iksan') return 'KTX 익산역 택시 20~25분';
+  if (s.id==='gyeongsan') return '경산역 918번 · 도보 15분';
+  if (s.id==='hampyeong') return 'KTX 함평역 택시 11분';
+  if (s.id==='masan') return '마산역 택시 6분';
+  if (s.id==='sangdong') return '경전철 가야대역 72번·택시 12분';
+  if (s.id==='mungyeong') return '점촌터미널 택시 10분';
+  return '';
+}
+
+function getFiltered(){
+  const tm = TEAMS.find(t=>t.id===teamId);
+  return STADIUMS.filter(s=>{
+    if (tier !== 0 && s.tier !== tier) return false;
+    if (teamId !== 'all' && tm && tm.ids.indexOf(s.id) < 0) return false;
+    if (favOnly && !isFav(s.id)) return false;
+    return true;
+  });
+}
+
+function setTier(t){
+  tier = t;
+  each(document.querySelectorAll('#tierTabs .tab'), function(b){
+    b.classList.toggle('on', Number(b.getAttribute('data-tier')) === tier);
+  });
+  const help = document.getElementById('tierHelp');
+  if (tier === 1) help.innerHTML = '<b>1군 정규리그(9개 구장):</b> 프로야구 메인 경기들이 열리는 대형 구장들이에요.';
+  else if (tier === 2) help.innerHTML = '<b>2군 퓨처스(11개 구장):</b> 주로 낮 경기가 열리고, 버스가 드문 곳이 많아 택시 팁이 중요해요.';
+  else help.innerHTML = '<b>야구 초보 안내:</b> <b>1군</b>은 TV에 나오는 메인 프로야구 구장, <b>2군(퓨처스)</b>은 낮 경기 위주의 소규모 구장이에요.';
+  renderAll();
+}
+
+function setTeam(tid){
+  teamId = tid;
+  renderAll();
+}
+
+function toggleFavFilter(){
+  favOnly = !favOnly;
+  document.getElementById('favFilter').classList.toggle('on', favOnly);
+  renderAll();
+}
+
+function selectStadium(id){
+  if (!id) return;
+  selectedId = id;
+  renderSelectors();
+  renderDetail();
+}
+
+function toggleFav(id){
+  setFav(id, !isFav(id));
+  renderAll();
+}
+
+function setTransitMode(m){
+  transitMode = m;
+  renderDetail();
+}
+
+function sec(icon, title, sub, bodyHtml, key){
+  const hiddenAttr = (key && transitMode !== 'all' && key !== transitMode) ? ' hidden' : '';
+  return `<section class="sec" data-k="${key||''}"${hiddenAttr}>
+    <div class="sec-h"><div class="ico">${ICON[icon]}</div><h3>${title}</h3>${sub?`<span class="sub">${sub}</span>`:''}</div>
+    <div class="sec-b">${bodyHtml}</div>
+  </section>`;
+}
+
+function items(arr){
+  return arr.map(x=>`<div class="item"><div class="t">${x.t}</div><div class="d">${x.d}</div></div>`).join('');
+}
+
+function renderSelectors(){
+  const ts = document.getElementById('teamSelect');
+  if (ts) {
+    ts.innerHTML = `<option value="" ${teamId===''?'selected':''}>구단 선택...</option>` + TEAMS.map(t=>`<option value="${t.id}" ${teamId===t.id?'selected':''}>${t.name}</option>`).join('');
+  }
+  const tg = document.getElementById('teamGrid');
+  tg.innerHTML = TEAMS.map(t=>`
+    <button type="button" class="tchip ${teamId===t.id?'on':''}" data-team="${t.id}">
+      <i style="background:${t.color}"></i>${t.name}
+    </button>`).join('');
+
+  const rows = getFiltered();
+  if (selectedId && rows.length && !rows.some(s=>s.id===selectedId)) {
+    selectedId = rows[0].id;
+  }
+
+  const sel = document.getElementById('stadSelect');
+  if (rows.length) {
+    sel.innerHTML = `<option value="" ${selectedId===''?'selected':''}>경기장 선택...</option>` + rows.map(s=>`<option value="${s.id}" ${s.id===selectedId?'selected':''}>[${s.tier}군] ${s.name} — ${s.city}</option>`).join('');
+    sel.disabled = false;
+  } else {
+    sel.innerHTML = '<option value="">조건에 맞는 구장이 없어요</option>';
+    sel.disabled = true;
+  }
+
+  const pills = document.getElementById('stadPills');
+  if (pills) {
+    pills.innerHTML = rows.map(s=>`
+      <button type="button" class="spill ${s.id===selectedId?'on':''}" data-stad="${s.id}">
+        <span>${s.name.replace('야구장','').replace('스카이돔','돔')}</span>
+        <span class="tier-b">${s.tier}군</span>
+      </button>`).join('');
+  }
+
+  // iOS WKWebView: 이벤트 위임 대신 버튼마다 직접 바인딩
+  try{
+    each(tg.querySelectorAll('[data-team]'), function(b){
+      b.addEventListener('click', function(){
+        setTeam(b.getAttribute('data-team'));
+      });
+    });
+    if (pills) each(pills.querySelectorAll('[data-stad]'), function(b){
+      b.addEventListener('click', function(){
+        selectStadium(b.getAttribute('data-stad'));
+      });
+    });
+  }catch(e){}
+}
+
+function ticketSec(s){
+  const t = s.ticket;
+  if (!t) return '';
+  let body = '';
+  if (t.free) {
+    body += '<div class="tk-free"><div class="big">무료</div><div class="cap">' + (t.freeCap || '관람석 전 좌석 무료 · 예매 없이 입장') + '</div></div>';
+  } else {
+    const c = t.cols || ['주중', '주말'];
+    const rows = t.seats.map(function(r){
+      return '<tr><td class="seat">' + r.n + '</td><td class="num">' + r.w + '</td><td class="num">' + r.e + '</td></tr>';
+    }).join('');
+    body += '<div class="tk-head">' + (t.head || '2026 시즌 · 성인 1인') + '</div>'
+      + '<table class="ptbl"><thead><tr><th>좌석 등급</th><th class="num">' + c[0] + '</th><th class="num">' + c[1] + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
+  }
+  body += '<div class="item" style="margin-top:11px"><div class="t">예매처</div><div class="d">' + t.book + '</div></div>';
+  if (t.note) body += '<div class="note">' + t.note + '</div>';
+  if (t.links) {
+    body += '<div class="links" style="margin-top:10px">' + t.links.map(function(l){
+      return '<a class="lnk ghost" href="' + l.u + '">' + l.n + '</a>';
+    }).join('') + '</div>';
+  }
+  return sec('ticket', '입장료 · 예매', 'TICKET', body);
+}
+
+function each(list, fn){
+  if (!list) return;
+  for (var i = 0; i < list.length; i++) fn(list[i], i);
+}
+
+/* ────────── 구장별 맛집 공유 게시판 ────────── */
+function fbLoad(key){
+  try { return sessionStorage.getItem('fb:' + key) || ''; } catch(e){ return ''; }
+}
+function fbStore(key, value){
+  try {
+    if (value) sessionStorage.setItem('fb:' + key, value);
+    else sessionStorage.removeItem('fb:' + key);
+  } catch(e){}
+}
+
+function fbReadInitial(){
+  try {
+    const d = window.initialData;
+    if (d && Array.isArray(d.posts)) fbPosts = d.posts;
+  } catch(e){}
+}
+
+function fbStadium(){
+  const rows = getFiltered();
+  if (!rows.length) return null;
+  for (let i = 0; i < rows.length; i++) { if (rows[i].id === selectedId) return rows[i]; }
+  return rows[0];
+}
+
+function fbSetMsg(text, isErr){
+  fbMsgText = text || '';
+  fbMsgErr = !!isErr;
+  const el = document.getElementById('fbMsg');
+  if (el) {
+    el.textContent = fbMsgText;
+    el.className = 'fb-msg' + (fbMsgErr ? ' err' : '');
+    el.style.display = fbMsgText ? '' : 'none';
+  }
+}
+
+function fbWhen(iso){
+  if (!iso) return '';
+  try {
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    const hh = ('0' + d.getHours()).slice(-2);
+    const mi = ('0' + d.getMinutes()).slice(-2);
+    return (d.getMonth() + 1) + '.' + d.getDate() + ' ' + hh + ':' + mi;
+  } catch(e){ return ''; }
+}
+
+const STORES = {
+  jamsil:{
+    where:'LG 트윈스 팀스토어는 <b>1루 내야 복도</b>(구장 안)에 있고, 두산 <b>베어스하우스</b>는 <b>외야 3루 출입구에서 제1매표소 방향</b>이에요.',
+    hours:'두산 베어스하우스: 경기일 경기 시작 2시간 전~종료 후 30분, 경기 없는 날 15:00~20:00(월요일 휴무). LG 어센틱샵은 경기일 경기 시작 3시간 전~종료 후 1시간.',
+    feat:'한 구장에 두 구단 매장이 따로 있어요. 매장 앞에서 구단부터 확인하세요. LG는 어패럴·팀스토어·콜랩·야구용품으로 매장이 나뉩니다.',
+    links:[{n:'LG 트윈스 온라인샵', u:'https://www.lgtwins.com/shop'},{n:'두산베어스 위팬샵', u:'https://www.doosanbearswefan.shop/'}]
+  },
+  gocheok:{
+    where:'<b>C 중앙 출입구 옆</b>(구장 밖)에 히어로즈샵이 있어요. 같은 자리에서 원정팀 용품점도 열어요.',
+    hours:'시즌 중 고척 홈경기 당일만 운영. 입장 시작부터 경기 종료 직후까지.',
+    feat:'구장 밖 매장이라 경기 없는 날엔 닫혀 있어요. 유니폼을 사이즈별로 입어 볼 수 있게 준비돼 있어요.',
+    links:[{n:'키움 히어로즈샵(놀MD)', u:'https://nolmdshop.com/category/%ED%82%A4%EC%9B%80%ED%9E%88%EC%96%B4%EB%A1%9C%EC%A6%88/29/'}]
+  },
+  incheon:{
+    where:'1루 1층 <b>스타벅스 게이트 옆 랜더스 플래그십 스토어</b>(경기장 안), 외야 <b>7번 게이트 옆 랜더스샵 by Emart</b>(티켓 없이 출입), 3루 1층 <b>랜더스샵 by CORE</b>.',
+    hours:'외야샵은 홈경기 없는 평일(화~토) 11:00~18:00에도 열어요. 나머지 매장은 경기일 중심 운영.',
+    feat:'2026년 1루 메인샘이 두 배 크기로 리뉴얼되고, 현장에서 티셔츠·폰케이스를 만들어 주는 <b>커스텀 서비스</b>가 생겼어요.',
+    links:[{n:'랜더스샵 by CORE', u:'https://landerscorestore.co.kr/'},{n:'SSG닷컴(랜더스샵)', u:'https://www.ssg.com'}]
+  },
+  suwon:{
+    where:'<b>3루 출입구 옐</b> 구장 밖 매장(티켓 없이 방문 가능)과, 구장 안 1층 3루 옐(위즈홀 옐) 팀스토어가 있어요.',
+    hours:'경기 있는 날 평일 13:00~16:00 / 경기 없는 날 평일 10:00~17:30 / 주말·월요일 휴무 (점심 12:00~13:00).',
+    feat:'공식 온라인몰에 <b>마킹키트</b> 메뉴가 따로 있어 유니폼을 산 뒤 이름·번호를 직접 붙이기 편해요.',
+    links:[{n:'KT 위즈 스토어', u:'https://ktwizstore.co.kr/'}]
+  },
+  daejeon:{
+    where:'<b>한화생명게이트 메인홀 2층</b>으로 올라가면 왼쪽이 형지엘리트(레플리카)샵, 오른쪽이 스파이더(어센틱)샵이에요.',
+    hours:'경기 시작 2시간 전~경기 종료 후 30분. 홈경기 있는 날만 열어요.',
+    feat:'레플리카와 선수 착용 어센틱을 매장으로 나눠 팔아요. 마킹은 2층 1루 옐 마킹존에서 예약하고 카톡 알림으로 받아요.',
+    links:[{n:'이글스샵(형지엘리트)', u:'https://eaglesshop.kr/'},{n:'한화이글스 홈페이지', u:'https://www.hanwhaeagles.co.kr'}],
+    note:'구장 안 매장이라 티켓이 있어야 들어갈 수 있어요.'
+  },
+  daegu:{
+    where:'라이온즈파크 안에 <b>팀스토어</b>(레플리카·굿즈)와 <b>언더아머 어센틱 샵</b>이 나란히 있어요. 정면에서 왼쪽이 어센틱, 오른쪽이 팀스토어.',
+    hours:'경기일 10:00~경기 종료 / 비경기일 10:00~17:00.',
+    feat:'피팅룸이 있어 유니폼을 입어 보고 살 수 있어요. 마킹은 팀스토어에서 산 레플리카만 가능하고, 어센틱은 어센틱 샵에서 따로 맡겨요.',
+    links:[{n:'삼성 라이온즈 팀스토어(Berriz)', u:'https://link.berriz.in/web/shop/lionsteamstore'}],
+    note:'예전 삼성라이온즈몰(samsunglionsmall)은 2026년 6월 공식 운영을 끝냈어요. 지금 공식 온라인은 Berriz 라이온즈 팀스토어예요.'
+  },
+  sajik:{
+    where:'<b>1층 중앙출입구 오른편 자이언츠샵</b>, 1루 옐 광장 컨테이너의 <b>유니폼샵</b>, 3층 중앙출입구 왼쪽(3루) <b>프로페셔널샵</b>으로 나뉘어 있어요.',
+    hours:'홈경기일 12:00~경기 종료 후 30분 / 홈경기 없는 날 10:00~19:00 / 시즌 중 월요일 휴무.',
+    feat:'자수 마킹은 프로페셔널샵, 전사(열접착) 마킹은 유니폼샵에서 사서 마킹스테이션에서 받아요. 마킹은 홈경기 날만.',
+    links:[{n:'롯데온 자이언츠샵', u:'https://www.lotteon.com/p/display/seller/sellerShop/lottegiants'}]
+  },
+  changwon:{
+    where:'창원NC파크 <b>정문(Gate 1)·티켓박스 옆 다이노스몰</b> 안에 다이노스 팀스토어가 있어요.',
+    hours:'홈경기일 경기 3시간 전~종료 후 30분 / 비경기일 13:00~19:00 / 월요일 휴무.',
+    feat:'비경기일에도 열어서 한산하게 구경할 수 있어요. 온라인에는 주문 후 만드는 POD 상품도 있어요.',
+    links:[{n:'NC 다이노스 팀스토어', u:'https://store.ncdinos.com/'}]
+  },
+  gwangju:{
+    where:'챔피언스필드 <b>1층 3루 옐</b>(중앙 출입구 근처)에 팀스토어가 있고, 3층 3루 옐에 응원도구 미니 매장이 있어요.',
+    hours:'홈경기 있는 날만. 평일은 경기 시작 2시간 30분 전, 주말·공휴일은 3시간 전에 열어 종료 후 30분까지.',
+    feat:'온라인과 매장 재고가 따로라 온라인 품절이어도 매장에 있을 수 있어요. 마킹은 현역 선수만, 자수는 어센틱만 가능해요.',
+    links:[{n:'기아 팀스토어', u:'https://teamstore.tigers.co.kr/'}]
+  }
+};
+
+function foodSec(s){
+  return `<section class="sec" id="foodBoard" data-k="food">
+    <div class="sec-h">
+      <div class="ico">${ICON.food}</div>
+      <h3>야구장 맛집 공유 게시판</h3>
+      <span class="sub">FOOD BOARD</span>
+    </div>
+    <div class="fb-wrap">
+      <p class="fb-hint">이 구장 근처에서 먹어 본 가게를 남겨 주세요. 서버를 연결하지 않은 버전에서는 내 기기에만 저장돼요.</p>
+      <div class="fb-form" id="fbForm">
+        <input class="fb-in" id="fbNick" type="text" maxlength="16" placeholder="닉네임 (최대 16자)" autocomplete="off" autocapitalize="off">
+        <input class="fb-in" id="fbPlace" type="text" maxlength="40" placeholder="가게 이름 (최대 40자)" autocomplete="off">
+        <textarea class="fb-ta" id="fbTip" maxlength="200" placeholder="추천 메뉴 · 한 줄 팁 (최대 200자)"></textarea>
+        <button type="button" class="fb-send" id="fbSend">맛집 글 올리기</button>
+      </div>
+      <div class="fb-msg" id="fbMsg" style="display:none"></div>
+      <div class="fb-list" id="fbList"></div>
+      <div class="fb-ro" id="fbRo">지금은 보기 전용 화면이에요. 글은 그대로 보이지만 새로 쓰거나 지우려면 앱에서 열어 주세요.</div>
+    </div>
+  </section>`;
+}
+
+function storeSec(s){
+  const st = STORES[s.id];
+  if (!st) {
+    return sec('store','팀스토어 · 굿즈','STORE',
+      '<div class="d" style="font-size:12.5px;color:#c8d3de">2군(퓨처스) 구장에는 상설 팀스토어가 없어요. 구단 굿즈는 아래 <b>구단 공식 온라인 스토어</b>나 1군 홈구장 매장에서 살 수 있습니다.</div>');
+  }
+  let body = items([{t:'매장 위치', d: st.where}]);
+  if (st.hours) body += items([{t:'운영 시간', d: st.hours}]);
+  if (st.feat) body += items([{t:'이런 점', d: st.feat}]);
+  if (st.links && st.links.length) {
+    body += '<div class="links" style="margin-top:10px">' + st.links.map(function(l){
+      return '<a class="lnk ghost" href="' + l.u + '">' + l.n + '</a>';
+    }).join('') + '</div>';
+  }
+  if (st.note) body += '<div class="note">' + st.note + '</div>';
+  return sec('store','팀스토어 · 굿즈','STORE', body);
+}
+
+function fbCard(p){
+  const card = document.createElement('div');
+  card.className = 'fb-card';
+
+  const top = document.createElement('div');
+  top.className = 'fb-top';
+  const nick = document.createElement('span');
+  nick.className = 'fb-nick';
+  nick.textContent = p.nickname || '익명';
+  const when = document.createElement('span');
+  when.className = 'fb-when';
+  when.textContent = fbWhen(p.created_at);
+  top.appendChild(nick);
+  top.appendChild(when);
+  card.appendChild(top);
+
+  const place = document.createElement('div');
+  place.className = 'fb-place';
+  place.textContent = p.place || '';
+  card.appendChild(place);
+
+  if (p.menu_tip) {
+    const tip = document.createElement('div');
+    tip.className = 'fb-tip';
+    tip.textContent = p.menu_tip;
+    card.appendChild(tip);
+  }
+
+  const mine = (fbRole === 'owner') || !!(fbYou && p.author_id && p.author_id === fbYou);
+  if (mine && fbMode !== 'readonly') {
+    const del = document.createElement('button');
+    del.type = 'button';
+    del.className = 'fb-del';
+    del.textContent = '삭제';
+    del.addEventListener('click', function(e){
+      if (e && e.preventDefault) e.preventDefault();
+      if (del.getAttribute('data-armed') === '1') { fbDelete(p.id, del); return; }
+      del.setAttribute('data-armed', '1');
+      del.textContent = '한 번 더 → 삭제';
+      setTimeout(function(){
+        if (del.getAttribute('data-armed') === '1') {
+          del.removeAttribute('data-armed');
+          del.textContent = '삭제';
+        }
+      }, 3000);
+    });
+    const actions = document.createElement('div');
+    actions.className = 'fb-actions';
+    actions.appendChild(del);
+    card.appendChild(actions);
+  }
+  return card;
+}
+
+function fbRenderBoard(s){
+  const form = document.getElementById('fbForm');
+  const ro = document.getElementById('fbRo');
+  const list = document.getElementById('fbList');
+  const readOnly = (fbMode === 'readonly');
+  if (form) form.style.display = readOnly ? 'none' : '';
+  if (ro) ro.style.display = readOnly ? 'block' : 'none';
+  fbSetMsg(fbMsgText, fbMsgErr);
+  const send = document.getElementById('fbSend');
+  if (send) send.disabled = fbSending;
+  if (!list || !s) return;
+  try { list.style.setProperty('--tc', s.color || '#2e6b43'); } catch(e){}
+
+  while (list.firstChild) list.removeChild(list.firstChild);
+  const rows = fbPosts.filter(function(p){ return p && p.stadium_id === s.id; });
+  if (!rows.length) {
+    const empty = document.createElement('div');
+    empty.className = 'fb-empty';
+    empty.textContent = '아직 이 구장 맛집 글이 없어요. 첫 번째로 남겨 보세요!';
+    list.appendChild(empty);
+    return;
+  }
+  for (let i = 0; i < rows.length; i++) list.appendChild(fbCard(rows[i]));
+}
+
+function fbRefresh(){
+  if (fbBusy) return;
+  fbBusy = true;
+  fetch('api/posts', { headers: {'Accept': 'application/json'}, cache: 'no-store' })
+    .then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    })
+    .then(function(d){
+      fbBusy = false;
+      fbPosts = Array.isArray(d.posts) ? d.posts : [];
+      if (d.you) fbYou = d.you;
+      fbRole = d.role || 'member';
+      fbMode = 'live';
+      const s = fbStadium();
+      if (s) fbRenderBoard(s);
+    })
+    .catch(function(){
+      fbBusy = false;
+      if (fbMode !== 'live') {
+        fbMode = 'readonly';
+        const s = fbStadium();
+        if (s) fbRenderBoard(s);
+      }
+    });
+}
+
+function fbSubmit(){
+  if (fbMode === 'readonly' || fbSending) return;
+  const s = fbStadium();
+  if (!s) return;
+  const nickEl = document.getElementById('fbNick');
+  const placeEl = document.getElementById('fbPlace');
+  const tipEl = document.getElementById('fbTip');
+  const nickname = (nickEl ? nickEl.value : '').replace(/\s+/g, ' ').trim().slice(0, 16);
+  const place = (placeEl ? placeEl.value : '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  const tip = (tipEl ? tipEl.value : '').replace(/\r\n?/g, '\n').trim().slice(0, 200);
+
+  if (!nickname) { fbSetMsg('닉네임을 먼저 적어 주세요.', true); if (nickEl) nickEl.focus(); return; }
+  if (!place) { fbSetMsg('가게 이름을 적어 주세요.', true); if (placeEl) placeEl.focus(); return; }
+  fbStore('nick', nickname);
+
+  fbSending = true;
+  const send = document.getElementById('fbSend');
+  if (send) send.disabled = true;
+  fbSetMsg('올리는 중…', false);
+
+  fetch('api/posts', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+    body: JSON.stringify({ stadium_id: s.id, nickname: nickname, place: place, menu_tip: tip })
+  })
+    .then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(d){ return {ok: r.ok, data: d}; });
+    })
+    .then(function(res){
+      if (!res.ok) {
+        const e = new Error((res.data && res.data.error) || '등록하지 못했어요.');
+        e.http = true;
+        throw e;
+      }
+      fbSending = false;
+      if (placeEl) placeEl.value = '';
+      if (tipEl) tipEl.value = '';
+      fbStore('place', '');
+      fbStore('tip', '');
+      fbMode = 'live';
+      fbSetMsg('등록했어요!', false);
+      fbRefresh();
+    })
+    .catch(function(err){
+      fbSending = false;
+      if (send) send.disabled = false;
+      if (!err || !err.http) {
+        fbMode = 'readonly';
+        const s2 = fbStadium();
+        if (s2) fbRenderBoard(s2);
+      }
+      fbSetMsg((err && err.message) ? err.message : '등록하지 못했어요.', true);
+    });
+}
+
+function fbDelete(id, btn){
+  if (fbMode === 'readonly') return;
+  if (btn) { btn.disabled = true; btn.textContent = '지우는 중…'; }
+  fetch('api/posts/' + id, { method: 'DELETE', headers: {'Accept': 'application/json'} })
+    .then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(d){ return {ok: r.ok, data: d}; });
+    })
+    .then(function(res){
+      if (!res.ok) throw new Error((res.data && res.data.error) || '지우지 못했어요.');
+      fbSetMsg('글을 지웠어요.', false);
+      fbRefresh();
+    })
+    .catch(function(err){
+      if (btn) { btn.disabled = false; btn.removeAttribute('data-armed'); btn.textContent = '삭제'; }
+      fbSetMsg((err && err.message) ? err.message : '지우지 못했어요.', true);
+    });
+}
+
+function fbAfterRender(s){
+  const nick = document.getElementById('fbNick');
+  const place = document.getElementById('fbPlace');
+  const tip = document.getElementById('fbTip');
+  const send = document.getElementById('fbSend');
+  if (nick) {
+    if (!nick.value) nick.value = fbLoad('nick');
+    nick.addEventListener('input', function(){ fbStore('nick', nick.value); });
+  }
+  if (place) {
+    if (!place.value) place.value = fbLoad('place');
+    place.addEventListener('input', function(){ fbStore('place', place.value); });
+  }
+  if (tip) {
+    if (!tip.value) tip.value = fbLoad('tip');
+    tip.addEventListener('input', function(){ fbStore('tip', tip.value); });
+  }
+  if (send) send.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); fbSubmit(); });
+  fbRenderBoard(s);
+}
+
+/* ────────── 오류 제보 · 피드백 ────────── */
+let fkbCat = '정보 오류';
+let fkbItems = [];
+let fkbScope = 'mine';     // all(owner) | mine(member)
+let fkbYou = null;
+let fkbMode = 'unknown';   // unknown | live | readonly
+let fkbBusy = false;
+let fkbSending = false;
+let fkbMsgText = '';
+let fkbMsgErr = false;
+
+function fkbSetMsg(text, isErr){
+  fkbMsgText = text || '';
+  fkbMsgErr = !!isErr;
+  const el = document.getElementById('fkbMsg');
+  if (el) {
+    el.textContent = fkbMsgText;
+    el.className = 'fb-msg' + (fkbMsgErr ? ' err' : '');
+    el.style.display = fkbMsgText ? '' : 'none';
+  }
+}
+
+function fkbUpdateCount(){
+  const el = document.getElementById('fkbContent');
+  const c = document.getElementById('fkbCount');
+  if (c) c.textContent = (el ? el.value.length : 0) + ' / 300';
+}
+
+function fkbSetCat(cat){
+  fkbCat = cat;
+  each(document.querySelectorAll('#fkbCats .fkb-chip'), function(b){
+    b.classList.toggle('on', b.getAttribute('data-cat') === fkbCat);
+  });
+}
+
+function fkbCard(it){
+  const card = document.createElement('div');
+  card.className = 'fb-card';
+  const top = document.createElement('div');
+  top.className = 'fb-top';
+  const badge = document.createElement('span');
+  badge.className = 'fkb-badge';
+  badge.textContent = it.category || '기타';
+  const when = document.createElement('span');
+  when.className = 'fb-when';
+  when.textContent = fbWhen(it.created_at);
+  top.appendChild(badge);
+  top.appendChild(when);
+  card.appendChild(top);
+
+  const body = document.createElement('div');
+  body.className = 'fkb-body';
+  body.textContent = it.content || '';
+  card.appendChild(body);
+
+  if (fkbYou && it.author_id && it.author_id === fkbYou) {
+    const mine = document.createElement('div');
+    mine.className = 'fkb-mine';
+    mine.textContent = '내가 남긴 글';
+    card.appendChild(mine);
+  }
+  return card;
+}
+
+function fkbRender(){
+  const form = document.getElementById('fkbForm');
+  const ro = document.getElementById('fkbRo');
+  const list = document.getElementById('fkbList');
+  const head = document.getElementById('fkbHead');
+  const send = document.getElementById('fkbSend');
+  const readOnly = (fkbMode === 'readonly');
+
+  if (form) form.style.display = readOnly ? 'none' : '';
+  if (ro) ro.style.display = readOnly ? 'block' : 'none';
+  if (send) send.disabled = fkbSending;
+  fkbSetMsg(fkbMsgText, fkbMsgErr);
+
+  if (head) {
+    if (readOnly) head.textContent = '';
+    else if (fkbScope === 'all') head.textContent = fkbItems.length ? '모두가 남긴 피드백 ' + fkbItems.length + '개' : '아직 모인 피드백이 없어요.';
+    else head.textContent = fkbItems.length ? '내가 남긴 피드백 ' + fkbItems.length + '개' : '아직 남긴 피드백이 없어요.';
+  }
+
+  if (!list) return;
+  while (list.firstChild) list.removeChild(list.firstChild);
+  if (readOnly || !fkbItems.length) return;
+  for (let i = 0; i < fkbItems.length; i++) list.appendChild(fkbCard(fkbItems[i]));
+}
+
+function fkbRefresh(){
+  if (fkbBusy) return;
+  fkbBusy = true;
+  fetch('api/feedback', { headers: {'Accept': 'application/json'}, cache: 'no-store' })
+    .then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    })
+    .then(function(d){
+      fkbBusy = false;
+      fkbItems = Array.isArray(d.items) ? d.items : [];
+      fkbScope = d.scope || 'mine';
+      if (d.you) fkbYou = d.you;
+      fkbMode = 'live';
+      fkbRender();
+    })
+    .catch(function(){
+      fkbBusy = false;
+      if (fkbMode !== 'live') {
+        fkbMode = 'readonly';
+        fkbRender();
+      }
+    });
+}
+
+function fkbSubmit(){
+  if (fkbMode === 'readonly' || fkbSending) return;
+  const el = document.getElementById('fkbContent');
+  const content = (el ? el.value : '').replace(/\r\n?/g, '\n').trim().slice(0, 300);
+  if (!content) { fkbSetMsg('내용을 적어 주세요.', true); if (el) el.focus(); return; }
+
+  fkbSending = true;
+  const send = document.getElementById('fkbSend');
+  if (send) send.disabled = true;
+  fkbSetMsg('보내는 중…', false);
+
+  fetch('api/feedback', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+    body: JSON.stringify({ category: fkbCat, content: content })
+  })
+    .then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(d){ return {ok: r.ok, data: d}; });
+    })
+    .then(function(res){
+      if (!res.ok) {
+        const e = new Error((res.data && res.data.error) || '보내지 못했어요.');
+        e.http = true;
+        throw e;
+      }
+      fkbSending = false;
+      if (send) send.disabled = false;
+      if (el) el.value = '';
+      fbStore('fkb_content', '');
+      fkbUpdateCount();
+      fkbSetMsg('피드백을 보냈어요. 고맙습니다!', false);
+      fkbRefresh();
+    })
+    .catch(function(err){
+      fkbSending = false;
+      if (send) send.disabled = false;
+      if (!err || !err.http) {
+        fkbMode = 'readonly';
+        fkbRender();
+      }
+      fkbSetMsg((err && err.message) ? err.message : '보내지 못했어요.', true);
+    });
+}
+
+function fkbBoot(){
+  each(document.querySelectorAll('#fkbCats .fkb-chip'), function(b){
+    b.addEventListener('click', function(e){
+      if (e && e.preventDefault) e.preventDefault();
+      fkbSetCat(b.getAttribute('data-cat'));
+      fbStore('fkb_cat', fkbCat);
+    });
+  });
+  const el = document.getElementById('fkbContent');
+  if (el) {
+    const saved = fbLoad('fkb_content');
+    if (saved && !el.value) el.value = saved;
+    el.addEventListener('input', function(){ fbStore('fkb_content', el.value); fkbUpdateCount(); });
+  }
+  const savedCat = fbLoad('fkb_cat');
+  if (savedCat) fkbSetCat(savedCat);
+  fkbUpdateCount();
+  const send = document.getElementById('fkbSend');
+  if (send) send.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); fkbSubmit(); });
+  fkbRefresh();
+}
+
+
+const DUBI_CARDS = [
+  {id:'c1', name:'루키 뚜비', r:'N', emo:'🧢', desc:'야구장에 처음 온 귀염둥이 뚜비'},
+  {id:'c2', name:'응원단장 뚜비', r:'N', emo:'📣', desc:'목 터져라 응원가 부르는 뚜비'},
+  {id:'c3', name:'치맥 뚜비', r:'N', emo:'🍗', desc:'직관은 역시 먹방이지!'},
+  {id:'c4', name:'막차 사수 뚜비', r:'R', emo:'🚇', desc:'9회말 끝나자마자 역으로 전력질주'},
+  {id:'c5', name:'혼밥 장인 뚜비', r:'R', emo:'🍲', desc:'착한가게 국밥 한 그릇 뚝딱'},
+  {id:'c6', name:'우천 취소 뚜비', r:'R', emo:'☔', desc:'우비 쓰고 비 그치길 기다리는 중'},
+  {id:'c7', name:'선발투수 뚜비', r:'SR', emo:'⚾', desc:'시속 158km 강속구 에이스'},
+  {id:'c8', name:'철벽포수 뚜비', r:'SR', emo:'🧤', desc:'도루 저지율 100% 안방마님'},
+  {id:'c9', name:'4번타자 뚜비', r:'SR', emo:'💥', desc:'맞으면 바로 넘어가는 거포'},
+  {id:'c10', name:'끝내기 뚜비', r:'SSR', emo:'🔥', desc:'9회말 투아웃 역전 끝내기 홈런!'},
+  {id:'c11', name:'황금글러브 뚜비', r:'SSR', emo:'🏆', desc:'시즌 골든글러브 수상!'},
+  {id:'c12', name:'전설의 뚜비', r:'SSR', emo:'👑', desc:'KBO 모든 구장을 정복한 직관왕'}
+];
+
+function getG(k, d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+function setG(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+let gState = { playing:false, ballY:10, speed:3.2, raf:0, score:0, outs:0, hrStreak:0, msg:'[공 던지기]를 눌러 바로 쳐 보세요!', lastCard:null };
+
+function playerGrade(exp){
+  if (exp >= 500) return 'Lv.5 전설의 직관왕';
+  if (exp >= 250) return 'Lv.4 올스타 4번타자';
+  if (exp >= 120) return 'Lv.3 1군 주전 선수';
+  if (exp >= 40) return 'Lv.2 퓨처스 유망주';
+  return 'Lv.1 루키 연습생';
+}
+
+
+function enhCost(lv){ return 8 + lv * 5; }
+function enhRate(lv){
+  if (lv < 5) return 95;
+  if (lv < 10) return 80;
+  if (lv < 15) return 65;
+  if (lv < 20) return 50;
+  if (lv < 25) return 38;
+  return 28;
+}
+var GEAR_TIERS = [
+  {name:'연습용', c1:'#b98b58', c2:'#6b4423', glow:'none'},
+  {name:'소나무', c1:'#d2a679', c2:'#8c5828', glow:'none'},
+  {name:'물푸레', c1:'#e0b889', c2:'#996330', glow:'none'},
+  {name:'단풍나무', c1:'#d97b43', c2:'#8f3b14', glow:'none'},
+  {name:'흑단나무', c1:'#6b5b52', c2:'#2f2521', glow:'0 0 4px rgba(255,255,255,.2)'},
+  {name:'청동', c1:'#e09a5c', c2:'#7a4216', glow:'0 0 5px rgba(224,154,92,.4)'},
+  {name:'강철', c1:'#b8c6d4', c2:'#516170', glow:'0 0 5px rgba(184,198,212,.4)'},
+  {name:'알루미늄', c1:'#eef5fc', c2:'#8ca3ba', glow:'0 0 6px rgba(238,245,252,.5)'},
+  {name:'티타늄', c1:'#9ab4d6', c2:'#374c6b', glow:'0 0 7px rgba(154,180,214,.55)'},
+  {name:'플래티넘', c1:'#ffffff', c2:'#98adc4', glow:'0 0 8px rgba(255,255,255,.65)'},
+  {name:'황금', c1:'#ffe66d', c2:'#c77d0a', glow:'0 0 9px rgba(255,230,109,.65)'},
+  {name:'로열골드', c1:'#fff08a', c2:'#e09612', glow:'0 0 10px rgba(255,240,138,.7)'},
+  {name:'호박석', c1:'#ffb74d', c2:'#b24e00', glow:'0 0 10px rgba(255,183,77,.65)'},
+  {name:'에메랄드', c1:'#6ef2a8', c2:'#107a44', glow:'0 0 10px rgba(110,242,168,.65)'},
+  {name:'사파이어', c1:'#6bb6ff', c2:'#144fa8', glow:'0 0 10px rgba(107,182,255,.7)'},
+  {name:'루비', c1:'#ff6e8a', c2:'#9e0b30', glow:'0 0 11px rgba(255,110,138,.7)'},
+  {name:'불꽃', c1:'#ff7a45', c2:'#b31c00', glow:'0 0 11px rgba(255,122,69,.75)'},
+  {name:'마그마', c1:'#ffae33', c2:'#8c0000', glow:'0 0 12px rgba(255,174,51,.75)'},
+  {name:'번개', c1:'#fff36b', c2:'#2f80ed', glow:'0 0 12px rgba(255,243,107,.8)'},
+  {name:'폭풍', c1:'#7af0ff', c2:'#2e4899', glow:'0 0 12px rgba(122,240,255,.8)'},
+  {name:'다이아', c1:'#b5f8ff', c2:'#2699ff', glow:'0 0 13px rgba(181,248,255,.85)'},
+  {name:'블랙다이아', c1:'#a98fff', c2:'#1b1438', glow:'0 0 13px rgba(169,143,255,.85)'},
+  {name:'오로라', c1:'#7affc8', c2:'#8a5cff', glow:'0 0 14px rgba(122,255,200,.85)'},
+  {name:'성운', c1:'#ff85e4', c2:'#3f2b96', glow:'0 0 14px rgba(255,133,228,.85)'},
+  {name:'태양신', c1:'#fff59e', c2:'#ff5100', glow:'0 0 15px rgba(255,200,80,.9)'},
+  {name:'드래곤', c1:'#ff5959', c2:'#4d0011', glow:'0 0 15px rgba(255,89,89,.9)'},
+  {name:'피닉스', c1:'#ffd452', c2:'#c71f37', glow:'0 0 16px rgba(255,212,82,.9)'},
+  {name:'뇌신', c1:'#7df9ff', c2:'#5b247a', glow:'0 0 16px rgba(125,249,255,.9)'},
+  {name:'갤럭시', c1:'#e2b0ff', c2:'#1a0b3b', glow:'0 0 17px rgba(226,176,255,.95)'},
+  {name:'초신성', c1:'#ffffff', c2:'#ff3cac', glow:'0 0 18px rgba(255,60,172,.95)'},
+  {name:'👑전설', c1:'#fff6b3', c2:'#ff00aa', glow:'0 0 20px rgba(255,246,179,1)'}
+];
+
+var GLOVE_NAMES = [
+  '낡은 가죽','연습용 가죽','인조 가죽','소가죽','프로 스티어',
+  '청동 웹','강철 웹','실버 스티치','티타늄 웹','플래티넘 웹',
+  '골든 글러브','로열 골드','호박석 웹','에메랄드 웹','사파이어 웹',
+  '루비 웹','파이어 웹','마그마 웹','번개 웹','폭풍 웹',
+  '다이아 웹','블랙 다이아','오로라 웹','성운 웹','태양신 웹',
+  '드래곤 스케일','피닉스 웹','뇌신 웹','갤럭시 웹','초신성 웹','👑신화 글러브'
+];
+function gearTier(lv, kind){
+  var base = GEAR_TIERS[Math.max(0, Math.min(30, lv))];
+  if (kind === 'glove') return {name: GLOVE_NAMES[Math.max(0, Math.min(30, lv))], c1: base.c1, c2: base.c2, glow: base.glow};
+  return base;
+}
+
+function gearSvg(kind, lv){
+  var t = gearTier(lv, kind);
+  var stars = lv % 5; if (lv > 0 && stars === 0) stars = 5;
+  var starRow = '';
+  for (var i=0;i<stars;i++) starRow += '<circle cx="'+(15+i*5.5)+'" cy="46" r="1.9" fill="#ffe066"/>';
+  var aura = lv >= 20 ? '<circle cx="26" cy="24" r="21" fill="none" stroke="'+t.c1+'" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>' : '';
+  var crown = lv >= 30 ? '<path d="M18 8 L22 3 L26 7 L30 3 L34 8 Z" fill="#ffe66d"/>' : '';
+  var gem = lv >= 10 ? '<polygon points="26,18 29,22 26,26 23,22" fill="#fff" opacity="0.9"/>' : '';
+  if (kind === 'bat') {
+    var stripe = lv >= 5 ? '<line x1="18" y1="31" x2="31" y2="17" stroke="#fff" stroke-width="1.2" opacity="0.6"/>' : '';
+    return '<svg width="54" height="54" viewBox="0 0 52 52" style="filter:drop-shadow('+(t.glow==='none'?'0 2px 3px rgba(0,0,0,.4)':t.glow)+')">'
+      + aura + crown
+      + '<defs><linearGradient id="bg'+lv+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+t.c1+'"/><stop offset="100%" stop-color="'+t.c2+'"/></linearGradient></defs>'
+      + '<path d="M12 40 L36 10 C39 7 43 11 40 14 L16 42 Z" fill="url(#bg'+lv+')" stroke="#fff" stroke-width="'+(lv>=10?'1.5':'0.8')+'"/>'
+      + '<rect x="9" y="38" width="6" height="6" rx="2" fill="#2b2118" transform="rotate(-40 12 41)"/>'
+      + stripe + gem + starRow + '</svg>';
+  }
+  return '<svg width="54" height="54" viewBox="0 0 52 52" style="filter:drop-shadow('+(t.glow==='none'?'0 2px 3px rgba(0,0,0,.4)':t.glow)+')">'
+    + aura + crown
+    + '<defs><linearGradient id="gg'+lv+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="'+t.c1+'"/><stop offset="100%" stop-color="'+t.c2+'"/></linearGradient></defs>'
+    + '<path d="M16 36 C12 28 14 14 21 12 C23 11 25 14 26 18 C27 12 31 11 33 14 C35 12 39 14 38 22 C38 31 33 38 26 39 C21 39 18 38 16 36 Z" fill="url(#gg'+lv+')" stroke="#fff" stroke-width="'+(lv>=10?'1.5':'0.8')+'"/>'
+    + '<circle cx="26" cy="27" r="4.5" fill="#fff" opacity="'+(lv>=5?'0.85':'0.4')+'"/>'
+    + gem + starRow + '</svg>';
+}
+
+
+function expForLevel(lv){
+  if (lv <= 1) return 0;
+  var total = 0;
+  for (var i = 1; i < lv; i++) {
+    total += (i < 10 ? 35 : (i < 20 ? 55 : (i < 35 ? 80 : 105)));
+  }
+  return total;
+}
+function playerLevel(exp){
+  var lv = 1;
+  for (var i = 50; i >= 1; i--) {
+    if (exp >= expForLevel(i)) { lv = i; break; }
+  }
+  if ((getG('dubi_mlb_team','') || getG('dubi_hof_final','')) && lv < 46) return 46;
+  if (getG('dubi_fa_done','') && lv < 36) return 36;
+  if (getG('dubi_pro_team','') && lv < 21) return 21;
+  return lv;
+}
+function levelTitle(lv){
+  if (lv <= 5) return '🌱 초등생 유소년';
+  if (lv <= 10) return '🧢 중학교 야구부';
+  if (lv <= 15) return '🔥 고교 에이스';
+  if (lv <= 20) return '🎓 대학·독립리그';
+  if (lv <= 25) return '⚾ 2군 퓨처스 루키';
+  if (lv <= 30) return '🏟️ 1군 백업 요원';
+  if (lv <= 35) return '💪 1군 주전 타자';
+  if (lv <= 40) return '🌟 KBO 올스타';
+  if (lv <= 45) return '🇰🇷 국가대표 4번';
+  if (lv <= 49) return '✈️ 마이너리그 유망주';
+  return '👑 메이저리거';
+}
+var LEVEL_TIERS = [
+  {min:1, max:5, range:'Lv.1 ~ 5', title:'🌱 초등생 유소년'},
+  {min:6, max:10, range:'Lv.6 ~ 10', title:'🧢 중학교 야구부'},
+  {min:11, max:15, range:'Lv.11 ~ 15', title:'🔥 고교 에이스'},
+  {min:16, max:20, range:'Lv.16 ~ 20', title:'🎓 대학·독립리그'},
+  {min:21, max:25, range:'Lv.21 ~ 25', title:'⚾ 2군 퓨처스 루키'},
+  {min:26, max:30, range:'Lv.26 ~ 30', title:'🏟️ 1군 백업 요원'},
+  {min:31, max:35, range:'Lv.31 ~ 35', title:'💪 1군 주전 타자'},
+  {min:36, max:40, range:'Lv.36 ~ 40', title:'🌟 KBO 올스타'},
+  {min:41, max:45, range:'Lv.41 ~ 45', title:'🇰🇷 국가대표 4번'},
+  {min:46, max:49, range:'Lv.46 ~ 49', title:'✈️ 마이너리그 유망주'},
+  {min:50, max:50, range:'Lv.50 MAX', title:'👑 메이저리거'}
+];
+
+
+
+let lbRows = [];
+try {
+  if (window.initialData && Array.isArray(window.initialData.leaderboard)) {
+    lbRows = window.initialData.leaderboard;
+  }
+} catch(e){}
+
+function syncScoreToServer(){
+  try {
+    var exp = getG('dubi_exp', 0);
+    var lv = playerLevel(exp);
+    var best = getG('dubi_best', 0);
+    var nick = getG('dubi_nick', '') || '뚜비';
+    var team = getG('dubi_mlb_team','') || getG('dubi_pro_team','') || '아마추어';
+    var hof = getG('dubi_hof_final','') === '1';
+    fetch('api/score', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({nickname: nick, team: team, level: lv, best_score: best, hof: hof})
+    }).then(function(r){ return r.json(); }).then(function(d){
+      if (d && d.ok && Array.isArray(d.leaderboard)) {
+        lbRows = d.leaderboard;
+        if (appMode === 'game' && !gState.playing) renderDetail();
+      }
+    }).catch(function(){});
+  } catch(e){}
+}
+
+function refreshLeaderboard(){
+  fetch('api/leaderboard').then(function(r){ return r.json(); }).then(function(d){
+    if (d && d.ok && Array.isArray(d.leaderboard)) {
+      lbRows = d.leaderboard;
+      renderDetail();
+    }
+  }).catch(function(){});
+}
+
+function leaderboardBox(){
+  var rowsHtml = '';
+  if (!lbRows || !lbRows.length) {
+    rowsHtml = '<div style="font-size:12px;color:#b8c7d6;text-align:center;padding:8px 0;">아직 등록된 기록이 없어요! 첫 1위의 주인공이 되어 보세요! 🔥</div>';
+  } else {
+    rowsHtml = lbRows.map(function(r, idx){
+      var medal = idx===0?'🥇':(idx===1?'🥈':(idx===2?'🥉':((idx+1)+'위')));
+      var hofTag = r.hof ? ' 🏛️' : '';
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:7px;font-size:12px;'+(idx<3?'background:rgba(255,210,130,.12);font-weight:700;':'')+'margin-bottom:3px;">'
+        + '<span>' + medal + ' <b style="color:#fff;">' + escHtml(r.nickname) + hofTag + '</b> <span style="color:#9fc5e8;font-size:11px;">(' + escHtml(r.team) + '·Lv.' + r.level + ')</span></span>'
+        + '<span style="color:#ffe66d;font-weight:800;">' + Number(r.best_score).toLocaleString() + '점</span>'
+        + '</div>';
+    }).join('');
+  }
+  return ''
+    + '<div class="gbox" style="margin-top:10px;border:1.5px solid rgba(255,230,109,.45);background:linear-gradient(135deg,rgba(32,26,12,.92),rgba(18,28,42,.95));">'
+    + '  <div class="sec-h" style="padding:0 0 8px;border:none;display:flex;justify-content:space-between;align-items:center;">'
+    + '    <div style="display:flex;align-items:center;gap:6px;"><span class="ico">🏆</span><h3 style="color:#ffe66d;">전체 유저 실시간 랭킹 TOP 10</h3></div>'
+    + '    <button type="button" class="gbtn pitch" id="btnRefreshLb" style="padding:4px 9px;font-size:11px;">🔄 새로고침</button>'
+    + '  </div>'
+    +    rowsHtml
+    + '</div>';
+}
+
+function userResetBox(){
+  if (gState.confirmReset) {
+    return '<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(92,32,40,.85);border:1px solid #ff8c8c;text-align:center;">'
+      + '<div style="font-size:12.5px;color:#ffd8d8;margin-bottom:8px;">정말 레벨·장비·드래프트 기록을 <b>모두 초기화</b>할까요?</div>'
+      + '<div style="display:flex;gap:8px;">'
+      + '  <button type="button" class="gbtn pitch" id="btnCancelReset" style="flex:1;padding:7px;font-size:12px;">취소</button>'
+      + '  <button type="button" class="gbtn" id="btnConfirmReset" style="flex:1;padding:7px;font-size:12px;background:#c92a2a;color:#fff;">네, Lv.1부터 다시!</button>'
+      + '</div></div>';
+  }
+  return '<div style="margin-top:10px;text-align:right;">'
+    + '<button type="button" class="gbtn" id="btnAskReset" style="padding:6px 12px;font-size:11.5px;background:rgba(255,255,255,.08);color:#c4d2e0;border:1px solid rgba(255,255,255,.16);">🔄 내 게임 기록 초기화</button>'
+    + '</div>';
+}
+
+function tablesBox(curLv, batLv, gloveLv){
+  var lvRows = LEVEL_TIERS.map(function(t){
+    var isMe = levelTitle(curLv) === t.title;
+    return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:6px;font-size:12px;'+(isMe?'background:rgba(255,193,94,.22);color:#ffe66d;font-weight:700;':'color:#dce6f0;')+'"><span>' + t.range + ' · ' + t.title + (isMe?' (현재)':'') + '</span><span style="color:#b8c7d6">' + expForLevel(t.min).toLocaleString() + ' EXP~</span></div>';
+  }).join('');
+
+  var enhRows = GEAR_TIERS.map(function(g, idx){
+    var isBat = idx === batLv, isGlove = idx === gloveLv;
+    var badge = (isBat ? ' [방망이]' : '') + (isGlove ? ' [글러브]' : '');
+    var rateTxt = idx < 30 ? (enhRate(idx) + '% · ' + enhCost(idx) + 'EXP') : 'MAX';
+    var gName = GLOVE_NAMES[idx]; return '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 8px;border-radius:6px;font-size:11px;'+(badge?'background:rgba(116,242,163,.16);font-weight:700;':'')+'"><span style="color:'+g.c1+'">+' + idx + ' 🏏' + g.name + ' / 🧤' + gName + badge + '</span><span style="color:#c4d2e0;flex-shrink:0;margin-left:6px;">' + rateTxt + '</span></div>';
+  }).join('');
+
+  return ''
+    + '<details class="rule-box" style="margin-top:10px;background:rgba(15,27,40,.92);">'
+    + '  <summary style="padding:10px 12px;font-size:13px;color:#ffd282;"><span>📊 레벨 목록표 (Lv.1 초등생 → Lv.50 메이저)</span><span>펼치기 ▾</span></summary>'
+    + '  <div style="padding:6px 10px 10px;">' + lvRows + '</div>'
+    + '</details>'
+    + '<details class="rule-box" style="margin-top:8px;background:rgba(15,27,40,.92);">'
+    + '  <summary style="padding:10px 12px;font-size:13px;color:#8be4ab;"><span>🔨 강화 목록표 (+0 ~ +30강 전체)</span><span>펼치기 ▾</span></summary>'
+    + '  <div style="padding:6px 10px 10px;max-height:260px;overflow-y:auto;">' + enhRows + '</div>'
+    + '</details>';
+}
+
+
+var DRAFT_TEAMS = ['LG 트윈스','한화 이글스','SSG 랜더스','삼성 라이온즈','NC 다이노스','KT 위즈','롯데 자이언츠','KIA 타이거즈','두산 베어스','키움 히어로즈'];
+
+var MLB_TEAMS = ['LA 다저스','샌프란시스코 자이언츠','뉴욕 양키스','샌디에이고 파드리스','보스턴 레드삭스','텍사스 레인저스','애틀랜타 브레이브스','시카고 컵스'];
+var DRAFT_TEAMS = ['LG 트윈스','한화 이글스','SSG 랜더스','삼성 라이온즈','NC 다이노스','KT 위즈','롯데 자이언츠','KIA 타이거즈','두산 베어스','키움 히어로즈'];
+
+function formatMoney(man){
+  if (man >= 10000) {
+    var uk = Math.floor(man / 10000);
+    var rem = man % 10000;
+    return uk + '억' + (rem > 0 ? ' ' + rem.toLocaleString() + '만 원' : ' 원');
+  }
+  return man.toLocaleString() + '만 원';
+}
+
+
+function cheerSongsFor(team){
+  var nick = getG('dubi_nick', '') || '뚜비';
+  return [
+    {style:'🥁 웅장한 떼창형', lyrics:'오오오~ ' + team + '의 거포 ' + nick + '! 담장을 넘겨라 워어어~ 승리 위해 날려라 ' + nick + '!'},
+    {style:'💃 신나는 리듬형', lyrics:'짜짜짜짝! ' + nick + ' 안타! 짝짝! ' + team + '의 ' + nick + ' 홈런 날려 버려 Hey!'},
+    {style:'🔥 뜨거운 열혈형', lyrics:'가슴을 열어라 ' + team + '의 심장 ' + nick + '! 끝까지 간다 ' + nick + ' 불꽃 스윙으로 역전을 쏴라!'}
+  ];
+}
+
+function cheerBox(exp){
+  var myPro = getG('dubi_pro_team', '');
+  var myCheer = getG('dubi_cheer', '');
+  if (!myPro || myCheer) return '';
+  var songs = cheerSongsFor(myPro);
+  var btns = songs.map(function(c, i){
+    return '<button type="button" class="gbtn pitch cheer-pick" data-cidx="'+i+'" style="width:100%;text-align:left;padding:9px 10px;margin-bottom:6px;font-size:12px;line-height:1.45;">'
+      + '<b style="color:#ffe66d;">' + c.style + '</b><br><span style="color:#eef5fc;">"' + c.lyrics + '"</span></button>';
+  }).join('');
+  return ''
+    + '<div class="gbox" style="border:2px solid #8be4ab;background:linear-gradient(135deg,rgba(14,42,32,.96),rgba(18,28,42,.96));">'
+    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">🎵</div><h3 style="color:#8be4ab;">나만의 개인 응원가 선택!</h3><span class="sub">' + escHtml(myPro) + '</span></div>'
+    + '  <div style="font-size:12.5px;color:#e6eef6;margin-bottom:8px;">프로 입단을 축하해요! 타석에 설 때 울려 퍼질 나만의 응원가 3개 중 1개를 골라주세요!</div>'
+    +    btns
+    + '</div>';
+}
+
+function faBox(exp){
+  var lv = playerLevel(exp);
+  var myPro = getG('dubi_pro_team', '');
+  var faDone = getG('dubi_fa_done', '');
+  if (lv < 36 || !myPro || faDone) return '';
+  if (gState.pendingDraft && gState.pendingDraft.type === 'fa') {
+    var pd = gState.pendingDraft;
+    return ''
+      + '<div class="gbox" style="border:2px solid #ff9be4;background:linear-gradient(135deg,rgba(45,16,42,.96),rgba(18,28,42,.96));">'
+      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">💎</div><h3 style="color:#ff9be4;">' + escHtml(pd.team) + ' FA 대박 협상</h3><span class="sub">' + (pd.stay?'원클럽맨 잔류':'이적 협상') + '</span></div>'
+      + '  <div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">내 장비(총 +'+(getG('dubi_bat',0)+getG('dubi_glove',0))+'강) 반영 · 4년 FA 총액: <b style="color:#ffe66d;">' + formatMoney(pd.offer) + '</b></div>'
+      + '  <div style="display:flex;gap:8px;">'
+      + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 협상하기 (' + pd.tries + '회)</button>'
+      + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ FA 도장 쾅!</button>'
+      + '  </div>'
+      + '</div>';
+  }
+  var otherBtns = DRAFT_TEAMS.filter(function(t){ return t !== myPro; }).map(function(t){
+    return '<button type="button" class="gbtn pitch fa-move" data-fteam="'+t+'" style="padding:6px;font-size:11px;border-radius:8px;">'+t+' 이적</button>';
+  }).join('');
+  return ''
+    + '<div class="gbox" style="border:2px solid #ff9be4;background:linear-gradient(135deg,rgba(45,16,42,.96),rgba(18,28,42,.96));">'
+    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">💎</div><h3 style="color:#ff9be4;">Lv.36 FA 자격 획득!</h3><span class="sub">자유계약선수</span></div>'
+    + '  <div style="font-size:12.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">FA 대어 등극! <b>원소속팀(' + escHtml(myPro) + ')에 잔류</b>하면 <b style="color:#ffe66d;">🎫 명예의전당 자격</b>이 주어져요!</div>'
+    + '  <button type="button" class="gbtn swing" id="btnFaStay" style="width:100%;padding:9px;font-size:13px;margin-bottom:8px;">🏛️ ' + escHtml(myPro) + ' 잔류하기 (명예의전당 도전!)</button>'
+    + '  <div style="font-size:11.5px;color:#c4d2e0;margin-bottom:5px;">또는 타 구단으로 FA 대박 이적:</div>'
+    + '  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">' + otherBtns + '</div>'
+    + '</div>';
+}
+
+
+function careerLockMsg(exp){
+  var lv = playerLevel(exp);
+  if (lv >= 21 && !getG('dubi_pro_team', '')) return '🎊 먼저 아래 KBO 신인 드래프트를 완료해야 다음 이닝을 진행할 수 있어요!';
+  if (getG('dubi_pro_team','') && !getG('dubi_cheer','')) return '🎵 먼저 아래에서 나만의 나만의 개인 응원가를 골라 주세요!';
+  if (lv >= 36 && getG('dubi_pro_team','') && !getG('dubi_fa_done','')) return '💎 Lv.36 FA 자격 획득! 아래에서 잔류 또는 이적을 선택해 주세요!';
+  if (lv >= 46 && !getG('dubi_mlb_team', '') && !getG('dubi_hof_final', '')) return '✈️ Lv.46 빅리그 진출! 아래 MLB 포스팅 드래프트를 완료해 주세요!';
+  return '';
+}
+
+function draftBox(exp){
+  var lv = playerLevel(exp);
+  var myPro = getG('dubi_pro_team', '');
+  if (lv < 21 || myPro) return '';
+  if (gState.pendingDraft && gState.pendingDraft.type === 'kbo') {
+    var pd = gState.pendingDraft;
+    return ''
+      + '<div class="gbox" style="border:2px solid #ffd282;background:linear-gradient(135deg,rgba(45,32,12,.96),rgba(18,28,42,.96));">'
+      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">💼</div><h3 style="color:#ffe66d;">' + escHtml(pd.team) + ' 계약금 협상</h3><span class="sub">명예 기록</span></div>'
+      + '  <div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">구단 제시 계약금: <b style="color:#ffe66d;">' + formatMoney(pd.offer) + '</b><br><span style="font-size:12px;color:#c4d2e0;">(명예 계약금은 게임 능력치엔 영향 없는 훈장 기록이에요!)</span></div>'
+      + '  <div style="display:flex;gap:8px;">'
+      + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 협상하기 (' + pd.tries + '회)</button>'
+      + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ 계약 서명</button>'
+      + '  </div>'
+      + '</div>';
+  }
+  var btns = DRAFT_TEAMS.map(function(t){
+    return '<button type="button" class="gbtn pitch draft-pick" data-dteam="'+t+'" style="padding:7px 6px;font-size:11.5px;border-radius:8px;">'+t+'</button>';
+  }).join('');
+  return ''
+    + '<div class="gbox" style="border:2px solid #ffd282;background:linear-gradient(135deg,rgba(45,32,12,.95),rgba(18,28,42,.96));">'
+    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">🎊</div><h3 style="color:#ffe66d;">KBO 신인 드래프트 지명!</h3><span class="sub">Lv.21 프로 입단</span></div>'
+    + '  <div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">프로 무대 입성! 구단을 고르면 <b>계약금 협상</b>이 시작돼요!</div>'
+    + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' + btns + '</div>'
+    + '</div>';
+}
+
+
+function maxLevelBox(exp){
+  var lv = playerLevel(exp);
+  if (lv < 50 || getG('dubi_lv50_kept','') === '1') return '';
+  return ''
+    + '<div class="gbox" style="border:2px solid #ffe66d;background:linear-gradient(135deg,rgba(48,38,10,.96),rgba(18,28,42,.96));">'
+    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">👑</div><h3 style="color:#ffe66d;">축하해요! Lv.50 전설 만렙 달성!</h3><span class="sub">엔딩 선택</span></div>'
+    + '  <div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">초등생 유소년에서 시작해 꿈의 <b>Lv.50</b>을 찍었어요!!<br>이대로 전설로 남아 계속 칠까요, 아니면 <b>Lv.1부터 새 인생</b>을 시작할까요?</div>'
+    + '  <div style="display:flex;gap:8px;">'
+    + '    <button type="button" class="gbtn pitch" id="btnKeepMax" style="flex:1;padding:9px;font-size:12px;">🏆 이대로 계속하기</button>'
+    + '    <button type="button" class="gbtn swing" id="btnResetMax" style="flex:1;padding:9px;font-size:12px;">🔄 Lv.1 새로 시작</button>'
+    + '  </div>'
+    + '</div>';
+}
+
+function mlbDraftBox(exp){
+  var lv = playerLevel(exp);
+  var myMlb = getG('dubi_mlb_team', '');
+  if (lv < 46 || myMlb || getG('dubi_hof_final','')) return '';
+  if (gState.pendingDraft && gState.pendingDraft.type === 'mlb') {
+    var pd = gState.pendingDraft;
+    return ''
+      + '<div class="gbox" style="border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));">'
+      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">💼</div><h3 style="color:#74f7ff;">' + escHtml(pd.team) + ' 포스팅 협상</h3><span class="sub">에이전트 협상</span></div>'
+      + '  <div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">구단 제시 빅리그 총액: <b style="color:#74f7ff;">' + formatMoney(pd.offer) + '</b><br><span style="font-size:12px;color:#c4d2e0;">(에이전트가 구단과 몸값을 줄다리기해요!)</span></div>'
+      + '  <div style="display:flex;gap:8px;">'
+      + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 몸값 협상 (' + pd.tries + '회)</button>'
+      + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ 빅리그 계약!</button>'
+      + '  </div>'
+      + '</div>';
+  }
+  var hasQual = getG('dubi_hof_qual', '') === '1';
+  var myPro = getG('dubi_pro_team', '');
+  var hofStayBtn = hasQual ? ('<button type="button" class="gbtn swing" id="btnHofFinal" style="width:100%;padding:9px;font-size:12.5px;margin-bottom:8px;">🏛️ MLB 포기하고 ' + escHtml(myPro) + ' 영구결번(명예의전당 헌액)!</button>') : '';
+  if (!gState.mlbOffers) {
+    return ''
+      + '<div class="gbox" style="border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));">'
+      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">✈️</div><h3 style="color:#74f7ff;">MLB 포스팅 시스템 오픈!</h3><span class="sub">Lv.46+ 빅리그</span></div>'
+      + '  <div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">' + (hasQual ? '팀을 위해 빅리그를 포기하면 <b style="color:#ffe66d;">🏛️ 명예의전당 헌액</b>! 포스팅 신청 시 메이저 구단들의 러브콜을 받아봅니다.' : '메이저리그 포스팅을 신청하면 나에게 관심 있는 구단들이 오퍼를 보내와요!') + '</div>'
+      +    hofStayBtn
+      + '  <button type="button" class="gbtn pitch" id="btnPostMlb" style="width:100%;padding:10px;font-size:13px;">📨 MLB 포스팅 신청하기 (오퍼 받기!)</button>'
+      + '</div>';
+  }
+  var offerBtns = gState.mlbOffers.map(function(o){
+    return '<button type="button" class="gbtn swing mlb-offer-pick" data-mteam="'+o.team+'" data-moffer="'+o.offer+'" style="width:100%;text-align:left;padding:9px 10px;margin-bottom:6px;font-size:12.5px;">'
+      + '🇺🇸 <b>' + o.team + '</b> — <span style="color:#ffe66d;">' + o.yrs + '년 총액 ' + formatMoney(o.offer) + '</span> 오퍼!'
+      + '</button>';
+  }).join('');
+  return ''
+    + '<div class="gbox" style="border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));">'
+    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">📩</div><h3 style="color:#74f7ff;">메이저리그 오퍼 도착!</h3><span class="sub">' + gState.mlbOffers.length + '개 구단 러브콜</span></div>'
+    + '  <div style="font-size:12.5px;color:#e6eef6;margin-bottom:8px;">내 장비(총 +'+(getG('dubi_bat',0)+getG('dubi_glove',0))+'강) 스펙을 보고 구단들이 오퍼를 보냈어요!</div>'
+    +    hofStayBtn
+    +    offerBtns
+    + '</div>';
+}
+
+function enhBox(exp){
+  var bat = getG('dubi_bat', 0);
+  var glove = getG('dubi_glove', 0);
+  var batCost = enhCost(bat);
+  var gloveCost = enhCost(glove);
+  var bt = gearTier(bat, 'bat'), gt = gearTier(glove, 'glove');
+  return ''
+    + '<div class="gbox">'
+    + '  <div class="sec-h" style="padding:0 0 9px;border:none"><div class="ico">🔨</div><h3>장비 강화 (보유 EXP: ' + exp + ')</h3><span class="sub">MAX +30</span></div>'
+    + (gState.enhMsg ? '<div class="gmsg" style="font-size:13.5px;margin-bottom:10px">' + escHtml(gState.enhMsg) + '</div>' : '')
+    + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
+    + '    <div class="card-pull" style="margin:0;padding:11px 9px;border-color:'+bt.c1+'">'
+    +        gearSvg('bat', bat)
+    + '      <div style="font-size:13px;font-weight:700;color:'+bt.c1+';margin-top:2px">['+bt.name+'] 방망이 +' + bat + '</div>'
+    + '      <div style="font-size:11px;color:#dce6f0;margin:3px 0 8px">점수 보너스 +' + (bat * 10) + '%</div>'
+    + '      <button type="button" class="gbtn swing" id="btnUpBat" style="width:100%;padding:8px;font-size:12px"' + (bat>=30?' disabled':'') + '>' + (bat>=30?'+30 MAX!':'강화 (' + batCost + ' EXP · ' + enhRate(bat) + '%)') + '</button>'
+    + '    </div>'
+    + '    <div class="card-pull" style="margin:0;padding:11px 9px;border-color:'+gt.c1+'">'
+    +        gearSvg('glove', glove)
+    + '      <div style="font-size:13px;font-weight:700;color:'+gt.c1+';margin-top:2px">['+gt.name+'] 글러브 +' + glove + '</div>'
+    + '      <div style="font-size:11px;color:#dce6f0;margin:3px 0 8px">타격 존 +' + (glove * 1.5) + 'px</div>'
+    + '      <button type="button" class="gbtn pitch" id="btnUpGlove" style="width:100%;padding:8px;font-size:12px"' + (glove>=30?' disabled':'') + '>' + (glove>=30?'+30 MAX!':'강화 (' + gloveCost + ' EXP · ' + enhRate(glove) + '%)') + '</button>'
+    + '    </div>'
+    + '  </div>'
+    + tablesBox(playerLevel(exp), bat, glove)
+    + userResetBox()
+    + '</div>';
+}
+
+function upgradeGear(kind){
+  var key = kind === 'bat' ? 'dubi_bat' : 'dubi_glove';
+  var label = kind === 'bat' ? '🏏 방망이' : '🧤 글러브';
+  var lv = getG(key, 0);
+  if (lv >= 30) return;
+  var exp = getG('dubi_exp', 0);
+  var cost = enhCost(lv);
+  if (exp < cost) {
+    gState.enhMsg = 'EXP가 부족해요! (' + cost + ' EXP 필요)';
+    renderDetail();
+    return;
+  }
+  setG('dubi_exp', exp - cost);
+  var rate = enhRate(lv);
+  if (Math.random() * 100 < rate) {
+    lv += 1;
+    setG(key, lv);
+    gState.enhMsg = '✨ 대성공! ' + label + ' +' + lv + '강 [' + gearTier(lv).name + '] 진화!';
+  } else {
+    if (lv >= 10 && Math.random() < 0.35) {
+      lv -= 1;
+      setG(key, lv);
+      gState.enhMsg = '💦 아깝다! 실패해서 +' + lv + '강으로 내려갔어요';
+    } else {
+      gState.enhMsg = '💦 강화 실패! +' + lv + '강은 유지됐어요';
+    }
+  }
+  renderDetail();
+}
+function gameSec(){
+  var exp = getG('dubi_exp', 0);
+  var cards = getG('dubi_cards', []);
+  var lc = gState.lastCard ? DUBI_CARDS.find(function(x){ return x.id===gState.lastCard; }) : null;
+  var lockMsg = careerLockMsg(exp);
+  var btnLabel = lockMsg ? '🔒 위·아래 선택 완료 후 진행 가능' : (gState.playing ? '🔥 지금 스윙!!' : (gState.outs >= 3 ? '🔄 새 이닝 시작!' : '⚾ 공 던지기'));
+
+  return ''
+    + '<div class="gbox">'
+    + '  <div class="sec-h" style="padding:0 0 4px;border:none;display:flex;align-items:center;gap:6px;"><div class="ico">⚾</div><h3 style="white-space:nowrap;font-size:15.5px;margin:0;">' + escHtml(getG('dubi_nick','') || '뚜비') + '의 야구 인생</h3></div>'
+    + '  <div style="font-size:11.5px;color:#ffe66d;font-weight:700;margin-bottom:8px;line-height:1.45;">' + ((getG('dubi_mlb_team','') ? '['+getG('dubi_mlb_team','')+'] ' : (getG('dubi_pro_team','') ? '['+getG('dubi_pro_team','')+'] ' : '')) + 'Lv.' + playerLevel(exp) + ' · ' + levelTitle(playerLevel(exp)) + (getG('dubi_hof_final','') ? ' · 🏛️명예의전당(영구결번)' : (getG('dubi_hof_qual','') ? ' · 🎫명예의전당 자격' : '')) + (getG('dubi_money',0)>0 ? ' · 💰'+formatMoney(getG('dubi_money',0)) : '')) + '</div>'
+    + '  <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">'
+    + '    <input id="nickInput" type="text" maxlength="10" value="' + escHtml(getG('dubi_nick','') || '') + '" placeholder="내 선수 닉네임 입력 (기본: 뚜비)" style="flex:1;padding:6px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.35);color:#fff;font-size:12.5px;">'
+    + '    <button type="button" class="gbtn pitch" id="btnSaveNick" style="padding:6px 12px;font-size:12px;">닉네임 저장</button>'
+    + '  </div>'
+    + '  <div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;margin-bottom:8px;border-radius:8px;background:rgba(116,247,255,.08);border:1px dashed rgba(116,247,255,.35);font-size:11.5px;color:#b8e6ff;">'
+    + '    <span>⚾ <b>투수 모드 (삼진 잡기·구종 선택)</b></span>'
+    + '    <span style="padding:2px 7px;border-radius:999px;background:rgba(116,247,255,.16);color:#74f7ff;font-weight:700;font-size:10.5px;">준비중 🚧</span>'
+    + '  </div>'
+    + '  <details class="rule-box" style="margin:0 0 9px;background:rgba(255,210,130,.08);border-color:rgba(255,210,130,.35);">'
+    + '    <summary style="padding:7px 10px;font-size:12px;color:#ffe66d;"><span>📢 게임 공지 · 연속홈런 · 드래프트 안내</span><span>보기 ▾</span></summary>'
+    + '    <div style="padding:6px 10px 9px;font-size:11.5px;color:#e6eef6;line-height:1.6;">'
+    + '      • <b>연속 홈런 보너스:</b> 2연속 홈런부터 <b>+15점씩 콤보 보너스</b>가 추가돼요!<br>'
+    + '      • <b>3아웃 규칙:</b> 3아웃 시 이번 이닝 점수는 초기화되며 아웃 점수는 없어요 (EXP·장비는 유지).<br>'
+    + '      • <b>드래프트 안내:</b> <b>Lv.21</b> KBO 신인 드래프트, <b>Lv.21</b> 드래프트+개인응원가, <b>Lv.36</b> FA(잔류 시 🎫명예의전당 자격), <b>Lv.46</b> MLB 진출 대신 원소속팀 잔류 시 <b>🏛️명예의전당 헌액</b>!'
+    + '    </div>'
+    + '  </details>'
+    + '  <div class="gstats">'
+    + '    <div class="gstat"><b>점수</b><span>' + gState.score + '</span></div>'
+    + '    <div class="gstat"><b>아웃</b><span>' + gState.outs + ' / 3</span></div>'
+    + '    <div class="gstat"><b>레벨 EXP</b><span>' + exp + '</span></div>'
+    + '  </div>'
+    + '  <div class="field">'
+    + '    <div style="position:absolute;left:50%;top:98px;transform:translateX(-50%);width:158px;height:26px;border:1.5px dashed rgba(116,200,255,.55);background:rgba(116,200,255,.08);border-radius:7px;display:grid;place-items:center;font-size:9.5px;color:#9cd4ff;">🦅 외야플라이 · 내야뜬공 아웃</div>'
+    + '    <div style="position:absolute;left:50%;top:126px;transform:translateX(-50%);width:158px;height:19px;border:1.5px solid rgba(116,242,163,.65);background:rgba(116,242,163,.12);border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#8be4ab;">👏 안타 ZONE</div>'
+    + '    <div style="position:absolute;left:50%;top:146px;transform:translateX(-50%);width:158px;height:11px;border:1px dashed #ff7b7b;background:rgba(255,90,90,.18);border-radius:4px;display:grid;place-items:center;font-size:8.5px;font-weight:700;color:#ff9e9e;">💨 도루실패 아웃!</div>'
+    + '    <div style="position:absolute;left:50%;top:158px;transform:translateX(-50%);width:158px;height:21px;border:2px solid #ffd282;background:rgba(255,193,94,.24);border-radius:7px;display:grid;place-items:center;font-size:10.5px;font-weight:700;color:#ffe66d;">🔥 홈런 ZONE 🔥</div>'
+    + '    <div style="position:absolute;left:50%;top:181px;transform:translateX(-50%);width:158px;height:18px;border:1.5px solid rgba(116,242,163,.65);background:rgba(116,242,163,.12);border-radius:6px;display:grid;place-items:center;font-size:10px;font-weight:700;color:#8be4ab;">💥 2루타 ZONE</div>'
+    + '    <div style="position:absolute;left:50%;top:201px;transform:translateX(-50%);width:158px;height:26px;border:1.5px dashed rgba(255,150,100,.6);background:rgba(255,150,100,.09);border-radius:7px;display:grid;place-items:center;font-size:9.5px;color:#ffb491;">⚡ 직선타 · 내야땅볼 아웃</div>'
+    + '    <div class="ball" id="gBall" style="top:' + gState.ballY + 'px">⚾</div>'
+    + '  </div>'
+    + (getG('dubi_cheer','') ? '<div style="font-size:11.5px;color:#8be4ab;background:rgba(46,107,67,.22);padding:6px 10px;border-radius:8px;margin-bottom:7px;text-align:center;">🎵 ' + escHtml(getG('dubi_cheer','')) + '</div>' : '')
+    + (lockMsg ? '<div style="font-size:12px;color:#ffe66d;background:rgba(255,193,94,.16);padding:6px 10px;border-radius:8px;margin-bottom:7px;text-align:center;">' + lockMsg + '</div>' : '')
+    + '  <div class="gmsg" id="gMsg">' + escHtml(gState.msg) + '</div>'
+    + '  <button type="button" class="gbtn swing" id="btnGameAct" style="width:100%"' + (lockMsg?' disabled':'') + '>' + btnLabel + '</button>'
+    + '</div>'
+    + leaderboardBox()
+    + draftBox(exp)
+    + cheerBox(exp)
+    + faBox(exp)
+    + mlbDraftBox(exp)
+    + maxLevelBox(exp)
+    + enhBox(exp)
+  ;
+}
+
+function bindGameEvents(){
+  var ba = document.getElementById('btnGameAct');
+  if (ba) ba.addEventListener('click', function(){
+    if (gState.playing) doSwing();
+    else startPitch();
+  });
+  var bb = document.getElementById('btnUpBat');
+  var bg = document.getElementById('btnUpGlove');
+  if (bb) bb.addEventListener('click', function(){ upgradeGear('bat'); });
+  if (bg) bg.addEventListener('click', function(){ upgradeGear('glove'); });
+  document.querySelectorAll('.draft-pick').forEach(function(el){ el.addEventListener('click', function(){
+    var tm = el.getAttribute('data-dteam');
+    gState.pendingDraft = {type:'kbo', team:tm, offer: 15000 + Math.floor(Math.random()*6)*1000, tries:2};
+    renderDetail();
+  }); });
+  var bPost = document.getElementById('btnPostMlb');
+  if (bPost) bPost.addEventListener('click', function(){
+    var pool = MLB_TEAMS.slice().sort(function(){ return Math.random() - 0.5; }).slice(0, 3);
+    gState.mlbOffers = pool.map(function(tm){
+      var yrs = 3 + Math.floor(Math.random()*3);
+      var gs = getG('dubi_bat',0) + getG('dubi_glove',0); var off = (1500000 + gs*100000 + Math.floor(Math.random()*4)*300000);
+      return {team: tm, yrs: yrs, offer: off};
+    });
+    gState.msg = '📩 메이저리그 3개 구단에서 공식 포스팅 오퍼가 도착했어요!';
+    renderDetail();
+  });
+  document.querySelectorAll('.mlb-offer-pick').forEach(function(el){ el.addEventListener('click', function(){
+    var tm = el.getAttribute('data-mteam');
+    var off = Number(el.getAttribute('data-moffer') || 3000000);
+    gState.pendingDraft = {type:'mlb', team:tm, offer: off, tries:2};
+    gState.mlbOffers = null;
+    renderDetail();
+  }); });
+  var bNeg = document.getElementById('btnNegDraft');
+  if (bNeg) bNeg.addEventListener('click', function(){
+    var pd = gState.pendingDraft; if (!pd || pd.tries <= 0) return;
+    pd.tries -= 1;
+    var up = Math.random() < 0.65;
+    var delta = pd.type === 'kbo' ? (up ? 5000 : -2500) : (pd.type === 'fa' ? (up ? 200000 : -100000) : (up ? 800000 : -400000));
+    pd.offer = Math.max(pd.type==='kbo'?5000:(pd.type==='fa'?500000:1500000), pd.offer + delta);
+    gState.msg = up ? ('💼 협상 대성공! 계약금이 ' + formatMoney(pd.offer) + '으로 올랐어요!') : ('💦 협상 결렬! 구단이 ' + formatMoney(pd.offer) + '으로 깎았어요...');
+    renderDetail();
+  });
+
+  document.querySelectorAll('.cheer-pick').forEach(function(el){ el.addEventListener('click', function(){
+    var idx = Number(el.getAttribute('data-cidx'));
+    var songs = cheerSongsFor(getG('dubi_pro_team',''));
+    if (songs[idx]) {
+      setG('dubi_cheer', songs[idx].lyrics);
+      gState.msg = '🎵 나만의 응원가 등록 완료! 타석에 들어서세요!';
+      renderDetail();
+    }
+  }); });
+  var bHof = document.getElementById('btnHofFinal');
+  if (bHof) bHof.addEventListener('click', function(){ setG('dubi_hof_final', '1'); setG('dubi_hof_qual', ''); gState.msg = '🏛️ 팀을 위해 빅리그를 포기! ' + getG('dubi_pro_team','') + ' 영구결번·명예의전당 헌액!!'; renderDetail(); });
+  var bStay = document.getElementById('btnFaStay');
+  if (bStay) bStay.addEventListener('click', function(){
+    var tm = getG('dubi_pro_team','');
+    gState.pendingDraft = {type:'fa', team:tm, stay:true, offer: (500000 + (getG('dubi_bat',0)+getG('dubi_glove',0))*20000 + Math.floor(Math.random()*3)*50000), tries:2};
+    renderDetail();
+  });
+  document.querySelectorAll('.fa-move').forEach(function(el){ el.addEventListener('click', function(){
+    var tm = el.getAttribute('data-fteam');
+    gState.pendingDraft = {type:'fa', team:tm, stay:false, offer: (550000 + (getG('dubi_bat',0)+getG('dubi_glove',0))*22000 + Math.floor(Math.random()*3)*50000), tries:2};
+    renderDetail();
+  }); });
+
+
+  document.querySelectorAll('.adm-exp').forEach(function(el){ el.addEventListener('click', function(){
+    var add = Number(el.getAttribute('data-add')||0);
+    setG('dubi_exp', getG('dubi_exp',0) + add);
+    gState.msg = '🛠️ [운영자] +' + add + ' EXP 지급 완료!';
+    renderDetail();
+  }); });
+  document.querySelectorAll('.adm-lv').forEach(function(el){ el.addEventListener('click', function(){
+    var targetLv = Number(el.getAttribute('data-lv')||1);
+    setG('dubi_exp', Math.max(getG('dubi_exp',0), expForLevel(targetLv)));
+    gState.msg = '🛠️ [운영자] Lv.' + targetLv + ' 달성 테스트 완료!';
+    renderDetail();
+  }); });
+  var aGear = document.getElementById('admMaxGear');
+  if (aGear) aGear.addEventListener('click', function(){
+    setG('dubi_bat', 30); setG('dubi_glove', 30);
+    gState.msg = '🛠️ [운영자] 방망이·글러브 +30강 풀강 완료!';
+    renderDetail();
+  });
+  var aRst = document.getElementById('admReset');
+  if (aRst) aRst.addEventListener('click', function(){
+    ['dubi_exp','dubi_bat','dubi_glove','dubi_best','dubi_money'].forEach(function(k){ setG(k, 0); });
+    ['dubi_pro_team','dubi_cheer','dubi_fa_done','dubi_hof_qual','dubi_hof_final','dubi_mlb_team','dubi_lv50_kept'].forEach(function(k){ setG(k, ''); });
+    gState.pendingDraft = null; syncScoreToServer(); gState.score = 0; gState.outs = 0; gState.hrStreak = 0;
+    gState.msg = '🛠️ [운영자] 처음(Lv.1 초등생)부터 다시 시작!';
+    renderDetail();
+  });
+
+
+  var bKeepMax = document.getElementById('btnKeepMax');
+  if (bKeepMax) bKeepMax.addEventListener('click', function(){
+    setG('dubi_lv50_kept', '1');
+    gState.msg = '👑 전설의 만렙으로 계속 타석에 섭니다!';
+    renderDetail();
+  });
+  var bResetMax = document.getElementById('btnResetMax');
+  if (bResetMax) bResetMax.addEventListener('click', function(){
+    ['dubi_exp','dubi_bat','dubi_glove','dubi_best','dubi_money'].forEach(function(k){ setG(k, 0); });
+    ['dubi_pro_team','dubi_cheer','dubi_fa_done','dubi_hof_qual','dubi_hof_final','dubi_mlb_team','dubi_lv50_kept'].forEach(function(k){ setG(k, ''); });
+    gState.pendingDraft = null; gState.mlbOffers = null; gState.score = 0; gState.outs = 0; gState.hrStreak = 0;
+    gState.msg = '🌱 Lv.1 초등생 유소년으로 새 야구 인생을 시작해요!';
+    renderDetail();
+  });
+
+
+  var bNick = document.getElementById('btnSaveNick');
+  if (bNick) bNick.addEventListener('click', function(){
+    var inp = document.getElementById('nickInput');
+    var v = inp ? inp.value.trim().slice(0, 10) : '';
+    var oldNick = getG('dubi_nick','') || '뚜비';
+    setG('dubi_nick', v);
+    var newNick = v || '뚜비';
+    var curCheer = getG('dubi_cheer','');
+    if (curCheer && oldNick !== newNick) {
+      setG('dubi_cheer', curCheer.split(oldNick).join(newNick));
+    }
+    gState.msg = '🪪 선수 닉네임 [' + newNick + '] 저장 완료!'; syncScoreToServer();
+    renderDetail();
+  });
+
+
+  var bRefLb = document.getElementById('btnRefreshLb');
+  if (bRefLb) bRefLb.addEventListener('click', refreshLeaderboard);
+  var bAskRst = document.getElementById('btnAskReset');
+  if (bAskRst) bAskRst.addEventListener('click', function(){ gState.confirmReset = true; renderDetail(); });
+  var bCanRst = document.getElementById('btnCancelReset');
+  if (bCanRst) bCanRst.addEventListener('click', function(){ gState.confirmReset = false; renderDetail(); });
+  var bConRst = document.getElementById('btnConfirmReset');
+  if (bConRst) bConRst.addEventListener('click', function(){
+    ['dubi_exp','dubi_bat','dubi_glove','dubi_best','dubi_money'].forEach(function(k){ setG(k, 0); });
+    ['dubi_pro_team','dubi_cheer','dubi_fa_done','dubi_hof_qual','dubi_hof_final','dubi_mlb_team','dubi_lv50_kept'].forEach(function(k){ setG(k, ''); });
+    gState.pendingDraft = null; gState.mlbOffers = null; gState.confirmReset = false;
+    gState.score = 0; gState.outs = 0; gState.hrStreak = 0;
+    gState.msg = '🌱 기록 초기화 완료! Lv.1 초등생부터 새로 시작해요!';
+    renderDetail();
+  });
+
+  var bSign = document.getElementById('btnSignDraft');
+  if (bSign) bSign.addEventListener('click', function(){
+    var pd = gState.pendingDraft; if (!pd) return;
+    if (pd.type === 'kbo') {
+      setG('dubi_pro_team', pd.team);
+    } else if (pd.type === 'fa') {
+      setG('dubi_pro_team', pd.team);
+      setG('dubi_fa_done', '1');
+      if (pd.stay) setG('dubi_hof_qual', '1');
+    } else {
+      setG('dubi_mlb_team', pd.team); setG('dubi_hof_qual', '');
+    }
+    setG('dubi_money', getG('dubi_money', 0) + pd.offer);
+    gState.msg = '✍️ ' + pd.team + (pd.stay ? ' 잔류! (🎫명예의전당 자격 획득!) ' : ' 계약 완료! ') + '(명예 계약금 ' + formatMoney(pd.offer) + '!)';
+    gState.pendingDraft = null;
+    renderDetail();
+  });
+}
+
+function startPitch(){
+  if (gState.playing || gState.waiting) return;
+  if (gState.outs >= 3) { gState.score = 0; gState.outs = 0; }
+  gState.waiting = true;
+  gState.ballY = 6;
+  gState.msg = '투수가 와인드업 중... 기다리세요!';
+  var ba = document.getElementById('btnGameAct');
+  var gm = document.getElementById('gMsg');
+  var ball = document.getElementById('gBall');
+  if (ball) ball.style.top = '6px';
+  if (ba) { ba.textContent = '⏳ 투구 준비 중...'; ba.disabled = true; }
+  if (gm) gm.textContent = gState.msg;
+
+  var delay = 350 + Math.floor(Math.random() * 550);
+  setTimeout(function(){
+    gState.waiting = false;
+    gState.playing = true;
+    gState.canSwing = false;
+    var curExp = getG('dubi_exp', 0);
+    var pLv = 1 + Math.floor(curExp / 30);
+    var lvBoost = Math.min(4.0, (pLv - 1) * 0.18);
+    gState.speed = 2.1 + lvBoost + Math.random() * 0.9;
+    gState.kmh = Math.round(122 + gState.speed * 6.5);
+    gState.msg = '🔥 ' + gState.kmh + 'km/h 강속구! 타이밍 맞춰 스윙!';
+    if (ba) { ba.textContent = '🔥 지금 스윙!!'; ba.disabled = false; }
+    if (gm) gm.textContent = gState.msg;
+    setTimeout(function(){ gState.canSwing = true; }, 160);
+
+    function step(){
+      if (!gState.playing) return;
+      gState.ballY += gState.speed;
+      var b = document.getElementById('gBall');
+      if (b) b.style.top = gState.ballY + 'px';
+      if (gState.ballY >= 230) {
+        finishSwing(true);
+        return;
+      }
+      gState.raf = requestAnimationFrame(step);
+    }
+    gState.raf = requestAnimationFrame(step);
+  }, delay);
+}
+
+function doSwing(){
+  if (!gState.playing) return;
+  if (!gState.canSwing) {
+    gState.playing = false;
+    if (gState.raf) cancelAnimationFrame(gState.raf);
+    gState.hrStreak = 0;
+    gState.outs += 1;
+    gState.msg = '⚡ 너무 빨랐어요! (얼리 스윙 아웃)';
+    if (gState.outs >= 3) {
+      var finalSc2 = gState.score;
+      gState.msg += ' · 3아웃 이닝 끝! (이번 이닝 ' + finalSc2 + '점 · 곧 초기화)';
+      setTimeout(function(){
+        if (!gState.playing && gState.outs >= 3) {
+          gState.outs = 0;
+          gState.score = 0;
+          gState.msg = '새 이닝 시작! 공을 던져 보세요!';
+          renderDetail();
+        }
+      }, 1000);
+    }
+    renderDetail();
+    return;
+  }
+  finishSwing(false);
+}
+
+function finishSwing(missed){
+  gState.playing = false;
+  if (gState.raf) cancelAnimationFrame(gState.raf);
+  var y = gState.ballY;
+  // HIT ZONE 중심 ~60px, 훨씬 넉넉한 판정
+  var bat = getG('dubi_bat', 0);
+  var glove = getG('dubi_glove', 0);
+  var bonus = 1 + bat * 0.1;
+  var zBoost = Math.min(5, glove * 0.16);
+  var cy = y + 12; // 공 정중앙 좌표
+  var pts = 0;
+  if (missed) {
+    gState.hrStreak = 0;
+    gState.outs += 1;
+    gState.msg = '⚾ 지켜보다 삼진 아웃!';
+  } else if (cy >= (158 - zBoost*0.3) && cy <= (179 + zBoost*0.4)) {
+    gState.hrStreak = (gState.hrStreak || 0) + 1;
+    var streakBonus = gState.hrStreak >= 2 ? (gState.hrStreak - 1) * 15 : 0;
+    pts = Math.round(30 * bonus) + streakBonus;
+    gState.msg = (gState.hrStreak >= 2 ? '🔥 ' + gState.hrStreak + '연속 홈런 콤보!! (보너스 +' + streakBonus + '점) ' : '🔥 장외 홈런!! ') + '(+' + pts + '점 · EXP +' + Math.max(5, Math.floor(pts/2)) + ')';
+  } else if (cy >= 146 && cy < (158 - zBoost*0.3)) {
+    gState.hrStreak = 0;
+    gState.outs += 1;
+    gState.msg = '💨 앗! 발이 느렸다! 도루실패 아웃!';
+  } else if (cy >= (126 - zBoost) && cy < 146) {
+    gState.hrStreak = 0;
+    pts = Math.round(10 * bonus);
+    gState.msg = '👏 깔끔한 안타! (+' + pts + '점 · EXP +' + Math.max(5, Math.floor(pts/2)) + ')';
+  } else if (cy > (179 + zBoost*0.4) && cy <= (199 + zBoost)) {
+    gState.hrStreak = 0;
+    pts = Math.round(18 * bonus);
+    gState.msg = '💥 시원한 2루타! (+' + pts + '점 · EXP +' + Math.max(5, Math.floor(pts/2)) + ')';
+  } else if (cy >= 98 && cy < (126 - zBoost)) {
+    gState.hrStreak = 0;
+    gState.outs += 1;
+    gState.msg = (cy < 112) ? '🦅 높게 뜬 외야 플라이 아웃!' : '🎈 내야 뜬공 아웃!';
+  } else if (cy > (199 + zBoost) && cy <= 227) {
+    gState.hrStreak = 0;
+    gState.outs += 1;
+    gState.msg = (cy <= 214) ? '⚡ 아깝다! 야수 정면 직선타 아웃!' : '🏃 땅에 꽂힌 내야 땅볼 아웃!';
+  } else {
+    gState.hrStreak = 0;
+    gState.outs += 1;
+    gState.msg = '❌ 빗나간 헛스윙! 스트라이크 아웃';
+  }
+  gState.score += pts;
+  if (pts > 0) {
+    var exp = getG('dubi_exp', 0) + Math.max(5, Math.floor(pts / 2));
+    setG('dubi_exp', exp);
+    var best = getG('dubi_best', 0);
+    if (gState.score > best) setG('dubi_best', gState.score); syncScoreToServer();
+  }
+  if (gState.outs >= 3) {
+    var finalSc = gState.score;
+    gState.msg += ' · 3아웃 이닝 끝! (이번 이닝 ' + finalSc + '점 · 곧 초기화)';
+    setTimeout(function(){
+      if (!gState.playing && gState.outs >= 3) {
+        gState.outs = 0;
+        gState.score = 0;
+        gState.msg = '새 이닝 시작! 공을 던져 보세요!';
+        renderDetail();
+      }
+    }, 1000);
+  }
+  renderDetail();
+}
+
+function pullDubiCard(){
+  var r = Math.random();
+  var pool = r < 0.08 ? DUBI_CARDS.filter(function(x){return x.r==='SSR';})
+    : r < 0.28 ? DUBI_CARDS.filter(function(x){return x.r==='SR';})
+    : r < 0.62 ? DUBI_CARDS.filter(function(x){return x.r==='R';})
+    : DUBI_CARDS.filter(function(x){return x.r==='N';});
+  var pick = pool[Math.floor(Math.random() * pool.length)];
+  gState.lastCard = pick.id;
+  var cards = getG('dubi_cards', []);
+  if (cards.indexOf(pick.id) < 0) {
+    cards.push(pick.id);
+    setG('dubi_cards', cards);
+  }
+  renderDetail();
+}
+
+function renderDetail(){
+  const area = document.getElementById('detailArea');
+  const sp = document.getElementById('selectorPanel');
+  if (sp) sp.style.display = (appMode === 'game') ? 'none' : '';
+  document.querySelectorAll('#appModeTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.mode === appMode));
+  if (appMode === 'game') {
+    area.innerHTML = gameSec();
+    bindGameEvents();
+    return;
+  }
+  const rows = getFiltered();
+  if (!rows.length) {
+    area.innerHTML = `<div class="empty">${favOnly ? '★ 찜해 둔 구장이 아직 없어요.<br>구장 카드 오른쪽 <b>★ 찜하기</b>를 눌러 담아 두세요!' : '선택한 조건(리그/구단)에 맞는 구장이 없어요.<br>위에서 <b>전체</b>나 <b>전체 구단</b>을 눌러 보세요.'}</div>`;
+    syncStaticMore();
+    return;
+  }
+  if (!selectedId) {
+    area.innerHTML = `
+      <div class="sec" style="text-align:center;padding:24px 16px;">
+        <img src="mascot.png" alt="뚜비" style="width:76px;height:76px;border-radius:18px;background:#fff;padding:4px;margin:0 auto 10px;display:block;object-fit:contain;">
+        <div style="font-size:17px;font-weight:700;color:#ffd282;margin-bottom:8px;">⚾ KBO 1·2군 뚜벅이 야구장</div>
+        <div style="font-size:14.5px;color:#dbe4ee;line-height:1.65;">위에서 <b style="color:#ffffff">구단</b>이나 <b style="color:#ffffff">경기장</b>을 고르시면<br>기차·버스 가는 법, 입장료, 주변 맛집·카페,<br>야구 미니게임까지 한 번에 볼 수 있어요!</div>
+        <button type="button" class="gbtn swing" id="btnWelcomeGame" style="margin-top:14px;padding:10px 18px;font-size:13.5px;">⚾ 구장 고르기 전에 미니게임 먼저 하기</button>
+      </div>`;
+    var wg = document.getElementById("btnWelcomeGame");
+    if (wg) wg.addEventListener("click", function(){ appMode = "game"; renderDetail(); });
+    return;
+  }
+  const s = rows.find(x=>x.id===selectedId) || rows[0];
+  const fav = isFav(s.id);
+
+  let tabBody = '';
+  if (mainTab === 'transit') {
+    tabBody = `
+      <div class="segs" id="transitSegs">
+        <button type="button" class="seg ${transitMode==='all'?'on':''}" data-mode="all">역·터미널 모두</button>
+        <button type="button" class="seg ${transitMode==='rail'?'on':''}" data-mode="rail">기차역(KTX)만</button>
+        <button type="button" class="seg ${transitMode==='bus'?'on':''}" data-mode="bus">버스터미널만</button>
+      </div>
+      ${sec('train','기차역에서 가는 길','TRAIN', items(s.rail.items) , 'rail')}
+      ${sec('bus','버스터미널에서 가는 길','BUS', items(s.bus.items) , 'bus')}
+      ${sec('moon','밤 9:30~10:30 복귀 · 막차 팁','NIGHT', items(s.night.items))}
+      ${sec('bag','짐 보관 · 관광안내소 · 쉼터','LUGGAGE', items(s.lock.items))}
+    `;
+  } else if (mainTab === 'ticket') {
+    tabBody = `
+      ${ticketSec(s)}
+      ${storeSec(s)}
+      ${sec('cam','구장 대표 포토스팟','PHOTO', items(s.photo.items))}
+      ${sec('info','뚜비의 한 줄 팁','TIP', `<div class="d" style="font-size:12.5px;color:#c8d3de">${s.tip}</div>`)}
+    `;
+  } else if (mainTab === 'food') {
+    tabBody = `
+      ${recFoodSec(s) + recCafeSec(s)}
+      ${foodSec(s)}
+    `;
+  } else if (mainTab === 'game') {
+    tabBody = gameSec();
+  } else {
+    tabBody = `<div class="note" style="margin:0 0 10px;text-align:center;">기차·버스 시간표, 티켓 예매, 구단 공식 온라인 스토어 링크와 피드백 창이 아래에 모여 있어요.</div>`;
+  }
+
+  area.innerHTML = `
+    <div class="stad-photo">
+      <img src="${PHOTO_META[s.id] ? PHOTO_META[s.id].src : 'photos/futures_sketch.jpg'}" alt="${s.name}">
+      <div class="cap"><span>${PHOTO_META[s.id] ? PHOTO_META[s.id].cap : '뚜비 구장 스케치 일러스트 (자체 제작)'}</span><span>${s.tier}군</span></div>
+    </div>
+    <div class="pass" style="--tc:${s.color}">
+      <div class="pass-head">
+        <div>
+          <h2 class="pass-title">${s.name}</h2>
+          <p class="pass-sub">${s.team} · ${s.city} · ${s.tier}군</p>
+        </div>
+        <button type="button" class="star-lg ${fav?'on':''}" data-fav="${s.id}">${fav?'★ 찜됨':'☆ 찜하기'}</button>
+      </div>
+      <div class="row"><b>주소</b><span>${s.addr}</span></div>
+      <div class="row"><b>핵심 경로</b><span>${nearText(s)}</span></div>
+      ${s.ticket ? `<div class="row"><b>입장료</b><span>${s.ticket.sum}</span></div>` : ''}
+      <div class="row"><b>홈·원정</b><span>${dugoutLine(s)}</span></div>
+      <div class="row"><b>📣 응원석</b><span>${cheerSeatLine(s)}</span></div>
+      ${s.id==="mungyeong" ? `<div class="row"><b>🪖 상무 공지</b><span><b style="color:#1b4d89;">국군체육부대(군 복무) 야구단</b>이에요! 군 생활하며 땀 흘리는 우리 선수들, 전역할 때까지 잊지 말고 응원해요! 💙</span></div>` : ""}
+      <div class="tags">${s.tags.map((t,i)=>`<span class="chip ${i===0?'k':''}">${t}</span>`).join('')}</div>
+    </div>
+
+    <div class="mtabs" id="mainTabs">
+      <button type="button" class="mtab ${mainTab==='transit'?'on':''}" data-mtab="transit">🚇 교통</button>
+      <button type="button" class="mtab ${mainTab==='ticket'?'on':''}" data-mtab="ticket">🎟️ 요금·샵</button>
+      <button type="button" class="mtab ${mainTab==='food'?'on':''}" data-mtab="food">🍽️ 맛집</button>
+      <button type="button" class="mtab ${mainTab==='game'?'on':''}" data-mtab="game">🎮 게임</button>
+      <button type="button" class="mtab ${mainTab==='more'?'on':''}" data-mtab="more">🔗 링크</button>
+    </div>
+
+    ${tabBody}
+  `;
+
+  try{
+    each(area.querySelectorAll('[data-fav]'), function(b){
+      b.addEventListener('click', function(){ toggleFav(b.getAttribute('data-fav')); });
+    });
+    each(area.querySelectorAll('[data-mode]'), function(b){
+      b.addEventListener('click', function(){ setTransitMode(b.getAttribute('data-mode')); });
+    });
+    each(area.querySelectorAll('[data-mtab]'), function(b){
+      b.addEventListener('click', function(){ setMainTab(b.getAttribute('data-mtab')); });
+    });
+  }catch(e){}
+  try { if (mainTab === 'food') fbAfterRender(s); if (mainTab === 'game') bindGameEvents(); } catch(e){}
+  syncStaticMore();
+}
+
+function renderAll(){
+  try { renderSelectors(); } catch(e){}
+  try { renderDetail(); } catch(e){}
+}
+
+function bindEvents(){
+  try{
+    each(document.querySelectorAll('#tierTabs .tab'), function(b){
+      b.addEventListener('click', function(e){
+        if (e && e.preventDefault) e.preventDefault();
+        setTier(Number(b.getAttribute('data-tier')));
+      });
+    });
+    const favFilter = document.getElementById('favFilter');
+    if (favFilter) {
+      favFilter.addEventListener('click', function(e){
+        if (e && e.preventDefault) e.preventDefault();
+        toggleFavFilter();
+      });
+    }
+    const amt = document.getElementById('appModeTabs');
+    if (amt) {
+      amt.addEventListener('click', function(e){
+        const b = e.target.closest('.tab[data-mode]');
+        if (!b) return;
+        appMode = b.dataset.mode;
+        renderDetail();
+      });
+    }
+    const teamSelect = document.getElementById('teamSelect');
+    if (teamSelect) {
+      teamSelect.addEventListener('change', function(e){
+        setTeam(e.target.value);
+      });
+    }
+    const stadSelect = document.getElementById('stadSelect');
+    if (stadSelect) {
+      stadSelect.addEventListener('change', function(e){
+        selectStadium(e.target.value);
+      });
+    }
+  }catch(e){}
+}
+
+function boot(){
+  try { bindEvents(); } catch(e){}
+  try { fbReadInitial(); } catch(e){}
+  try { renderAll(); } catch(e){}
+  try { fkbBoot(); } catch(e){}
+  try { fbRefresh(); } catch(e){}
+  try {
+    document.addEventListener('visibilitychange', function(){
+      if (!document.hidden) { try { fbRefresh(); } catch(e){} }
+    });
+  } catch(e){}
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', boot);
+} else {
+  boot();
+}
+</script>
+</body>
+</html>
