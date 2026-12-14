@@ -3576,13 +3576,13 @@ function shopBuy(id){
   var c = coinsGet();
   var msg = document.getElementById('shopMsg');
   if (c < p.price){
-    if (msg) msg.innerHTML = '코인이 ' + pangFmt(p.price - c) + '개 부족해요 · 복권을 더 긁어 와요 🎫';
+    if (msg) msg.innerHTML = '코인이 ' + pangFmt(p.price - c) + '개 부족해요 · 지금 🪙 ' + pangFmt(c) + ' · 복권을 더 긁어 와요 🎫';
     return;
   }
   coinsSet(c - p.price);
   itemAdd(id, 1);
   walletPaint();
-  if (msg) msg.innerHTML = p.emoji + ' <b>' + p.name + '</b> 구매 완료! 야구 팡! 에서 1탭으로 써요';
+  if (msg) msg.innerHTML = p.emoji + ' <b>' + p.name + '</b> 구매 완료! · 남은 🪙 ' + pangFmt(coinsGet());
   pgSfx('level');
   try { if (navigator.vibrate) navigator.vibrate(18); } catch(e){}
 }
