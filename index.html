@@ -2134,6 +2134,16 @@ function levelTitle(lv){
   if (lv <= 49) return '✈️ 마이너리그 유망주';
   return '👑 메이저리거';
 }
+function leaguePitchProfile(lv){
+  if (lv <= 5)  return {name:'🌱 유소년 리그',      minSpd:2.4, maxSpd:3.0, minKmh:95,  maxKmh:108};
+  if (lv <= 10) return {name:'🧢 중학 야구부',      minSpd:2.9, maxSpd:3.6, minKmh:112, maxKmh:124};
+  if (lv <= 15) return {name:'🔥 고교 야구',        minSpd:3.4, maxSpd:4.2, minKmh:128, maxKmh:140};
+  if (lv <= 20) return {name:'🎓 대학·독립리그',    minSpd:3.9, maxSpd:4.7, minKmh:134, maxKmh:145};
+  if (lv <= 25) return {name:'⚾ 2군 퓨처스',       minSpd:4.4, maxSpd:5.2, minKmh:138, maxKmh:149};
+  if (lv <= 35) return {name:'🏟️ KBO 1군',          minSpd:4.9, maxSpd:5.8, minKmh:143, maxKmh:154};
+  if (lv <= 45) return {name:'🌟 올스타·국가대표',  minSpd:5.4, maxSpd:6.4, minKmh:148, maxKmh:159};
+  return {name:'👑 메이저리그(MLB)', minSpd:6.0, maxSpd:7.1, minKmh:153, maxKmh:165};
+}
 var LEVEL_TIERS = [
   {min:1, max:5, range:'Lv.1 ~ 5', title:'🌱 초등생 유소년'},
   {min:6, max:10, range:'Lv.6 ~ 10', title:'🧢 중학교 야구부'},
@@ -2220,9 +2230,60 @@ function userResetBox(){
       + '  <button type="button" class="gbtn" id="btnConfirmReset" style="flex:1;padding:7px;font-size:12px;background:#c92a2a;color:#fff;">네, Lv.1부터 다시!</button>'
       + '</div></div>';
   }
-  return '<div style="margin-top:10px;text-align:right;">'
+  return '<div style="margin-top:10px;display:flex;justify-content:flex-end;align-items:center;gap:6px;">'
+    + (gState.testUnlocked ? '' : '<button type="button" class="gbtn" id="btnTestOpen" style="padding:4px 9px;font-size:10.5px;background:rgba(255,255,255,.05);color:#7f93a4;border:1px solid rgba(255,255,255,.12);">🔧 테스트</button>')
     + '<button type="button" class="gbtn" id="btnAskReset" style="padding:6px 12px;font-size:11.5px;background:rgba(255,255,255,.08);color:#c4d2e0;border:1px solid rgba(255,255,255,.16);">🔄 내 게임 기록 초기화</button>'
     + '</div>';
+}
+
+var TEST_PW = '505374';
+function testModeBox(){
+  if (gState.testUnlocked) {
+    function b(cls, attr, label, extra) {
+      return '<button type="button" class="gbtn pitch ' + cls + '" ' + attr + ' style="padding:7px 6px;font-size:11.5px;border-radius:8px;' + (extra || '') + '">' + label + '</button>';
+    }
+    return ''
+      + '<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(10,38,52,.92);border:1px dashed #74f7ff;text-align:left;">'
+      + '  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">'
+      + '    <div style="font-size:12.5px;font-weight:700;color:#74f7ff;">🔧 테스트 패널 (관리자 전용)</div>'
+      + '    <button type="button" class="gbtn" id="btnTestLock" style="padding:3px 9px;font-size:10.5px;background:rgba(255,255,255,.08);color:#c4d2e0;">잠금</button>'
+      + '  </div>'
+      + '  <div style="font-size:10.5px;color:#9fc9d8;margin-bottom:4px;">EXP 지급</div>'
+      + '  <div style="display:flex;gap:5px;margin-bottom:8px;">'
+      +      b('adm-exp', 'data-add="1000"', 'EXP +1,000', 'flex:1;')
+      +      b('adm-exp', 'data-add="5000"', 'EXP +5,000', 'flex:1;')
+      + '  </div>'
+      + '  <div style="font-size:10.5px;color:#9fc9d8;margin-bottom:4px;">레벨 구간 바로가기</div>'
+      + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;">'
+      +      b('adm-lvj', 'data-exp="' + (expForLevel(21) - 1) + '"', 'Lv.21 드래프트 직전')
+      +      b('adm-lvj', 'data-exp="' + (expForLevel(36) - 1) + '"', 'Lv.36 FA 직전')
+      +      b('adm-lvj', 'data-exp="' + (expForLevel(46) - 1) + '"', 'Lv.46 MLB·HOF 직전')
+      +      b('adm-lvj', 'data-exp="' + expForLevel(50) + '"', 'Lv.50 만렙')
+      + '  </div>'
+      + '  <div style="font-size:10.5px;color:#9fc9d8;margin-bottom:4px;">상태·장비</div>'
+      + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px;">'
+      +      b('adm-hof', '', '🏛️ 명예의전당 헌액')
+      +      b('adm-maxgear', '', '🔥 장비 +30 풀강')
+      + '  </div>'
+      + '  <div style="display:flex;gap:5px;margin-bottom:8px;">'
+      +      b('adm-bat5', '', '🏏 방망이 +5', 'flex:1;')
+      +      b('adm-glove5', '', '🧤 글러브 +5', 'flex:1;')
+      + '  </div>'
+      + '  <button type="button" class="gbtn" id="admReset" style="width:100%;padding:7px;font-size:11.5px;background:#c92a2a;color:#fff;border-radius:8px;">🔄 전체 초기화</button>'
+      + '</div>';
+  }
+  if (gState.testPrompt) {
+    return ''
+      + '<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(10,38,52,.92);border:1px dashed #74f7ff;">'
+      + '  <div style="font-size:12px;color:#74f7ff;font-weight:700;margin-bottom:6px;">🔒 테스트 모드 비밀번호</div>'
+      + '  <div style="display:flex;gap:6px;align-items:center;">'
+      + '    <input id="testPwInput" type="password" inputmode="numeric" maxlength="12" placeholder="비밀번호" autocomplete="off" style="flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(116,247,255,.4);background:rgba(0,0,0,.35);color:#fff;font-size:13px;letter-spacing:2px;">'
+      + '    <button type="button" class="gbtn swing" id="btnTestPwOk" style="padding:7px 12px;font-size:12px;white-space:nowrap;">열기</button>'
+      + '    <button type="button" class="gbtn" id="btnTestPwCancel" style="padding:7px 10px;font-size:12px;background:rgba(255,255,255,.08);color:#c4d2e0;white-space:nowrap;">취소</button>'
+      + '  </div>'
+      + '</div>';
+  }
+  return '';
 }
 
 function tablesBox(curLv, batLv, gloveLv){
@@ -2288,6 +2349,24 @@ function cheerBox(exp){
     + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">🎵</div><h3 style="color:#8be4ab;">나만의 개인 응원가 선택!</h3><span class="sub">' + escHtml(myPro) + '</span></div>'
     + '  <div style="font-size:12.5px;color:#e6eef6;margin-bottom:8px;">프로 입단을 축하해요! 타석에 설 때 울려 퍼질 나만의 응원가 3개 중 1개를 골라주세요!</div>'
     +    btns
+    + '</div>';
+}
+
+function hofCheerBox(exp){
+  var hof = getG('dubi_hof_final', '') === '1';
+  if (!hof && playerLevel(exp) < 50) return '';
+  var cur = getG('dubi_cheer', '') || '';
+  return ''
+    + '<div class="gbox" style="border:2px solid #ffe66d;background:linear-gradient(135deg,rgba(52,40,10,.96),rgba(18,28,42,.96));">'
+    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">✍️</div><h3 style="color:#ffe66d;">명예의 전당 특전 · 나만의 응원가</h3><span class="sub">직접 작사</span></div>'
+    + '  <div style="font-size:12.5px;color:#f5f7fa;margin-bottom:8px;line-height:1.55;">전설이 된 기념으로 이제 응원가 가사를 <b>내가 직접</b> 씁니다! 타석에 울려 퍼질 한 줄을 적어 주세요.</div>'
+    + '  <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">'
+    + '    <input id="hofCheerInput" type="text" maxlength="60" value="' + escHtml(cur) + '" placeholder="예) 뚜비야 날려라~ 오늘도 홈런!" style="flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,230,109,.45);background:rgba(0,0,0,.35);color:#fff;font-size:12.5px;">'
+    + '    <button type="button" class="gbtn swing" id="btnHofCheer" style="padding:7px 12px;font-size:12px;white-space:nowrap;">✍️ 응원가 등록</button>'
+    + '  </div>'
+    + (cur
+        ? '  <div style="font-size:11.5px;color:#8be4ab;background:rgba(46,107,67,.22);padding:6px 10px;border-radius:8px;line-height:1.5;">🎵 지금 내 응원가: ' + escHtml(cur) + '</div>'
+        : '  <div style="font-size:11.5px;color:#c4d2e0;">아직 직접 쓴 응원가가 없어요. 위에 한 줄 적고 [응원가 등록]을 눌러 보세요!</div>')
     + '</div>';
 }
 
@@ -2510,7 +2589,7 @@ function enhBox(exp){
   var gloveCost = enhCost(glove);
   var bt = gearTier(bat, 'bat'), gt = gearTier(glove, 'glove');
   var z = getZoneBounds(glove);
-  var slowKmh = Math.round(Math.min(2.0, bat * 0.075) * 6.5);
+  var slowKmh = Math.round(Math.min(1.05, bat * 0.035) * 6.5);
   return ''
     + '<div class="gbox">'
     + '  <div class="sec-h" style="padding:0 0 9px;border:none"><div class="ico">🔨</div><h3>장비 강화 (보유 EXP: ' + exp + ')</h3><span class="sub">MAX +30</span></div>'
@@ -2531,6 +2610,7 @@ function enhBox(exp){
     + '  </div>'
     + tablesBox(playerLevel(exp), bat, glove)
     + userResetBox()
+    + testModeBox()
     + '</div>';
 }
 
@@ -2590,7 +2670,8 @@ function gameSec(){
     + '      • <b>🧤 글러브 강화:</b> 🔥홈런·👏안타 ZONE 크기가 실제로 쑥쑥 커지고, 도루실패 함정이 좁아져요!<br>'
     + '      • <b>🏏 방망이 강화:</b> 점수 보너스 + <b>👁️선구안(슬로우)</b> 효과로 공이 천천히 보여 타이밍 잡기 쉬워져요!<br>'
     + '      • <b>연속 홈런 보너스:</b> 2연속 홈런부터 <b>+15점씩 콤보 보너스</b>가 추가돼요!<br>'
-    + '      • <b>3아웃 규칙:</b> 아웃되어도 존 크기는 절대 줄어들지 않으며, 3아웃 시 이번 이닝 점수만 초기화돼요!'
+    + '      • <b>3아웃 규칙:</b> 아웃되어도 존 크기는 절대 줄어들지 않으며, 3아웃 시 이번 이닝 점수만 초기화돼요!<br>'
+    + '      • <b>🏛️ 명예의전당 특전:</b> 헌액(또는 Lv.50) 후에는 나만의 응원가 가사를 직접 쓸 수 있어요!'
     + '    </div>'
     + '  </details>'
     + '  <div class="gstats">'
@@ -2615,6 +2696,7 @@ function gameSec(){
     + leaderboardBox()
     + draftBox(exp)
     + cheerBox(exp)
+    + hofCheerBox(exp)
     + faBox(exp)
     + mlbDraftBox(exp)
     + maxLevelBox(exp)
@@ -2675,8 +2757,21 @@ function bindGameEvents(){
       renderDetail();
     }
   }); });
+  function submitHofCheer(){
+    var inp = document.getElementById('hofCheerInput');
+    if (!inp) return;
+    var txt = String(inp.value || '').replace(/\s+/g, ' ').trim();
+    if (!txt) { gState.msg = '✍️ 응원가 가사를 먼저 적어 주세요!'; renderDetail(); return; }
+    setG('dubi_cheer', txt.slice(0, 60));
+    gState.msg = '🎵 내가 쓴 응원가 등록 완료! 타석에 울려 퍼집니다!';
+    renderDetail();
+  }
+  var bHofCheer = document.getElementById('btnHofCheer');
+  if (bHofCheer) bHofCheer.addEventListener('click', submitHofCheer);
+  var hofInp = document.getElementById('hofCheerInput');
+  if (hofInp) hofInp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); submitHofCheer(); } });
   var bHof = document.getElementById('btnHofFinal');
-  if (bHof) bHof.addEventListener('click', function(){ setG('dubi_hof_final', '1'); setG('dubi_hof_qual', ''); gState.msg = '🏛️ 팀을 위해 빅리그를 포기! ' + getG('dubi_pro_team','') + ' 영구결번·명예의전당 헌액!!'; renderDetail(); });
+  if (bHof) bHof.addEventListener('click', function(){ setG('dubi_hof_final', '1'); setG('dubi_hof_qual', ''); gState.msg = '🏛️ 팀을 위해 빅리그를 포기! ' + getG('dubi_pro_team','') + ' 영구결번·명예의전당 헌액!! 이제 나만의 응원가를 직접 쓸 수 있어요 ✍️'; renderDetail(); });
   var bStay = document.getElementById('btnFaStay');
   if (bStay) bStay.addEventListener('click', function(){
     var tm = getG('dubi_pro_team','');
@@ -2690,6 +2785,68 @@ function bindGameEvents(){
   }); });
 
 
+  var bTestOpen = document.getElementById('btnTestOpen');
+  if (bTestOpen) bTestOpen.addEventListener('click', function(){
+    gState.testPrompt = true;
+    renderDetail();
+  });
+  var bTestCancel = document.getElementById('btnTestPwCancel');
+  if (bTestCancel) bTestCancel.addEventListener('click', function(){
+    gState.testPrompt = false;
+    renderDetail();
+  });
+  function tryUnlockTest(){
+    var inp = document.getElementById('testPwInput');
+    var v = inp ? String(inp.value || '').trim() : '';
+    if (v === TEST_PW) {
+      gState.testUnlocked = true;
+      gState.testPrompt = false;
+      gState.msg = '🔧 테스트 패널이 열렸어요!';
+    } else {
+      gState.msg = '🔒 비밀번호가 맞지 않아요.';
+    }
+    renderDetail();
+  }
+  var bTestOk = document.getElementById('btnTestPwOk');
+  if (bTestOk) bTestOk.addEventListener('click', tryUnlockTest);
+  var pwInp = document.getElementById('testPwInput');
+  if (pwInp) pwInp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); tryUnlockTest(); } });
+  var bTestLock = document.getElementById('btnTestLock');
+  if (bTestLock) bTestLock.addEventListener('click', function(){
+    gState.testUnlocked = false;
+    gState.testPrompt = false;
+    gState.msg = '🔒 테스트 패널을 다시 잠갔어요.';
+    renderDetail();
+  });
+  document.querySelectorAll('.adm-lvj').forEach(function(el){ el.addEventListener('click', function(){
+    var targetExp = Number(el.getAttribute('data-exp') || 0);
+    setG('dubi_exp', Math.max(getG('dubi_exp', 0), targetExp));
+    gState.msg = '🔧 [테스트] EXP를 ' + targetExp.toLocaleString() + '로 맞췄어요! (Lv.' + playerLevel(getG('dubi_exp',0)) + ')';
+    renderDetail();
+  }); });
+  document.querySelectorAll('.adm-hof').forEach(function(el){ el.addEventListener('click', function(){
+    setG('dubi_hof_final', '1'); setG('dubi_hof_qual', '');
+    gState.msg = '🏛️ [테스트] 명예의전당 헌액 상태로 만들었어요! 응원가를 직접 써 보세요.';
+    renderDetail();
+  }); });
+  document.querySelectorAll('.adm-bat5').forEach(function(el){ el.addEventListener('click', function(){
+    var v = Math.min(30, getG('dubi_bat', 0) + 5);
+    setG('dubi_bat', v);
+    gState.msg = '🔧 [테스트] 방망이 +' + v + '강!';
+    renderDetail();
+  }); });
+  document.querySelectorAll('.adm-glove5').forEach(function(el){ el.addEventListener('click', function(){
+    var v = Math.min(30, getG('dubi_glove', 0) + 5);
+    setG('dubi_glove', v);
+    gState.msg = '🔧 [테스트] 글러브 +' + v + '강!';
+    renderDetail();
+  }); });
+  var aMaxGear = document.getElementById('adm-maxgear');
+  if (aMaxGear) aMaxGear.addEventListener('click', function(){
+    setG('dubi_bat', 30); setG('dubi_glove', 30);
+    gState.msg = '🔧 [테스트] 방망이·글러브 +30강 풀강 완료!';
+    renderDetail();
+  });
   document.querySelectorAll('.adm-exp').forEach(function(el){ el.addEventListener('click', function(){
     var add = Number(el.getAttribute('data-add')||0);
     setG('dubi_exp', getG('dubi_exp',0) + add);
@@ -2804,19 +2961,20 @@ function startPitch(){
     gState.playing = true;
     gState.canSwing = false;
     var curExp = getG('dubi_exp', 0);
-    var pLv = 1 + Math.floor(curExp / 30);
+    var pLv = playerLevel(curExp);
     var bat = getG('dubi_bat', 0);
-    var lvBoost = Math.min(2.5, (pLv - 1) * 0.1);
-    var slowBoost = Math.min(2.0, bat * 0.075);
-    var baseSpeed = 2.2 + lvBoost + Math.random() * 0.7;
-    gState.speed = Math.max(1.6, baseSpeed - slowBoost);
-    var rawKmh = Math.round(124 + baseSpeed * 6.5);
+    var prof = leaguePitchProfile(pLv);
+    var r = Math.random();
+    var baseSpeed = prof.minSpd + r * (prof.maxSpd - prof.minSpd);
+    var slowBoost = Math.min(1.05, bat * 0.035);
+    gState.speed = Math.max(2.1, baseSpeed - slowBoost);
+    var rawKmh = Math.round(prof.minKmh + r * (prof.maxKmh - prof.minKmh));
     var slowKmh = Math.round(slowBoost * 6.5);
     gState.kmh = rawKmh;
     if (bat > 0) {
-      gState.msg = '🔥 ' + gState.kmh + 'km/h 투구! 👁️선구안 발동(-' + slowKmh + 'km/h 체감 슬로우!)';
+      gState.msg = '🔥 [' + prof.name + '] ' + gState.kmh + 'km/h 투구! 👁️선구안(-' + slowKmh + 'km/h)';
     } else {
-      gState.msg = '🔥 ' + gState.kmh + 'km/h 강속구! 타이밍 맞춰 스윙!';
+      gState.msg = '🔥 [' + prof.name + '] ' + gState.kmh + 'km/h 강속구! 타이밍 맞춰 스윙!';
     }
     if (ba) { ba.textContent = '🔥 지금 스윙!!'; ba.disabled = false; }
     if (gm) gm.textContent = gState.msg;
