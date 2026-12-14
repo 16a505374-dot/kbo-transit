@@ -2262,7 +2262,7 @@ function testModeBox(){
       + '  </div>'
       + '  <div style="font-size:10.5px;color:#9fc9d8;margin-bottom:4px;">상태·장비</div>'
       + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px;">'
-      +      b('adm-hof', '', '🏛️ 명예의전당 헌액')
+      +      b('adm-hof', '', '🏛️ 명예의전당 엔딩')
       +      b('adm-maxgear', '', '🔥 장비 +30 풀강')
       + '  </div>'
       + '  <div style="display:flex;gap:5px;margin-bottom:8px;">'
@@ -2825,8 +2825,12 @@ function bindGameEvents(){
     renderDetail();
   }); });
   document.querySelectorAll('.adm-hof').forEach(function(el){ el.addEventListener('click', function(){
+    setG('dubi_exp', Math.max(getG('dubi_exp', 0), expForLevel(46)));
+    if (!getG('dubi_pro_team', '')) setG('dubi_pro_team', 'LG 트윈스');
+    setG('dubi_fa_done', '1');
+    if (!getG('dubi_cheer', '')) setG('dubi_cheer', '뚜비야 날려라! 오늘도 홈런!');
     setG('dubi_hof_final', '1'); setG('dubi_hof_qual', '');
-    gState.msg = '🏛️ [테스트] 명예의전당 헌액 상태로 만들었어요! 응원가를 직접 써 보세요.';
+    gState.msg = '🏛️ [테스트] 명예의전당 엔딩 상태로 만들었어요! 이제 응원가를 직접 써 보세요.';
     renderDetail();
   }); });
   document.querySelectorAll('.adm-bat5').forEach(function(el){ el.addEventListener('click', function(){
