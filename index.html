@@ -1632,6 +1632,60 @@ function recCafeSec(s){
     + '</div>';
 }
 
+const RECOMMENDED_BAKERIES = {
+  "jamsil": [
+    {"name": "나폴레옹과자점 잠실점", "address": "서울 송파구 백제고분로 67", "note": "종합운동장역 9번 출구 도보 약 5분 · 대표: 사라다빵·통팥빵·옥수수깜빠뉴 · 매일 ~21:30"},
+    {"name": "런던베이글뮤지엄 잠실점", "address": "서울 송파구 올림픽로 300 롯데월드몰 1층", "note": "잠실역 인접 · 대표: 쪽파프레첼 베이글·잠봉버터샌드위치 · 매일 ~22:00"}
+  ],
+  "gocheok": [
+    {"name": "나폴레옹과자점 잠실점 (서울권)", "address": "서울 송파구 백제고분로 67", "note": "서울 3대 빵집 · 대표: 사라다빵·통팥빵 · 매일 ~21:30"},
+    {"name": "런던베이글뮤지엄 잠실점 (서울권)", "address": "서울 송파구 올림픽로 300 롯데월드몰 1층", "note": "서울 핫플 베이글 · 대표: 쪽파프레첼 베이글 · 매일 ~22:00"}
+  ],
+  "incheon": [
+    {"name": "안스베이커리 구월점", "address": "인천 남동구 인주대로 664", "note": "인천 대표 명장 베이커리 · 대표: 소금빵·명란바게트·크림치즈갈릭볼 · 07:30~23:30"},
+    {"name": "안스베이커리 앨리웨이 인천점", "address": "인천 미추홀구 숙골로87번길 5 앨리웨이 라이프동 1층", "note": "대표: 몽블랑·이탈리안고로케 · 09:00~23:00"}
+  ],
+  "suwon": [
+    {"name": "하얀풍차제과점 망포점", "address": "경기 수원시 영통구 영통로 195 (망포동)", "note": "수원 대표 로컬 베이커리 · 대표: 화이트롤·치즈바게트·연유바게트 · 07:00~23:00 연중무휴"}
+  ],
+  "daejeon": [
+    {"name": "성심당 본점", "address": "대전 중구 대종로480번길 15", "note": "대전 대표 명물 · 대표: 튀김소보로·판타롱부추빵·보문산메아리 · 08:00~22:00 연중무휴"},
+    {"name": "성심당 케익부띠끄 / 시루", "address": "대전 중구 대종로 480 / 484", "note": "본점 바로 옆 · 대표: 딸기시루·순수롤 · 월~목·일 ~21:30, 금·토 ~22:00"}
+  ],
+  "daegu": [
+    {"name": "삼송빵집 본점", "address": "대구 중구 중앙대로 397 (동성로3가)", "note": "대구 명물 · 대표: 통옥수수 마약빵·구운 고로케 · 08:00~22:00"},
+    {"name": "근대골목단팥빵 본점", "address": "대구 중구 남성로 7-1", "note": "대구 동성로 · 대표: 녹차생크림단팥빵·오리지널단팥빵 · 카페 겸용"}
+  ],
+  "sajik": [
+    {"name": "옵스 남천본점", "address": "부산 수영구 황령대로489번길 37", "note": "부산 3대 빵집 · 대표: 학원전·바닐라 슈크림·애플파이 · 08:00~22:00"},
+    {"name": "비엔씨(B&C) 광복점", "address": "부산 중구 광복로39번길 6", "note": "부산 대표 · 대표: 사라다빵·파이만주·치퐁만주 · 09:00~22:30"}
+  ],
+  "changwon": [
+    {"name": "고려당 (창동 본점)", "address": "경남 창원시 마산합포구 동서북10길 68", "note": "마산 60년 전통 · 대표: 생크림스틱·꿀빵·파이만주 · 09:00~24:00 연중무휴"},
+    {"name": "그린하우스 베이커리", "address": "경남 창원시 (시내 5개 지점 운영)", "note": "제과명장 박용호 셰프 · 천연발효빵·브런치"}
+  ],
+  "gwangju": [
+    {"name": "궁전제과 충장본점", "address": "광주 동구 충장로 93-6", "note": "1973년 개점 전국 5대 빵집 · 대표: 공룡알빵·나비파이 · 10:00~21:30"},
+    {"name": "베비에르과자점 풍암점", "address": "광주 서구 풍암중앙로 37", "note": "광주 토종 대형 베이커리 · 대표: 마왕파이·롱소세지베이글 · 07:00~22:00"}
+  ]
+};
+
+function recBakerySec(s){
+  var list = RECOMMENDED_BAKERIES[s.id] || [];
+  if (!list.length) return '';
+  var cards = list.map(function(b){
+    return '<div class="rec-card">'
+      + '<div class="rec-top"><span class="rec-name">🥐 ' + escHtml(b.name) + '</span><span class="rbadge" style="background:rgba(244,162,97,.18);color:#f4a261;border:1px solid rgba(244,162,97,.4);">유명 빵집</span></div>'
+      + '<div class="rec-meta">' + escHtml(b.note || '') + '</div>'
+      + '<div class="rec-meta" style="color:#b8c7d6;font-size:11.5px;">📍 ' + escHtml(b.address || '') + '</div>'
+      + '</div>';
+  }).join('');
+  return '<div class="sec">'
+    + '<div class="sec-h"><div class="ico">🥐</div><h3>야구도시 유명 빵집</h3><span class="sub">' + list.length + '곳</span></div>'
+    + cards
+    + '</div>';
+}
+
 function nearText(s){
   if (s.id==='jamsil') return '2·9호선 종합운동장역 5·6번 출구 · 도보 168m';
   if (s.id==='gocheok') return '1호선 구일역 2번 출구 · 도보 3분';
@@ -4263,7 +4317,7 @@ function renderDetail(){
     `;
   } else if (mainTab === 'food') {
     tabBody = `
-      ${recFoodSec(s) + recCafeSec(s)}
+      ${recFoodSec(s) + recCafeSec(s) + recBakerySec(s)}
     `;
     if (!tabBody.trim()) tabBody = sec('food','맛집 · 카페','FOOD','<div class="d" style="font-size:12.5px;color:#c8d3de">이 구장은 아직 공식 자료로 골라 둔 추천 맛집·카페가 없어요. 구장 안 먹거리 안내를 참고해 주세요.</div>');
   } else if (mainTab === 'game') {
