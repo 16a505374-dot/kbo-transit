@@ -590,6 +590,112 @@
   details.rule-box .rule-item{padding-top:9px; font-size:12.5px; color:#c8d3de; line-height:1.55;}
   details.rule-box .rule-item b{color:#ffd282;}
 
+  /* ── 📺 오늘의 KBO 전광판 (스코어 · 선발 · 현재 투수) ── */
+  .sb-card{
+    margin:0 0 12px; border-radius:16px; overflow:hidden;
+    background:linear-gradient(158deg,#080f16 0%,#0f1e2b 62%,#122433 100%);
+    border:1.5px solid rgba(255,181,69,.34);
+    box-shadow:0 18px 36px -24px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .sb-head{display:flex; align-items:center; gap:9px; padding:11px 12px 10px; border-bottom:1px solid rgba(255,181,69,.18);}
+  .sb-head .sb-ico{
+    width:28px; height:28px; flex:0 0 28px; border-radius:9px; display:grid; place-items:center; font-size:15px;
+    background:radial-gradient(circle at 30% 25%, rgba(255,181,69,.35), rgba(255,181,69,.1));
+    border:1px solid rgba(255,181,69,.4);
+  }
+  .sb-head h3{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:15px; color:#ffe0a8; line-height:1.2;}
+  .sb-head .sb-sub{font-size:10.5px; color:#8ba0b1; margin-top:1px; letter-spacing:.01em;}
+  .sb-live{
+    font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.16em; font-weight:700;
+    color:#ff9c8f; background:rgba(255,84,84,.16); border:1px solid rgba(255,84,84,.5);
+    border-radius:999px; padding:2px 7px 2px 6px; animation:sbPulse 1.6s ease-in-out infinite;
+  }
+  .sb-live::before{content:'●'; margin-right:3px; color:#ff5d4d;}
+  @keyframes sbPulse{0%,100%{opacity:1;} 50%{opacity:.55;}}
+  .sb-ref{margin-left:auto; display:flex; flex-direction:column; align-items:flex-end; gap:3px;}
+  .sb-refbtn{
+    appearance:none; cursor:pointer; white-space:nowrap;
+    font-size:11.5px; font-weight:700; color:#20180a; font-family:'Pretendard',sans-serif;
+    background:linear-gradient(#f7d9a3,#e9b96b); border:none; border-radius:8px; padding:5px 9px;
+  }
+  .sb-refbtn:disabled{opacity:.55;}
+  .sb-time{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:9.5px; letter-spacing:.04em; color:#6f8494;}
+  .sb-body{padding:10px 11px 11px;}
+  .sb-load{padding:20px 8px; text-align:center; font-size:12.5px; color:#9fb0bf;}
+  .sb-today{display:flex; align-items:center; gap:6px; font-family:'Do Hyeon',sans-serif; font-size:13px; color:#ffd282; margin:0 2px 8px;}
+  .sb-g{
+    border-radius:12px; padding:9px 10px 10px;
+    background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.075);
+  }
+  .sb-g + .sb-g{margin-top:8px;}
+  .sb-gt{display:flex; align-items:center; gap:5px; flex-wrap:wrap; font-size:10.5px; color:#8ea2b2;}
+  .sb-bd{
+    font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:10px; letter-spacing:.06em; font-weight:700;
+    padding:1px 6px; border-radius:5px; border:1px solid transparent;
+  }
+  .sb-bd.pre{color:#b9c7d4; background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.16);}
+  .sb-bd.live{color:#ffd282; background:rgba(255,181,69,.16); border-color:rgba(255,181,69,.5);}
+  .sb-bd.final{color:#a9dcbd; background:rgba(46,107,67,.26); border-color:rgba(79,179,114,.42);}
+  .sb-bd.cancel{color:#9fb0bf; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.14); text-decoration:line-through;}
+  .sb-sr{font-size:9.5px; color:#ffd282; background:rgba(255,181,69,.1); border-radius:4px; padding:1px 5px;}
+  .sb-gm{margin-left:auto; font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:10px; letter-spacing:.03em; color:#7f929f;}
+  .sb-line{display:grid; grid-template-columns:1fr 30px 10px 30px 1fr; align-items:center; gap:3px; margin:8px 0 2px;}
+  .sb-team{display:flex; align-items:center; gap:6px; min-width:0; font-size:14px; font-weight:700; color:#f3ede0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .sb-team.home{justify-content:flex-end;}
+  .sb-team i{width:8px; height:8px; border-radius:3px; flex:0 0 8px; display:inline-block; box-shadow:0 0 6px -1px currentColor;}
+  .sb-sc{font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:21px; line-height:1; text-align:center; color:#ffb545; letter-spacing:.02em;}
+  .sb-sc.win{color:#ffffff; text-shadow:0 0 12px rgba(255,224,168,.55);}
+  .sb-sc.dim{color:#5d6f7e;}
+  .sb-vs{font-family:'Barlow Condensed',sans-serif; font-size:11px; color:#6d7d8d; text-align:center;}
+  .sb-pit{display:flex; flex-direction:column; gap:2px; margin-top:5px; font-size:11px; color:#b6c5d2; line-height:1.5;}
+  .sb-pit b{color:#ffe0a8; font-weight:700;}
+  .sb-pit i{font-style:normal; color:#8497a6; font-size:10px;}
+  .sb-pit .sb-mount b{color:#9be3b6;}
+  .sb-pit .sb-cnt{font-family:'Barlow Condensed',sans-serif; letter-spacing:.06em; color:#93a5b4;}
+  .sb-pit .sb-cnt b{color:#ffd282; font-family:'JetBrains Mono',monospace;}
+  .sb-pit .sb-wls{color:#9fb0bf;}
+  .sb-pit .sb-dim{color:#8b9dab; font-size:10.5px;}
+  .sb-off-h,.sb-recent-h{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:10.5px; color:#8ea2b2; margin-bottom:6px;}
+  .sb-off-em{font-family:'Do Hyeon',sans-serif; font-size:13.5px; color:#ffe0a8; line-height:1.4;}
+  .sb-dday{display:flex; align-items:baseline; gap:8px; margin:8px 0 3px;}
+  .sb-dday .lbl{font-size:11px; color:#93a5b4;}
+  .sb-dday .d{font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:24px; color:#ffb545; line-height:1;}
+  .sb-off-note{font-size:10.5px; color:#7f929f; line-height:1.5;}
+  .sb-recent{margin-top:11px; padding-top:10px; border-top:1px dashed rgba(255,255,255,.1);}
+  .sb-off-hint{margin:9px 0 0; font-size:10.5px; color:#7f929f; line-height:1.5;}
+  .sb-fb{padding:4px 2px 2px;}
+  .sb-fb-t{font-family:'Do Hyeon',sans-serif; font-size:13.5px; color:#ffe0a8; margin-bottom:5px;}
+  .sb-fb-d{font-size:11.5px; color:#b6c5d2; line-height:1.6; margin:0 0 9px;}
+  .sb-fb-e{margin:8px 0 0; font-size:10px; color:#6f8494; word-break:break-all;}
+  .sb-foot{margin-top:10px; font-size:10px; color:#728695; line-height:1.5;}
+  .sb-foot a{color:#ffd282; text-decoration:none;}
+  .sb-warn{margin:0 0 8px; padding:6px 8px; border-radius:8px; font-size:10.5px; color:#ffc9a3;
+    background:rgba(255,120,60,.1); border:1px solid rgba(255,120,60,.3);}
+  .sb-welcome-hint{margin:10px 0 0; font-size:11.5px; color:#9fb0bf; line-height:1.6;}
+
+  /* ── 🧲 자석 초기화 버튼 ── */
+  .mag-tools{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 4px;}
+  .mag-clear{
+    margin-left:auto; appearance:none; cursor:pointer; white-space:nowrap;
+    font-size:11px; font-weight:700; color:#cfe0ee; background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.18); border-radius:8px; padding:5px 9px;
+  }
+  .mag-clear.arm{color:#20180a; background:linear-gradient(#ffb0a0,#ff7d6b); border-color:#e0624f; animation:sbPulse 1.2s ease-in-out infinite;}
+  .mag-undo{
+    appearance:none; cursor:pointer; font-size:11px; font-weight:700; color:#9be3b6;
+    background:rgba(46,107,67,.22); border:1px solid rgba(79,179,114,.45); border-radius:8px; padding:5px 9px;
+  }
+
+  /* ── ⏸️ 티켓팅 비시즌 안내 ── */
+  .tk-off{
+    border-radius:14px; padding:12px 13px; margin:0 0 12px;
+    background:linear-gradient(140deg, rgba(255,181,69,.14), rgba(255,181,69,.05));
+    border:1px solid rgba(255,181,69,.4);
+  }
+  .tk-off .t{font-family:'Do Hyeon',sans-serif; font-size:14px; color:#ffe0a8; margin-bottom:4px;}
+  .tk-off .d{font-size:11.5px; color:#c8d5e2; line-height:1.6;}
+  .tk-off .d b{color:#ffd282;}
+
 </style>
 </head>
 <body>
@@ -3458,6 +3564,9 @@ let magView = 'all';
 let magToastId = '';    // 방금 자석을 붙인/뗀 구장 (슬로건 배너용)
 let magSnapId = '';
 let magOverride = '';
+let magClearArm = 0;     // 1 = '한 번 더 누르면 초기화' 대기 중
+let magClearUndo = null; // 방금 뗀 자석 목록 (되돌리기용)
+let magClearSeq = 0;     // 타이머가 서로 덮어쓰지 않게 하는 순번
 try {
   const mf = sessionStorage.getItem('dubi_magnet_filter');
   if (mf === 'all' || mf === 'tier1') magFilter = mf;
@@ -3701,6 +3810,12 @@ function magBoardHtml(){
     + '<button type="button" class="mag-fbtn' + (magFilter === 'all' ? ' on' : '') + '" data-magfilter="all">전체 20구장</button>'
     + '</div></div>'
     + '<div class="mag-bar"><i style="width:' + pct + '%"></i></div>'
+    + '<div class="mag-tools">'
+    + ((magClearUndo && magClearUndo.length) ? '<button type="button" class="mag-undo" data-magundo="1">↩︎ 방금 뗀 자석 ' + magClearUndo.length + '개 되돌리기</button>' : '')
+    + '<button type="button" class="mag-clear' + (magClearArm === 1 ? ' arm' : '') + '" data-magclear="1">'
+    + (magClearArm === 1 ? '정말 초기화할까요? 한 번 더!' : '🔄 자석 초기화')
+    + '</button>'
+    + '</div>'
     + '<p class="mag-msg">' + magMsgText(p) + '</p>'
     + (magToastId ? '<div class="mag-slogan" style="--tc:' + ((STADIUMS.filter(function(x){ return x.id === magToastId; })[0] || {}).color || '#ffb545') + '">' + sloganChipsHtml(magToastId) + '</div>' : '')
     + '<div class="mag-canvas" data-view="' + magView + '" style="aspect-ratio:' + v.vb[2] + ' / ' + v.vb[3] + ';">'
@@ -3709,7 +3824,7 @@ function magBoardHtml(){
     + '</div>'
     + '<div class="mag-zooms">' + zoomBar + '</div>'
     + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><i class="k3"></i>일지에만 기록</span><span><b>숫자</b> 직관 횟수</span></div>'
-    + '<p class="mag-hint">자석을 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요.</p>'
+    + '<p class="mag-hint">자석을 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.</p>'
     + '<p class="mag-credit">Made with ⚾ by yu · <b>제작자 by yu</b></p>'
     + '</div>';
 }
@@ -3742,6 +3857,79 @@ function magTap(sid){
     var sl = host ? host.querySelector('.mag-slogan') : null;
     if (sl) sl.outerHTML = '';
   }, 4200);
+}
+function magClearOnIds(){
+  var out = [];
+  for (var i = 0; i < STADIUMS.length; i++) { if (magIsOn(STADIUMS[i].id)) out.push(STADIUMS[i].id); }
+  return out;
+}
+/* magTap 이 끝난 뒤 안내 문구만 슬그머니 원래대로 돌려놓는 도우미 */
+function magMsgResetSoon(ms){
+  setTimeout(function(){
+    magOverride = '';
+    magToastId = '';
+    var host = document.getElementById('magBoardHost');
+    var msg = host ? host.querySelector('.mag-msg') : null;
+    if (msg) msg.innerHTML = magMsgText(magStats());
+    var sl = host ? host.querySelector('.mag-slogan') : null;
+    if (sl && sl.parentNode) sl.parentNode.removeChild(sl);
+  }, ms || 4200);
+}
+/* 🔄 자석 초기화 — 브라우저 확인창 대신 버튼을 한 번 더 누르게 해서 실수를 막아요.
+   지도 위 자석만 떼고, 직관 일지에 적어 둔 기록은 건드리지 않아요. */
+function magClearTap(){
+  var on = magClearOnIds();
+  if (!on.length) {
+    magClearArm = 0;
+    magOverride = '지도에 붙어 있는 자석이 없어요. 일지에만 기록된 구장은 그대로 남아 있어요.';
+    magRender();
+    magMsgResetSoon(3200);
+    return;
+  }
+  if (magClearArm !== 1) {
+    magClearArm = 1;
+    magOverride = '🧲 <b>' + on.length + '개</b> 자석을 모두 뗄까요? <b>한 번 더 누르면</b> 초기화돼요. 직관 일지 기록은 그대로 남아요.';
+    magRender();
+    var t = ++magClearSeq;
+    setTimeout(function(){
+      if (magClearSeq !== t || magClearArm !== 1) return;
+      magClearArm = 0;
+      magOverride = '';
+      var host = document.getElementById('magBoardHost');
+      var btn = host ? host.querySelector('[data-magclear]') : null;
+      if (btn) { btn.className = 'mag-clear'; btn.textContent = '🔄 자석 초기화'; }
+      var msg = host ? host.querySelector('.mag-msg') : null;
+      if (msg) msg.innerHTML = magMsgText(magStats());
+    }, 6000);
+    return;
+  }
+  var n = on.length;
+  for (var i = 0; i < on.length; i++) magStore(on[i], false);
+  magClearArm = 0;
+  magClearSeq++;
+  magClearUndo = on.slice();
+  magSnapId = '';
+  magToastId = '';
+  magOverride = '🧲 자석 <b>' + n + '개</b>를 모두 뗐어요. 직관 일지 기록은 그대로 남아 있어요.';
+  magRender();
+  var u = ++magClearSeq;
+  setTimeout(function(){
+    if (magClearSeq !== u) return;
+    magClearUndo = null;
+    magRender();
+  }, 9000);
+  magMsgResetSoon(4200);
+}
+function magUndoClear(){
+  if (!magClearUndo || !magClearUndo.length) return;
+  var ids = magClearUndo.slice();
+  for (var i = 0; i < ids.length; i++) magStore(ids[i], true);
+  magClearUndo = null;
+  magClearSeq++;
+  magSnapId = '';
+  magOverride = '↩︎ 자석 <b>' + ids.length + '개</b>를 다시 붙였어요.';
+  magRender();
+  magMsgResetSoon(3600);
 }
 function magSetView(key){
   if (!MAG_VIEWS[key] || magView === key) return;
@@ -3777,6 +3965,12 @@ function bindMagEvents(){
   });
   each(host.querySelectorAll('[data-mag]'), function(b){
     b.onclick = function(){ magTap(b.getAttribute('data-mag')); };
+  });
+  each(host.querySelectorAll('[data-magclear]'), function(b){
+    b.onclick = function(){ magClearTap(); };
+  });
+  each(host.querySelectorAll('[data-magundo]'), function(b){
+    b.onclick = function(){ magUndoClear(); };
   });
 }
 function magSec(){
@@ -3947,11 +4141,13 @@ function tickState(club, iso, ruleIdx){
   var gameDay = new Date(game.getFullYear(), game.getMonth(), game.getDate());
   var openDay = new Date(open.getFullYear(), open.getMonth(), open.getDate());
   var dday = Math.round((openDay - today) / 86400000);
+  var isOffseason = (game.getMonth() === 11 || game.getMonth() <= 1);
   if (gameDay < today) return {open:open, cls:'past', text:'지난 날짜', left:''};
   if (now < open) {
-    if (dday === 0) return {open:open, cls:'today', text:'오늘 ' + tickPad(open.getHours()) + '시 오픈', left:tickLeftText(open - now)};
-    return {open:open, cls:'dday', text:'D-' + dday, left:(dday <= 2 ? tickLeftText(open - now) : '')};
+    if (dday === 0) return {open:open, cls:'today', text:(isOffseason ? '가상 오늘 ' : '오늘 ') + tickPad(open.getHours()) + '시 오픈', left:tickLeftText(open - now)};
+    return {open:open, cls:'dday', text:(isOffseason ? '가상 D-' : 'D-') + dday, left:(dday <= 2 ? tickLeftText(open - now) : '')};
   }
+  if (isOffseason) return {open:open, cls:'past', text:'비시즌 (개막 전)', left:'규칙 시뮬레이션'};
   return {open:open, cls:'open', text:'예매 중', left:''};
 }
 function tickRowHtml(club, iso){
@@ -4030,24 +4226,39 @@ function tickSec(){
       + '</div>';
   }).join('');
 
-  return '<div class="tk-hero">'
+  var nowMonth = new Date().getMonth();               // 0=1월 … 11=12월
+  var isOffseason = (nowMonth === 11 || nowMonth <= 1);  // 12·1·2월 = 비시즌
+  if (isOffseason) {
+    heroSub = '지금은 비시즌이라 실제 경기 일정이 없어요. 아래 <b style="color:#ffd282">2026 시즌 오픈 규칙</b>으로 원하는 날짜의 예매 오픈 시점을 미리 계산해 볼 수 있어요.';
+  }
+
+  var offBanner = isOffseason
+    ? '<div class="tk-off">'
+      + '<div class="t">⏸️ 지금은 비시즌입니다</div>'
+      + '<div class="d">예매할 경기가 없는 기간이에요. <b>2027년 3월 KBO 일정이 발표되면</b> 이 화면의 날짜와 D-day도 그때 맞춰 최신화할게요. 그 전까지는 아래 규칙으로 <b>오픈 시점만 계산해 보는 참고용</b>으로 봐 주세요.</div>'
+      + '</div>'
+    : '';
+
+  return offBanner
+    + '<div class="tk-hero">'
     + '<h3>🎫 구단별 티켓팅 D-day</h3>'
     + '<p>경기 날짜를 고르면 10개 구단 표가 <b>언제 열리는지</b> 한 줄로 세워 보여 줘요.<br>' + heroSub + '</p>'
     + '</div>'
 
-    + '<section class="sec"><div class="sec-h"><div class="ico">📅</div><h3>경기 날짜 고르기</h3><span class="sub">GAME DAY</span></div>'
+    + '<section class="sec"><div class="sec-h"><div class="ico">📋</div><h3>구단별 일반예매 오픈 규칙</h3><span class="sub">' + (isOffseason ? '참고용 · 2026' : '2026 SEASON') + '</span></div>'
+    + '<div class="sec-b">' + rules
+    + '<p class="tk-note">2026 시즌 구단 공지·티켓링크 안내 기준이에요. 2027 시즌 규칙은 아직 발표 전이라 시즌 직전에 구단 공지로 다시 확인해 주세요. 개막전·포스트시즌·특별경기는 따로 공지되고, 가을야구 표는 KBO가 NOL 티켓에서 1인 4매로 팔았어요.</p>'
+    + '</div></section>'
+
+    + '<section class="sec"><div class="sec-h"><div class="ico">📅</div><h3>' + (isOffseason ? '날짜를 골라 오픈 시점 계산해 보기' : '경기 날짜 고르기') + '</h3><span class="sub">' + (isOffseason ? 'TEST' : 'GAME DAY') + '</span></div>'
     + '<div class="sec-b">'
-    + '<p class="tk-label">다가오는 주말</p>'
-    + '<div class="tk-dates">' + chips + '</div>'
+    + (isOffseason ? '<p class="tk-note" style="margin:0 0 8px">실제 예매 일정이 아니라 <b>계산 연습용</b>이에요. 궁금한 날짜를 직접 골라 보세요.</p>' : '')
     + '<div class="tk-pick"><input type="date" id="tkDateInput" value="' + tickDate + '"><span style="font-size:11px;color:#8fa2b1;flex:0 0 auto">직접 선택</span></div>'
+    + '<p class="tk-label">' + (isOffseason ? '테스트용 빠른 선택 (주말)' : '다가오는 주말') + '</p>'
+    + '<div class="tk-dates">' + chips + '</div>'
     + '<p class="tk-label">구단 (누르면 그 구단만 자세히)</p>'
     + '<div class="tk-clubs">' + clubChips + '</div>'
     + list
-    + '</div></section>'
-
-    + '<section class="sec"><div class="sec-h"><div class="ico">📋</div><h3>구단별 일반예매 오픈 규칙</h3><span class="sub">2026 SEASON</span></div>'
-    + '<div class="sec-b">' + rules
-    + '<p class="tk-note">2026 시즌 구단 공지·티켓링크 안내 기준이에요. 2027 시즌 규칙은 아직 발표 전이라 시즌 직전에 구단 공지로 다시 확인해 주세요. 개막전·포스트시즌·특별경기는 따로 공지되고, 가을야구 표는 KBO가 NOL 티켓에서 1인 4매로 팔았어요.</p>'
     + '</div></section>'
 
     + '<section class="sec"><div class="sec-h"><div class="ico">ℹ️</div><h3>예매 전에 알아 두기</h3><span class="sub">TIP</span></div>'
@@ -4261,14 +4472,15 @@ function renderDetail(){
   }
   if (!selectedId) {
     area.innerHTML = `
-      <div class="sec" style="text-align:center;padding:24px 16px;">
-        <img src="mascot.png" alt="뚜비" style="width:76px;height:76px;border-radius:18px;background:#fff;padding:4px;margin:0 auto 10px;display:block;object-fit:contain;">
-        <div style="font-size:17px;font-weight:700;color:#ffd282;margin-bottom:8px;">⚾ KBO 1·2군 뚜벅이 야구장</div>
-        <div style="font-size:14.5px;color:#dbe4ee;line-height:1.65;">위에서 <b style="color:#ffffff">구단</b>이나 <b style="color:#ffffff">경기장</b>을 고르시면<br>기차·버스 가는 법, 입장료, 주변 맛집·카페,<br>야구 미니게임까지 한 번에 볼 수 있어요!</div>
-        <button type="button" class="gbtn swing" id="btnWelcomeGame" style="margin-top:14px;padding:10px 18px;font-size:13.5px;">⚾ 구장 고르기 전에 미니게임 먼저 하기</button>
-      </div>`;
-    var wg = document.getElementById("btnWelcomeGame");
-    if (wg) wg.addEventListener("click", function(){ appMode = "game"; renderDetail(); });
+      <div class="sec" style="text-align:center;padding:20px 16px 16px;">
+        <img src="mascot.png" alt="뚜비" style="width:70px;height:70px;border-radius:18px;background:#fff;padding:4px;margin:0 auto 9px;display:block;object-fit:contain;">
+        <div style="font-size:17px;font-weight:700;color:#ffd282;margin-bottom:7px;">⚾ KBO 1·2군 뚜벅이 야구장</div>
+        <div style="font-size:14px;color:#dbe4ee;line-height:1.6;">위에서 <b style="color:#ffffff">구단</b>이나 <b style="color:#ffffff">경기장</b>을 고르시면<br>기차·버스 가는 법, 입장료, 주변 맛집·카페까지<br>한 번에 펼쳐져요!</div>
+      </div>
+      <div id="sbWrap">${sbCardHtml()}</div>
+      <p class="sb-welcome-hint">👇 구단·경기장을 고르면 전광판 아래에 교통·요금·맛집이 펼쳐져요. 미니게임은 위 <b style="color:#ffd282">⚾ 미니게임</b> 탭에 있어요.</p>
+    `;
+    try { sbFetch(false); } catch(e){}
     return;
   }
   const s = rows.find(x=>x.id===selectedId) || rows[0];
@@ -4405,14 +4617,215 @@ function bindEvents(){
   }catch(e){}
 }
 
+/* ────────────── 📺 오늘의 KBO 전광판 (스코어 · 선발 · 현재 마운드) ──────────────
+   화면은 `api/scoreboard` 를 불러온다. 정적 GitHub Pages·오프라인처럼 그 주소가
+   없으면 KBO 공식 경기센터 바로가기로 깔끔하게 떨어진다. */
+const SB_STATE = { phase:'idle', data:null, at:0, err:'' };
+const SB_CLUB_BY_NM = {
+  'LG':'lg', '두산':'doosan', '키움':'kiwoom', 'SSG':'ssg', 'KT':'kt',
+  '한화':'hanwha', '삼성':'samsung', '롯데':'lotte', 'NC':'nc', 'KIA':'kia'
+};
+const SB_SOURCE_URL = 'https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx';
+function sbTeamColor(nm){
+  var id = SB_CLUB_BY_NM[String(nm == null ? '' : nm).trim()];
+  if (!id) return '#7c8f9e';
+  for (var i = 0; i < TICKET_CLUBS.length; i++) {
+    if (TICKET_CLUBS[i].id === id) {
+      try { return magLighten(TICKET_CLUBS[i].color); } catch(e){ return TICKET_CLUBS[i].color; }
+    }
+  }
+  return '#7c8f9e';
+}
+function sbNum(v){
+  if (v === null || v === undefined || v === '') return null;
+  var n = parseInt(v, 10);
+  return isNaN(n) ? null : n;
+}
+function sbGameHtml(g){
+  var a = sbNum(g.awayScore), h = sbNum(g.homeScore);
+  var hasScore = (a !== null && h !== null && g.kind !== 'pre' && g.kind !== 'cancel');
+  var kind = g.kind || 'pre';
+  var top = '<div class="sb-gt">'
+    + '<span class="sb-bd ' + kind + '">' + escHtml(g.status || '경기전') + '</span>'
+    + (g.series && g.series !== '정규시즌' ? '<span class="sb-sr">' + escHtml(g.series) + '</span>' : '')
+    + (g.dh ? '<span class="sb-sr">' + escHtml(g.dh) + '</span>' : '')
+    + '<span class="sb-gm">' + escHtml(g.stadium || '') + (g.startTime ? ' · ' + escHtml(g.startTime) : '') + '</span>'
+    + '</div>';
+  var line = '<div class="sb-line">'
+    + '<span class="sb-team"><i style="background:' + sbTeamColor(g.away) + ';color:' + sbTeamColor(g.away) + '"></i>' + escHtml(g.away) + '</span>'
+    + '<span class="sb-sc' + (hasScore ? (a > h ? ' win' : '') : ' dim') + '">' + (hasScore ? escHtml(String(a)) : '–') + '</span>'
+    + '<span class="sb-vs">:</span>'
+    + '<span class="sb-sc' + (hasScore ? (h > a ? ' win' : '') : ' dim') + '">' + (hasScore ? escHtml(String(h)) : '–') + '</span>'
+    + '<span class="sb-team home">' + escHtml(g.home) + '<i style="background:' + sbTeamColor(g.home) + ';color:' + sbTeamColor(g.home) + '"></i></span>'
+    + '</div>';
+  var bits = [];
+  var sp = function(v){ return escHtml(v || '미정'); };
+  if (kind === 'cancel') {
+    if (g.awayStarter || g.homeStarter) {
+      bits.push('<span>선발 예고 <b>' + sp(g.awayStarter) + '</b> <i>(' + escHtml(g.away) + ')</i> · <b>' + sp(g.homeStarter) + '</b> <i>(' + escHtml(g.home) + ')</i></span>');
+    }
+  } else if (kind === 'live') {
+    if (g.mount && g.mount.name) bits.push('<span class="sb-mount">지금 마운드 <b>' + escHtml(g.mount.name) + '</b> <i>(' + escHtml(g.mount.team) + ')</i></span>');
+    if (g.batter && g.batter.name) bits.push('<span>타석 <b>' + escHtml(g.batter.name) + '</b> <i>(' + escHtml(g.batter.team) + ')</i></span>');
+    if (g.count) bits.push('<span class="sb-cnt">B <b>' + g.count.ball + '</b> · S <b>' + g.count.strike + '</b> · O <b>' + g.count.out + '</b></span>');
+    if (g.awayStarter || g.homeStarter) bits.push('<span class="sb-dim">선발 ' + sp(g.awayStarter) + ' / ' + sp(g.homeStarter) + '</span>');
+  } else if (kind === 'final') {
+    if (g.awayStarter || g.homeStarter) {
+      bits.push('<span class="sb-dim">선발 <b>' + sp(g.awayStarter) + '</b>(' + escHtml(g.away) + ') · <b>' + sp(g.homeStarter) + '</b>(' + escHtml(g.home) + ')</span>');
+    }
+    var wl = [];
+    if (g.winPitcher) wl.push('승 <b>' + escHtml(g.winPitcher) + '</b>');
+    if (g.losePitcher) wl.push('패 <b>' + escHtml(g.losePitcher) + '</b>');
+    if (g.savePitcher) wl.push('세 <b>' + escHtml(g.savePitcher) + '</b>');
+    if (wl.length) bits.push('<span class="sb-wls">' + wl.join(' · ') + '</span>');
+  } else {
+    bits.push('<span>선발 <b>' + sp(g.awayStarter) + '</b> <i>(' + escHtml(g.away) + ')</i> · <b>' + sp(g.homeStarter) + '</b> <i>(' + escHtml(g.home) + ')</i></span>');
+  }
+  return '<div class="sb-g"' + (kind === 'live' ? ' style="border-color:rgba(255,181,69,.38);background:rgba(255,181,69,.055)"' : '') + '>'
+    + top + line
+    + (bits.length ? '<div class="sb-pit">' + bits.join('') + '</div>' : '')
+    + '</div>';
+}
+function sbOffHtml(d){
+  var o = d.opener || null;
+  var html = '<div class="sb-off">'
+    + '<div class="sb-off-em">' + escHtml(d.headline || '⏸️ 오늘은 예정된 KBO 경기가 없어요') + '</div>';
+  if (o && o.label) {
+    if (typeof o.daysLeft === 'number' && o.daysLeft > 0) {
+      html += '<div class="sb-dday"><span class="lbl">2027 개막까지</span><span class="d">D-' + o.daysLeft + '</span></div>'
+        + '<div class="sb-off-note">' + escHtml(o.label) + ' 개막 예상 · ' + escHtml(o.note || '') + '</div>';
+    } else {
+      html += '<div class="sb-off-note">' + escHtml(o.label) + ' · ' + escHtml(o.note || '') + '</div>';
+    }
+  }
+  var r = d.recent;
+  if (r && r.games && r.games.length) {
+    html += '<div class="sb-recent">'
+      + '<div class="sb-recent-h"><span>마지막 KBO 경기</span><b style="color:#ffd282">' + escHtml(r.label || '') + '</b>'
+      + (r.series ? '<span>· ' + escHtml(r.series) + '</span>' : '') + '</div>'
+      + r.games.map(sbGameHtml).join('')
+      + '</div>';
+  }
+  html += '<p class="sb-off-hint">개막하면 이 자리에 오늘 경기 스코어와 선발·현재 투수가 자동으로 올라와요.</p></div>';
+  return html;
+}
+function sbFallbackHtml(reason){
+  return '<div class="sb-fb">'
+    + '<div class="sb-fb-t">📙 지금은 실시간 전광판을 열 수 없어요</div>'
+    + '<p class="sb-fb-d">경기 스코어는 KBO 공식 경기센터에서 바로 볼 수 있어요. 서버에 연결되면 이 카드가 자동으로 최신 스코어를 보여 줘요.</p>'
+    + '<a class="lnk" href="' + SB_SOURCE_URL + '">KBO 경기센터 바로가기 ↗</a>'
+    + (reason ? '<p class="sb-fb-e">' + escHtml(reason) + '</p>' : '')
+    + '</div>';
+}
+function sbBodyHtml(){
+  var d = SB_STATE.data;
+  if (!d) {
+    if (SB_STATE.phase === 'error') return sbFallbackHtml(SB_STATE.err);
+    if (SB_STATE.phase === 'loading') return '<div class="sb-load">KBO 경기 정보를 불러오는 중이에요…</div>';
+    return '<div class="sb-load">전광판을 준비하고 있어요…</div>';
+  }
+  if (!d.ok) return sbFallbackHtml(d.error || d.headline || '');
+  var html = '';
+  if (SB_STATE.err) html += '<div class="sb-warn">최신 정보를 못 받아 마지막에 받은 값을 보여 주고 있어요.</div>';
+  if (d.games && d.games.length) {
+    html += '<div class="sb-today">' + escHtml(d.headline || '') + '</div>';
+    html += d.games.map(sbGameHtml).join('');
+  } else {
+    html += sbOffHtml(d);
+  }
+  html += '<div class="sb-foot">자료: ' + escHtml(d.source || 'KBO 공식 경기일정')
+    + ' · 30초 캐시 · <a href="' + escHtml(d.sourceUrl || SB_SOURCE_URL) + '">KBO 경기센터 ↗</a></div>';
+  return html;
+}
+function sbCardHtml(){
+  var d = SB_STATE.data;
+  var liveBadge = (d && d.state === 'live') ? '<span class="sb-live">LIVE</span>' : '';
+  var timeLabel = (d && d.updatedLabel)
+    ? ('마지막 업데이트 ' + d.updatedLabel)
+    : (SB_STATE.phase === 'loading' ? '불러오는 중…' : '아직 못 불러왔어요');
+  var busy = (SB_STATE.phase === 'loading');
+  return '<div class="sb-card" id="sbCard">'
+    + '<div class="sb-head">'
+    + '<div class="sb-ico">⚾</div>'
+    + '<div><h3>오늘의 KBO 전광판</h3><div class="sb-sub">스코어 · 선발 · 현재 마운드 투수</div></div>'
+    + liveBadge
+    + '<div class="sb-ref">'
+    + '<button type="button" class="sb-refbtn" data-sbrefresh="1"' + (busy ? ' disabled' : '') + '>' + (busy ? '⏳ 불러오는 중' : '🔄 새로고침') + '</button>'
+    + '<span class="sb-time" id="sbTime">' + escHtml(timeLabel) + '</span>'
+    + '</div></div>'
+    + '<div class="sb-body" id="sbBody">' + sbBodyHtml() + '</div>'
+    + '</div>';
+}
+function sbPaint(){
+  var host = document.getElementById('sbWrap');
+  if (!host) return;
+  host.innerHTML = sbCardHtml();
+}
+function sbFetch(force){
+  if (SB_STATE.phase === 'loading') return;
+  var now = Date.now();
+  if (!force && SB_STATE.at && now - SB_STATE.at < 15000) return;
+  var had = !!SB_STATE.data;
+  SB_STATE.phase = 'loading';
+  var busyBtn = document.querySelector('[data-sbrefresh]');
+  if (busyBtn) { busyBtn.disabled = true; busyBtn.textContent = '⏳ 불러오는 중'; }
+  var settle = function(ok, data, err){
+    SB_STATE.at = Date.now();
+    if (ok) {
+      SB_STATE.data = data; SB_STATE.err = ''; SB_STATE.phase = 'ok';
+    } else {
+      SB_STATE.err = err || '전광판을 못 불러왔어요';
+      SB_STATE.phase = had ? 'ok' : 'error';
+    }
+    sbPaint();
+  };
+  var url = 'api/scoreboard';
+  try {
+    fetch(url, { cache: 'no-store' }).then(function(res){
+      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status ? res.status : '?') + ' · 전광판 주소를 못 찾았어요');
+      var ct = (res.headers && res.headers.get) ? String(res.headers.get('content-type') || '') : '';
+      if (ct && ct.indexOf('json') < 0) throw new Error('전광판 주소가 없는 화면이에요(정적 페이지)');
+      return res.json();
+    }).then(function(data){
+      if (!data || typeof data !== 'object') throw new Error('응답이 비어 있어요');
+      settle(true, data, '');
+    }).catch(function(err){
+      settle(false, null, (err && err.message) ? err.message : String(err));
+    });
+  } catch(e) {
+    settle(false, null, (e && e.message) ? e.message : String(e));
+  }
+}
+
 function boot(){
   try { bindEvents(); } catch(e){}
   try { renderAll(); } catch(e){}
   try { fkbBoot(); } catch(e){}
+  try { sbFetch(true); } catch(e){}
+  try {
+    document.addEventListener('click', function(e){
+      var el = e.target;
+      while (el && el.nodeName !== 'BUTTON') el = el.parentNode;
+      if (!el || !el.getAttribute || !el.getAttribute('data-sbrefresh')) return;
+      e.preventDefault();
+      try { sbFetch(true); } catch(err){}
+    }, false);
+  } catch(e){}
   try {
     document.addEventListener('visibilitychange', function(){
-      if (!document.hidden) { try { fkbRefresh(); } catch(e){} }
+      if (!document.hidden) {
+        try { fkbRefresh(); } catch(e){}
+        try { sbFetch(false); } catch(e){}   // 탭으로 돌아오면 최신 스코어로
+      }
     });
+  } catch(e){}
+  try {
+    // 전광판을 보고 있는 동안에는 1분마다 조용히 최신화 (서버는 30초 캐시)
+    setInterval(function(){
+      if (document.hidden) return;
+      if (!document.getElementById('sbWrap')) return;
+      try { sbFetch(false); } catch(e){}
+    }, 60000);
   } catch(e){}
 }
 
