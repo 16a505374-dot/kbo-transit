@@ -4350,7 +4350,7 @@ function lotSec(){
   }).join('');
   var luckHtml = luckOn
     ? '<div class="lot-luck on">🍀 오늘의 행운 팀이 내 응원팀! 모든 복권이 한 단계 위로 당첨돼요</div>'
-    : '<div class="lot-luck">🍀 오늘의 행운 팀 <b>' + escHtml(luck.name) + '</b>' + (team ? ' · 내 응원팀 ' + escHtml(short) : '') + '</div>';
+    : '<div class="lot-luck">🍀 오늘의 행운 팀 <b>' + escHtml(luck.name) + '</b>' + (team ? ' · 내 응원팀 ' + escHtml(short) : ' · 아래에서 응원팀을 고르면 티켓 색도 바뀌어요') + '</div>';
   var resultHtml = lotState.revealed
     ? '<div class="lot-result ' + t.cls + '" id="lotResult"><span class="lot-r-main">' + t.label + '</span><span class="lot-r-sub">' + t.sub + '</span></div>'
     : '<div class="lot-result" id="lotResult" hidden></div>';
