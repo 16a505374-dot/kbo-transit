@@ -1890,6 +1890,10 @@ function ticketSec(s){
       + '<table class="ptbl"><thead><tr><th>좌석 등급</th><th class="num">' + c[0] + '</th><th class="num">' + c[1] + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
   body += '<div class="item" style="margin-top:11px"><div class="t">예매처</div><div class="d">' + t.book + '</div></div>';
+  var tkId = TICK_BY_STADIUM[s.id];
+  if (tkId) {
+    body += '<button type="button" class="gbtn pitch" data-goticketing="' + tkId + '" style="width:100%;padding:9px;font-size:12.5px;margin-top:10px;">🎫 이 구단 티켓 오픈 D-day 보기' + (s.id === 'jamsil' ? ' (LG 홈 기준)' : '') + '</button>';
+  }
   if (t.note) body += '<div class="note">' + t.note + '</div>';
   if (t.links) {
     body += '<div class="links" style="margin-top:10px">' + t.links.map(function(l){
@@ -3490,7 +3494,7 @@ function magSvgHtml(){
     + '<rect x="-260" y="-260" width="1100" height="1400" fill="url(#magSea)"/>'
     + '<g class="mag-land" filter="url(#magLandShadow)">' + land + '</g>'
     + '<g class="mag-seaLbl"><text x="138" y="322">서해</text><text x="498" y="246">동해</text><text x="330" y="626">남해</text></g>'
-    + '<g class="mag-islandLbl"><text x="186" y="817" text-anchor="middle">제주</text></g>'
+    + '<g class="mag-islandLbl"><text x="186" y="781" text-anchor="middle">제주</text></g>'
     + leads
     + '</svg>';
 }
@@ -3585,11 +3589,18 @@ function magTap(sid){
 }
 function magSetView(key){
   if (!MAG_VIEWS[key] || magView === key) return;
+  var before = document.querySelector('.mag-canvas');
+  var top0 = before ? before.getBoundingClientRect().top : null;
   magView = key;
   magSnapId = '';
   magOverride = '';
   try { sessionStorage.setItem('dubi_magnet_view', key); } catch(e){}
   magRender();
+  var after = document.querySelector('.mag-canvas');
+  if (before && after && top0 !== null && window.scrollBy) {
+    var d = after.getBoundingClientRect().top - top0;
+    if (Math.abs(d) > 2) window.scrollBy(0, d);
+  }
 }
 function bindMagEvents(){
   var host = document.getElementById('magBoardHost');
@@ -3625,55 +3636,59 @@ function magSec(){
 const TICKET_CLUBS = [
   {id:'lg', name:'LG 트윈스', short:'LG', color:'#c30452', home:'잠실',
    vendor:'티켓링크 · LG트윈스 홈페이지/앱', url:'https://www.ticketlink.co.kr',
-   rules:[{label:'일반예매', days:7, time:'11:00'}], limit:'1인 8매',
-   presale:'선예매 D-8 14:00 · 장기회원 D-9 14:00',
+   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 8매',
+   presale:'선예매 회원 D-8 14:00 · 장기회원 D-9 14:00',
    note:'같은 잠실이라도 두산 홈경기는 예매처가 달라요.'},
   {id:'doosan', name:'두산 베어스', short:'두산', color:'#131230', home:'잠실',
    vendor:'NOL(야놀자) · 두산베어스 홈페이지/앱', url:'https://nol.yanolja.com/ticket/genre/sports/bears',
-   rules:[{label:'일반예매', days:7, time:'11:00'}], limit:'',
+   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'',
    presale:'베어스클럽 D-7 10:00',
    note:'2026년 7월부터 인터파크 티켓이 NOL로 옮겨 갔어요.'},
   {id:'kiwoom', name:'키움 히어로즈', short:'키움', color:'#570514', home:'고척',
    vendor:'NOL · 키움 히어로즈 홈페이지/앱', url:'https://www.heroesbaseball.co.kr',
-   rules:[{label:'일반예매', days:7, time:'14:00'}], limit:'1인 4매',
+   rules:[{label:'일반예매', days:7, time:'14:00', desc:'경기 7일 전 14:00'}], limit:'1인 4매',
    presale:'연간회원 D-7 11:00 · 히어로 멤버십 D-7 12:00',
    note:'10개 구단 중 유일하게 오후 2시에 열어요.'},
   {id:'ssg', name:'SSG 랜더스', short:'SSG', color:'#ce0e2d', home:'문학',
    vendor:'쓱닷컴 앱·웹', url:'https://ticket.ssg.com',
-   rules:[{label:'일반예매', days:5, time:'11:00'}], limit:'1인 6매',
+   rules:[{label:'일반예매', days:5, time:'11:00', desc:'경기 5일 전 11:00'}], limit:'1인 6매',
    presale:'랜디·베티 D-7 11:00 · 푸리 D-6 11:00(구단 앱 전용)',
    note:'경기 5일 전에 열어 10개 구단 중 가장 늦어요.'},
   {id:'kt', name:'KT 위즈', short:'KT', color:'#231f20', home:'수원',
    vendor:'티켓링크 · WIZ 앱', url:'https://www.ticketlink.co.kr',
-   rules:[{label:'일반예매', days:7, time:'16:00'}], limit:'',
+   rules:[{label:'일반예매', days:7, time:'16:00', desc:'경기 7일 전 16:00'}], limit:'',
    presale:'시즌권 D-7 13:00 · 매직·빅또리 D-7 14:00',
    note:'오후 4시 오픈이라 퇴근길에 예매하기 좋아요.'},
   {id:'hanwha', name:'한화 이글스', short:'한화', color:'#f37321', home:'대전',
    vendor:'한화이글스 홈페이지/앱 · 티켓링크', url:'https://www.ticketlink.co.kr',
-   rules:[{label:'일반예매', days:7, time:'11:00'}], limit:'1인 4매(최대 2회)',
+   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 4매(최대 2회)',
    presale:'확인된 선예매 규칙 없음',
    note:'1회 4매·최대 2회라 5명 이상이면 나눠서 예매해야 해요.'},
   {id:'samsung', name:'삼성 라이온즈', short:'삼성', color:'#074ca1', home:'대구',
    vendor:'티켓링크', url:'https://www.ticketlink.co.kr',
-   rules:[{label:'시리즈 첫 경기', days:7, time:'11:00'}, {label:'시리즈 2·3차전', days:1, time:'11:00'}], limit:'1인 6매',
+   rules:[{label:'시리즈 첫 경기', days:7, time:'11:00', desc:'첫 경기 7일 전 11:00'}, {label:'시리즈 2·3차전', days:1, time:'11:00', desc:'2·3차전 1일 전 11:00'}], limit:'1인 6매',
    presale:'블루 멤버십 D-1 11:00',
    note:'첫 경기만 일주일 전에 열고, 같은 시리즈 2·3차전은 하루 전에 열어요.'},
   {id:'lotte', name:'롯데 자이언츠', short:'롯데', color:'#041e42', home:'사직',
    vendor:'롯데 자이언츠 앱·웹', url:'https://ticket.giantsclub.com',
-   rules:[{label:'시리즈 2주 전(수·금)', days:14, time:'14:00'}], limit:'1인 8매',
+   rules:[{label:'시리즈 2주 전(수·금)', days:14, time:'14:00', desc:'시리즈 2주 전 수·금 14:00'}], limit:'1인 8매',
    presale:'선예매 회원 2주 전 화·목 14:00',
    note:'10개 구단 중 가장 빨라요. 오픈 요일이 수·금인 점을 구단 공지로 확인하세요.'},
   {id:'nc', name:'NC 다이노스', short:'NC', color:'#315288', home:'창원',
    vendor:'NC 다이노스 앱·웹', url:'https://ticket.ncdinos.com',
-   rules:[{label:'일반예매', days:7, time:'11:00'}], limit:'1인 4매',
+   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 4매',
    presale:'민트멤버십 플러스 D-8 17:00',
    note:'티켓링크·NOL에는 안 나와요. NC 다이노스 사이트에서만 팔아요.'},
   {id:'kia', name:'KIA 타이거즈', short:'KIA', color:'#ea0029', home:'광주',
    vendor:'티켓링크 · KIA 타이거즈 앱', url:'https://www.ticketlink.co.kr',
-   rules:[{label:'일반예매', days:7, time:'11:00'}], limit:'1인 8매',
+   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 8매',
    presale:'시즌권 D-8 10:00 · 얼리 멤버십 D-8 10:30',
    note:'PC에서는 일반석, 앱에서는 특별석까지 예매돼요.'}
 ];
+const TICK_BY_STADIUM = {
+  jamsil:'lg', gocheok:'kiwoom', incheon:'ssg', suwon:'kt', daejeon:'hanwha',
+  daegu:'samsung', sajik:'lotte', changwon:'nc', gwangju:'kia'
+};
 let tickDate = '';
 let tickClub = 'all';
 const TICK_WD = ['일','월','화','수','목','금','토'];
@@ -3753,7 +3768,7 @@ function tickRowHtml(club, iso){
     + '<div class="tk-main">'
     + '<div class="tk-club">' + escHtml(club.name) + ' <em>' + escHtml(club.home) + '</em></div>'
     + '<div class="tk-meta">' + meta + '</div>'
-    + '<div class="tk-meta" style="color:#7b8e9f">' + (rule.days !== 7 ? escHtml(rule.label) + ' · ' : '') + '선예매 ' + escHtml(club.presale) + '</div>'
+    + '<div class="tk-meta" style="color:#7b8e9f">' + (club.rules.length > 1 || rule.days === 14 ? escHtml(rule.label) + ' · ' : '') + escHtml(club.presale) + '</div>'
     + (tickClub !== 'all' ? '<div class="tk-meta" style="color:#93a5b4">' + escHtml(club.note) + '</div>' : '')
     + (tickClub !== 'all' ? '<div style="margin-top:4px"><a class="tk-link" href="' + club.url + '">' + escHtml(club.vendor) + ' 바로가기 →</a></div>' : '')
     + '</div>'
@@ -3783,11 +3798,19 @@ function tickSec(){
     return tickClub === 'all' || r.c.id === tickClub;
   }).map(function(r){ return tickRowHtml(r.c, tickDate); }).join('');
 
-  var soon = rows[0];
-  var heroSub = soon
-    ? '가장 먼저 열리는 표는 <b style="color:#ffd282">' + escHtml(soon.c.name) + '</b> · ' + tickFmtLong(soon.st.open) + ' ('
-      + escHtml(soon.st.cls === 'past' ? '지난 날짜' : soon.st.text) + ')'
-    : '';
+  var closed = rows.filter(function(r){ return r.st.cls === 'dday' || r.st.cls === 'today'; });
+  var heroSub;
+  if (closed.length) {
+    var soon = closed[0];
+    heroSub = '아직 안 열린 표 중 가장 빠른 건 <b style="color:#ffd282">' + escHtml(soon.c.name) + '</b> · '
+      + tickFmtLong(soon.st.open) + ' (' + escHtml(soon.st.text) + ')';
+  } else if (rows.length) {
+    var first = rows[0], last = rows[rows.length - 1];
+    heroSub = '이 날짜 표는 <b style="color:#ffd282">이미 다 열렸어요</b>. 가장 먼저 ' + escHtml(first.c.name) + ' '
+      + tickFmtLong(first.st.open) + ', 가장 늦게 ' + escHtml(last.c.name) + ' ' + tickFmtLong(last.st.open);
+  } else {
+    heroSub = '';
+  }
 
   var clubChips = '<button type="button" class="tk-clubchip' + (tickClub === 'all' ? ' on' : '') + '" data-tkclub="all">전체 10구단</button>'
     + TICKET_CLUBS.map(function(c){
@@ -3797,10 +3820,10 @@ function tickSec(){
 
   var rules = TICKET_CLUBS.map(function(c){
     var ruleText = c.rules.map(function(r){
-      return (c.rules.length > 1 ? '<b>' + escHtml(r.label) + '</b> ' : '') + '경기 <b>' + r.days + '일 전 ' + escHtml(r.time) + '</b>';
-    }).join(' · ');
+      return '<b>' + escHtml(r.desc) + '</b>';
+    }).join('<br>');
     return '<div class="tk-rule">'
-      + '<span class="nm"><i style="background:' + c.color + '"></i>' + escHtml(c.name.replace(' ', '')) + '</span>'
+      + '<span class="nm"><i style="background:' + c.color + '"></i>' + escHtml(c.name) + '</span>'
       + '<span class="vl">' + ruleText
       + (c.limit ? ' · ' + escHtml(c.limit) : '')
       + '<br>' + escHtml(c.vendor) + '</span>'
@@ -4124,6 +4147,13 @@ function renderDetail(){
     });
     each(area.querySelectorAll('[data-mtab]'), function(b){
       b.addEventListener('click', function(){ setMainTab(b.getAttribute('data-mtab')); });
+    });
+    each(area.querySelectorAll('[data-goticketing]'), function(b){
+      b.addEventListener('click', function(){
+        tickClub = b.getAttribute('data-goticketing') || 'all';
+        appMode = 'ticketing';
+        renderDetail();
+      });
     });
   }catch(e){}
   try { if (mainTab === 'game') bindGameEvents(); } catch(e){}
