@@ -377,8 +377,10 @@
   .mag-board{
     border-radius:15px; padding:12px 11px 12px;
     background:
+      radial-gradient(rgba(255,255,255,.055) 1px, rgba(0,0,0,0) 1px),
       radial-gradient(120% 76% at 50% -14%, rgba(46,107,67,.34) 0%, rgba(46,107,67,0) 60%),
       linear-gradient(180deg,#0a141d 0%,#0e1b27 100%);
+    background-size:14px 14px, auto, auto;
     border:1.5px solid rgba(255,181,69,.34);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 10px 22px -18px #000;
     transition:border-color .35s, box-shadow .35s;
@@ -401,11 +403,11 @@
   .mag-msg{margin:0 0 9px; font-size:11.5px; color:#a9bccb; min-height:16px; line-height:1.45;}
   .mag-msg b{color:#ffd282; font-weight:700;}
   .mag-map{
-    display:grid; gap:7px; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    display:grid; gap:5px; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
     grid-template-areas:"metro metro" "chung yeong" "honam yeong";
   }
   .mag-zone{
-    grid-area:chung; min-width:0; border-radius:12px; padding:7px 7px 8px;
+    grid-area:chung; min-width:0; border-radius:11px; padding:7px 7px 8px;
     background:rgba(46,107,67,.10); border:1px dashed rgba(126,226,168,.26);
     transition:background .35s, border-color .35s;
   }
@@ -446,7 +448,8 @@
   }
   .mag-hint{margin:9px 0 0; font-size:10.5px; color:#7b8e9f; line-height:1.55;}
   .mag-hint b{color:#a9bccb; font-weight:700;}
-  .mag-legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:10px; color:#7b8e9f;}
+  .mag-legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:7px; font-size:10px; color:#7b8e9f;}
+  .mag-legend b{color:#ffb545; font-weight:800;}
   .mag-legend i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:3px; vertical-align:-1px;}
   .mag-legend .k1{background:#f6f0e2; border:1.5px solid #ffb545;}
   .mag-legend .k2{background:transparent; border:1.5px dashed rgba(190,208,224,.55);}
@@ -3269,8 +3272,8 @@ const MAG_META = {
   sajik:{short:'사직', mark:'롯데'},
   changwon:{short:'창원', mark:'NC'},
   gwangju:{short:'광주', mark:'KIA'},
-  'icheon-doosan':{short:'이천(두산)', mark:'두산'},
-  'icheon-lg':{short:'이천(LG)', mark:'LG'},
+  'icheon-doosan':{short:'이천 두산', mark:'두산'},
+  'icheon-lg':{short:'이천 LG', mark:'LG'},
   goyang:{short:'고양', mark:'키움'},
   ganghwa:{short:'강화', mark:'SSG'},
   seosan:{short:'서산', mark:'한화'},
@@ -3367,7 +3370,7 @@ function magBoardHtml(){
     var cls = 'mag-zone' + (d === vis.length ? ' done' : '');
     var grid = z.id === 'metro' ? ' c4' : '';
     return '<div class="' + cls + '" data-zone="' + z.id + '">'
-      + '<div class="mag-zh"><span>' + z.name + '</span><em>' + d + '/' + vis.length + '</em></div>'
+      + '<div class="mag-zh"><span>' + z.name + '</span><em>' + (d === vis.length ? '✓ ' : '') + d + '/' + vis.length + '</em></div>'
       + '<div class="mag-grid' + grid + '">' + vis.map(function(s){ return magPinHtml(s, p.st[s.id]); }).join('') + '</div>'
       + '</div>';
   }).join('');
@@ -3385,8 +3388,8 @@ function magBoardHtml(){
     + '<div class="mag-bar"><i style="width:' + pct + '%"></i></div>'
     + '<p class="mag-msg">' + magMsgText(p) + '</p>'
     + '<div class="mag-map">' + zones + '</div>'
-    + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><b style="color:#ffb545;font-weight:800;">1</b> 직관 일지 기록 횟수</span></div>'
-    + '<p class="mag-hint">자석을 다시 누르면 떼어져요. 직관 일지에 기록을 남기면 그 구장은 자동으로 채워진 채 표시돼요.</p>'
+    + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><b>숫자</b> = 직관 일지 기록 횟수</span></div>'
+    + '<p class="mag-hint">자석을 다시 누르면 떼어져요. 직관 일지에 그 구장 기록을 남기면 자동으로 채워진 채 표시돼요.</p>'
     + '</div>';
 }
 function magRender(){
