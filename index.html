@@ -515,7 +515,7 @@
   .tk-club em{font-style:normal; font-weight:600; font-size:10.5px; color:#93a5b4; margin-left:4px;}
   .tk-meta{font-size:10.5px; color:#8fa2b1; margin-top:3px; line-height:1.45; word-break:keep-all;}
   .tk-meta b{color:#cfdae5; font-weight:700;}
-  .tk-right{flex:0 0 auto; text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:3px;}
+  .tk-right{flex:0 0 auto; width:58px; text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:3px;}
   .tk-badge{
     font-family:'Barlow Condensed',sans-serif; font-size:12.5px; font-weight:700; letter-spacing:.04em;
     border-radius:7px; padding:2px 6px; white-space:nowrap;
@@ -3636,52 +3636,52 @@ function magSec(){
    2027 시즌 규칙은 아직 발표 전이라 시즌 직전에 한 번 더 확인해야 합니다. */
 const TICKET_CLUBS = [
   {id:'lg', name:'LG 트윈스', short:'LG', color:'#c30452', home:'잠실',
-   vendor:'티켓링크 · LG트윈스 홈페이지/앱', url:'https://www.ticketlink.co.kr',
+   vendor:'티켓링크 · LG트윈스 홈페이지/앱', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
    rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 8매',
    presale:'선예매 회원 D-8 14:00 · 장기회원 D-9 14:00',
    note:'같은 잠실이라도 두산 홈경기는 예매처가 달라요.'},
   {id:'doosan', name:'두산 베어스', short:'두산', color:'#131230', home:'잠실',
-   vendor:'NOL(야놀자) · 두산베어스 홈페이지/앱', url:'https://nol.yanolja.com/ticket/genre/sports/bears',
+   vendor:'NOL(야놀자) · 두산베어스 홈페이지/앱', vs:'NOL', url:'https://nol.yanolja.com/ticket/genre/sports/bears',
    rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'',
    presale:'베어스클럽 D-7 10:00',
    note:'2026년 7월부터 인터파크 티켓이 NOL로 옮겨 갔어요.'},
   {id:'kiwoom', name:'키움 히어로즈', short:'키움', color:'#570514', home:'고척',
-   vendor:'NOL · 키움 히어로즈 홈페이지/앱', url:'https://www.heroesbaseball.co.kr',
+   vendor:'NOL · 키움 히어로즈 홈페이지/앱', vs:'NOL', url:'https://www.heroesbaseball.co.kr',
    rules:[{label:'일반예매', days:7, time:'14:00', desc:'경기 7일 전 14:00'}], limit:'1인 4매',
    presale:'연간회원 D-7 11:00 · 히어로 멤버십 D-7 12:00',
    note:'10개 구단 중 유일하게 오후 2시에 열어요.'},
   {id:'ssg', name:'SSG 랜더스', short:'SSG', color:'#ce0e2d', home:'문학',
-   vendor:'쓱닷컴 앱·웹', url:'https://ticket.ssg.com',
+   vendor:'쓱닷컴 앱·웹', vs:'쓱닷컴', url:'https://ticket.ssg.com',
    rules:[{label:'일반예매', days:5, time:'11:00', desc:'경기 5일 전 11:00'}], limit:'1인 6매',
    presale:'랜디·베티 D-7 11:00 · 푸리 D-6 11:00(구단 앱 전용)',
    note:'경기 5일 전에 열어 10개 구단 중 가장 늦어요.'},
   {id:'kt', name:'KT 위즈', short:'KT', color:'#231f20', home:'수원',
-   vendor:'티켓링크 · WIZ 앱', url:'https://www.ticketlink.co.kr',
+   vendor:'티켓링크 · WIZ 앱', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
    rules:[{label:'일반예매', days:7, time:'16:00', desc:'경기 7일 전 16:00'}], limit:'',
    presale:'시즌권 D-7 13:00 · 매직·빅또리 D-7 14:00',
    note:'오후 4시 오픈이라 퇴근길에 예매하기 좋아요.'},
   {id:'hanwha', name:'한화 이글스', short:'한화', color:'#f37321', home:'대전',
-   vendor:'한화이글스 홈페이지/앱 · 티켓링크', url:'https://www.ticketlink.co.kr',
+   vendor:'한화이글스 홈페이지/앱 · 티켓링크', vs:'한화 앱·티켓링크', url:'https://www.ticketlink.co.kr',
    rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 4매(최대 2회)',
    presale:'확인된 선예매 규칙 없음',
    note:'1회 4매·최대 2회라 5명 이상이면 나눠서 예매해야 해요.'},
   {id:'samsung', name:'삼성 라이온즈', short:'삼성', color:'#074ca1', home:'대구',
-   vendor:'티켓링크', url:'https://www.ticketlink.co.kr',
+   vendor:'티켓링크', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
    rules:[{label:'시리즈 첫 경기', days:7, time:'11:00', desc:'첫 경기 7일 전 11:00'}, {label:'시리즈 2·3차전', days:1, time:'11:00', desc:'2·3차전 1일 전 11:00'}], limit:'1인 6매',
    presale:'블루 멤버십 D-1 11:00',
    note:'첫 경기만 일주일 전에 열고, 같은 시리즈 2·3차전은 하루 전에 열어요.'},
   {id:'lotte', name:'롯데 자이언츠', short:'롯데', color:'#041e42', home:'사직',
-   vendor:'롯데 자이언츠 앱·웹', url:'https://ticket.giantsclub.com',
+   vendor:'롯데 자이언츠 앱·웹', vs:'롯데 앱', url:'https://ticket.giantsclub.com',
    rules:[{label:'시리즈 2주 전(수·금)', days:14, time:'14:00', desc:'시리즈 2주 전 수·금 14:00'}], limit:'1인 8매',
    presale:'선예매 회원 2주 전 화·목 14:00',
    note:'10개 구단 중 가장 빨라요. 오픈 요일이 수·금인 점을 구단 공지로 확인하세요.'},
   {id:'nc', name:'NC 다이노스', short:'NC', color:'#315288', home:'창원',
-   vendor:'NC 다이노스 앱·웹', url:'https://ticket.ncdinos.com',
+   vendor:'NC 다이노스 앱·웹', vs:'NC 앱', url:'https://ticket.ncdinos.com',
    rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 4매',
    presale:'민트멤버십 플러스 D-8 17:00',
    note:'티켓링크·NOL에는 안 나와요. NC 다이노스 사이트에서만 팔아요.'},
   {id:'kia', name:'KIA 타이거즈', short:'KIA', color:'#ea0029', home:'광주',
-   vendor:'티켓링크 · KIA 타이거즈 앱', url:'https://www.ticketlink.co.kr',
+   vendor:'티켓링크 · KIA 타이거즈 앱', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
    rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 8매',
    presale:'시즌권 D-8 10:00 · 얼리 멤버십 D-8 10:30',
    note:'PC에서는 일반석, 앱에서는 특별석까지 예매돼요.'}
@@ -3762,7 +3762,10 @@ function tickRowHtml(club, iso){
   var now = (new Date()).getTime();
   var today = tickToday();
   var isNow = (st.cls === 'today' || (st.cls === 'dday' && new Date(st.open).getTime() - now < 86400000));
-  var meta = tickFmtLong(st.open) + ' 오픈 · <b>' + escHtml(club.vendor.split('·')[0].trim()) + '</b>'
+  var game = tickParse(iso);
+  var gameLeft = Math.round((new Date(game.getFullYear(), game.getMonth(), game.getDate()) - today) / 86400000);
+  var gameTag = gameLeft === 0 ? '경기 오늘' : (gameLeft > 0 ? '경기 D-' + gameLeft : '');
+  var meta = tickFmtLong(st.open) + ' · <b>' + escHtml(club.vs || club.vendor) + '</b>'
     + (club.limit ? ' · ' + escHtml(club.limit) : '');
   return '<div class="tk-row' + (isNow ? ' now' : '') + '">'
     + '<span class="tk-dot" style="background:' + club.color + '"></span>'
@@ -3775,7 +3778,7 @@ function tickRowHtml(club, iso){
     + '</div>'
     + '<div class="tk-right">'
     + '<span class="tk-badge ' + st.cls + '">' + escHtml(st.text) + '</span>'
-    + (st.left ? '<span class="tk-time">' + escHtml(st.left) + '</span>' : '<span class="tk-time">' + tickPad(st.open.getHours()) + ':' + tickPad(st.open.getMinutes()) + '</span>')
+    + '<span class="tk-time">' + escHtml(st.left || gameTag) + '</span>'
     + '</div></div>';
 }
 function tickSec(){
