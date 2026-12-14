@@ -2854,19 +2854,19 @@ function bindGameEvents(){
   document.querySelectorAll('.adm-exp').forEach(function(el){ el.addEventListener('click', function(){
     var add = Number(el.getAttribute('data-add')||0);
     setG('dubi_exp', getG('dubi_exp',0) + add);
-    gState.msg = '🛠️ [운영자] +' + add + ' EXP 지급 완료!';
+    gState.msg = '🔧 [테스트] +' + add + ' EXP 지급 완료!';
     renderDetail();
   }); });
   document.querySelectorAll('.adm-lv').forEach(function(el){ el.addEventListener('click', function(){
     var targetLv = Number(el.getAttribute('data-lv')||1);
     setG('dubi_exp', Math.max(getG('dubi_exp',0), expForLevel(targetLv)));
-    gState.msg = '🛠️ [운영자] Lv.' + targetLv + ' 달성 테스트 완료!';
+    gState.msg = '🔧 [테스트] Lv.' + targetLv + ' 달성 테스트 완료!';
     renderDetail();
   }); });
   var aGear = document.getElementById('admMaxGear');
   if (aGear) aGear.addEventListener('click', function(){
     setG('dubi_bat', 30); setG('dubi_glove', 30);
-    gState.msg = '🛠️ [운영자] 방망이·글러브 +30강 풀강 완료!';
+    gState.msg = '🔧 [테스트] 방망이·글러브 +30강 풀강 완료!';
     renderDetail();
   });
   var aRst = document.getElementById('admReset');
@@ -2874,7 +2874,7 @@ function bindGameEvents(){
     ['dubi_exp','dubi_bat','dubi_glove','dubi_best','dubi_money'].forEach(function(k){ setG(k, 0); });
     ['dubi_pro_team','dubi_cheer','dubi_fa_done','dubi_hof_qual','dubi_hof_final','dubi_mlb_team','dubi_lv50_kept'].forEach(function(k){ setG(k, ''); });
     gState.pendingDraft = null; syncScoreToServer(); gState.score = 0; gState.outs = 0; gState.hrStreak = 0;
-    gState.msg = '🛠️ [운영자] 처음(Lv.1 초등생)부터 다시 시작!';
+    gState.msg = '🔧 [테스트] 처음(Lv.1 초등생)부터 다시 시작!';
     renderDetail();
   });
 
