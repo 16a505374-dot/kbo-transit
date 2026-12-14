@@ -4,16 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>뚜벅이 야구장</title>
-<meta name="description" content="기차·버스로 떠나는 KBO 야구장 원정 가이드. 1군 9개·2군 11개 구장의 가는 길, 막차 시간, 1루·3루 응원석, 근처 맛집까지 한 화면에.">
-<meta name="theme-color" content="#1c2836">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="뚜벅이야구장">
-<meta name="format-detection" content="telephone=no">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
 <style>
   :root{
     --night:#0d1620;
@@ -887,241 +877,6 @@ const KOREA_MAP = {
     {n:"서울", d:"M210.9 161.4L215.4 154.2L220.8 158.3L223.8 157.7L226.9 155.4L228.1 148.2L232.3 146.0L235.6 150.1L236.8 149.2L236.1 146.6L240.4 139.9L244.5 141.8L248.3 140.5L249.9 141.6L249.5 147.4L251.4 148.1L252.6 154.0L250.6 157.1L250.6 160.6L259.3 157.7L260.2 160.4L259.9 162.6L258.0 162.8L255.2 168.1L257.8 169.4L256.0 172.8L250.3 175.5L246.4 179.8L244.8 179.9L242.8 178.1L242.9 175.8L239.9 176.0L239.0 174.2L234.2 178.1L231.3 178.8L229.7 177.0L227.0 179.1L222.8 170.3L219.4 173.0L217.4 173.0L216.4 170.4L218.1 165.5L217.4 163.4L211.3 162.2L210.9 161.4Z"}
   ]
 };
-</script>
-<script>
-/* ─────────────────────────────────────────────────────────────
-   뚜벅이 야구장 · 스탠드얼론 저장소 폴백
-   웹 서버가 없는 환경(Capacitor 앱·정적 호스팅)에서 api/load,
-   api/posts, api/feedback 요청을 기기 localStorage 로 처리한다.
-   서버를 붙이려면 이 스크립트보다 먼저
-     window.DUBI_API_BASE = 'https://api.example.com';
-   을 지정하면 그 서버를 먼저 쓰고, 연결이 실패할 때만 기기 저장소로
-   넘어간다. 지정이 없으면 처음부터 기기 저장소만 쓴다.
-   api/score · api/leaderboard 는 기기에 저장된 내 기록 한 줄로 답한다.
-   저장 키: dubi.board.v1 (글·피드백·내 기록), dubi.device_id (익명 기기 ID)
-   ───────────────────────────────────────────────────────────── */
-(function () {
-  'use strict';
-  var BASE = (typeof window.DUBI_API_BASE === 'string') ? window.DUBI_API_BASE.replace(/\/+$/, '') : '';
-  var DB_KEY = 'dubi.board.v1';
-  var UID_KEY = 'dubi.device_id';
-  var nativeFetch = (typeof window.fetch === 'function') ? window.fetch.bind(window) : null;
-  var memory = {};
-
-  function lsGet(k) {
-    try { return window.localStorage.getItem(k); } catch (e) { return (k in memory) ? memory[k] : null; }
-  }
-  function lsSet(k, v) {
-    try { window.localStorage.setItem(k, v); } catch (e) { memory[k] = v; }
-  }
-
-  function uid() {
-    var v = lsGet(UID_KEY);
-    if (!v) {
-      var hex = '';
-      try {
-        var a = new Uint8Array(8);
-        window.crypto.getRandomValues(a);
-        for (var i = 0; i < a.length; i++) hex += (a[i] < 16 ? '0' : '') + a[i].toString(16);
-      } catch (e) { hex = ''; }
-      v = 'local-' + (hex || String(Date.now()));
-      lsSet(UID_KEY, v);
-    }
-    return v;
-  }
-
-  function db() {
-    var d = null;
-    try { d = JSON.parse(lsGet(DB_KEY) || 'null'); } catch (e) { d = null; }
-    if (!d || typeof d !== 'object') d = {};
-    if (!Array.isArray(d.posts)) d.posts = [];
-    if (!Array.isArray(d.feedbacks)) d.feedbacks = [];
-    if (typeof d.seq !== 'number') d.seq = 0;
-    if (d.score && typeof d.score !== 'object') d.score = null;
-    return d;
-  }
-  function persist(d) {
-    try { lsSet(DB_KEY, JSON.stringify(d)); } catch (e) {}
-  }
-
-  function reply(body, status) {
-    var code = status || 200;
-    var json = JSON.stringify(body);
-    return {
-      ok: code >= 200 && code < 300,
-      status: code,
-      statusText: code === 201 ? 'Created' : (code >= 400 ? 'Error' : 'OK'),
-      headers: { get: function (n) { return String(n).toLowerCase() === 'content-type' ? 'application/json' : null; } },
-      url: '',
-      clone: function () { return reply(body, code); },
-      text: function () { return Promise.resolve(json); },
-      json: function () { return Promise.resolve(JSON.parse(json)); }
-    };
-  }
-
-  function clean(v, limit, single) {
-    var s = (typeof v === 'string') ? v : '';
-    if (single) s = s.replace(/\s+/g, ' ');
-    else s = s.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    s = s.trim();
-    if (s.length > limit) s = s.slice(0, limit).trim();
-    return s;
-  }
-
-  function nowIso() {
-    return new Date().toISOString().replace(/\.\d+Z$/, 'Z');
-  }
-
-  function desc(a, b) { return b.id - a.id; }
-
-  function board(d) {
-    if (!d.score) return [];
-    return [{
-      nickname: d.score.nickname,
-      team: d.score.team,
-      level: d.score.level,
-      best_score: d.score.best_score,
-      hof: !!d.score.hof
-    }];
-  }
-
-  function bodyOf(init) {
-    var raw = init && init.body;
-    if (typeof raw === 'string') {
-      try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
-    }
-    return {};
-  }
-
-  function handle(route, method, init) {
-    var d = db();
-    var you = uid();
-
-    if (route.res === 'load') {
-      return reply({ posts: d.posts.slice().sort(desc) });
-    }
-
-    if (route.res === 'posts') {
-      if (method === 'GET') {
-        return reply({ posts: d.posts.slice().sort(desc), you: you, role: 'member' });
-      }
-      if (method === 'POST') {
-        var b = bodyOf(init);
-        var stadium = clean(b.stadium_id, 40, true);
-        var nickname = clean(b.nickname, 16, true);
-        var place = clean(b.place, 40, true);
-        var tip = clean(b.menu_tip, 200, false);
-        if (!stadium) return reply({ ok: false, error: '구장 정보가 없어요.' }, 400);
-        if (!nickname) return reply({ ok: false, error: '닉네임을 입력해 주세요.' }, 400);
-        if (!place) return reply({ ok: false, error: '가게 이름을 입력해 주세요.' }, 400);
-        d.seq += 1;
-        var post = { id: d.seq, stadium_id: stadium, nickname: nickname, place: place, menu_tip: tip, author_id: you, created_at: nowIso() };
-        d.posts.push(post);
-        persist(d);
-        return reply({ ok: true, post: post }, 201);
-      }
-      if (method === 'DELETE' && route.id) {
-        for (var i = 0; i < d.posts.length; i++) {
-          if (d.posts[i].id === route.id) {
-            if (d.posts[i].author_id !== you) return reply({ ok: false, error: '내가 쓴 글만 지울 수 있어요.' }, 403);
-            d.posts.splice(i, 1);
-            persist(d);
-            return reply({ ok: true, deleted: route.id });
-          }
-        }
-        return reply({ ok: false, error: '이미 지워진 글이에요.' }, 404);
-      }
-    }
-
-    if (route.res === 'leaderboard' && method === 'GET') {
-      return reply({ ok: true, leaderboard: board(d) });
-    }
-
-    if (route.res === 'score' && method === 'POST') {
-      var sc = bodyOf(init);
-      var scNick = clean(sc.nickname, 12, true) || '뚜비';
-      var scTeam = clean(sc.team, 24, true);
-      var lv = Math.max(1, Math.min(50, parseInt(sc.level, 10) || 1));
-      var best = Math.max(0, Math.min(999999, parseInt(sc.best_score, 10) || 0));
-      var hof = sc.hof ? 1 : 0;
-      if (!d.score) d.score = { nickname: scNick, team: scTeam, level: lv, best_score: best, hof: hof, updated_at: nowIso() };
-      else {
-        d.score.nickname = scNick;
-        d.score.team = scTeam;
-        d.score.level = Math.max(d.score.level || 1, lv);
-        d.score.best_score = Math.max(d.score.best_score || 0, best);
-        d.score.hof = Math.max(d.score.hof || 0, hof);
-        d.score.updated_at = nowIso();
-      }
-      persist(d);
-      return reply({ ok: true, leaderboard: board(d) });
-    }
-
-    if (route.res === 'feedback') {
-      if (method === 'GET') {
-        var mine = d.feedbacks.filter(function (f) { return f.author_id === you; }).sort(desc);
-        return reply({ items: mine, scope: 'mine', you: you, role: 'member' });
-      }
-      if (method === 'POST') {
-        var fb = bodyOf(init);
-        var cat = clean(fb.category, 30, true);
-        var content = clean(fb.content, 300, false);
-        if (['정보 오류', '길찾기 개선', '기능 추가', '기타'].indexOf(cat) < 0) cat = '기타';
-        if (!content) return reply({ ok: false, error: '내용을 적어 주세요.' }, 400);
-        d.seq += 1;
-        var item = { id: d.seq, category: cat, content: content, author_id: you, created_at: nowIso() };
-        d.feedbacks.push(item);
-        persist(d);
-        return reply({ ok: true, feedback: item }, 201);
-      }
-    }
-
-    return reply({ ok: false, error: '없는 주소예요.' }, 404);
-  }
-
-  function routeOf(url) {
-    var m = /^\.?\/?\/?api\/(load|posts|feedback|score|leaderboard)(?:\/(\d+))?\/?(?:[?#].*)?$/.exec(url);
-    if (!m) return null;
-    return { res: m[1], id: m[2] ? parseInt(m[2], 10) : null };
-  }
-
-  window.DUBI_LOCAL_ONLY = !BASE;
-
-  // 외부 링크(코레일·지도·티켓 등)는 앱 화면 안이 아니라 기기 기본 브라우저로 연다.
-  // @capacitor/browser 플러그인이 설치된 앱에서만 동작하고, 없으면 원래대로 둔다.
-  if (typeof document !== 'undefined' && document.addEventListener) {
-    document.addEventListener('click', function (e) {
-      var el = e.target;
-      while (el && el.nodeName !== 'A') el = el.parentNode;
-      if (!el || !el.href || !/^https?:/i.test(el.href)) return;
-      var plugins = (window.Capacitor && window.Capacitor.Plugins) || null;
-      var B = plugins && (plugins.Browser || plugins.CapacitorBrowser);
-      if (!B || typeof B.open !== 'function') return;
-      e.preventDefault();
-      try { B.open({ url: el.href }); } catch (err) {}
-    }, true);
-  }
-
-  window.fetch = function (input, init) {
-    var url = (typeof input === 'string') ? input : ((input && input.url) || '');
-    var route = routeOf(url);
-    if (!route) {
-      return nativeFetch ? nativeFetch(input, init) : Promise.reject(new Error('네트워크를 쓸 수 없어요.'));
-    }
-    var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
-    if (!BASE || !nativeFetch) {
-      try { return Promise.resolve(handle(route, method, init)); }
-      catch (e) { return Promise.reject(e); }
-    }
-    var target = BASE + '/' + url.replace(/^\.?\/+/, '');
-    return nativeFetch(target, init).catch(function (err) {
-      if (err && /failed to fetch|networkerror|load failed|network request failed/i.test(String(err.message || err))) {
-        return handle(route, method, init);
-      }
-      throw err;
-    });
-  };
-})();
 </script>
 <script>
 const ICON = {
@@ -2469,14 +2224,14 @@ function levelTitle(lv){
   return '👑 메이저리거';
 }
 function leaguePitchProfile(lv){
-  if (lv <= 5)  return {name:'🌱 유소년 리그',      minSpd:2.4, maxSpd:3.0, minKmh:95,  maxKmh:108};
-  if (lv <= 10) return {name:'🧢 중학 야구부',      minSpd:2.9, maxSpd:3.6, minKmh:112, maxKmh:124};
-  if (lv <= 15) return {name:'🔥 고교 야구',        minSpd:3.4, maxSpd:4.2, minKmh:128, maxKmh:140};
-  if (lv <= 20) return {name:'🎓 대학·독립리그',    minSpd:3.9, maxSpd:4.7, minKmh:134, maxKmh:145};
-  if (lv <= 25) return {name:'⚾ 2군 퓨처스',       minSpd:4.4, maxSpd:5.2, minKmh:138, maxKmh:149};
-  if (lv <= 35) return {name:'🏟️ KBO 1군',          minSpd:4.9, maxSpd:5.8, minKmh:143, maxKmh:154};
-  if (lv <= 45) return {name:'🌟 올스타·국가대표',  minSpd:5.4, maxSpd:6.4, minKmh:148, maxKmh:159};
-  return {name:'👑 메이저리그(MLB)', minSpd:6.0, maxSpd:7.1, minKmh:153, maxKmh:165};
+  if (lv <= 5)  return {name:'🌱 유소년 리그',      minSpd:2.2, maxSpd:2.8, minKmh:95,  maxKmh:108};
+  if (lv <= 10) return {name:'🧢 중학 야구부',      minSpd:2.6, maxSpd:3.3, minKmh:112, maxKmh:124};
+  if (lv <= 15) return {name:'🔥 고교 야구',        minSpd:3.0, maxSpd:3.8, minKmh:128, maxKmh:140};
+  if (lv <= 20) return {name:'🎓 대학·독립리그',    minSpd:3.4, maxSpd:4.2, minKmh:134, maxKmh:145};
+  if (lv <= 25) return {name:'⚾ 2군 퓨처스',       minSpd:3.8, maxSpd:4.6, minKmh:138, maxKmh:149};
+  if (lv <= 35) return {name:'🏟️ KBO 1군',          minSpd:4.2, maxSpd:5.0, minKmh:143, maxKmh:154};
+  if (lv <= 45) return {name:'🌟 올스타·국가대표',  minSpd:4.6, maxSpd:5.4, minKmh:148, maxKmh:159};
+  return {name:'👑 메이저리그(MLB)', minSpd:5.0, maxSpd:5.9, minKmh:153, maxKmh:165};
 }
 var LEVEL_TIERS = [
   {min:1, max:5, range:'Lv.1 ~ 5', title:'🌱 초등생 유소년'},
@@ -2877,17 +2632,17 @@ function mlbDraftBox(exp){
 }
 
 function getZoneBounds(glove){
-  var hrHalf = 10.5 + Math.min(14, glove * 0.48);
+  var hrHalf = 12 + Math.min(15, glove * 0.45);
   var hrCenter = 168.5;
   var hrTop = hrCenter - hrHalf;
   var hrBottom = hrCenter + hrHalf;
 
-  var stealHeight = Math.max(0, 11 - Math.floor(glove * 0.42));
+  var stealHeight = Math.max(0, 9 - Math.floor(glove * 0.38));
   var stealBottom = hrTop;
   var stealTop = stealBottom - stealHeight;
 
   var hitExtra = Math.min(18, glove * 0.6);
-  var hitHeight = 19 + hitExtra;
+  var hitHeight = 22 + hitExtra;
   var hitBottom = stealTop;
   var hitTop = hitBottom - hitHeight;
 
