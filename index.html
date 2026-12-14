@@ -411,6 +411,18 @@
   .mag-seaLbl text{fill:rgba(190,222,236,.32); font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:.28em;}
   .mag-islandLbl text{fill:#6a5638; font-family:'Pretendard',sans-serif; font-size:10px; font-weight:700; letter-spacing:.06em;}
   .mag-lead{stroke:rgba(74,56,28,.55); stroke-width:1.1; stroke-dasharray:2 2.2; stroke-linecap:round;}
+  .mag-tint path{transition:opacity .35s;}
+  .mag-land-line path{fill:none; stroke:#b9a684; stroke-width:1.15; stroke-linejoin:round;}
+  @keyframes magTintIn{0%{opacity:0; transform:scale(.55);} 100%{opacity:1; transform:scale(1);}}
+  .mag-glow{transform-box:fill-box; transform-origin:center;}
+  .mag-glow.snap{animation:magTintIn .55s cubic-bezier(.2,.8,.2,1) both;}
+  .mag-credit{margin:8px 2px 0; text-align:right; font-family:'Barlow Condensed',sans-serif; font-size:10.5px;
+    letter-spacing:.22em; text-transform:uppercase; color:rgba(255,210,130,.55);}
+  .mag-credit b{color:rgba(255,210,130,.9); font-weight:700; letter-spacing:.16em;}
+  .foot .made-by{margin-top:9px; font-family:'Barlow Condensed',sans-serif; font-size:10.5px;
+    letter-spacing:.2em; text-transform:uppercase; color:rgba(255,210,130,.6);}
+  .foot .made-by b{color:#ffd282; font-weight:700; letter-spacing:.12em;}
+  @media (prefers-reduced-motion: reduce){ .mag-glow.snap{animation:none;} }
 
   /* 핀 (자석) */
   .mag-pins{position:absolute; inset:0;}
@@ -722,6 +734,7 @@
 <div class="foot">
     <b>수록</b> 1군 9개 구장 · 2군 11개 구장<br>
     교통·보관함·관광안내소 정보는 2026년 12월 공개 자료 기준, 입장료는 2026 시즌 각 구단 공식 요금표 기준입니다. 요금·운영시간은 현장 안내가 우선이에요. 구단 로고·엠블럼은 쓰지 않았습니다.
+    <div class="made-by">Made with ⚾ by yu · <b>제작자 by yu</b></div>
   </div>
 </div>
 
@@ -3384,6 +3397,18 @@ const MAG_GEO = {
 /* 창원NC파크와 마산야구장은 담장을 맞댄 거리라 지도에서 겹쳐요. 살짝 밀어 놓고
    실제 자리에서 끌어오는 선을 그립니다. */
 const MAG_FAN = { changwon: [-8, -10], masan: [8, 11], gyeongsan: [12, -9], sangdong: [-6, -13] };
+/* 구장이 속한 시·도(지도 경계 이름) — 자석을 꽂으면 이 땅이 팀 색으로 물들어요.
+   잠실은 LG·두산이 함께 쓰는 구장이라 두 색을 따로 칠합니다. */
+const MAG_PROV = {
+  jamsil:'서울', gocheok:'서울', incheon:'인천', ganghwa:'인천',
+  suwon:'경기', 'icheon-doosan':'경기', 'icheon-lg':'경기', goyang:'경기',
+  daejeon:'대전', seosan:'충남', iksan:'전북',
+  gwangju:'광주', hampyeong:'전남',
+  daegu:'대구', gyeongsan:'경북', mungyeong:'경북',
+  sajik:'부산', changwon:'경남', masan:'경남', sangdong:'경남'
+};
+const MAG_MIX = { jamsil:['#c30452', '#131230'] };   // LG 트윈스 레드 + 두산 네이비
+const MAG_TINT_ALPHA = 0.30;                          // 시·도 땅에 까는 팀 색 농도
 const MAG_VIEWS = {
   all:   { vb: [100, -6, 452, 818], name: '전국', ids: null, hideT2: true },
   metro: { vb: [150, 116, 186, 122], name: '수도권', ids: ['jamsil','gocheok','incheon','suwon','icheon-doosan','icheon-lg','goyang','ganghwa'], hideT2: false },
@@ -3468,11 +3493,86 @@ function magMsgText(p){
 function magViewCfg(){
   return MAG_VIEWS[magView] || MAG_VIEWS.all;
 }
+function magColorId(hex){
+  return 'mg' + String(hex).replace(/[^0-9a-zA-Z]/g, '');
+}
+function magVisitedStadiums(){
+  /* 지금 화면에 보이는(=필터에 맞는) 구장 중 자석이 붙은 곳 */
+  var p = magStats();
+  var out = [];
+  for (var i = 0; i < STADIUMS.length; i++) {
+    var s = STADIUMS[i];
+    if (magFilter !== 'all' && s.tier !== 1) continue;
+    if (p.st[s.id] && p.st[s.id].done) out.push(s);
+  }
+  return out;
+}
+function magLandTintHtml(visited){
+  /* 1) 시·도 땅 전체를 팀 색으로 은은하게 (경계선은 그대로 위에) */
+  var byProv = {}, provDefs = '', provFills = '', gi = 0;
+  for (var i = 0; i < visited.length; i++) {
+    var s = visited[i], pn = MAG_PROV[s.id];
+    if (!pn) continue;
+    if (!byProv[pn]) byProv[pn] = [];
+    var colors = MAG_MIX[s.id] || [s.color];
+    for (var c = 0; c < colors.length; c++) {
+      if (byProv[pn].indexOf(colors[c]) < 0) byProv[pn].push(colors[c]);
+    }
+  }
+  var provPaths = {};
+  for (var k = 0; k < KOREA_MAP.prov.length; k++) provPaths[KOREA_MAP.prov[k].n] = KOREA_MAP.prov[k].d;
+  for (var name in byProv) {
+    var d = provPaths[name];
+    if (!d) continue;
+    var cols = byProv[name];
+    if (cols.length === 1) {
+      provFills += '<path d="' + d + '" fill="' + cols[0] + '" fill-opacity="' + MAG_TINT_ALPHA + '"/>';
+    } else {
+      var gid = 'mgp' + (gi++);
+      var stops = '', n = cols.length;
+      for (var st = 0; st < n; st++) {
+        var a = Math.max(0, (st / n) * 100 - 5), b = Math.min(100, ((st + 1) / n) * 100 + 5);
+        stops += '<stop offset="' + a.toFixed(1) + '%" stop-color="' + cols[st] + '" stop-opacity="' + MAG_TINT_ALPHA + '"/>'
+          + '<stop offset="' + b.toFixed(1) + '%" stop-color="' + cols[st] + '" stop-opacity="' + MAG_TINT_ALPHA + '"/>';
+      }
+      provDefs += '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' + stops + '</linearGradient>';
+      provFills += '<path d="' + d + '" fill="url(#' + gid + ')"/>';
+    }
+  }
+  /* 2) 구장 자리에서 은은하게 번지는 팀 색 (인접 구단끼리 자연스럽게 겹쳐요) */
+  var glowDefs = '', glowFills = '', seen = {};
+  for (var j = 0; j < visited.length; j++) {
+    var s2 = visited[j], g = MAG_GEO[s2.id];
+    if (!g) continue;
+    var r = s2.tier === 1 ? 54 : 34;
+    var spots = (s2.id === 'jamsil')
+      ? [{x:g[0], y:g[1] - 7, c:'#c30452'}, {x:g[0], y:g[1] + 7, c:'#131230'}]
+      : [{x:g[0], y:g[1], c:s2.color}];
+    for (var q = 0; q < spots.length; q++) {
+      var sp = spots[q], cid = magColorId(sp.c);
+      if (!seen[cid]) {
+        seen[cid] = 1;
+        glowDefs += '<radialGradient id="' + cid + '">'
+          + '<stop offset="0" stop-color="' + sp.c + '" stop-opacity="0.58"/>'
+          + '<stop offset="0.55" stop-color="' + sp.c + '" stop-opacity="0.30"/>'
+          + '<stop offset="1" stop-color="' + sp.c + '" stop-opacity="0"/>'
+          + '</radialGradient>';
+      }
+      glowFills += '<circle class="mag-glow' + (magSnapId === s2.id ? ' snap' : '') + '" cx="' + sp.x + '" cy="' + sp.y
+        + '" r="' + r + '" fill="url(#' + cid + ')"/>';
+    }
+  }
+  return {defs: provDefs + glowDefs, fills: provFills + glowFills};
+}
 function magSvgHtml(){
   var v = magViewCfg();
-  var land = '';
-  for (var i = 0; i < KOREA_MAP.prov.length; i++) land += '<path d="' + KOREA_MAP.prov[i].d + '"/>';
+  var land = '', clip = '';
+  for (var i = 0; i < KOREA_MAP.prov.length; i++) {
+    var d = KOREA_MAP.prov[i].d;
+    land += '<path d="' + d + '"/>';
+  }
   land += '<path d="' + KOREA_MAP.jeju + '"/>';
+  var tint = magLandTintHtml(magVisitedStadiums());
   var leads = '';
   for (var sid in MAG_FAN) {
     var g = MAG_GEO[sid];
@@ -3492,9 +3592,13 @@ function magSvgHtml(){
     + '<filter id="magLandShadow" x="-15%" y="-15%" width="130%" height="130%">'
     + '<feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#000" flood-opacity="0.45"/>'
     + '</filter>'
+    + '<clipPath id="magLandClip">' + land + '</clipPath>'
+    + tint.defs
     + '</defs>'
     + '<rect x="-260" y="-260" width="1100" height="1400" fill="url(#magSea)"/>'
     + '<g class="mag-land" filter="url(#magLandShadow)">' + land + '</g>'
+    + '<g class="mag-tint" clip-path="url(#magLandClip)">' + tint.fills + '</g>'
+    + '<g class="mag-land-line">' + land + '</g>'
     + '<g class="mag-seaLbl"><text x="138" y="322">서해</text><text x="498" y="246">동해</text><text x="330" y="626">남해</text></g>'
     + '<g class="mag-islandLbl"><text x="186" y="781" text-anchor="middle">제주</text></g>'
     + leads
@@ -3559,6 +3663,7 @@ function magBoardHtml(){
     + '<div class="mag-zooms">' + zoomBar + '</div>'
     + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><i class="k3"></i>일지에만 기록</span><span><b>숫자</b> 직관 횟수</span></div>'
     + '<p class="mag-hint">자석을 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요.</p>'
+    + '<p class="mag-credit">Made with ⚾ by yu · <b>제작자 by yu</b></p>'
     + '</div>';
 }
 function magRender(){
