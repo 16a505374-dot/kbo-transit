@@ -3965,10 +3965,10 @@ function tickRowHtml(club, iso){
   var meta = tickFmtLong(st.open) + ' · <b>' + escHtml(club.vs || club.vendor) + '</b>'
     + (club.limit ? ' · ' + escHtml(club.limit) : '');
   return '<div class="tk-row' + (isNow ? ' now' : '') + '">'
-    + '<span class="tk-dot" style="background:' + club.color + '"></span>'
+    + '<span class="tk-dot" style="background:' + magLighten(club.color) + '"></span>'
     + '<div class="tk-main">'
     + '<div class="tk-club">' + escHtml(club.name) + ' <em>' + escHtml(club.home) + '</em></div>'
-    + (TEAM_SLOGAN[club.id] ? '<div class="tk-slogan" style="color:' + club.color + '">' + escHtml(TEAM_SLOGAN[club.id].txt) + (TEAM_SLOGAN[club.id].sub ? ' <span style="font-family:\'Pretendard\',sans-serif;font-size:10px;color:#9fb0bf;font-weight:600">' + escHtml(TEAM_SLOGAN[club.id].sub) + '</span>' : '') + '</div>' : '')
+    + (TEAM_SLOGAN[club.id] ? '<div class="tk-slogan" style="color:' + magLighten(club.color) + '">' + escHtml(TEAM_SLOGAN[club.id].txt) + (TEAM_SLOGAN[club.id].sub ? ' <span style="font-family:\'Pretendard\',sans-serif;font-size:10px;color:#9fb0bf;font-weight:600">' + escHtml(TEAM_SLOGAN[club.id].sub) + '</span>' : '') + '</div>' : '')
     + '<div class="tk-meta">' + meta + '</div>'
     + '<div class="tk-meta" style="color:#7b8e9f">' + (club.rules.length > 1 || rule.days === 14 ? escHtml(rule.label) + ' · ' : '') + escHtml(club.presale) + '</div>'
     + (tickClub !== 'all' ? '<div class="tk-meta" style="color:#93a5b4">' + escHtml(club.note) + '</div>' : '')
@@ -4012,7 +4012,7 @@ function tickSec(){
   var clubChips = '<button type="button" class="tk-clubchip' + (tickClub === 'all' ? ' on' : '') + '" data-tkclub="all">전체 10구단</button>'
     + TICKET_CLUBS.map(function(c){
         return '<button type="button" class="tk-clubchip' + (tickClub === c.id ? ' on' : '') + '" data-tkclub="' + c.id + '">'
-          + '<i style="background:' + c.color + '"></i>' + escHtml(c.short) + '</button>';
+          + '<i style="background:' + magLighten(c.color) + '"></i>' + escHtml(c.short) + '</button>';
       }).join('');
 
   var rules = TICKET_CLUBS.map(function(c){
@@ -4020,7 +4020,7 @@ function tickSec(){
       return '<b>' + escHtml(r.desc) + '</b>';
     }).join('<br>');
     return '<div class="tk-rule">'
-      + '<span class="nm"><i style="background:' + c.color + '"></i><span>' + escHtml(c.name)
+      + '<span class="nm"><i style="background:' + magLighten(c.color) + '"></i><span>' + escHtml(c.name)
       + (TEAM_SLOGAN[c.id] ? '<b style="display:block;font-weight:600;font-size:9.5px;color:#9fb0bf;margin-top:2px">' + escHtml(TEAM_SLOGAN[c.id].txt) + '</b>' : '')
       + '</span></span>'
       + '<span class="vl">' + ruleText
