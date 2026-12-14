@@ -610,12 +610,11 @@
     from{box-shadow:inset 0 0 0 1px rgba(255,210,130,.3);}
     to{box-shadow:inset 0 0 0 2px rgba(255,140,90,.95), 0 0 11px -2px rgba(255,140,90,.8);}
   }
-  .pg-aimtip{
-    position:absolute; left:50%; top:6px; transform:translateX(-50%); z-index:7; white-space:nowrap;
-    padding:5px 12px; border-radius:999px; background:linear-gradient(90deg,#ffce54,#ff8a5c); color:#2a1400;
-    font-family:'Do Hyeon',sans-serif; font-size:12.5px; pointer-events:none;
-    box-shadow:0 8px 20px -10px rgba(255,150,90,.95);
-    animation:lotReachIn .3s both, lotReachBeat 1.1s ease-in-out .3s infinite;
+  .pg-aimbar{
+    display:flex; align-items:center; justify-content:center; gap:5px; margin:0 0 6px; padding:6px 10px;
+    border-radius:10px; background:linear-gradient(90deg,#ffce54,#ff8a5c); color:#2a1400;
+    font-family:'Do Hyeon',sans-serif; font-size:13px; line-height:1.25; text-align:center;
+    box-shadow:0 8px 20px -12px rgba(255,150,90,.95); animation:lotReachIn .25s both;
   }
   .pg-over .pg-wallet-ov{font-size:11px; color:#ffe1a6; font-weight:800;}
 
@@ -4515,18 +4514,16 @@ function pangItemPaint(){
 function pangAimSet(on){
   pang.aim = !!on;
   var st = document.getElementById('pgStage');
-  if (st){
-    st.classList.toggle('aim', pang.aim);
-    var tip = document.getElementById('pgAimTip');
-    if (pang.aim && !tip){
-      var d = document.createElement('div');
-      d.className = 'pg-aimtip';
-      d.id = 'pgAimTip';
-      d.textContent = '💣 놓을 칸을 톡! · 다시 누르면 취소';
-      st.appendChild(d);
-    } else if (!pang.aim && tip && tip.parentNode){
-      tip.parentNode.removeChild(tip);
-    }
+  if (st) st.classList.toggle('aim', pang.aim);
+  var bar = document.getElementById('pgAimBar');
+  if (pang.aim && st && !bar){
+    var d = document.createElement('div');
+    d.className = 'pg-aimbar';
+    d.id = 'pgAimBar';
+    d.textContent = '💣 홈런 폭탄 — 놓을 칸을 톡! (💣 버튼을 다시 누르면 취소)';
+    st.parentNode.insertBefore(d, st);
+  } else if (!pang.aim && bar && bar.parentNode){
+    bar.parentNode.removeChild(bar);
   }
   pangItemPaint();
 }
