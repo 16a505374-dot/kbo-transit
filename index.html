@@ -3872,12 +3872,13 @@ function slogansForStadium(sid){
   }
   return out;
 }
-function sloganChipsHtml(sid){
+function sloganChipsHtml(sid, useFull){
   var list = slogansForStadium(sid);
   if (!list.length) return '';
   var chips = '';
   for (var i = 0; i < list.length; i++) {
-    chips += '<span class="sl-chip"><b>' + escHtml(list[i].txt) + '</b>'
+    var txt = (useFull && list[i].full) ? list[i].full : list[i].txt;
+    chips += '<span class="sl-chip"><b>' + escHtml(txt) + '</b>'
       + (list[i].sub ? '<i>' + escHtml(list[i].sub) + '</i>' : '')
       + '</span>';
   }
@@ -4317,7 +4318,7 @@ function renderDetail(){
         </div>
         <button type="button" class="star-lg ${fav?'on':''}" data-fav="${s.id}">${fav?'★ 찜됨':'☆ 찜하기'}</button>
       </div>
-      ${sloganChipsHtml(s.id)}
+      ${sloganChipsHtml(s.id, true)}
       <div class="row"><b>주소</b><span>${s.addr}</span></div>
       <div class="row"><b>핵심 경로</b><span>${nearText(s)}</span></div>
       ${s.ticket ? `<div class="row"><b>입장료</b><span>${s.ticket.sum}</span></div>` : ''}
