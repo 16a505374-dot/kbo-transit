@@ -542,13 +542,26 @@
     display:flex; gap:8px; align-items:flex-start; padding:8px 0; border-bottom:1px dashed rgba(255,255,255,.08);
   }
   .tk-rule:last-child{border-bottom:0;}
-  .tk-rule .nm{flex:0 0 auto; width:86px; font-size:11.5px; font-weight:800; color:#e8dfcd; display:flex; align-items:center; gap:5px;}
+  .tk-rule .nm{flex:0 0 auto; width:98px; font-size:11.5px; font-weight:800; color:#e8dfcd; display:flex; align-items:center; gap:5px;}
   .tk-rule .nm i{width:7px; height:7px; border-radius:50%; flex:0 0 auto;}
   .tk-rule .vl{flex:1 1 auto; min-width:0; font-size:11px; color:#9fb0bf; line-height:1.5; word-break:keep-all;}
   .tk-rule .vl b{color:#ffd282; font-weight:700;}
   .tk-rule .vl a{color:#8fd3ff; text-decoration:none; border-bottom:1px solid rgba(143,211,255,.35);}
   .tk-note{font-size:10.5px; color:#7f92a2; line-height:1.55; margin:8px 0 0;}
   .tk-link{font-size:11px; font-weight:700; color:#9be3b6; text-decoration:none; border-bottom:1px solid rgba(155,227,182,.4);}
+  /* 슬로건 */
+  .pass-slogan{display:flex; flex-wrap:wrap; gap:5px; margin:9px 0 2px;}
+  .sl-chip{display:inline-flex; flex-direction:column; gap:1px; min-width:0; padding:4px 10px 5px;
+    border-left:3px solid var(--tc,#ffb545); border-radius:0 8px 8px 0;
+    background:linear-gradient(90deg, rgba(255,255,255,.10), rgba(255,255,255,.03));}
+  .sl-chip b{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:13px; color:#fff;
+    letter-spacing:-.01em; line-height:1.25; white-space:normal; word-break:keep-all;}
+  .sl-chip i{font-style:normal; font-size:9.5px; color:#9fb0bf; letter-spacing:.02em;}
+  .mag-slogan{display:flex; flex-wrap:wrap; gap:5px; margin:-2px 0 9px;}
+  .mag-slogan .sl-chip{padding:3px 8px 4px;}
+  .mag-slogan .sl-chip b{font-size:12px;}
+  .tk-slogan{font-family:'Do Hyeon',sans-serif; font-size:12px; letter-spacing:-.01em; line-height:1.3; margin-top:2px;}
+
 
   .card-pull{
     border-radius:13px; padding:13px; text-align:center;
@@ -3408,7 +3421,7 @@ const MAG_PROV = {
   sajik:'부산', changwon:'경남', masan:'경남', sangdong:'경남'
 };
 const MAG_MIX = { jamsil:['#c30452', '#131230'] };   // LG 트윈스 레드 + 두산 네이비
-const MAG_TINT_ALPHA = 0.34;                          // 시·도 땅에 까는 팀 색 농도
+const MAG_TINT_ALPHA = 0.42;                          // 시·도 땅에 까는 팀 색 농도
 const MAG_VIEWS = {
   all:   { vb: [100, -6, 452, 818], name: '전국', ids: null, hideT2: true },
   metro: { vb: [150, 116, 186, 122], name: '수도권', ids: ['jamsil','gocheok','incheon','suwon','icheon-doosan','icheon-lg','goyang','ganghwa'], hideT2: false },
@@ -3439,6 +3452,7 @@ const MAG_META = {
 };
 let magFilter = 'tier1';   // tier1 | all
 let magView = 'all';
+let magToastId = '';    // 방금 자석을 붙인/뗀 구장 (슬로건 배너용)
 let magSnapId = '';
 let magOverride = '';
 try {
@@ -3553,7 +3567,7 @@ function magLandTintHtml(visited){
     var d = provPaths[name];
     if (!d) continue;
     var cols = byProv[name];
-    var alpha = provStrong[name] ? MAG_TINT_ALPHA : MAG_TINT_ALPHA * 0.55;
+    var alpha = provStrong[name] ? MAG_TINT_ALPHA : MAG_TINT_ALPHA * 0.78;
     if (cols.length === 1) {
       provFills += '<path d="' + d + '" fill="' + cols[0] + '" fill-opacity="' + alpha.toFixed(2) + '"/>';
     } else {
@@ -3685,6 +3699,7 @@ function magBoardHtml(){
     + '</div></div>'
     + '<div class="mag-bar"><i style="width:' + pct + '%"></i></div>'
     + '<p class="mag-msg">' + magMsgText(p) + '</p>'
+    + (magToastId ? '<div class="mag-slogan" style="--tc:' + ((STADIUMS.filter(function(x){ return x.id === magToastId; })[0] || {}).color || '#ffb545') + '">' + sloganChipsHtml(magToastId) + '</div>' : '')
     + '<div class="mag-canvas" data-view="' + magView + '" style="aspect-ratio:' + v.vb[2] + ' / ' + v.vb[3] + ';">'
     + magSvgHtml()
     + '<div class="mag-pins">' + pins + '</div>'
@@ -3709,6 +3724,7 @@ function magTap(sid){
   magStore(sid, !wasOn);
   var n = magDiaryCounts()[sid] || 0;
   magSnapId = wasOn ? '' : sid;
+  magToastId = wasOn ? '' : sid;
   magOverride = wasOn
     ? (s.name + ' 자석을 떼었어요.' + (n ? ' 직관 일지 기록은 그대로 남아 있어요.' : ''))
     : (s.name + '에 자석을 붙였어요!' + (n ? ' 직관 일지 ' + n + '회 기록도 함께 있어요.' : ''));
@@ -3716,10 +3732,13 @@ function magTap(sid){
   setTimeout(function(){ magSnapId = ''; }, 1000);
   setTimeout(function(){
     magOverride = '';
+    magToastId = '';
     var host = document.getElementById('magBoardHost');
     var msg = host ? host.querySelector('.mag-msg') : null;
     if (msg) msg.innerHTML = magMsgText(magStats());
-  }, 3600);
+    var sl = host ? host.querySelector('.mag-slogan') : null;
+    if (sl) sl.outerHTML = '';
+  }, 4200);
 }
 function magSetView(key){
   if (!MAG_VIEWS[key] || magView === key) return;
@@ -3819,10 +3838,52 @@ const TICKET_CLUBS = [
    presale:'시즌권 D-8 10:00 · 얼리 멤버십 D-8 10:30',
    note:'PC에서는 일반석, 앱에서는 특별석까지 예매돼요.'}
 ];
+/* 2026 시즌 10개 구단 공식 캐치프레이즈 — KBO 리그 문서·구단 공지로 확인한 문구 그대로.
+   (LG·두산은 잠실을 같이 쓰므로 두 구단 슬로건을 모두 보여 줍니다. 상무는 군 팀이라 슬로건 없음) */
+const TEAM_SLOGAN = {
+  lg:      {txt:'무적 LG! 끝까지 트윈스!', full:'무적 LG! 끝까지 트윈스! 승리를 향해, 하나의 트윈스!', sub:'2026 시즌'},
+  doosan:  {txt:'TIME TO MOVE ON', sub:'2026 시즌'},
+  kiwoom:  {txt:'영웅, 도전, 승리.', sub:'2026 캐치프레이즈'},
+  ssg:     {txt:'NO LIMITS, AMAZING LANDERS', sub:'2026 시즌'},
+  kt:      {txt:'THE BIGINNING', sub:'마법의 시작, 위대한 도약'},
+  hanwha:  {txt:'IT IS OUR TURN', sub:'이제는 우리의 차례'},
+  samsung: {txt:'WIN OR WOW', sub:'2026 시즌'},
+  lotte:   {txt:'투혼투지 GO HIGH!', sub:'2026 시즌'},
+  nc:      {txt:'위풍당당', sub:'거침없이 가자'},
+  kia:     {txt:'다시, 뜨겁게', sub:'ALWAYS KIA TIGERS'}
+};
+/* 구장 → 구단(슬로건·티켓 안내에 씀). 잠실은 LG·두산 두 팀. */
+const CLUB_BY_STADIUM = {
+  jamsil:['lg','doosan'], gocheok:['kiwoom'], incheon:['ssg'], suwon:['kt'],
+  daejeon:['hanwha'], daegu:['samsung'], sajik:['lotte'], changwon:['nc'], gwangju:['kia'],
+  'icheon-doosan':['doosan'], 'icheon-lg':['lg'], goyang:['kiwoom'], ganghwa:['ssg'],
+  seosan:['hanwha'], iksan:['kt'], gyeongsan:['samsung'], hampyeong:['kia'],
+  masan:['nc'], sangdong:['lotte']
+};
+function slogansForStadium(sid){
+  var ids = CLUB_BY_STADIUM[sid] || [];
+  var out = [];
+  for (var i = 0; i < ids.length; i++) {
+    var sl = TEAM_SLOGAN[ids[i]];
+    if (sl) out.push(sl);
+  }
+  return out;
+}
+function sloganChipsHtml(sid){
+  var list = slogansForStadium(sid);
+  if (!list.length) return '';
+  var chips = '';
+  for (var i = 0; i < list.length; i++) {
+    chips += '<span class="sl-chip"><b>' + escHtml(list[i].txt) + '</b>'
+      + (list[i].sub ? '<i>' + escHtml(list[i].sub) + '</i>' : '')
+      + '</span>';
+  }
+  return '<div class="pass-slogan">' + chips + '</div>';
+}
 const TICK_BY_STADIUM = {
   jamsil:'lg', gocheok:'kiwoom', incheon:'ssg', suwon:'kt', daejeon:'hanwha',
   daegu:'samsung', sajik:'lotte', changwon:'nc', gwangju:'kia'
-};
+};   // 1군 구장 요금 탭에서 여는 티켓 D-day (잠실은 LG 홈 기준)
 let tickDate = '';
 let tickClub = 'all';
 const TICK_WD = ['일','월','화','수','목','금','토'];
@@ -3904,6 +3965,7 @@ function tickRowHtml(club, iso){
     + '<span class="tk-dot" style="background:' + club.color + '"></span>'
     + '<div class="tk-main">'
     + '<div class="tk-club">' + escHtml(club.name) + ' <em>' + escHtml(club.home) + '</em></div>'
+    + (TEAM_SLOGAN[club.id] ? '<div class="tk-slogan" style="color:' + club.color + '">' + escHtml(TEAM_SLOGAN[club.id].txt) + (TEAM_SLOGAN[club.id].sub ? ' <span style="font-family:\'Pretendard\',sans-serif;font-size:10px;color:#9fb0bf;font-weight:600">' + escHtml(TEAM_SLOGAN[club.id].sub) + '</span>' : '') + '</div>' : '')
     + '<div class="tk-meta">' + meta + '</div>'
     + '<div class="tk-meta" style="color:#7b8e9f">' + (club.rules.length > 1 || rule.days === 14 ? escHtml(rule.label) + ' · ' : '') + escHtml(club.presale) + '</div>'
     + (tickClub !== 'all' ? '<div class="tk-meta" style="color:#93a5b4">' + escHtml(club.note) + '</div>' : '')
@@ -3955,7 +4017,9 @@ function tickSec(){
       return '<b>' + escHtml(r.desc) + '</b>';
     }).join('<br>');
     return '<div class="tk-rule">'
-      + '<span class="nm"><i style="background:' + c.color + '"></i>' + escHtml(c.name) + '</span>'
+      + '<span class="nm"><i style="background:' + c.color + '"></i><span>' + escHtml(c.name)
+      + (TEAM_SLOGAN[c.id] ? '<b style="display:block;font-weight:600;font-size:9.5px;color:#9fb0bf;margin-top:2px">' + escHtml(TEAM_SLOGAN[c.id].txt) + '</b>' : '')
+      + '</span></span>'
       + '<span class="vl">' + ruleText
       + (c.limit ? ' · ' + escHtml(c.limit) : '')
       + '<br>' + escHtml(c.vendor) + '</span>'
@@ -4250,6 +4314,7 @@ function renderDetail(){
         </div>
         <button type="button" class="star-lg ${fav?'on':''}" data-fav="${s.id}">${fav?'★ 찜됨':'☆ 찜하기'}</button>
       </div>
+      ${sloganChipsHtml(s.id)}
       <div class="row"><b>주소</b><span>${s.addr}</span></div>
       <div class="row"><b>핵심 경로</b><span>${nearText(s)}</span></div>
       ${s.ticket ? `<div class="row"><b>입장료</b><span>${s.ticket.sum}</span></div>` : ''}
