@@ -372,6 +372,103 @@
     color:#ffb3ad; border-radius:8px; padding:5px 9px; font-size:12px; cursor:pointer; white-space:nowrap;
   }
   .d-del.confirm{background:#b83232; color:#fff; border-color:#ff8a80; font-weight:700;}
+
+  /* ── 🧲 올해 야구장 도장깨기 (자석 지도) ── */
+  .mag-board{
+    border-radius:15px; padding:12px 11px 12px;
+    background:
+      radial-gradient(120% 76% at 50% -14%, rgba(46,107,67,.34) 0%, rgba(46,107,67,0) 60%),
+      linear-gradient(180deg,#0a141d 0%,#0e1b27 100%);
+    border:1.5px solid rgba(255,181,69,.34);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 10px 22px -18px #000;
+    transition:border-color .35s, box-shadow .35s;
+  }
+  .mag-board.allclear{border-color:rgba(255,181,69,.9); box-shadow:0 0 0 1px rgba(255,181,69,.3), 0 0 26px -8px rgba(255,181,69,.55);}
+  .mag-top{display:flex; align-items:flex-start; justify-content:space-between; gap:8px; flex-wrap:wrap;}
+  .mag-title{min-width:0; flex:1 1 150px;}
+  .mag-title b{display:block; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:16px; color:#ffd282; line-height:1.25;}
+  .mag-title b em{font-style:normal; color:#9be3b6;}
+  .mag-sub{display:block; font-size:11px; color:#8b9daf; margin-top:2px; line-height:1.4;}
+  .mag-filters{display:flex; gap:5px; flex:0 0 auto;}
+  .mag-fbtn{
+    appearance:none; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.05);
+    color:#b9c7d4; border-radius:8px; padding:5px 8px; font-size:11px; font-weight:700; cursor:pointer;
+    font-family:'Pretendard',sans-serif; white-space:nowrap;
+  }
+  .mag-fbtn.on{background:#f6f0e2; border-color:#f6f0e2; color:#13202c;}
+  .mag-bar{height:7px; border-radius:99px; background:rgba(255,255,255,.09); overflow:hidden; margin:9px 0 6px;}
+  .mag-bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#e9b96b,#7ee2a8); transition:width .45s cubic-bezier(.2,.8,.2,1);}
+  .mag-msg{margin:0 0 9px; font-size:11.5px; color:#a9bccb; min-height:16px; line-height:1.45;}
+  .mag-msg b{color:#ffd282; font-weight:700;}
+  .mag-map{
+    display:grid; gap:7px; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"metro metro" "chung yeong" "honam yeong";
+  }
+  .mag-zone{
+    grid-area:chung; min-width:0; border-radius:12px; padding:7px 7px 8px;
+    background:rgba(46,107,67,.10); border:1px dashed rgba(126,226,168,.26);
+    transition:background .35s, border-color .35s;
+  }
+  .mag-zone[data-zone="metro"]{grid-area:metro;}
+  .mag-zone[data-zone="yeong"]{grid-area:yeong;}
+  .mag-zone[data-zone="honam"]{grid-area:honam;}
+  .mag-zone.done{background:rgba(46,107,67,.28); border-color:rgba(126,226,168,.62); border-style:solid;}
+  .mag-zh{display:flex; align-items:baseline; justify-content:space-between; gap:6px; margin-bottom:6px; padding:0 1px;}
+  .mag-zh span{font-family:'Do Hyeon',sans-serif; font-size:11.5px; color:#9be3b6; letter-spacing:.02em;}
+  .mag-zh em{font-style:normal; font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.1em; color:#7f93a5;}
+  .mag-zone.done .mag-zh em{color:#ffd282;}
+  .mag-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 3px;}
+  .mag-grid.c4{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .mag{
+    appearance:none; background:none; border:0; padding:3px 0 2px; cursor:pointer; min-width:0;
+    display:flex; flex-direction:column; align-items:center; gap:3px; touch-action:manipulation;
+  }
+  .mag .pin{
+    position:relative; display:grid; place-items:center; width:36px; height:36px; border-radius:50%;
+    font-family:'Pretendard',sans-serif; font-weight:800; font-size:9px; letter-spacing:-.03em; line-height:1;
+    background:rgba(255,255,255,.045); border:1.5px dashed rgba(190,208,224,.42); color:rgba(190,208,224,.52);
+    box-shadow:inset 0 1px 2px rgba(0,0,0,.35);
+  }
+  .mag.t2 .pin{width:30px; height:30px; font-size:8px;}
+  .mag .nm{
+    font-size:10px; color:#8fa2b4; line-height:1.15; text-align:center; max-width:100%; font-weight:600;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .mag.on .pin{border:2px solid #f6f0e2; box-shadow:0 5px 12px -4px rgba(0,0,0,.75), inset 0 -3px 7px rgba(0,0,0,.3);}
+  .mag.on .nm{color:#f4ecdc;}
+  .mag.diary:not(.on) .pin{border:2px dashed #ffb545; color:#ffd282; background:rgba(255,181,69,.14);}
+  .mag.diary:not(.on) .nm{color:#e9d3a6;}
+  .mag .bdg{
+    position:absolute; right:-6px; bottom:-4px;
+    background:#ffb545; color:#231807; border-radius:999px; padding:.5px 4px;
+    font-family:'Pretendard',sans-serif; font-size:8.5px; font-weight:800; line-height:12px; letter-spacing:0;
+    border:1px solid #0d1a26;
+  }
+  .mag-hint{margin:9px 0 0; font-size:10.5px; color:#7b8e9f; line-height:1.55;}
+  .mag-hint b{color:#a9bccb; font-weight:700;}
+  .mag-legend{display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; font-size:10px; color:#7b8e9f;}
+  .mag-legend i{display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:3px; vertical-align:-1px;}
+  .mag-legend .k1{background:#f6f0e2; border:1.5px solid #ffb545;}
+  .mag-legend .k2{background:transparent; border:1.5px dashed rgba(190,208,224,.55);}
+  @keyframes magSnapIn{
+    0%{transform:translateY(-15px) scale(1.32) rotate(-9deg); opacity:0;}
+    58%{transform:translateY(1px) scale(.93) rotate(3deg); opacity:1;}
+    79%{transform:translateY(-1px) scale(1.05) rotate(-1deg);}
+    100%{transform:translateY(0) scale(1) rotate(0);}
+  }
+  @keyframes magRingOut{
+    0%{opacity:.9; transform:scale(.55);} 100%{opacity:0; transform:scale(2);}
+  }
+  .mag.snap .pin{animation:magSnapIn .62s cubic-bezier(.22,.9,.28,1.05) both;}
+  .mag.snap .pin::after{
+    content:''; position:absolute; inset:-4px; border-radius:50%; pointer-events:none;
+    border:2px solid rgba(255,181,69,.95); animation:magRingOut .62s ease-out .2s both;
+  }
+  @media (prefers-reduced-motion: reduce){
+    .mag.snap .pin{animation:none;}
+    .mag.snap .pin::after{animation:none; opacity:0;}
+    .mag-bar i{transition:none;}
+  }
   .card-pull{
     border-radius:13px; padding:13px; text-align:center;
     background:linear-gradient(140deg, #1b2d3f, #111d29); border:1.5px solid rgba(255,181,69,.45);
@@ -3154,6 +3251,195 @@ function diaryGrade(pct, total){
   return '💪 불굴의 직관러';
 }
 
+/* ────────── 🧲 올해 야구장 도장깨기 (자석 지도) ────────── */
+const MAG_PREFIX = 'dubi_stadium_magnets:';
+const MAG_REGIONS = [
+  {id:'metro', name:'수도권', ids:['jamsil','gocheok','incheon','suwon','icheon-doosan','icheon-lg','goyang','ganghwa']},
+  {id:'chung', name:'충청', ids:['daejeon','seosan']},
+  {id:'honam', name:'호남', ids:['gwangju','hampyeong','iksan']},
+  {id:'yeong', name:'영남', ids:['daegu','sajik','changwon','gyeongsan','sangdong','masan','mungyeong']}
+];
+const MAG_META = {
+  jamsil:{short:'잠실', mark:'LG·두'},
+  gocheok:{short:'고척', mark:'키움'},
+  incheon:{short:'문학', mark:'SSG'},
+  suwon:{short:'수원', mark:'KT'},
+  daejeon:{short:'대전', mark:'한화'},
+  daegu:{short:'대구', mark:'삼성'},
+  sajik:{short:'사직', mark:'롯데'},
+  changwon:{short:'창원', mark:'NC'},
+  gwangju:{short:'광주', mark:'KIA'},
+  'icheon-doosan':{short:'이천(두산)', mark:'두산'},
+  'icheon-lg':{short:'이천(LG)', mark:'LG'},
+  goyang:{short:'고양', mark:'키움'},
+  ganghwa:{short:'강화', mark:'SSG'},
+  seosan:{short:'서산', mark:'한화'},
+  iksan:{short:'익산', mark:'KT'},
+  gyeongsan:{short:'경산', mark:'삼성'},
+  hampyeong:{short:'함평', mark:'KIA'},
+  masan:{short:'마산', mark:'NC'},
+  sangdong:{short:'상동', mark:'롯데'},
+  mungyeong:{short:'문경', mark:'상무'}
+};
+let magFilter = 'tier1';   // tier1 | all
+let magSnapId = '';
+let magOverride = '';
+try {
+  const mf = sessionStorage.getItem('dubi_magnet_filter');
+  if (mf === 'all' || mf === 'tier1') magFilter = mf;
+} catch(e){}
+
+function magIsOn(sid){
+  try { return localStorage.getItem(MAG_PREFIX + sid) === '1'; } catch(e){ return false; }
+}
+function magStore(sid, on){
+  try { localStorage.setItem(MAG_PREFIX + sid, on ? '1' : '0'); } catch(e){}
+}
+function magDiaryCounts(){
+  var m = {};
+  var logs = loadDiaryLogs();
+  for (var i = 0; i < logs.length; i++) {
+    var id = logs[i] && logs[i].stadiumId;
+    if (id) m[id] = (m[id] || 0) + 1;
+  }
+  return m;
+}
+function magStats(){
+  var dc = magDiaryCounts();
+  var st = {};
+  for (var i = 0; i < STADIUMS.length; i++) {
+    var s = STADIUMS[i];
+    var on = magIsOn(s.id);
+    var n = dc[s.id] || 0;
+    st[s.id] = {on:on, diary:n, done:(on || n > 0)};
+  }
+  var pool = magFilter === 'all' ? STADIUMS.slice() : STADIUMS.filter(function(s){ return s.tier === 1; });
+  var done = pool.filter(function(s){ return st[s.id].done; }).length;
+  var t1 = STADIUMS.filter(function(s){ return s.tier === 1 && st[s.id].done; }).length;
+  var t2 = STADIUMS.filter(function(s){ return s.tier === 2 && st[s.id].done; }).length;
+  var diaryN = STADIUMS.filter(function(s){ return st[s.id].diary > 0; }).length;
+  return {st:st, pool:pool, total:pool.length, done:done, t1:t1, t2:t2, diaryN:diaryN};
+}
+function magInk(hex){
+  var c = String(hex || '#2e6b43').replace('#','');
+  if (c.length === 3) c = c.charAt(0)+c.charAt(0)+c.charAt(1)+c.charAt(1)+c.charAt(2)+c.charAt(2);
+  var r = parseInt(c.substr(0,2),16) || 0, g = parseInt(c.substr(2,2),16) || 0, b = parseInt(c.substr(4,2),16) || 0;
+  return ((0.299*r + 0.587*g + 0.114*b) / 255) > 0.5 ? '#1b1206' : '#ffffff';
+}
+function magMsgText(p){
+  if (magOverride) return magOverride;
+  if (!p.total) return '';
+  if (p.done === 0) return '빈 자리를 톡톡 누르면 자석이 착 붙어요.';
+  if (p.done === p.total) {
+    return magFilter === 'all'
+      ? '🎉 전국 20개 구장 완전 정복! 진짜 뚜벅이의 정석이에요.'
+      : '🎉 1군 9개 구장 완전 정복! 위에서 <b>전체 20구장</b>을 눌러 2군까지 채워 볼까요?';
+  }
+  return (p.total - p.done) + '곳 남았어요. 한 곳 더 붙이면 ' + Math.round((p.done + 1) / p.total * 100) + '%!';
+}
+function magPinHtml(s, ok){
+  var meta = MAG_META[s.id] || {short:s.name, mark:s.name.slice(0,2)};
+  var st = ok;
+  var cls = 'mag' + (s.tier === 2 ? ' t2' : '') + (st.on ? ' on' : '') + (st.diary ? ' diary' : '') + (magSnapId === s.id ? ' snap' : '');
+  var pinStyle = st.on ? ' style="background:' + s.color + ';color:' + magInk(s.color) + ';"' : '';
+  var label = s.name + ' · ' + (st.on ? '자석 붙음' : (st.diary ? '일지에만 기록됨' : '자석 없음')) + (st.diary ? ' · 직관 ' + st.diary + '회' : '');
+  return '<button type="button" class="' + cls + '" data-mag="' + s.id + '" aria-pressed="' + (st.on ? 'true' : 'false') + '" aria-label="' + escHtml(label) + '">'
+    + '<span class="pin"' + pinStyle + '>' + escHtml(meta.mark)
+    + (st.diary ? '<span class="bdg">' + st.diary + '</span>' : '') + '</span>'
+    + '<span class="nm">' + escHtml(meta.short) + '</span>'
+    + '</button>';
+}
+function magBoardHtml(){
+  var p = magStats();
+  var label = magFilter === 'all' ? '전체 구장' : '1군 구장';
+  var pct = p.total ? Math.round(p.done / p.total * 100) : 0;
+  var zones = MAG_REGIONS.map(function(z){
+    var vis = [];
+    for (var i = 0; i < z.ids.length; i++) {
+      var sid = z.ids[i];
+      for (var j = 0; j < STADIUMS.length; j++) {
+        var s = STADIUMS[j];
+        if (s.id === sid && (magFilter === 'all' || s.tier === 1)) vis.push(s);
+      }
+    }
+    if (!vis.length) return '';
+    var d = vis.filter(function(s){ return p.st[s.id].done; }).length;
+    var cls = 'mag-zone' + (d === vis.length ? ' done' : '');
+    var grid = z.id === 'metro' ? ' c4' : '';
+    return '<div class="' + cls + '" data-zone="' + z.id + '">'
+      + '<div class="mag-zh"><span>' + z.name + '</span><em>' + d + '/' + vis.length + '</em></div>'
+      + '<div class="mag-grid' + grid + '">' + vis.map(function(s){ return magPinHtml(s, p.st[s.id]); }).join('') + '</div>'
+      + '</div>';
+  }).join('');
+  var sub = magFilter === 'all'
+    ? '1군 ' + p.t1 + '곳 · 2군 ' + p.t2 + '곳' + (p.diaryN ? ' · 일지 기록 ' + p.diaryN + '곳' : '')
+    : '전체 20곳 중 ' + (p.t1 + p.t2) + '곳' + (p.diaryN ? ' · 일지 기록 ' + p.diaryN + '곳' : '');
+  return '<div class="mag-board' + (p.done === p.total ? ' allclear' : '') + '">'
+    + '<div class="mag-top"><div class="mag-title">'
+    + '<b>' + label + ' <em>' + p.done + '</em> / ' + p.total + '곳 정복!</b>'
+    + '<span class="mag-sub">' + sub + '</span>'
+    + '</div><div class="mag-filters">'
+    + '<button type="button" class="mag-fbtn' + (magFilter === 'tier1' ? ' on' : '') + '" data-magfilter="tier1">1군 9구장</button>'
+    + '<button type="button" class="mag-fbtn' + (magFilter === 'all' ? ' on' : '') + '" data-magfilter="all">전체 20구장</button>'
+    + '</div></div>'
+    + '<div class="mag-bar"><i style="width:' + pct + '%"></i></div>'
+    + '<p class="mag-msg">' + magMsgText(p) + '</p>'
+    + '<div class="mag-map">' + zones + '</div>'
+    + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><b style="color:#ffb545;font-weight:800;">1</b> 직관 일지 기록 횟수</span></div>'
+    + '<p class="mag-hint">자석을 다시 누르면 떼어져요. 직관 일지에 기록을 남기면 그 구장은 자동으로 채워진 채 표시돼요.</p>'
+    + '</div>';
+}
+function magRender(){
+  var host = document.getElementById('magBoardHost');
+  if (!host) return;
+  host.innerHTML = magBoardHtml();
+  bindMagEvents();
+}
+function magTap(sid){
+  var s = null;
+  for (var i = 0; i < STADIUMS.length; i++) { if (STADIUMS[i].id === sid) s = STADIUMS[i]; }
+  if (!s) return;
+  var wasOn = magIsOn(sid);
+  magStore(sid, !wasOn);
+  var n = magDiaryCounts()[sid] || 0;
+  magSnapId = wasOn ? '' : sid;
+  magOverride = wasOn
+    ? (s.name + ' 자석을 떼었어요.' + (n ? ' 직관 일지 기록은 그대로 남아 있어요.' : ''))
+    : (s.name + '에 자석을 붙였어요!' + (n ? ' 직관 일지 ' + n + '회 기록도 함께 있어요.' : ''));
+  magRender();
+  magSnapId = '';
+  setTimeout(function(){
+    magOverride = '';
+    var host = document.getElementById('magBoardHost');
+    var msg = host ? host.querySelector('.mag-msg') : null;
+    if (msg) msg.innerHTML = magMsgText(magStats());
+  }, 3600);
+}
+function bindMagEvents(){
+  var host = document.getElementById('magBoardHost');
+  if (!host) return;
+  each(host.querySelectorAll('[data-magfilter]'), function(b){
+    b.onclick = function(){
+      var f = b.getAttribute('data-magfilter');
+      if (f !== 'tier1' && f !== 'all') return;
+      magFilter = f;
+      magOverride = '';
+      magSnapId = '';
+      try { sessionStorage.setItem('dubi_magnet_filter', f); } catch(e){}
+      magRender();
+    };
+  });
+  each(host.querySelectorAll('[data-mag]'), function(b){
+    b.onclick = function(){ magTap(b.getAttribute('data-mag')); };
+  });
+}
+function magSec(){
+  return '<section class="sec" id="magSec">'
+    + '<div class="sec-h"><div class="ico">🧲</div><h3>올해 야구장 도장깨기</h3><span class="sub">MAGNET MAP</span></div>'
+    + '<div class="sec-b" style="padding:10px 10px 12px;"><div id="magBoardHost">' + magBoardHtml() + '</div></div>'
+    + '</section>';
+}
+
 function diarySec(){
   const logs = loadDiaryLogs();
   let w = 0, l = 0, d = 0;
@@ -3200,6 +3486,7 @@ function diarySec(){
   }).join('') : `<div class="note" style="text-align:center;padding:14px 0;">아직 기록된 직관 경기가 없어요.<br>위에서 날짜·경기장·승패를 입력해 첫 직관을 남겨 보세요!</div>`;
 
   return `
+    ${magSec()}
     <div class="d-board">
       <div class="d-top">
         <div style="font-family:'Do Hyeon',sans-serif;font-size:16px;color:#ffd282;">📊 내 직관 종합 승률</div>
@@ -3299,6 +3586,7 @@ function bindDiaryEvents(){
       renderDetail();
     });
   });
+  bindMagEvents();
 }
 
 function renderDetail(){
