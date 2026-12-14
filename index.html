@@ -410,6 +410,7 @@
   .mag-land path{fill:#f1e6d0; stroke:#c4b391; stroke-width:1.1; stroke-linejoin:round;}
   .mag-seaLbl text{fill:rgba(190,222,236,.32); font-family:'Barlow Condensed',sans-serif; font-size:13px; letter-spacing:.28em;}
   .mag-islandLbl text{fill:#5c4a30; font-family:'Pretendard',sans-serif; font-size:9px; letter-spacing:.06em;}
+  .mag-lead{stroke:rgba(74,56,28,.55); stroke-width:1.1; stroke-dasharray:2 2.2; stroke-linecap:round;}
 
   /* 핀 (자석) */
   .mag-pins{position:absolute; inset:0;}
@@ -3510,8 +3511,6 @@ function magPinHtml(s, p){
   var left = ((x - v.vb[0]) / v.vb[2] * 100).toFixed(2);
   var top = ((y - v.vb[1]) / v.vb[3] * 100).toFixed(2);
   var meta = MAG_META[s.id] || {short:s.name, mark:''};
-  var lbl = meta.short;
-  if (s.tier === 1 && meta.mark) lbl = meta.short;
   var cls = 'mp' + (s.tier === 2 ? ' t2' : '') + (st.on ? ' on' : '') + (st.diary ? ' diary' : '')
     + (magSnapId === s.id ? ' snap' : '') + (v.hideT2 && s.tier === 2 ? ' nolbl' : '');
   var label = s.name + ' · ' + (st.on ? '자석 붙음' : (st.diary ? '일지 기록 있음' : '자석 없음'))
@@ -3520,7 +3519,7 @@ function magPinHtml(s, p){
     + ' style="left:' + left + '%;top:' + top + '%;--tc:' + s.color + '"'
     + ' aria-pressed="' + (st.on ? 'true' : 'false') + '" aria-label="' + escHtml(label) + '">'
     + '<span class="dot"></span>'
-    + '<span class="lbl">' + escHtml(lbl) + '</span>'
+    + '<span class="lbl">' + escHtml(meta.short) + '</span>'
     + (st.diary ? '<span class="bdg">' + st.diary + '</span>' : '')
     + (magSnapId === s.id ? '<span class="burst">착!</span>' : '')
     + '</button>';
@@ -3783,12 +3782,7 @@ function tickRowHtml(club, iso){
 }
 function tickSec(){
   var dates = tickQuickDates();
-  if (!tickDate) {
-    tickDate = dates.length ? dates[0] : tickIso(new Date());
-    var todayIso2 = tickIso(new Date());
-    // 오늘이 금·토·일이면 오늘 그대로
-    if (dates.length && dates[0] !== todayIso2) tickDate = dates[0];
-  }
+  if (!tickDate) tickDate = dates.length ? dates[0] : tickIso(new Date());
   var chips = dates.map(function(iso){
     return '<button type="button" class="tk-date' + (tickDate === iso ? ' on' : '') + '" data-tkdate="' + iso + '">'
       + tickFmt(iso).replace(/\(.+\)/, '') + '<small>' + TICK_WD[tickParse(iso).getDay()] + '요일</small></button>';
