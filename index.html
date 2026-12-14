@@ -206,7 +206,7 @@
   .tk-free .big{font-family:'Do Hyeon',sans-serif; font-size:19px; color:#9be3b6; flex:0 0 auto;}
   .tk-free .cap{font-size:11.5px; color:#bcd9c6; line-height:1.45;}
 
-  /* ── 구장별 맛집 공유 게시판 ── */
+  /* ── 공용 입력 폼 · 카드 (링크 탭 피드백 창) ── */
   .fb-wrap{padding:11px 13px 13px;}
   .fb-hint{margin:0 0 10px; font-size:11.5px; color:#93a4b4; line-height:1.55;}
   .fb-form{display:grid; gap:7px; padding:10px; border-radius:12px;
@@ -232,19 +232,7 @@
     background:linear-gradient(140deg,var(--paper),var(--paper2)); color:var(--ink);
     border-left:5px solid var(--tc,#2e6b43); box-shadow:0 9px 20px -15px #000;}
   .fb-card .fb-top{display:flex; align-items:baseline; gap:7px; flex-wrap:wrap;}
-  .fb-nick{font-family:'Do Hyeon',sans-serif; font-size:13px; color:#2b633f; word-break:break-word;}
   .fb-when{margin-left:auto; font-family:'Barlow Condensed','JetBrains Mono',sans-serif; font-size:10.5px; letter-spacing:.06em; color:#8a7a5c;}
-  .fb-place{margin-top:2px; font-size:13.5px; font-weight:700; color:#14212c; word-break:break-word;}
-  .fb-tip{margin-top:3px; font-size:12.5px; color:#424e59; line-height:1.55; white-space:pre-wrap; word-break:break-word;}
-  .fb-del{
-    appearance:none; -webkit-appearance:none;
-    border:1px solid #d5c6a7; background:rgba(255,255,255,.65); color:#9c8d71;
-    border-radius:7px; padding:3px 8px; font-size:10.5px; cursor:pointer; font-family:'Pretendard',sans-serif;
-  }
-  .fb-actions{display:flex; justify-content:flex-end; margin-top:6px;}
-  .fb-del[data-armed="1"]{background:#ffb545; border-color:#e09a2b; color:#231807; font-weight:700;}
-  .fb-empty{font-size:12px; color:#9fb0c0; text-align:center; padding:15px 10px; line-height:1.6;
-    border:1px dashed rgba(255,255,255,.14); border-radius:11px;}
   .fb-ro{display:none; margin-top:10px; font-size:11px; color:#8ba0b2; line-height:1.55;}
 
   /* ── 오류 제보 · 피드백 ── */
@@ -1543,16 +1531,6 @@ let favOnly = false;
 let selectedId = '';
 let transitMode = 'all'; // all | rail | bus
 
-/* 구장별 맛집 공유 게시판 상태 */
-let fbPosts = [];          // 지금까지 받아 둔 글 (전체 구장)
-let fbYou = null;          // 현재 호출자 식별자 (X-User, 서버가 정해 줌)
-let fbRole = 'member';     // owner | member
-let fbMode = 'unknown';    // unknown | live | readonly
-let fbBusy = false;        // 목록 불러오는 중
-let fbSending = false;     // 글 올리는 중
-let fbMsgText = '';
-let fbMsgErr = false;
-
 function recCafeSec(s){
   var list = RECOMMENDED_CAFES[s.id] || [];
   if (!list.length) return '';
@@ -1733,7 +1711,7 @@ function each(list, fn){
   for (var i = 0; i < list.length; i++) fn(list[i], i);
 }
 
-/* ────────── 구장별 맛집 공유 게시판 ────────── */
+/* ────────── 공용 저장 도우미 (피드백 창에서 씀) ────────── */
 function fbLoad(key){
   try { return sessionStorage.getItem('fb:' + key) || ''; } catch(e){ return ''; }
 }
@@ -1742,31 +1720,6 @@ function fbStore(key, value){
     if (value) sessionStorage.setItem('fb:' + key, value);
     else sessionStorage.removeItem('fb:' + key);
   } catch(e){}
-}
-
-function fbReadInitial(){
-  try {
-    const d = window.initialData;
-    if (d && Array.isArray(d.posts)) fbPosts = d.posts;
-  } catch(e){}
-}
-
-function fbStadium(){
-  const rows = getFiltered();
-  if (!rows.length) return null;
-  for (let i = 0; i < rows.length; i++) { if (rows[i].id === selectedId) return rows[i]; }
-  return rows[0];
-}
-
-function fbSetMsg(text, isErr){
-  fbMsgText = text || '';
-  fbMsgErr = !!isErr;
-  const el = document.getElementById('fbMsg');
-  if (el) {
-    el.textContent = fbMsgText;
-    el.className = 'fb-msg' + (fbMsgErr ? ' err' : '');
-    el.style.display = fbMsgText ? '' : 'none';
-  }
 }
 
 function fbWhen(iso){
@@ -1839,28 +1792,6 @@ const STORES = {
   }
 };
 
-function foodSec(s){
-  return `<section class="sec" id="foodBoard" data-k="food">
-    <div class="sec-h">
-      <div class="ico">${ICON.food}</div>
-      <h3>야구장 맛집 공유 게시판</h3>
-      <span class="sub">FOOD BOARD</span>
-    </div>
-    <div class="fb-wrap">
-      <p class="fb-hint">이 구장 근처에서 먹어 본 가게를 남겨 주세요. 서버를 연결하지 않은 버전에서는 내 기기에만 저장돼요.</p>
-      <div class="fb-form" id="fbForm">
-        <input class="fb-in" id="fbNick" type="text" maxlength="16" placeholder="닉네임 (최대 16자)" autocomplete="off" autocapitalize="off">
-        <input class="fb-in" id="fbPlace" type="text" maxlength="40" placeholder="가게 이름 (최대 40자)" autocomplete="off">
-        <textarea class="fb-ta" id="fbTip" maxlength="200" placeholder="추천 메뉴 · 한 줄 팁 (최대 200자)"></textarea>
-        <button type="button" class="fb-send" id="fbSend">맛집 글 올리기</button>
-      </div>
-      <div class="fb-msg" id="fbMsg" style="display:none"></div>
-      <div class="fb-list" id="fbList"></div>
-      <div class="fb-ro" id="fbRo">지금은 보기 전용 화면이에요. 글은 그대로 보이지만 새로 쓰거나 지우려면 앱에서 열어 주세요.</div>
-    </div>
-  </section>`;
-}
-
 function storeSec(s){
   const st = STORES[s.id];
   if (!st) {
@@ -1877,206 +1808,6 @@ function storeSec(s){
   }
   if (st.note) body += '<div class="note">' + st.note + '</div>';
   return sec('store','팀스토어 · 굿즈','STORE', body);
-}
-
-function fbCard(p){
-  const card = document.createElement('div');
-  card.className = 'fb-card';
-
-  const top = document.createElement('div');
-  top.className = 'fb-top';
-  const nick = document.createElement('span');
-  nick.className = 'fb-nick';
-  nick.textContent = p.nickname || '익명';
-  const when = document.createElement('span');
-  when.className = 'fb-when';
-  when.textContent = fbWhen(p.created_at);
-  top.appendChild(nick);
-  top.appendChild(when);
-  card.appendChild(top);
-
-  const place = document.createElement('div');
-  place.className = 'fb-place';
-  place.textContent = p.place || '';
-  card.appendChild(place);
-
-  if (p.menu_tip) {
-    const tip = document.createElement('div');
-    tip.className = 'fb-tip';
-    tip.textContent = p.menu_tip;
-    card.appendChild(tip);
-  }
-
-  const mine = (fbRole === 'owner') || !!(fbYou && p.author_id && p.author_id === fbYou);
-  if (mine && fbMode !== 'readonly') {
-    const del = document.createElement('button');
-    del.type = 'button';
-    del.className = 'fb-del';
-    del.textContent = '삭제';
-    del.addEventListener('click', function(e){
-      if (e && e.preventDefault) e.preventDefault();
-      if (del.getAttribute('data-armed') === '1') { fbDelete(p.id, del); return; }
-      del.setAttribute('data-armed', '1');
-      del.textContent = '한 번 더 → 삭제';
-      setTimeout(function(){
-        if (del.getAttribute('data-armed') === '1') {
-          del.removeAttribute('data-armed');
-          del.textContent = '삭제';
-        }
-      }, 3000);
-    });
-    const actions = document.createElement('div');
-    actions.className = 'fb-actions';
-    actions.appendChild(del);
-    card.appendChild(actions);
-  }
-  return card;
-}
-
-function fbRenderBoard(s){
-  const form = document.getElementById('fbForm');
-  const ro = document.getElementById('fbRo');
-  const list = document.getElementById('fbList');
-  const readOnly = (fbMode === 'readonly');
-  if (form) form.style.display = readOnly ? 'none' : '';
-  if (ro) ro.style.display = readOnly ? 'block' : 'none';
-  fbSetMsg(fbMsgText, fbMsgErr);
-  const send = document.getElementById('fbSend');
-  if (send) send.disabled = fbSending;
-  if (!list || !s) return;
-  try { list.style.setProperty('--tc', s.color || '#2e6b43'); } catch(e){}
-
-  while (list.firstChild) list.removeChild(list.firstChild);
-  const rows = fbPosts.filter(function(p){ return p && p.stadium_id === s.id; });
-  if (!rows.length) {
-    const empty = document.createElement('div');
-    empty.className = 'fb-empty';
-    empty.textContent = '아직 이 구장 맛집 글이 없어요. 첫 번째로 남겨 보세요!';
-    list.appendChild(empty);
-    return;
-  }
-  for (let i = 0; i < rows.length; i++) list.appendChild(fbCard(rows[i]));
-}
-
-function fbRefresh(){
-  if (fbBusy) return;
-  fbBusy = true;
-  fetch('api/posts', { headers: {'Accept': 'application/json'}, cache: 'no-store' })
-    .then(function(r){
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    })
-    .then(function(d){
-      fbBusy = false;
-      fbPosts = Array.isArray(d.posts) ? d.posts : [];
-      if (d.you) fbYou = d.you;
-      fbRole = d.role || 'member';
-      fbMode = 'live';
-      const s = fbStadium();
-      if (s) fbRenderBoard(s);
-    })
-    .catch(function(){
-      fbBusy = false;
-      if (fbMode !== 'live') {
-        fbMode = 'readonly';
-        const s = fbStadium();
-        if (s) fbRenderBoard(s);
-      }
-    });
-}
-
-function fbSubmit(){
-  if (fbMode === 'readonly' || fbSending) return;
-  const s = fbStadium();
-  if (!s) return;
-  const nickEl = document.getElementById('fbNick');
-  const placeEl = document.getElementById('fbPlace');
-  const tipEl = document.getElementById('fbTip');
-  const nickname = (nickEl ? nickEl.value : '').replace(/\s+/g, ' ').trim().slice(0, 16);
-  const place = (placeEl ? placeEl.value : '').replace(/\s+/g, ' ').trim().slice(0, 40);
-  const tip = (tipEl ? tipEl.value : '').replace(/\r\n?/g, '\n').trim().slice(0, 200);
-
-  if (!nickname) { fbSetMsg('닉네임을 먼저 적어 주세요.', true); if (nickEl) nickEl.focus(); return; }
-  if (!place) { fbSetMsg('가게 이름을 적어 주세요.', true); if (placeEl) placeEl.focus(); return; }
-  fbStore('nick', nickname);
-
-  fbSending = true;
-  const send = document.getElementById('fbSend');
-  if (send) send.disabled = true;
-  fbSetMsg('올리는 중…', false);
-
-  fetch('api/posts', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-    body: JSON.stringify({ stadium_id: s.id, nickname: nickname, place: place, menu_tip: tip })
-  })
-    .then(function(r){
-      return r.json().catch(function(){ return {}; }).then(function(d){ return {ok: r.ok, data: d}; });
-    })
-    .then(function(res){
-      if (!res.ok) {
-        const e = new Error((res.data && res.data.error) || '등록하지 못했어요.');
-        e.http = true;
-        throw e;
-      }
-      fbSending = false;
-      if (placeEl) placeEl.value = '';
-      if (tipEl) tipEl.value = '';
-      fbStore('place', '');
-      fbStore('tip', '');
-      fbMode = 'live';
-      fbSetMsg('등록했어요!', false);
-      fbRefresh();
-    })
-    .catch(function(err){
-      fbSending = false;
-      if (send) send.disabled = false;
-      if (!err || !err.http) {
-        fbMode = 'readonly';
-        const s2 = fbStadium();
-        if (s2) fbRenderBoard(s2);
-      }
-      fbSetMsg((err && err.message) ? err.message : '등록하지 못했어요.', true);
-    });
-}
-
-function fbDelete(id, btn){
-  if (fbMode === 'readonly') return;
-  if (btn) { btn.disabled = true; btn.textContent = '지우는 중…'; }
-  fetch('api/posts/' + id, { method: 'DELETE', headers: {'Accept': 'application/json'} })
-    .then(function(r){
-      return r.json().catch(function(){ return {}; }).then(function(d){ return {ok: r.ok, data: d}; });
-    })
-    .then(function(res){
-      if (!res.ok) throw new Error((res.data && res.data.error) || '지우지 못했어요.');
-      fbSetMsg('글을 지웠어요.', false);
-      fbRefresh();
-    })
-    .catch(function(err){
-      if (btn) { btn.disabled = false; btn.removeAttribute('data-armed'); btn.textContent = '삭제'; }
-      fbSetMsg((err && err.message) ? err.message : '지우지 못했어요.', true);
-    });
-}
-
-function fbAfterRender(s){
-  const nick = document.getElementById('fbNick');
-  const place = document.getElementById('fbPlace');
-  const tip = document.getElementById('fbTip');
-  const send = document.getElementById('fbSend');
-  if (nick) {
-    if (!nick.value) nick.value = fbLoad('nick');
-    nick.addEventListener('input', function(){ fbStore('nick', nick.value); });
-  }
-  if (place) {
-    if (!place.value) place.value = fbLoad('place');
-    place.addEventListener('input', function(){ fbStore('place', place.value); });
-  }
-  if (tip) {
-    if (!tip.value) tip.value = fbLoad('tip');
-    tip.addEventListener('input', function(){ fbStore('tip', tip.value); });
-  }
-  if (send) send.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); fbSubmit(); });
-  fbRenderBoard(s);
 }
 
 /* ────────── 오류 제보 · 피드백 ────────── */
@@ -3469,8 +3200,8 @@ function renderDetail(){
   } else if (mainTab === 'food') {
     tabBody = `
       ${recFoodSec(s) + recCafeSec(s)}
-      ${foodSec(s)}
     `;
+    if (!tabBody.trim()) tabBody = sec('food','맛집 · 카페','FOOD','<div class="d" style="font-size:12.5px;color:#c8d3de">이 구장은 아직 공식 자료로 골라 둔 추천 맛집·카페가 없어요. 구장 안 먹거리 안내를 참고해 주세요.</div>');
   } else if (mainTab === 'game') {
     tabBody = gameSec();
   } else {
@@ -3521,7 +3252,7 @@ function renderDetail(){
       b.addEventListener('click', function(){ setMainTab(b.getAttribute('data-mtab')); });
     });
   }catch(e){}
-  try { if (mainTab === 'food') fbAfterRender(s); if (mainTab === 'game') bindGameEvents(); } catch(e){}
+  try { if (mainTab === 'game') bindGameEvents(); } catch(e){}
   syncStaticMore();
 }
 
@@ -3571,13 +3302,11 @@ function bindEvents(){
 
 function boot(){
   try { bindEvents(); } catch(e){}
-  try { fbReadInitial(); } catch(e){}
   try { renderAll(); } catch(e){}
   try { fkbBoot(); } catch(e){}
-  try { fbRefresh(); } catch(e){}
   try {
     document.addEventListener('visibilitychange', function(){
-      if (!document.hidden) { try { fbRefresh(); } catch(e){} }
+      if (!document.hidden) { try { fkbRefresh(); } catch(e){} }
     });
   } catch(e){}
 }
