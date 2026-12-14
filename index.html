@@ -420,6 +420,8 @@
   .mag-zh em{font-style:normal; font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.1em; color:#7f93a5;}
   .mag-zone.done .mag-zh em{color:#ffd282;}
   .mag-grid{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 3px;}
+  .mag-grid.c1{grid-template-columns:minmax(0,1fr);}
+  .mag-grid.c3{grid-template-columns:repeat(3,minmax(0,1fr));}
   .mag-grid.c4{grid-template-columns:repeat(4,minmax(0,1fr));}
   .mag{
     appearance:none; background:none; border:0; padding:3px 0 2px; cursor:pointer; min-width:0;
@@ -3368,7 +3370,7 @@ function magBoardHtml(){
     if (!vis.length) return '';
     var d = vis.filter(function(s){ return p.st[s.id].done; }).length;
     var cls = 'mag-zone' + (d === vis.length ? ' done' : '');
-    var grid = z.id === 'metro' ? ' c4' : '';
+    var grid = z.id === 'metro' ? ' c4' : (vis.length === 1 ? ' c1' : (vis.length === 3 ? ' c3' : ''));
     return '<div class="' + cls + '" data-zone="' + z.id + '">'
       + '<div class="mag-zh"><span>' + z.name + '</span><em>' + (d === vis.length ? '✓ ' : '') + d + '/' + vis.length + '</em></div>'
       + '<div class="mag-grid' + grid + '">' + vis.map(function(s){ return magPinHtml(s, p.st[s.id]); }).join('') + '</div>'
@@ -3438,7 +3440,7 @@ function bindMagEvents(){
 }
 function magSec(){
   return '<section class="sec" id="magSec">'
-    + '<div class="sec-h"><div class="ico">🧲</div><h3>올해 야구장 도장깨기</h3><span class="sub">MAGNET MAP</span></div>'
+    + '<div class="sec-h"><div class="ico">🧲</div><h3>올해 야구장 도장깨기</h3><span class="sub">자석 지도</span></div>'
     + '<div class="sec-b" style="padding:10px 10px 12px;"><div id="magBoardHost">' + magBoardHtml() + '</div></div>'
     + '</section>';
 }
