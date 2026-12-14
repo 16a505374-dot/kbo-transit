@@ -4710,8 +4710,13 @@ function sbOffHtml(d){
   return html;
 }
 function sbFallbackHtml(reason){
+  var m = new Date().getMonth();
+  var offNote = (m === 11 || m <= 1)
+    ? '<p class="sb-off-note" style="margin:0 0 9px">지금은 비시즌(12~2월)이라 오늘 올라올 KBO 경기는 없어요. 2027년 3월 개막하면 다시 확인해 주세요.</p>'
+    : '';
   return '<div class="sb-fb">'
     + '<div class="sb-fb-t">📙 지금은 실시간 전광판을 열 수 없어요</div>'
+    + offNote
     + '<p class="sb-fb-d">경기 스코어는 KBO 공식 경기센터에서 바로 볼 수 있어요. 서버에 연결되면 이 카드가 자동으로 최신 스코어를 보여 줘요.</p>'
     + '<a class="lnk" href="' + SB_SOURCE_URL + '">KBO 경기센터 바로가기 ↗</a>'
     + (reason ? '<p class="sb-fb-e">' + escHtml(reason) + '</p>' : '')
