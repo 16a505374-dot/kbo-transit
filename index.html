@@ -371,7 +371,7 @@
   .lot-badge{display:inline-flex; align-items:center; gap:5px; font-size:11px; font-weight:800; background:rgba(0,0,0,.24); padding:3px 8px; border-radius:999px; white-space:nowrap;}
   .lot-badge i{width:8px; height:8px; border-radius:50%; background:#fff; display:inline-block; box-shadow:0 0 0 2px rgba(255,255,255,.4);}
   .lot-serial{display:flex; justify-content:space-between; gap:8px; padding:6px 12px 0; font-family:'Barlow Condensed','JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.08em; color:#8d7a55;}
-  .lot-stage{position:relative; margin:7px 12px 0; border-radius:11px; overflow:hidden; background:#fffdf7; box-shadow:inset 0 0 0 1px #d8c9a8;}
+  .lot-stage{position:relative; margin:7px 12px 0; border-radius:11px; overflow:hidden; background:#fffdf7; box-shadow:inset 0 0 0 1px #d8c9a8; touch-action:none; -webkit-user-select:none; user-select:none;}
   .lot-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr));}
   .lot-cell{
     position:relative; min-height:76px; padding:8px 4px 7px;
@@ -384,8 +384,9 @@
   .lot-sym{font-size:23px; line-height:1.05;}
   .lot-sym-t{font-size:10.5px; font-weight:800; color:#6b5c3d; letter-spacing:-.01em;}
   .lot-foil{
-    position:absolute; inset:0; display:block; width:100%; height:100%;
+    position:absolute; inset:0; z-index:3; display:block; width:100%; height:100%;
     touch-action:none; cursor:grab; transition:opacity .5s ease; -webkit-user-select:none; user-select:none;
+    -webkit-touch-callout:none;
   }
   .lot-foil.open{opacity:0; pointer-events:none;}
   .lot-confetti{position:absolute; inset:0; overflow:hidden; pointer-events:none;}
@@ -433,6 +434,80 @@
   .lot-hist-t.grand{color:#ffd166;} .lot-hist-t.homer{color:#ffb07a;} .lot-hist-t.triple{color:#8be4ab;} .lot-hist-t.hit{color:#9cd4ff;} .lot-hist-t.miss{color:#93a4b4;}
   .lot-hist-m{margin-left:auto; font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:10.5px; letter-spacing:.05em; color:#8b9daf;}
   .lot-empty{font-size:12px; color:#93a4b4; text-align:center; padding:10px 4px;}
+  .lot-r-coin{display:inline-block; margin-top:5px; font-family:'Do Hyeon',sans-serif; font-size:12.5px; color:#5a3b00; background:rgba(255,255,255,.6); border-radius:999px; padding:3px 10px;}
+  .lot-result.miss .lot-r-coin{color:#7d6b48;}
+
+  /* ── 🚨 리치 연출 (2칸 같은 그림 + 나머지 은박) ── */
+  .lot-cell.reach{animation:lotReachGlow 1s ease-in-out infinite alternate;}
+  .lot-cell.reach .lot-sym{animation:lotReachSym .9s ease-in-out infinite alternate;}
+  @keyframes lotReachGlow{
+    0%{box-shadow:inset 0 0 0 3px rgba(255,206,84,.95), 0 0 15px -2px rgba(255,206,84,.9); background:rgba(255,206,84,.18);}
+    100%{box-shadow:inset 0 0 0 3px rgba(255,132,186,.95), 0 0 20px 0 rgba(255,132,186,.85); background:rgba(255,132,186,.2);}
+  }
+  @keyframes lotReachSym{ from{transform:scale(1);} to{transform:scale(1.14);} }
+  .lot-reach{
+    position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:5;
+    display:flex; align-items:center; gap:6px; padding:6px 13px; border-radius:999px;
+    background:linear-gradient(90deg,#ffc450,#ff7aa8); color:#2a1400;
+    box-shadow:0 10px 26px -10px rgba(255,150,90,.95);
+    animation:lotReachIn .4s cubic-bezier(.2,1.5,.4,1) both, lotReachBeat 1s ease-in-out .4s infinite;
+    pointer-events:none; white-space:nowrap;
+  }
+  .lot-reach.bottom{top:auto; bottom:8px;}
+  .lot-reach b{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:15px; line-height:1;}
+  .lot-reach span{font-family:'Pretendard',sans-serif; font-size:11px; font-weight:800; line-height:1;}
+  @keyframes lotReachIn{0%{opacity:0;} 100%{opacity:1;}}
+  @keyframes lotReachBeat{0%,100%{filter:brightness(1);} 50%{filter:brightness(1.2);}}
+  .lot-coin-fly{
+    position:absolute; left:50%; top:52%; z-index:6; transform:translate(-50%,-50%); pointer-events:none;
+    font-family:'Do Hyeon',sans-serif; font-size:19px; color:#ffd282; text-shadow:0 2px 10px rgba(0,0,0,.7);
+    animation:lotCoinFly 1.5s ease forwards;
+  }
+  @keyframes lotCoinFly{
+    0%{opacity:0; transform:translate(-50%,-10%) scale(.8);}
+    22%{opacity:1; transform:translate(-50%,-45%) scale(1.05);}
+    100%{opacity:0; transform:translate(-50%,-175%) scale(1.02);}
+  }
+
+  /* ── 🪙 야구 코인 지갑 & 상점 (복권 ↔ 야구 팡! 연동) ── */
+  .coin-wallet{
+    display:flex; align-items:center; gap:5px; flex-wrap:wrap;
+    background:linear-gradient(120deg, rgba(255,193,94,.17), rgba(46,107,67,.16));
+    border:1px solid rgba(255,193,94,.42); border-radius:12px; padding:8px 10px; margin:0 0 9px;
+  }
+  .coin-wallet-main{display:inline-flex; align-items:baseline; gap:5px; font-family:'Do Hyeon',sans-serif; font-size:15px; color:#ffe1a6;}
+  .coin-wallet-main b{font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:16px; color:#ffd282; letter-spacing:.02em;}
+  .coin-wallet-main small{font-family:'Pretendard',sans-serif; font-size:10px; font-weight:700; color:#c9b48a; letter-spacing:.04em;}
+  .coin-it{display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:800; color:#e8f0f7;
+    background:rgba(0,0,0,.34); border:1px solid rgba(255,255,255,.1); border-radius:999px; padding:3px 8px;}
+  .coin-it b{font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:12px; color:#7ee2a8;}
+  .coin-wallet .coin-it:first-of-type{margin-left:auto;}
+
+  .coin-shop{border-radius:14px; padding:11px 11px 9px; margin:0 0 10px;
+    background:linear-gradient(160deg, rgba(255,255,255,.06), rgba(0,0,0,.24)); border:1px solid rgba(255,193,94,.32);}
+  .coin-shop-h{display:flex; align-items:baseline; gap:7px; margin:0 0 2px;}
+  .coin-shop-h h3{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:15.5px; color:#ffe1a6;}
+  .coin-shop-h span{font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.12em; color:#8d9dad;}
+  .coin-shop-p{margin:0 0 8px; font-size:11px; color:#a9bccb; line-height:1.5;}
+  .coin-row{display:flex; align-items:center; gap:8px; padding:8px 9px; border-radius:11px; margin-bottom:6px;
+    background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.08);}
+  .coin-row-ico{font-size:21px; line-height:1; flex:0 0 auto;}
+  .coin-row-txt{flex:1; min-width:0;}
+  .coin-row-txt b{display:block; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:13.5px; color:#f6e7c8;}
+  .coin-row-txt small{display:block; font-size:10.5px; color:#9fb0c0; margin-top:1px; line-height:1.35;}
+  .coin-row-own{flex:0 0 auto; font-size:10px; font-weight:800; color:#8fd8a8;
+    background:rgba(126,226,168,.12); border:1px solid rgba(126,226,168,.28); border-radius:999px; padding:2px 7px;}
+  .coin-buy{appearance:none; flex:0 0 auto; border:none; border-radius:10px; padding:7px 9px; line-height:1.15;
+    font-family:'Do Hyeon',sans-serif; font-size:12px; background:linear-gradient(#f7d9a3,#e9b96b); color:#20180a;
+    cursor:pointer; touch-action:manipulation; white-space:nowrap;}
+  .coin-buy b{display:block; font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:12px; line-height:1.2;}
+  .coin-buy:disabled{background:rgba(255,255,255,.09); color:#8496a6; border:1px solid rgba(255,255,255,.12);}
+  .coin-shop-msg{margin:2px 0 0; font-size:11px; color:#8fd8a8; text-align:center; line-height:1.4;}
+  .coin-shop-msg b{color:#ffd282;}
+  .coin-go{appearance:none; width:100%; margin-top:6px; border:1px dashed rgba(255,193,94,.45);
+    background:rgba(255,193,94,.1); color:#ffe1a6; border-radius:10px; padding:9px;
+    font-family:'Do Hyeon',sans-serif; font-size:12.5px; cursor:pointer; touch-action:manipulation;}
+  .lot-hist-c{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:10.5px; font-weight:700; color:#ffd282; white-space:nowrap;}
 
   /* ── ⚾ 야구 팡! (3매치 퍼즐) ── */
   .pg-head{display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:0 0 7px;}
@@ -507,6 +582,42 @@
   .pg-rule b{color:#ffd282; font-weight:700;}
   .pg-teamline{display:flex; align-items:center; gap:6px; font-size:11px; color:#9fb0c0; margin:0 0 7px;}
   .pg-teamline i{width:9px; height:9px; border-radius:50%; display:inline-block;}
+  .pg-wallet{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin:0 0 7px; font-size:11px; font-weight:700; color:#cdd9e4;}
+  .pg-wallet .cw-main{font-family:'Do Hyeon',sans-serif; font-size:13px; color:#ffd282; display:inline-flex; align-items:baseline; gap:4px;}
+  .pg-wallet .cw-main b{font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:13px;}
+  .pg-wallet .cw-it{display:inline-flex; align-items:center; gap:3px; background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.1); border-radius:999px; padding:2px 7px;}
+  .pg-wallet .cw-it b{font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:11px; color:#7ee2a8;}
+  .pg-shopgo{appearance:none; margin-left:auto; border:1px solid rgba(255,193,94,.45); background:rgba(255,193,94,.12);
+    color:#ffe1a6; border-radius:999px; padding:3px 9px; font-size:10.5px; font-weight:800;
+    font-family:'Pretendard',sans-serif; cursor:pointer; touch-action:manipulation;}
+  .pg-items{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; margin:0 0 8px;}
+  .pg-item{
+    appearance:none; position:relative; min-width:0; border:1px solid rgba(255,193,94,.4); border-radius:11px;
+    padding:7px 3px 6px; background:linear-gradient(160deg, rgba(255,193,94,.14), rgba(0,0,0,.3));
+    color:#f6e7c8; cursor:pointer; touch-action:manipulation; font-family:'Pretendard',sans-serif; line-height:1.15;
+  }
+  .pg-item .pi-ico{display:block; font-size:17px; line-height:1.1;}
+  .pg-item .pi-nm{display:block; font-size:10.5px; font-weight:800; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pg-item .pi-n{position:absolute; top:-6px; right:-3px; min-width:18px; padding:1px 5px; border-radius:999px;
+    background:rgba(0,0,0,.62); color:#ffe1a6; font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700;
+    letter-spacing:.03em; box-shadow:0 3px 8px -3px rgba(0,0,0,.9);}
+  .pg-item.lack{opacity:.42;}
+  .pg-item.on{background:linear-gradient(#f7d9a3,#e9b96b); color:#20180a; border-color:#e9b96b;}
+  .pg-item.on .pi-n{background:#20180a; color:#ffe1a6;}
+  .pg-stage.aim .pg-c{animation:pgAimPulse 1.05s ease-in-out infinite alternate;}
+  @keyframes pgAimPulse{
+    from{box-shadow:inset 0 0 0 1px rgba(255,210,130,.3);}
+    to{box-shadow:inset 0 0 0 2px rgba(255,140,90,.95), 0 0 11px -2px rgba(255,140,90,.8);}
+  }
+  .pg-aimtip{
+    position:absolute; left:50%; top:6px; transform:translateX(-50%); z-index:7; white-space:nowrap;
+    padding:5px 12px; border-radius:999px; background:linear-gradient(90deg,#ffce54,#ff8a5c); color:#2a1400;
+    font-family:'Do Hyeon',sans-serif; font-size:12.5px; pointer-events:none;
+    box-shadow:0 8px 20px -10px rgba(255,150,90,.95);
+    animation:lotReachIn .3s both, lotReachBeat 1.1s ease-in-out .3s infinite;
+  }
+  .pg-over .pg-wallet-ov{font-size:11px; color:#ffe1a6; font-weight:800;}
 
   /* ── 직관 일지 & 승률 ── */
   .d-board{
@@ -3239,7 +3350,7 @@ var LOT_PATTERN = {
 var LOT_ODDS = [['grand',3],['homer',12],['triple',17],['hit',33],['miss',35]];
 var LOT_UP = {miss:'hit', hit:'triple', triple:'homer', homer:'grand', grand:'grand'};
 
-var lotState = {day:'', teamId:'', tier:'', tiles:[], revealed:false, lucky:false, serial:''};
+var lotState = {day:'', teamId:'', tier:'', tiles:[], revealed:false, lucky:false, serial:'', reachShown:false};
 var lot = {ctx:null, cv:null, w:0, h:0, lastCheck:0, lastW:0, _cleanup:null, _resize:null};
 var lotAudioCtx = null;
 
@@ -3306,7 +3417,8 @@ function lotDraw(silent){
     tiles: lotShuffle((LOT_PATTERN[tier] || LOT_PATTERN.miss).slice()),
     revealed: false,
     lucky: lucky,
-    serial: lotSerial(team)
+    serial: lotSerial(team),
+    reachShown: false
   };
   lot.lastCheck = 0;
   if (!silent) { try { if (navigator.vibrate) navigator.vibrate(12); } catch(e){} }
@@ -3341,10 +3453,12 @@ function lotHistHtml(){
     var when = (lotDayKeyOf(d) === today)
       ? ('오늘 ' + ('0'+d.getHours()).slice(-2) + ':' + ('0'+d.getMinutes()).slice(-2))
       : (('0'+(d.getMonth()+1)).slice(-2) + '/' + ('0'+d.getDate()).slice(-2));
-    return '<div class="lot-hist"><span class="lot-hist-t ' + t.cls + '">' + t.label + '</span><span class="lot-hist-m">' + escHtml(tm ? (LOT_TEAM_SHORT[tm.id] || tm.name) : 'KBO') + ' · ' + when + '</span></div>';
+    return '<div class="lot-hist"><span class="lot-hist-t ' + t.cls + '">' + t.label + '</span>'
+      + (h.c ? '<span class="lot-hist-c">🪙 +' + h.c + '</span>' : '')
+      + '<span class="lot-hist-m">' + escHtml(tm ? (LOT_TEAM_SHORT[tm.id] || tm.name) : 'KBO') + ' · ' + when + '</span></div>';
   }).join('');
 }
-function lotRecord(){
+function lotRecord(reward){
   var s = lotStats();
   s.day = lotTodayKey();
   s.today = (s.today||0) + 1;
@@ -3356,7 +3470,7 @@ function lotRecord(){
   setG('lot_stats', s);
   var hist = getG('lot_hist', []);
   if (!Array.isArray(hist)) hist = [];
-  hist.unshift({t: lotState.tier, team: lotState.teamId || '', at: Date.now()});
+  hist.unshift({t: lotState.tier, team: lotState.teamId || '', at: Date.now(), c: Math.max(0, Number(reward) || 0)});
   setG('lot_hist', hist.slice(0, 12));
 }
 function lotRefreshStats(){
@@ -3366,6 +3480,112 @@ function lotRefreshStats(){
 function lotRefreshHist(){
   var el = document.getElementById('lotHistBox');
   if (el) el.innerHTML = lotHistHtml();
+}
+
+/* ── 🪙 야구 코인 · 야구 팡! 아이템 (복권 ↔ 팡! 연동) ── */
+var LOT_COINS = {grand:300, homer:120, triple:60, hit:20, miss:3};
+var PANG_ITEMS = [
+  {id:'homer', emoji:'💣', name:'홈런 폭탄', desc:'고른 칸에 홈런 폭탄을 떨어뜨려 가로 한 줄을 싹!', price:100},
+  {id:'grand', emoji:'🔥', name:'만루 폭탄',  desc:'가장 많이 모인 자리를 3×3 + 같은 아이템까지 대폭발!', price:250},
+  {id:'move',  emoji:'⏱️', name:'+3수 추가',  desc:'남은 이동 횟수를 그 자리에서 +3회 충전!', price:60}
+];
+function coinsGet(){
+  var n = Number(getG('kbo_coins', 0));
+  return (isFinite(n) && n > 0) ? Math.floor(n) : 0;
+}
+function coinsSet(n){
+  var v = Math.max(0, Math.floor(Number(n) || 0));
+  setG('kbo_coins', v);
+  return v;
+}
+function coinsAdd(n){ return coinsSet(coinsGet() + (Number(n) || 0)); }
+function itemsGet(){
+  var o = getG('kbo_items', null);
+  if (!o || typeof o !== 'object') o = {};
+  return {
+    homer: Math.max(0, Math.floor(Number(o.homer) || 0)),
+    grand: Math.max(0, Math.floor(Number(o.grand) || 0)),
+    move:  Math.max(0, Math.floor(Number(o.move)  || 0))
+  };
+}
+function itemsSet(o){
+  setG('kbo_items', {
+    homer: Math.max(0, Math.floor(Number(o.homer) || 0)),
+    grand: Math.max(0, Math.floor(Number(o.grand) || 0)),
+    move:  Math.max(0, Math.floor(Number(o.move)  || 0))
+  });
+  return itemsGet();
+}
+function itemAdd(id, n){
+  var o = itemsGet();
+  o[id] = Math.max(0, (o[id] || 0) + (Number(n) || 0));
+  return itemsSet(o);
+}
+function itemConsume(id){
+  var o = itemsGet();
+  if (!(o[id] > 0)) return false;
+  o[id] = o[id] - 1;
+  itemsSet(o);
+  walletPaint();
+  return true;
+}
+function walletPaint(){
+  var c = coinsGet(), it = itemsGet();
+  each(document.querySelectorAll('[data-coin-bal]'), function(el){ el.textContent = pangFmt(c); });
+  each(document.querySelectorAll('[data-item-n]'), function(el){ el.textContent = String(it[el.getAttribute('data-item-n')] || 0); });
+  each(document.querySelectorAll('[data-buy]'), function(el){
+    var price = Number(el.getAttribute('data-price')) || 0;
+    var poor = c < price;
+    el.disabled = poor;
+    el.classList.toggle('poor', poor);
+  });
+  pangItemPaint();
+}
+function walletHtml(){
+  var it = itemsGet();
+  return '<div class="coin-wallet">'
+    + '<span class="coin-wallet-main">🪙 <b data-coin-bal>' + pangFmt(coinsGet()) + '</b><small>야구 코인</small></span>'
+    + '<span class="coin-it">💣 <b data-item-n="homer">' + it.homer + '</b></span>'
+    + '<span class="coin-it">🔥 <b data-item-n="grand">' + it.grand + '</b></span>'
+    + '<span class="coin-it">⏱️ <b data-item-n="move">' + it.move + '</b></span>'
+  + '</div>';
+}
+function coinShopHtml(){
+  var c = coinsGet(), it = itemsGet();
+  var rows = PANG_ITEMS.map(function(p){
+    var own = it[p.id] || 0;
+    var poor = c < p.price;
+    return '<div class="coin-row"><span class="coin-row-ico">' + p.emoji + '</span>'
+      + '<span class="coin-row-txt"><b>' + p.name + '</b><small>' + p.desc + '</small></span>'
+      + (own ? '<span class="coin-row-own">' + own + '개</span>' : '')
+      + '<button type="button" class="coin-buy' + (poor ? ' poor' : '') + '" data-buy="' + p.id + '" data-price="' + p.price + '"' + (poor ? ' disabled' : '') + '>'
+      + '<b>🪙 ' + pangFmt(p.price) + '</b>구매</button>'
+    + '</div>';
+  }).join('');
+  return '<div class="coin-shop" id="coinShop">'
+    + '<div class="coin-shop-h"><h3>🪙 야구 코인 상점</h3><span>PANG ITEM SHOP</span></div>'
+    + '<p class="coin-shop-p">복권을 긁어 모은 코인으로 <b style="color:#ffd282">야구 팡!</b> 실전 아이템을 사요. 산 아이템은 야구 팡! 보드 아래에서 <b style="color:#ffd282">1탭</b>으로 바로 써요.</p>'
+    + rows
+    + '<p class="coin-shop-msg" id="shopMsg">보유 🪙 <b data-coin-bal>' + pangFmt(c) + '</b> 코인</p>'
+    + '<button type="button" class="coin-go" data-gsub="pang">⚾ 야구 팡! 에서 바로 쓰기 →</button>'
+  + '</div>';
+}
+function shopBuy(id){
+  var p = null, i;
+  for (i = 0; i < PANG_ITEMS.length; i++) if (PANG_ITEMS[i].id === id) p = PANG_ITEMS[i];
+  if (!p) return;
+  var c = coinsGet();
+  var msg = document.getElementById('shopMsg');
+  if (c < p.price){
+    if (msg) msg.innerHTML = '코인이 ' + pangFmt(p.price - c) + '개 부족해요 · 복권을 더 긁어 와요 🎫';
+    return;
+  }
+  coinsSet(c - p.price);
+  itemAdd(id, 1);
+  walletPaint();
+  if (msg) msg.innerHTML = p.emoji + ' <b>' + p.name + '</b> 구매 완료! 야구 팡! 에서 1탭으로 써요';
+  pgSfx('level');
+  try { if (navigator.vibrate) navigator.vibrate(18); } catch(e){}
 }
 
 /* ── 소리 (Web Audio) ── */
@@ -3452,7 +3672,7 @@ function lotPaintFoil(ctx, w, h){  ctx.globalCompositeOperation = 'source-over';
   ctx.fillText('🪙 손가락으로 쓱쓱 긁어 보세요', w/2, h/2 - 15);
   ctx.font = "600 11px 'Pretendard',sans-serif";
   ctx.fillStyle = 'rgba(58,72,88,.7)';
-  ctx.fillText('55% 넘게 긁으면 나머지도 자동으로 열려요', w/2, h/2 + 7);
+  ctx.fillText('65% 넘게 긁으면 나머지도 자동으로 열려요', w/2, h/2 + 7);
   ctx.font = "600 9.5px 'Barlow Condensed','Pretendard',sans-serif";
   ctx.fillStyle = 'rgba(58,72,88,.45)';
   ctx.fillText('S C R A T C H  ·  K B O', w/2, h/2 + 26);
@@ -3468,39 +3688,131 @@ function lotErase(x0, y0, x1, y1){
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   ctx.beginPath(); ctx.arc(x1, y1, r, 0, Math.PI * 2); ctx.fill();
 }
-function lotCoverage(){
+/* ── 은박 상태 읽기: 전체 + 칸별로 얼마나 긁혔는지 한 번에 잰다 ── */
+var LOT_AUTO_OPEN = 0.65;   /* 65% 넘게 긁으면 나머지도 자동으로 열린다 */
+var LOT_CELL_SHOWN = 0.5;   /* 이만큼 긁힌 칸은 '그림이 보인다' */
+var LOT_CELL_HIDDEN = 0.2;  /* 이보다 덜 긁힌 칸은 '아직 은박' */
+
+function lotSample(){
   var cv = lot.cv, ctx = lot.ctx;
-  if (!cv || !ctx) return 0;
+  if (!cv || !ctx) return null;
   var data;
-  try { data = ctx.getImageData(0, 0, cv.width, cv.height).data; } catch(e){ return 0; }
-  var total = 0, clear = 0;
-  for (var i = 3; i < data.length; i += 32){ total++; if (data[i] < 40) clear++; }
-  return total ? (clear / total) : 0;
+  try { data = ctx.getImageData(0, 0, cv.width, cv.height).data; } catch(e){ return null; }
+  var W = cv.width, H = cv.height;
+  var cw = W / 3, chh = H / 2;
+  var tot = [0,0,0,0,0,0], clr = [0,0,0,0,0,0], total = 0, clear = 0;
+  for (var y = 0; y < H; y += 4){
+    var rr = Math.min(1, Math.floor(y / chh));
+    for (var x = 0; x < W; x += 4){
+      var a = data[(y * W + x) * 4 + 3];
+      var k = rr * 3 + Math.min(2, Math.floor(x / cw));
+      tot[k]++; total++;
+      if (a < 40){ clr[k]++; clear++; }
+    }
+  }
+  var cells = [];
+  for (var i = 0; i < 6; i++) cells.push(tot[i] ? clr[i] / tot[i] : 0);
+  return {cover: total ? clear / total : 0, cells: cells};
+}
+function lotCoverage(){
+  var s = lotSample();
+  return s ? s.cover : 0;
+}
+/* 2칸에 같은 그림이 드러나고 나머지 4칸이 아직 은박이면 '리치' */
+function lotReachPair(cells){
+  var shown = [], hidden = 0, i;
+  for (i = 0; i < 6; i++){
+    if (cells[i] >= LOT_CELL_SHOWN) shown.push(i);
+    else if (cells[i] <= LOT_CELL_HIDDEN) hidden++;
+  }
+  if (shown.length !== 2 || hidden !== 4) return null;
+  if (!lotState.tiles || lotState.tiles.length !== 6) return null;
+  if (lotState.tiles[shown[0]] !== lotState.tiles[shown[1]]) return null;
+  return shown;
+}
+function lotReachPill(on, pair){
+  var st = document.getElementById('lotStage');
+  var pill = document.getElementById('lotReachPill');
+  if (!on){
+    if (pill && pill.parentNode) pill.parentNode.removeChild(pill);
+    return;
+  }
+  if (!st || pill) return;
+  var d = document.createElement('div');
+  /* 드러난 두 칸을 가리지 않도록 반대쪽 끝에 띄운다 */
+  var topRow = !!pair && pair[0] < 3 && pair[1] < 3;
+  d.className = 'lot-reach' + (topRow ? ' bottom' : '');
+  d.id = 'lotReachPill';
+  d.innerHTML = '<b>🚨 리치!</b><span>1칸만 더!</span>';
+  st.appendChild(d);
+}
+function lotReachUpdate(pair){
+  var g = document.getElementById('lotGrid');
+  if (g){
+    for (var i = 0; i < g.children.length; i++){
+      g.children[i].classList.toggle('reach', !!pair && (i === pair[0] || i === pair[1]));
+    }
+  }
+  lotReachPill(!!pair, pair);
+  if (pair && !lotState.reachShown){
+    lotState.reachShown = true;
+    lotHeartbeat();
+    try { if (navigator.vibrate) navigator.vibrate([12, 55, 12]); } catch(e){}
+  }
+}
+/* 두근두근 심장 박동 (Web Audio) */
+function lotHeartbeat(){
+  var ctx = lotAudio();
+  if (!ctx) return;
+  try { if (ctx.state === 'suspended') ctx.resume(); } catch(e){}
+  [0, 0.17, 0.6, 0.77, 1.2, 1.37].forEach(function(t, i){
+    var peak = (i % 2 === 0) ? 0.3 : 0.19;
+    lotBeep(ctx, 56, t, 0.17, 'sine', peak);
+    lotBeep(ctx, 92, t + 0.01, 0.11, 'sine', peak * 0.5);
+  });
 }
 function lotCheckCoverage(){
   if (lotState.revealed || !lot.ctx) return;
   var now = Date.now();
   if (now - lot.lastCheck < 110) return;
   lot.lastCheck = now;
-  if (lotCoverage() >= 0.55) lotReveal();
+  var s = lotSample();
+  if (!s) return;
+  if (s.cover >= LOT_AUTO_OPEN){ lotReachUpdate(null); lotReveal(); return; }
+  lotReachUpdate(lotReachPair(s.cells));
+}
+function lotCoinFly(n){
+  var st = document.getElementById('lotStage');
+  if (!st || !n) return;
+  var d = document.createElement('div');
+  d.className = 'lot-coin-fly';
+  d.textContent = '🪙 +' + pangFmt(n);
+  st.appendChild(d);
+  setTimeout(function(){ if (d.parentNode) d.parentNode.removeChild(d); }, 1600);
 }
 function lotReveal(){
   if (lotState.revealed) return;
   var t = LOT_TIER[lotState.tier] || LOT_TIER.miss;
   lotState.revealed = true;
+  lotReachUpdate(null);
   var cv = document.getElementById('lotFoil');
   if (cv) cv.classList.add('open');
+  var reward = LOT_COINS[lotState.tier] || 0;
+  var bal = coinsAdd(reward);
   var box = document.getElementById('lotResult');
   if (box){
     box.hidden = false;
     box.className = 'lot-result ' + t.cls;
-    box.innerHTML = '<span class="lot-r-main">' + t.label + '</span><span class="lot-r-sub">' + t.sub + '</span>';
+    box.innerHTML = '<span class="lot-r-main">' + t.label + '</span><span class="lot-r-sub">' + t.sub + '</span>'
+      + '<span class="lot-r-coin">🪙 +' + pangFmt(reward) + ' 코인 · 보유 ' + pangFmt(bal) + '</span>';
   }
+  lotCoinFly(reward);
   var bq = document.getElementById('btnLotQuick');
   if (bq) bq.disabled = true;
-  lotRecord();
+  lotRecord(reward);
   lotRefreshStats();
   lotRefreshHist();
+  walletPaint();
   lotFanfare(lotState.tier);
   lotConfetti(t.rank >= 3 ? 34 : (t.rank >= 1 ? 18 : 6));
   try { if (navigator.vibrate) navigator.vibrate(t.rank >= 3 ? [30, 50, 30, 50, 120] : (t.rank >= 1 ? [25, 40, 25] : [18])); } catch(e){}
@@ -3537,20 +3849,20 @@ function lotMount(){
 }
 function lotBindScratch(cv){
   if (lot._cleanup){ try { lot._cleanup(); } catch(e){} lot._cleanup = null; }
-  var dragging = false, lx = 0, ly = 0;
+  var dragging = false, lx = 0, ly = 0, activePtr = null;
   function pt(e){
     var r = cv.getBoundingClientRect();
     var t = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
     return {x: t.clientX - r.left, y: t.clientY - r.top};
   }
-  function down(e){
+  function startAt(e){
     if (lotState.revealed) return;
     if (e.cancelable) e.preventDefault();
     dragging = true;
     var p = pt(e); lx = p.x; ly = p.y;
     lotErase(p.x, p.y, p.x, p.y);
   }
-  function move(e){
+  function moveAt(e){
     if (!dragging || lotState.revealed) return;
     if (e.cancelable) e.preventDefault();
     var p = pt(e);
@@ -3558,27 +3870,61 @@ function lotBindScratch(cv){
     lx = p.x; ly = p.y;
     lotCheckCoverage();
   }
-  function up(){
+  function endAt(){
     if (!dragging) return;
     dragging = false;
+    activePtr = null;
     lotCheckCoverage();
   }
-  cv.addEventListener('touchstart', down, {passive:false});
-  cv.addEventListener('touchmove', move, {passive:false});
-  cv.addEventListener('touchend', up);
-  cv.addEventListener('touchcancel', up);
-  cv.addEventListener('mousedown', down);
-  window.addEventListener('mousemove', move);
-  window.addEventListener('mouseup', up);
-  lot._cleanup = function(){
-    cv.removeEventListener('touchstart', down);
-    cv.removeEventListener('touchmove', move);
-    cv.removeEventListener('touchend', up);
-    cv.removeEventListener('touchcancel', up);
-    cv.removeEventListener('mousedown', down);
-    window.removeEventListener('mousemove', move);
-    window.removeEventListener('mouseup', up);
-  };
+  if (window.PointerEvent){
+    function pDown(e){
+      if (lotState.revealed) return;
+      activePtr = e.pointerId;
+      try { if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch(err){}
+      startAt(e);
+    }
+    function pMove(e){
+      if (!dragging || (activePtr !== null && e.pointerId !== activePtr)) return;
+      moveAt(e);
+    }
+    function pUp(e){
+      if (activePtr !== null && e.pointerId !== activePtr) return;
+      try { if (cv.releasePointerCapture && activePtr !== null) cv.releasePointerCapture(activePtr); } catch(err){}
+      endAt();
+    }
+    function tBlock(e){ if (!lotState.revealed && e.cancelable) e.preventDefault(); }
+    cv.addEventListener('pointerdown', pDown, {passive:false});
+    cv.addEventListener('pointermove', pMove, {passive:false});
+    cv.addEventListener('pointerup', pUp);
+    cv.addEventListener('pointercancel', pUp);
+    cv.addEventListener('touchstart', tBlock, {passive:false});
+    cv.addEventListener('touchmove', tBlock, {passive:false});
+    lot._cleanup = function(){
+      cv.removeEventListener('pointerdown', pDown);
+      cv.removeEventListener('pointermove', pMove);
+      cv.removeEventListener('pointerup', pUp);
+      cv.removeEventListener('pointercancel', pUp);
+      cv.removeEventListener('touchstart', tBlock);
+      cv.removeEventListener('touchmove', tBlock);
+    };
+  } else {
+    cv.addEventListener('touchstart', startAt, {passive:false});
+    cv.addEventListener('touchmove', moveAt, {passive:false});
+    cv.addEventListener('touchend', endAt);
+    cv.addEventListener('touchcancel', endAt);
+    cv.addEventListener('mousedown', startAt);
+    window.addEventListener('mousemove', moveAt);
+    window.addEventListener('mouseup', endAt);
+    lot._cleanup = function(){
+      cv.removeEventListener('touchstart', startAt);
+      cv.removeEventListener('touchmove', moveAt);
+      cv.removeEventListener('touchend', endAt);
+      cv.removeEventListener('touchcancel', endAt);
+      cv.removeEventListener('mousedown', startAt);
+      window.removeEventListener('mousemove', moveAt);
+      window.removeEventListener('mouseup', endAt);
+    };
+  }
 }
 function lotQuickScratch(){
   if (lotState.revealed || !lot.ctx) return;
@@ -3608,6 +3954,10 @@ function bindLotEvents(){
   if (bn) bn.addEventListener('click', function(){ lotDraw(false); renderDetail(); });
   var bq = document.getElementById('btnLotQuick');
   if (bq) bq.addEventListener('click', function(){ lotQuickScratch(); });
+  each(document.querySelectorAll('[data-buy]'), function(b){
+    b.addEventListener('click', function(){ shopBuy(b.getAttribute('data-buy')); });
+  });
+  walletPaint();
   each(document.querySelectorAll('[data-lot-team]'), function(b){
     b.addEventListener('click', function(){
       var id = b.getAttribute('data-lot-team');
@@ -3637,7 +3987,7 @@ var pang = {
   grid: [], spec: [], score: 0, moves: PANG_START_MOVES, lv: 1, combo: 0,
   busy: false, on: false, started: false, sel: -1, down: -1, swiped: false,
   sx: 0, sy: 0, lastSwap: -1, bgmOn: true, sfxOn: true, bgmTimer: null, bgmStep: 0,
-  best: 0, bestLv: 1, plays: 0, _mouseBound: false
+  best: 0, bestLv: 1, plays: 0, aim: false, _mouseBound: false
 };
 
 function pangFmt(n){ try { return Number(n || 0).toLocaleString(); } catch(e){ return String(n || 0); } }
@@ -4150,9 +4500,115 @@ function pangBombTap(i){
     });
   });
 }
+/* ── 🪙 코인 상점 아이템: 야구 팡! 안에서 1탭으로 사용 ── */
+function pangItemPaint(){
+  if (typeof pang === 'undefined' || !pang) return;
+  var it = itemsGet();
+  each(document.querySelectorAll('[data-use]'), function(b){
+    var id = b.getAttribute('data-use');
+    var n = it[id] || 0;
+    b.disabled = n <= 0;
+    b.classList.toggle('lack', n <= 0);
+    b.classList.toggle('on', id === 'homer' && !!pang.aim);
+  });
+}
+function pangAimSet(on){
+  pang.aim = !!on;
+  var st = document.getElementById('pgStage');
+  if (st){
+    st.classList.toggle('aim', pang.aim);
+    var tip = document.getElementById('pgAimTip');
+    if (pang.aim && !tip){
+      var d = document.createElement('div');
+      d.className = 'pg-aimtip';
+      d.id = 'pgAimTip';
+      d.textContent = '💣 놓을 칸을 톡! · 다시 누르면 취소';
+      st.appendChild(d);
+    } else if (!pang.aim && tip && tip.parentNode){
+      tip.parentNode.removeChild(tip);
+    }
+  }
+  pangItemPaint();
+}
+function pangBestBombCell(){
+  var best = -1, bestScore = -1;
+  for (var i = 0; i < PANG_N; i++){
+    if (pang.grid[i] == null) continue;
+    var t = pang.grid[i], near = 0, same = 0;
+    for (var dr = -1; dr <= 1; dr++){
+      for (var dc = -1; dc <= 1; dc++){
+        var rr = pangRow(i) + dr, cc = pangCol(i) + dc;
+        if (rr < 0 || rr >= PANG_R || cc < 0 || cc >= PANG_C) continue;
+        if (pang.grid[pangIdx(rr, cc)] != null) near++;
+      }
+    }
+    for (var j = 0; j < PANG_N; j++) if (pang.grid[j] === t) same++;
+    var sc = near * 2 + same * 3;
+    if (sc > bestScore){ bestScore = sc; best = i; }
+  }
+  return best;
+}
+function pangWeaponGo(seeds){
+  pang.busy = true;
+  pangDetonate(seeds).then(function(){
+    if (!pang.on){ pang.busy = false; return; }
+    return pangHasMoveOrShuffle().then(function(){
+      pang.busy = false;
+      if (pang.moves <= 0) pangEnd();
+    });
+  });
+}
+function pangItemHomerAt(i){
+  if (!pang.started || pang.busy || i < 0 || i >= PANG_N) return;
+  if (pang.grid[i] == null){ pangAimSet(false); return; }
+  if (pang.spec[i]){ pangFloat('폭탄이 있는 칸엔 못 놓아요', 'hint'); pgSfx('bad'); return; }
+  if (!(itemsGet().homer > 0)){ pangAimSet(false); pangFloat('💣 없음 · 🪙 상점에서 채우기', 'hint'); return; }
+  if (!itemConsume('homer')) return;
+  pangAimSet(false);
+  pang.spec[i] = 'row';
+  pangPaint();
+  pgSfx('bomb');
+  pangBanner('💣 홈런 폭탄!', '가로 한 줄이 시원하게');
+  pangWeaponGo([i]);
+}
+function pangUseItem(id){
+  if (!pang.started || !pang.on){
+    pangFloat('▶ 시작하기를 누른 뒤에 씔 수 있어요', 'hint');
+    pgSfx('bad');
+    return;
+  }
+  if (pang.busy){ pangFloat('잠깐만요…', 'hint'); return; }
+  var it = itemsGet();
+  if (id === 'homer'){
+    if (!(it.homer > 0)){ pangFloat('💣 없음 · 🪙 상점에서 채우기', 'hint'); pgSfx('bad'); return; }
+    pangAimSet(!pang.aim);
+    return;
+  }
+  if (!(it[id] > 0)){ pangFloat('아이템이 없어요 · 🪙 상점에서 채우기', 'hint'); pgSfx('bad'); return; }
+  if (id === 'grand'){
+    var t = pangBestBombCell();
+    if (t < 0) return;
+    if (!itemConsume('grand')) return;
+    pang.spec[t] = 'grand';
+    pangPaint();
+    pgSfx('bomb');
+    pangBanner('🔥 만루 폭탄!', '3×3 + 같은 아이템까지 대폭발');
+    pangWeaponGo([t]);
+    return;
+  }
+  if (id === 'move'){
+    if (!itemConsume('move')) return;
+    pang.moves += 3;
+    pangHud();
+    pgSfx('level');
+    pangFloat('⏱️ +3수!', 'combo');
+    pangBanner('⏱️ 이동 +3', '남은 수 ' + pang.moves + '회');
+  }
+}
 function pangTap(i){
   if (!pang.started || pang.busy) return;
   if (i < 0 || i >= PANG_N) return;
+  if (pang.aim){ pangItemHomerAt(i); return; }
   if (pang.spec[i]){ pangBombTap(i); return; }
   if (pang.sel === i){ pang.sel = -1; pangPaint(); return; }
   if (pang.sel >= 0 && pangAdjacent(pang.sel, i)){
@@ -4167,6 +4623,7 @@ function pangTap(i){
 function pangStart(){
   pang.score = 0; pang.moves = PANG_START_MOVES; pang.lv = 1; pang.combo = 0;
   pang.sel = -1; pang.down = -1; pang.swiped = false; pang.busy = false;
+  pangAimSet(false);
   pang.started = true; pang.on = true; pang.lastSwap = -1;
   pangNewGrid();
   pang.sel = -1;
@@ -4177,6 +4634,7 @@ function pangStart(){
   var ctx = lotAudio();
   if (ctx){ try { if (ctx.state === 'suspended') ctx.resume(); } catch(e){} }
   if (pang.bgmOn) pgBgmStart();
+  pangItemPaint();
 }
 function pangEndMsg(isNew){
   if (pang.score === 0) return '아이템을 하나도 못 터뜨렸어요 😅 다음 판엔 꼭!';
@@ -4189,6 +4647,8 @@ function pangEnd(){
   pang.started = false;
   pang.on = false;
   pang.sel = -1;
+  pangAimSet(false);
+  pangItemPaint();
   pangPaint();
   pgBgmStop();
   pang.plays = (pang.plays || 0) + 1;
@@ -4238,6 +4698,7 @@ function pangBindBoard(){
     pang.sx = p.x; pang.sy = p.y;
   }
   function move(e){
+    if (pang.aim) return;
     if (pang.down < 0 || pang.swiped || !pang.started || pang.busy) return;
     if (e.cancelable) e.preventDefault();
     var p = pos(e), dx = p.x - pang.sx, dy = p.y - pang.sy;
@@ -4277,11 +4738,19 @@ function pangBindBoard(){
 function pangSec(){
   var team = lotTeamObj();
   var tc = team ? team.color : '#2e6b43';
+  var it = itemsGet();
   var cells = '';
   for (var i=0;i<PANG_N;i++) cells += '<div class="pg-c" data-i="' + i + '"><img class="pg-t" alt=""><img class="pg-b" alt=""></div>';
   return ''
     + '<div class="pg-head"><h3>⚾ 야구 팡!</h3><span class="tag">3-MATCH PUZZLE</span>'
     +   '<div class="pg-snd"><button type="button" id="pgBgmBtn">🎵 BGM</button><button type="button" id="pgSfxBtn">🔔 소리</button></div></div>'
+    + '<div class="pg-wallet" id="pgWallet">'
+    +   '<span class="cw-main">🪙 <b data-coin-bal>' + pangFmt(coinsGet()) + '</b> 코인</span>'
+    +   '<span class="cw-it">💣 <b data-item-n="homer">' + it.homer + '</b></span>'
+    +   '<span class="cw-it">🔥 <b data-item-n="grand">' + it.grand + '</b></span>'
+    +   '<span class="cw-it">⏱️ <b data-item-n="move">' + it.move + '</b></span>'
+    +   '<button type="button" class="pg-shopgo" data-gsub="lot">🪙 상점</button>'
+    + '</div>'
     + '<div class="pg-hud">'
     +   '<div class="pg-stat"><b>점수</b><span id="pgScore">0</span></div>'
     +   '<div class="pg-stat"><b>남은 수</b><span id="pgMoves">' + PANG_START_MOVES + '</span></div>'
@@ -4296,10 +4765,18 @@ function pangSec(){
     +   '<div class="pg-over" id="pgOver"><b>⚾ 야구 팡!</b>'
     +     '<p>이웃한 두 칸을 <b>스와이프</b>해 같은 야구 아이템 3개를 맞추면 팡!<br>4개는 <b>홈런 폭탄</b>, 5개·ㄱ자는 <b>만루 홈런 폭탄</b>이에요.<br>폭탄은 톡 누르면 바로 터져요.</p>'
     +     '<p class="pg-best" id="pgOvBest"></p>'
+    +     '<p class="pg-wallet-ov">🪙 <b data-coin-bal>' + pangFmt(coinsGet()) + '</b> · 💣 <b data-item-n="homer">' + it.homer + '</b> · 🔥 <b data-item-n="grand">' + it.grand + '</b> · ⏱️ <b data-item-n="move">' + it.move + '</b></p>'
     +     '<button type="button" id="pgOvBtn">시작하기</button>'
     +   '</div>'
     + '</div>'
-    + '<div class="pg-rules"><span class="pg-rule"><b>3개</b> 매치</span><span class="pg-rule"><b>4개</b> → 홈런 폭탄</span><span class="pg-rule"><b>5개·ㄱ자</b> → 만루 홈런</span><span class="pg-rule">폭탄 <b>톡</b> = 발동</span></div>'
+    + '<div class="pg-items" id="pgItems">'
+    +   PANG_ITEMS.map(function(p){
+      return '<button type="button" class="pg-item" data-use="' + p.id + '" title="' + p.desc + '">'
+        + '<span class="pi-ico">' + p.emoji + '</span><span class="pi-nm">' + p.name + '</span>'
+        + '<span class="pi-n" data-item-n="' + p.id + '">' + (it[p.id] || 0) + '</span></button>';
+    }).join('')
+    + '</div>'
+    + '<div class="pg-rules"><span class="pg-rule"><b>3개</b> 매치</span><span class="pg-rule"><b>4개</b> → 홈런 폭탄</span><span class="pg-rule"><b>5개·ㄱ자</b> → 만루 홈런</span><span class="pg-rule">폭탄 <b>톡</b> = 발동</span><span class="pg-rule"><b>💣🔥⏱️</b> 아이템 1탭</span></div>'
     + '<p class="note" style="text-align:center">30수 안에 최고 점수를 노려 보세요. <span id="pgBestLine">아직 기록 없음</span></p>';
 }
 
@@ -4307,7 +4784,7 @@ function bindPangEvents(){
   pangPrefsLoad();
   pang.grid = []; pang.spec = [];
   pang.score = 0; pang.moves = PANG_START_MOVES; pang.lv = 1; pang.combo = 0;
-  pang.started = false; pang.on = false; pang.busy = false;
+  pang.started = false; pang.on = false; pang.busy = false; pang.aim = false;
   pang.sel = -1; pang.down = -1; pang.swiped = false; pang.lastSwap = -1;
   pangNewGrid();          /* 시작 화면 뒤로도 판을 깔아 둔다(유령 프리뷰) */
   pang.sel = -1;
@@ -4315,6 +4792,7 @@ function bindPangEvents(){
   pangHud();
   pangPrefsPaint();
   pangBestLine();
+  walletPaint();
   var ovb = document.getElementById('pgOvBest');
   if (ovb) ovb.textContent = pang.best > 0 ? ('최고 ' + pangFmt(pang.best) + '점 · Lv.' + pang.bestLv) : '';
   var btn = document.getElementById('pgOvBtn');
@@ -4333,6 +4811,10 @@ function bindPangEvents(){
     pangPrefsPaint();
     if (pang.sfxOn) pgSfx('swap');
   });
+  each(document.querySelectorAll('[data-use]'), function(b){
+    b.addEventListener('click', function(){ pangUseItem(b.getAttribute('data-use')); });
+  });
+  pangItemPaint();
   pangBindBoard();
 }
 
@@ -4360,7 +4842,8 @@ function lotSec(){
 
   return ''
     + '<div class="lot-head"><h3>🎫 야구 복권 긁기</h3><span>KBO SCRATCH · 3×2</span></div>'
-    + '<p class="lot-desc">은박을 손가락으로 쓱쓱 긁으면 야구 심볼 6칸이 드러나요. <b style="color:#ffd282">55%</b> 넘게 긁으면 나머지도 자동으로 열려요!</p>'
+    + '<p class="lot-desc">은박을 손가락으로 쓱쓱 긁으면 야구 심볼 6칸이 드러나요. <b style="color:#ffd282">65%</b> 넘게 긁으면 나머지도 자동으로 열려요!</p>'
+    + walletHtml()
     + '<div class="lot-stats" id="lotStatLine">' + lotStatsChipsHtml(s) + '</div>'
     + '<div class="lot-ticket" style="--tc:' + tc + '">'
     +   '<div class="lot-band"><div class="lot-brand">🎫 야구 복권 <span>KBO SCRATCH</span></div><div class="lot-badge"><i></i>' + escHtml(short) + '</div></div>'
@@ -4376,6 +4859,7 @@ function lotSec(){
     +     '<button type="button" class="lot-act ghost" id="btnLotQuick"' + (lotState.revealed ? ' disabled' : '') + '>⚡ 쓱 긁기</button>'
     +   '</div>'
     + '</div>'
+    + coinShopHtml()
     + '<details class="lot-tp"><summary>🎨 내 응원팀 바꾸기 <b>' + escHtml(team ? team.name : '고르기') + '</b></summary><div class="lot-tp-chips">' + teamChips + '</div></details>'
     + '<div class="gbox"><div class="sec-h" style="padding:0 0 7px;border:none"><div class="ico">📜</div><h3>당첨 기록</h3><span class="sub">최근 6장</span></div><div id="lotHistBox">' + lotHistHtml() + '</div></div>'
     + '<p class="note" style="text-align:center">재미로 즐기는 미니게임이에요. 실제 상품·현금과는 아무 관련이 없어요 🙌</p>';
