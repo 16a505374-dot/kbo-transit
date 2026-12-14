@@ -404,7 +404,7 @@
   .mag-msg b{color:#ffd282; font-weight:700;}
   .mag-map{
     display:grid; gap:5px; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    grid-template-areas:"metro metro" "chung yeong" "honam yeong";
+    grid-template-areas:"metro metro" "chung honam" "yeong yeong";
   }
   .mag-zone{
     grid-area:chung; min-width:0; border-radius:11px; padding:7px 7px 8px;
@@ -3370,7 +3370,7 @@ function magBoardHtml(){
     if (!vis.length) return '';
     var d = vis.filter(function(s){ return p.st[s.id].done; }).length;
     var cls = 'mag-zone' + (d === vis.length ? ' done' : '');
-    var grid = z.id === 'metro' ? ' c4' : (vis.length === 1 ? ' c1' : (vis.length === 3 ? ' c3' : ''));
+    var grid = z.id === 'metro' ? ' c4' : (vis.length <= 3 ? ' c' + vis.length : (z.id === 'yeong' ? ' c4' : ' c2'));
     return '<div class="' + cls + '" data-zone="' + z.id + '">'
       + '<div class="mag-zh"><span>' + z.name + '</span><em>' + (d === vis.length ? '✓ ' : '') + d + '/' + vis.length + '</em></div>'
       + '<div class="mag-grid' + grid + '">' + vis.map(function(s){ return magPinHtml(s, p.st[s.id]); }).join('') + '</div>'
