@@ -3359,8 +3359,8 @@ const MAG_PREFIX = 'dubi_stadium_magnets:';
    배열의 세 번째 값은 전국 지도에서 이름표를 다는 방향(r·l·t·b). */
 const MAG_GEO = {
   jamsil:        [247.0, 167.2, 'r'],
-  gocheok:       [222.5, 169.3, 'l'],
-  incheon:       [201.8, 178.3, 'b'],
+  gocheok:       [222.5, 169.3, 't'],
+  incheon:       [201.8, 178.3, 'l'],
   suwon:         [239.4, 198.4, 'r'],
   'icheon-doosan':[292.7, 193.7, 'l'],
   'icheon-lg':   [298.6, 208.9, 'b'],
@@ -3381,7 +3381,7 @@ const MAG_GEO = {
 };
 /* 창원NC파크와 마산야구장은 담장을 맞댄 거리라 지도에서 겹쳐요. 살짝 밀어 놓고
    실제 자리에서 끌어오는 선을 그립니다. */
-const MAG_FAN = { changwon: [-8, -10], masan: [8, 11] };
+const MAG_FAN = { changwon: [-8, -10], masan: [8, 11], gyeongsan: [12, -9], sangdong: [-6, -13] };
 const MAG_VIEWS = {
   all:   { vb: [100, -6, 452, 818], name: '전국', ids: null, hideT2: true },
   metro: { vb: [150, 116, 186, 122], name: '수도권', ids: ['jamsil','gocheok','incheon','suwon','icheon-doosan','icheon-lg','goyang','ganghwa'], hideT2: false },
