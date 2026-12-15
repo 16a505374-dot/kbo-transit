@@ -334,6 +334,9 @@
   .lng-chip.me{background:rgba(255,181,69,.16); border-color:rgba(255,181,69,.5); color:#ffe6b8;}
   .lng-nickrow{flex:0 0 auto; display:flex; gap:6px; padding:0 14px 8px;}
   .lng-nick{flex:1; font-size:12.5px; padding:7px 9px;}
+  .lng-nickrow .lng-nick.bad{border-color:#ff9b7a; box-shadow:0 0 0 2px rgba(255,120,90,.18);}
+  .lng-nickmsg{padding:0 14px 9px; font-size:11px; line-height:1.5; color:#ffb3a6; word-break:keep-all;}
+  .lng-nickmsg[hidden]{display:none;}
   .lng-nickok{
     appearance:none; -webkit-appearance:none; cursor:pointer; flex:0 0 auto;
     font-family:'Pretendard',sans-serif; font-size:12px; font-weight:700; color:#13202c;
@@ -1032,6 +1035,47 @@
   details.rule-box .rule-item{padding-top:9px; font-size:12.5px; color:#c8d3de; line-height:1.55;}
   details.rule-box .rule-item b{color:#ffd282;}
 
+  /* ── 🚪 첫 입장 닉네임 게이트 ── */
+  .nickgate{
+    position:fixed; inset:0; z-index:3000;
+    display:flex; align-items:center; justify-content:center; padding:18px;
+    background:radial-gradient(circle at 50% 28%, rgba(26,45,62,.93), rgba(4,9,14,.95));
+    backdrop-filter:blur(4px); -webkit-backdrop-filter:blur(4px);
+  }
+  .nickgate[hidden]{display:none;}
+  .nickgate-card{
+    width:100%; max-width:342px; border-radius:20px; padding:22px 20px 18px; text-align:center;
+    background:linear-gradient(160deg,#0d1a26 0%,#122433 68%,#152a3a 100%);
+    border:1.5px solid rgba(255,181,69,.42);
+    box-shadow:0 26px 60px -28px rgba(0,0,0,.95), inset 0 1px 0 rgba(255,255,255,.05);
+    color:#e9eef4; max-height:calc(100% - 8px); overflow-y:auto;
+  }
+  .nickgate-badge{
+    width:54px; height:54px; margin:0 auto 10px; border-radius:16px; display:grid; place-items:center; font-size:26px;
+    background:radial-gradient(circle at 32% 26%, rgba(255,181,69,.45), rgba(255,181,69,.12));
+    border:1px solid rgba(255,181,69,.5);
+  }
+  .nickgate h2{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:20px; color:#ffe0a8; margin:0 0 7px; letter-spacing:-.01em;}
+  .nickgate-guide{margin:0 0 4px; font-size:12.5px; line-height:1.62; color:#a9bccb; word-break:keep-all;}
+  .nickgate-rule{margin:0 0 13px; font-size:12.5px; line-height:1.6; font-weight:700; color:#ffd282; word-break:keep-all;}
+  .nickgate-input{
+    width:100%; box-sizing:border-box; font-size:16px; font-family:'Pretendard',sans-serif; color:#f4ebda;
+    background:rgba(255,255,255,.07); border:1.5px solid rgba(255,255,255,.17); border-radius:12px;
+    padding:12px 13px; outline:none;
+  }
+  .nickgate-input:focus{border-color:rgba(255,181,69,.78); background:rgba(255,181,69,.09);}
+  .nickgate-input::placeholder{color:#7d93a5;}
+  .nickgate-msg{min-height:16px; margin:6px 2px 0; font-size:11px; line-height:1.4; color:#ffb3a6; text-align:left; word-break:keep-all;}
+  .nickgate-btn{
+    width:100%; margin-top:8px; appearance:none; cursor:pointer;
+    font-family:'Pretendard',sans-serif; font-size:15px; font-weight:800; color:#231803;
+    background:linear-gradient(#f9dda9,#e9b96b); border:none; border-radius:13px; padding:13px 14px;
+    box-shadow:0 10px 22px -12px rgba(255,181,69,.8);
+  }
+  .nickgate-btn:active{transform:translateY(1px);}
+  .nickgate-foot{margin:10px 0 0; font-size:10.5px; color:#7f93a3; word-break:keep-all;}
+  html.nick-lock, body.nick-lock{overflow:hidden;}
+
   /* ── 📺 오늘의 KBO 전광판 (스코어 · 선발 · 현재 투수) ── */
   .sb-card{
     margin:0 0 12px; border-radius:16px; overflow:hidden;
@@ -1340,8 +1384,8 @@
           <button type="button" class="fkb-chip" data-cat="한마디">💬 한마디</button>
         </div>
         <div class="fkb-nick-row">
-          <input class="fb-in fkb-nick" id="fkbNick" maxlength="12" autocomplete="off" placeholder="익명 야구팬" aria-label="닉네임(선택)">
-          <span class="fkb-nick-hint">닉네임은 비워도 돼요</span>
+          <input class="fb-in fkb-nick" id="fkbNick" maxlength="5" autocomplete="off" placeholder="예: 유진" aria-label="이름">
+          <span class="fkb-nick-hint">성 뺀 한글 이름 (예: 유진)</span>
         </div>
         <textarea class="fb-ta" id="fkbContent" maxlength="300" placeholder="이런 기능이 있으면 좋겠다 싶은 걸 적어 주세요 (최대 300자)"></textarea>
         <div class="fkb-bar">
@@ -1382,15 +1426,29 @@
     </div>
     <div class="lng-people" id="lngPeople"></div>
     <div class="lng-nickrow">
-      <input class="fb-in lng-nick" id="lngNick" maxlength="12" autocomplete="off" placeholder="닉네임 (기본: 원정팬#123)" aria-label="닉네임">
+      <input class="fb-in lng-nick" id="lngNick" maxlength="5" autocomplete="off" placeholder="예: 유진" aria-label="이름">
       <button type="button" class="lng-nickok" id="lngNickSave">닉네임 저장</button>
     </div>
+    <div class="lng-nickmsg" id="lngNickMsg" hidden></div>
     <div class="lng-body" id="lngBody"></div>
     <div class="lng-input">
       <input class="fb-in" id="lngMsg" maxlength="200" autocomplete="off" placeholder="한마디 남기기 (최대 200자)" aria-label="한마디 입력">
       <button type="button" class="fb-send lng-send" id="lngSend">보내기</button>
     </div>
     <div class="lng-foot" id="lngFoot">여기 남긴 이야기는 앱을 여는 모든 사람에게 보여요. 욕설·도배는 자동으로 걸러요.</div>
+  </div>
+</div>
+
+<div class="nickgate" id="nickGate" hidden>
+  <div class="nickgate-card" role="dialog" aria-modal="true" aria-labelledby="nickGateTitle">
+    <div class="nickgate-badge" aria-hidden="true">⚾</div>
+    <h2 id="nickGateTitle">⚾ 뚜벅이 야구장</h2>
+    <p class="nickgate-guide">단톡방·야구팬들과 함께 쓰는 공간이에요.</p>
+    <p class="nickgate-rule">성 빼고 한글 이름만 입력해 주세요! (예: 유진)</p>
+    <input class="nickgate-input" id="nickGateInput" maxlength="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 유진" aria-label="이름" enterkeyhint="go">
+    <p class="nickgate-msg" id="nickGateMsg"></p>
+    <button type="button" class="nickgate-btn" id="nickGateGo">입장하기</button>
+    <p class="nickgate-foot">정한 닉네임은 팬톡·실시간 접속자·건의함에 그대로 쓰여요. 팬톡에서 언제든 바꿀 수 있어요.</p>
   </div>
 </div>
 
@@ -2788,13 +2846,21 @@ function each(list, fn){
 }
 
 /* ────────── 공용 저장 도우미 (피드백 창에서 씀) ────────── */
+function fbArea(){
+  // 웹 빌드(GitHub Pages·스토어 앱)는 새로고침해도 닉네임이 남도록 localStorage,
+  // 피클 앱 안의 미니앱 화면은 지금처럼 sessionStorage 를 쓴다.
+  try {
+    if (typeof window !== 'undefined' && window.DUBI_WEB_BUILD && window.localStorage) return window.localStorage;
+  } catch(e){}
+  return sessionStorage;
+}
 function fbLoad(key){
-  try { return sessionStorage.getItem('fb:' + key) || ''; } catch(e){ return ''; }
+  try { return fbArea().getItem('fb:' + key) || ''; } catch(e){ return ''; }
 }
 function fbStore(key, value){
   try {
-    if (value) sessionStorage.setItem('fb:' + key, value);
-    else sessionStorage.removeItem('fb:' + key);
+    if (value) fbArea().setItem('fb:' + key, value);
+    else fbArea().removeItem('fb:' + key);
   } catch(e){}
 }
 
@@ -3170,7 +3236,13 @@ function fkbSubmit(){
   const el = document.getElementById('fkbContent');
   const nickEl = document.getElementById('fkbNick');
   const content = fkbMask(fkbClean(el ? el.value : '', fkbMax()));
-  const nick = fkbClean(nickEl ? nickEl.value : '', 12, true) || FKB_NICK_DEFAULT;
+  const nick = nickClean(nickEl ? nickEl.value : '');
+
+  if (!nickOk(nick)) {
+    fkbSetMsg(NICK_RULE_MSG, true);
+    if (nickEl) nickEl.focus();
+    return;
+  }
 
   if (!content || content.replace(/\s/g, '').length < 2) {
     fkbSetMsg('내용을 두 글자 이상 적어 주세요.', true);
@@ -3782,6 +3854,7 @@ function lngWatchKeyboard(){
 
 /* ── 열기/닫기 ── */
 function lngOpenSheet(){
+  try { lngNickMsgShow(''); } catch(e){}
   const sh = document.getElementById('lngSheet');
   if (!sh) return;
   lngOpen = true;
@@ -3808,8 +3881,20 @@ function lngCloseSheet(){
   lngUnlockScroll();
 }
 
+var lngNickMsgTimer = 0;
+function lngNickMsgShow(text){
+  const el = document.getElementById('lngNickMsg');
+  const inp = document.getElementById('lngNick');
+  if (el) { el.textContent = text || ''; el.hidden = !text; }
+  if (inp) { try { inp.classList.toggle('bad', !!text); } catch(e){} }
+  if (lngNickMsgTimer) { clearTimeout(lngNickMsgTimer); lngNickMsgTimer = 0; }
+  if (text) lngNickMsgTimer = setTimeout(function(){ lngNickMsgShow(''); }, 5000);
+}
+
 function lngSetNick(value){
-  const nick = lngCleanNick(value);
+  const nick = nickClean(value);
+  if (!nickOk(nick)) { lngNickMsgShow(NICK_RULE_MSG); return; }
+  lngNickMsgShow('');
   lngNick = nick;
   fbStore('lng_nick', nick);
   const el = document.getElementById('lngNick');
@@ -3854,6 +3939,7 @@ function lngBoot(){
     nickEl.addEventListener('keydown', function(e){
       if (e && e.key === 'Enter') { e.preventDefault(); lngSetNick(nickEl.value); }
     });
+    nickEl.addEventListener('input', function(){ if (nickOk(nickClean(nickEl.value))) lngNickMsgShow(''); });
   }
 
   lngPaintPresence();
@@ -8287,7 +8373,7 @@ function sbCardHtml(){
   var timeLabel = (d && d.ok && d.updatedLabel)
     ? ('마지막 업데이트 ' + d.updatedLabel)
     : (SB_STATE.phase === 'loading' ? '불러오는 중…'
-      : (left !== null && left > 0 ? (sbOpenYear() + ' 개막 예상 D-' + left) : 'KBO 경기센터에서 확인'));
+      : (left !== null && left > 0 ? '비시즌 안내' : 'KBO 경기센터에서 확인'));
   var busy = (SB_STATE.phase === 'loading');
   return '<div class="sb-card" id="sbCard">'
     + '<div class="sb-head">'
@@ -8343,11 +8429,101 @@ function sbFetch(force){
   }
 }
 
+/* ────────────── 🚪 첫 입장 닉네임 게이트 ──────────────
+   처음 여는 사람은 닉네임을 정하고 '입장하기'를 눌러야 들어온다.
+   정한 이름은 팬톡 · 실시간 접속자(Presence) · 건의함의 기본 닉네임으로 그대로 이어진다.
+   팬톡 안에서 닉네임을 바꾸는 건 지금처럼 그대로 된다. */
+var lngStarted = false;
+var nickGateBound = false;
+var NICK_RULE_MSG = '성 빼고 한글 이름만 입력해 주세요 (예: 유진)';
+function nickTake(v){
+  // 공백은 모두 지우고(한 칸 띄어 쓴 경우 포함) 한글 완성형만 남긴다
+  return String(v == null ? '' : v).replace(/\s+/g, '');
+}
+function nickOk(v){
+  // 성은 빼고 이름만 — 한글 완성형 1~5자
+  return /^[가-힣]{1,5}$/.test(String(v == null ? '' : v));
+}
+function nickClean(v){
+  var s = nickTake(v);
+  s = s.replace(/[<>&"'`]/g, '');
+  return s.slice(0, 5);
+}
+function nickSaved(){
+  var n = '', l = '';
+  try { n = nickClean(fbLoad('fkb_nick')); } catch(e){ n = ''; }
+  if (nickOk(n)) return n;
+  try { l = nickClean(fbLoad('lng_nick')); } catch(e){ l = ''; }
+  // 팬톡에서 이미 이름을 정해 뒀다면 그 이름을 그대로 쓴다
+  if (nickOk(l)) return l;
+  return '';
+}
+function nickSetEverywhere(nick){
+  try { fbStore('fkb_nick', nick); } catch(e){}
+  try { fbStore('lng_nick', nick); } catch(e){}
+  var f = document.getElementById('fkbNick');
+  if (f) f.value = nick;
+}
+function nickBoot(){
+  var saved = nickSaved();
+  if (!saved) { nickGateOpen(); return; }        // 첫 입장 → 닉네임 모달
+  nickSetEverywhere(saved);
+  if (!lngStarted) { lngStarted = true; try { lngBoot(); } catch(e){} }
+}
+function nickGateMsg(text){
+  var m = document.getElementById('nickGateMsg');
+  if (m) m.textContent = text || '';
+}
+function nickGateOpen(){
+  var g = document.getElementById('nickGate');
+  if (!g) return;
+  nickGateBind();
+  g.hidden = false;
+  document.documentElement.classList.add('nick-lock');
+  document.body.classList.add('nick-lock');
+  var inp = document.getElementById('nickGateInput');
+  setTimeout(function(){
+    if (!inp || !inp.focus) return;
+    try { inp.focus({ preventScroll: true }); } catch(e){ try { inp.focus(); } catch(e2){} }
+  }, 140);
+}
+function nickGateClose(){
+  var g = document.getElementById('nickGate');
+  if (g) g.hidden = true;
+  document.documentElement.classList.remove('nick-lock');
+  document.body.classList.remove('nick-lock');
+  try { window.scrollTo(0, 0); } catch(e){}
+}
+function nickGateSubmit(){
+  var inp = document.getElementById('nickGateInput');
+  var raw = nickTake(inp ? inp.value : '');
+  var nick = nickClean(raw);
+  if (!nickOk(nick)) { nickGateMsg(NICK_RULE_MSG); if (inp) { try { inp.focus(); } catch(e){} } return; }
+  nickSetEverywhere(nick);
+  nickGateMsg('');
+  nickGateClose();
+  if (!lngStarted) { lngStarted = true; try { lngBoot(); } catch(e){} }
+  else { try { lngSetNick(nick); } catch(e){} }
+}
+function nickGateBind(){
+  if (nickGateBound) return;
+  nickGateBound = true;
+  var go = document.getElementById('nickGateGo');
+  if (go) go.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); nickGateSubmit(); });
+  var inp = document.getElementById('nickGateInput');
+  if (inp) {
+    inp.addEventListener('keydown', function(e){
+      if (e && e.key === 'Enter') { e.preventDefault(); nickGateSubmit(); }
+    });
+    inp.addEventListener('input', function(){ if (nickOk(nickClean(inp.value))) nickGateMsg(''); });
+  }
+}
+
 function boot(){
   try { bindEvents(); } catch(e){}
   try { renderAll(); } catch(e){}
   try { fkbBoot(); } catch(e){}
-  try { lngBoot(); } catch(e){}
+  try { nickBoot(); } catch(e){}   // 닉네임이 없으면 첫 입장 모달, 있으면 팬톡 시작
   try { sbFetch(true); } catch(e){}
   try {
     document.addEventListener('click', function(e){
