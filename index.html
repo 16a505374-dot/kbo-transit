@@ -349,7 +349,7 @@
   .lng-input{flex:0 0 auto; display:flex; gap:6px; padding:7px 14px 3px; border-top:1px solid rgba(255,255,255,.08);}
   .lng-input .fb-in{flex:1; min-width:0; font-size:13px;}
   /* 아이폰 사파리는 글자가 16px보다 작은 입력칸을 누르면 화면을 확대해 버린다(그래서 화면이 움직여 보임).
-     아이폰에서만 입력 중 글자를 16px로 키우고 칸 높이는 고정해 레이아웃이 흘들리지 않게 한다. */
+     아이폰에서만 입력 중 글자를 16px로 키우고 칸 높이도 함께 키워 레이아웃이 흔들리지 않게 한다. */
   @supports (-webkit-touch-callout: none){
     .lng-input .fb-in:focus, .lng-nickrow .lng-nick:focus{height:40px; font-size:16px;}
   }
