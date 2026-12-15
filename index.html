@@ -6007,8 +6007,8 @@ function magLayoutLabels(){
           if (bx < 5 || by < 5 || bx + w > cw - 5 || by + h > ch - 5) continue;
           var box = {x: bx, y: by, w: w, h: h};
           var bad = false, q;
-          for (q = 0; q < boxList.length && !bad; q++) if (overlap(box, boxList[q].box, 2.6)) bad = true;
-          for (q = 0; q < dotBoxes.length && !bad; q++) if (overlap(box, dotBoxes[q], 1.8)) bad = true;
+          for (q = 0; q < boxList.length && !bad; q++) if (overlap(box, boxList[q].box, 3.0)) bad = true;
+          for (q = 0; q < dotBoxes.length && !bad; q++) if (overlap(box, dotBoxes[q], 3.0)) bad = true;
           for (q = 0; q < segs.length && !bad; q++) if (segHitsBox(segs[q][0], segs[q][1], segs[q][2], segs[q][3], box)) bad = true;
           if (bad) continue;
           /* 지시선이 다른 이름표를 가로지르면 피합니다 (아주 가까운 자리는 선이 없으니 통과) */
