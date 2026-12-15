@@ -14,6 +14,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<script>window.DUBI_WEB_BUILD = true;</script>
 <style>
   :root{
     --night:#0d1620;
@@ -1025,10 +1026,51 @@
   .tk-off .d{font-size:11.5px; color:#c8d5e2; line-height:1.6;}
   .tk-off .d b{color:#ffd282;}
 
+  /* ── 📱 앱처럼 쓰기 설치 안내 공지 배너 (웹 브라우저 방문자 전용) ── */
+  .install-notice{
+    display:none; margin:0 0 10px; border-radius:13px;
+    background:linear-gradient(135deg, rgba(255,181,69,.17), rgba(255,181,69,.05));
+    border:1px solid rgba(255,181,69,.5);
+    box-shadow:0 10px 24px -18px rgba(0,0,0,.9);
+  }
+  .install-notice.show{display:block;}
+  .in-row{display:flex; align-items:center; gap:7px; padding:8px 8px 8px 10px;}
+  .in-tag{
+    flex:none; font-family:'Do Hyeon',sans-serif; font-size:11px; line-height:1.35;
+    color:#20180a; background:linear-gradient(#ffd88a,#ffb545); border-radius:6px; padding:3px 7px;
+    letter-spacing:.01em;
+  }
+  .in-txt{flex:1; min-width:0; font-size:11.8px; line-height:1.45; color:#ffe9c6; word-break:keep-all;}
+  .in-txt b{color:#fff7e8; font-weight:800; white-space:nowrap;}
+  .in-btn{
+    flex:none; appearance:none; cursor:pointer; border-radius:8px; padding:5px 8px;
+    font-size:11px; font-weight:700; line-height:1.2; color:#ffe6bd;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,181,69,.42);
+  }
+  .in-btn:active{background:rgba(255,181,69,.22);}
+  .in-x{color:#d8c6a6; border-color:rgba(255,255,255,.18); padding:5px 7px;}
+  .in-more{white-space:nowrap; min-width:26px; font-size:12px;}
+  .in-body{display:none; padding:0 12px 11px; margin-top:-1px;}
+  .install-notice.open .in-body{display:block;}
+  .in-body ol{margin:0; padding:0 0 0 17px; font-size:11.5px; line-height:1.62; color:#e9dcc4;}
+  .in-body li{margin:0 0 2px; word-break:keep-all;}
+  .in-body li b{color:#ffd88a;}
+  .in-body .in-note{margin:7px 0 0; font-size:10.5px; color:#a89a83; line-height:1.5;}
+
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="install-notice" id="installNotice" role="note" aria-label="앱처럼 쓰는 방법 안내">
+    <div class="in-row">
+      <span class="in-tag">공지</span>
+      <div class="in-txt" id="installHint">📱 홈 화면에 추가하면 앱처럼 열려요</div>
+      <button type="button" class="in-btn in-more" id="installMore" aria-expanded="false" aria-label="자세한 설치 안내 펼치기">▾</button>
+      <button type="button" class="in-btn in-x" id="installClose" aria-label="공지 닫기">✕</button>
+    </div>
+    <div class="in-body" id="installBody"></div>
+  </div>
+
   <div class="score">
     <div><div class="lbl">Away Trip Guide</div><div class="val">9<span style="color:var(--led-dim)">+</span>11 <small>STADIUMS</small></div></div>
     <div style="text-align:right"><div class="lbl">Ticket Type</div><div class="val">뚜벅이 <small>NO CAR</small></div></div>
@@ -7191,6 +7233,92 @@ if (document.readyState === 'loading') {
 } else {
   boot();
 }
+</script>
+<script>
+/* ─────────────────────────────────────────────────────────────
+   📱 앱처럼 쓰기 — 설치 안내 공지 배너
+   · 웹 빌드(GitHub Pages·스토어 www)에서만 뜬다. 미니앱 화면에서는
+     window.DUBI_WEB_BUILD 가 없어 그대로 숨는다.
+   · 이미 홈 화면 앱(standalone)으로 켰거나, 다른 화면 안(iframe)에
+     끼워져 열렸을 때는 뜨지 않는다.
+   · ✕ 를 누르면 이 기기 브라우저에 기억해 다음부터는 안 뜬다.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  var KEY = 'dubi.installNotice.v1';
+  var el = document.getElementById('installNotice');
+  if (!el || !window.DUBI_WEB_BUILD) return;
+
+  var dismissed = false;
+  try { dismissed = window.localStorage.getItem(KEY) === '1'; } catch (e) {}
+
+  var mq = function (q) {
+    try { return !!(window.matchMedia && window.matchMedia(q).matches); } catch (e) { return false; }
+  };
+  var standalone = mq('(display-mode: standalone)') || mq('(display-mode: fullscreen)')
+    || window.navigator.standalone === true;
+  var framed = false;
+  try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  if (dismissed || standalone || framed) return;
+
+  var ua = navigator.userAgent || '';
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
+  var isAndroid = /Android/.test(ua);
+  var isMobile = isIOS || isAndroid || /Mobile|IEMobile|Opera Mini/.test(ua);
+
+  var hint = document.getElementById('installHint');
+  var body = document.getElementById('installBody');
+  if (isIOS) {
+    hint.innerHTML = '📱 <b>앱처럼</b> 쓰기 — 사파리 <b>공유 ⬆️</b> → <b>홈 화면에 추가</b>';
+    body.innerHTML = '<ol>'
+      + '<li>카톡·인스타 안에서 열렸다면 오른쪽 위 <b>⋯</b> → <b>Safari로 열기</b></li>'
+      + '<li>사파리 아래쪽 <b>공유(⬆️)</b> 버튼을 눌러요</li>'
+      + '<li>목록에서 <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b></li>'
+      + '</ol>'
+      + '<p class="in-note">홈 화면의 뚜벅이 아이콘으로 열면 주소창 없이 전체화면으로 뜨고, 켜 둔 기록은 그대로 남아요.</p>';
+  } else if (isAndroid) {
+    hint.innerHTML = '📱 <b>앱처럼</b> 쓰기 — 크롬 <b>⋮</b> → <b>홈 화면에 추가</b>';
+    body.innerHTML = '<ol>'
+      + '<li>카톡·인스타 안에서 열렸다면 오른쪽 위 <b>⋯</b> → <b>다른 브라우저로 열기</b> → 크롬</li>'
+      + '<li>크롬 오른쪽 위 <b>⋮</b> 메뉴를 열어요</li>'
+      + '<li><b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요</li>'
+      + '</ol>'
+      + '<p class="in-note">홈 화면의 뚜벅이 아이콘으로 열면 주소창 없이 전체화면으로 뜨고, 켜 둔 기록은 그대로 남아요.</p>';
+  } else if (isMobile) {
+    hint.innerHTML = '📱 홈 화면에 추가하면 <b>앱처럼</b> 열려요';
+    body.innerHTML = '<ol>'
+      + '<li>브라우저 메뉴(<b>⋮</b> 또는 <b>공유 ⬆️</b>)를 열어요</li>'
+      + '<li><b>홈 화면에 추가</b>를 눌러요</li>'
+      + '</ol>';
+  } else {
+    hint.innerHTML = '📱 주소창 <b>설치 아이콘</b>을 누르면 앱처럼 설치돼요';
+    body.innerHTML = '<ol>'
+      + '<li>크롬·엣지 주소창 오른쪽의 <b>설치</b>(모니터 ⬇ 아이콘)를 눌러요</li>'
+      + '<li>설치하면 창이 따로 뜨고, 바탕화면·시작 메뉴에서 바로 열려요</li>'
+      + '</ol>';
+  }
+
+  var more = document.getElementById('installMore');
+  var close = document.getElementById('installClose');
+  if (more) {
+    more.addEventListener('click', function () {
+      var open = el.classList.toggle('open');
+      more.textContent = open ? '▴' : '▾';
+      more.setAttribute('aria-label', open ? '자세한 설치 안내 접기' : '자세한 설치 안내 펼치기');
+      more.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }, false);
+  }
+  if (close) {
+    close.addEventListener('click', function () {
+      el.classList.remove('show');
+      el.classList.remove('open');
+      el.style.display = 'none';
+      try { window.localStorage.setItem(KEY, '1'); } catch (e) {}
+    }, false);
+  }
+
+  el.classList.add('show');
+})();
 </script>
 </body>
 </html>
