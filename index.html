@@ -755,6 +755,55 @@
     color:#ffb3ad; border-radius:8px; padding:5px 9px; font-size:12px; cursor:pointer; white-space:nowrap;
   }
   .d-del.confirm{background:#b83232; color:#fff; border-color:#ff8a80; font-weight:700;}
+  /* 📸 직관 카드 공유 (v22) */
+  .d-share-bar{display:flex; align-items:center; gap:9px; flex-wrap:wrap; margin:0 0 10px;}
+  .d-share-go{
+    appearance:none; border:1px solid rgba(255,181,69,.45); cursor:pointer;
+    background:linear-gradient(135deg,#ffcf7a,#ffb545); color:#241608;
+    font-family:'Do Hyeon',sans-serif; font-size:15px; letter-spacing:-.2px;
+    padding:9px 16px; border-radius:12px; box-shadow:0 8px 18px -12px rgba(255,181,69,.9);
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .d-share-go:active{transform:scale(.97);}
+  .d-share-hint{font-size:11.5px; color:#7d94a8; font-weight:700; letter-spacing:-.2px;
+    min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
+  .d-share{
+    appearance:none; border:1px solid rgba(255,255,255,.22); background:rgba(255,255,255,.08);
+    color:#dbe7f2; border-radius:8px; padding:5px 8px; font-size:12px; line-height:1; cursor:pointer;
+  }
+  .d-share:active{transform:scale(.94);}
+  /* 미리보기 모달 */
+  .shc-ov{
+    position:fixed; inset:0; z-index:120; display:flex; align-items:center; justify-content:center;
+    background:rgba(4,10,16,.9); padding:calc(10px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom));
+    -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); overscroll-behavior:contain;
+  }
+  .shc-ov[hidden]{display:none !important;}
+  .shc-shell{width:100%; max-width:430px; height:100%; display:flex; flex-direction:column; justify-content:center; gap:10px;}
+  .shc-top{display:flex; align-items:center; flex:none;}
+  .shc-top b{font-family:'Do Hyeon',sans-serif; font-size:15px; color:#ffe0ae; letter-spacing:-.2px;}
+  .shc-x{margin-left:auto; width:34px; height:34px; border-radius:11px; border:0; cursor:pointer;
+    background:rgba(255,255,255,.16); color:#fff; font-size:14px; display:grid; place-items:center;}
+  .shc-prev{flex:0 1 auto; min-height:0; display:flex; align-items:center; justify-content:center;}
+  .shc-prev img{max-width:100%; max-height:calc(100vh - 250px); max-height:calc(100dvh - 250px);
+    width:auto; height:auto; border-radius:14px; display:block;
+    box-shadow:0 18px 46px -18px rgba(0,0,0,.95); -webkit-user-drag:none;}
+  .shc-tip{flex:none; margin:0; text-align:center; font-size:11.5px; font-weight:700; color:rgba(255,255,255,.66);}
+  .shc-acts{flex:none;}
+  .shc-go-btn{
+    width:100%; height:50px; border:0; border-radius:15px; cursor:pointer;
+    background:linear-gradient(135deg,#ffcf7a,#ffb545); color:#241608;
+    font-family:'Do Hyeon',sans-serif; font-size:16px;
+  }
+  .shc-go-btn:active{transform:scale(.985);}
+  .shc-toast{
+    position:fixed; left:50%; bottom:calc(26px + env(safe-area-inset-bottom)); transform:translate(-50%,12px);
+    z-index:130; max-width:88vw; padding:11px 16px; border-radius:13px;
+    background:rgba(16,26,36,.96); border:1px solid rgba(255,255,255,.16); color:#f2f6fa;
+    font-size:13px; font-weight:800; opacity:0; pointer-events:none; transition:opacity .18s, transform .18s;
+    text-align:center; line-height:1.35;
+  }
+  .shc-toast.on{opacity:1; transform:translate(-50%,0);}
 
   /* ── 🧲 올해 야구장 도장깨기 (한반도 자석 지도) ── */
   .mag-board{
@@ -7986,11 +8035,20 @@ function diarySec(){
           </div>
           ${item.memo ? `<div style="font-size:13.5px;color:#dce6f0;word-break:break-word;">${escHtml(item.memo)}</div>` : ''}
         </div>
-        <button type="button" class="d-del ${isConf?'confirm':''}" data-ddel="${item.id}">${isConf?'정말 삭제?':'삭제'}</button>
+        <div style="display:flex;align-items:center;gap:6px;flex:none;">
+          <button type="button" class="d-share" data-dshare="${item.id}" aria-label="이 직관 카드 공유">📤</button>
+          <button type="button" class="d-del ${isConf?'confirm':''}" data-ddel="${item.id}">${isConf?'정말 삭제?':'삭제'}</button>
+        </div>
       </div>`;
   }).join('') : `<div class="note" style="text-align:center;padding:14px 0;">아직 기록된 직관 경기가 없어요.<br>위에서 날짜·경기장·승패를 입력해 첫 직관을 남겨 보세요!</div>`;
 
   return `
+    <div class="d-share-bar">
+      <button type="button" class="d-share-go" data-dshare-summary="1" aria-label="직관 요약 카드 공유">
+        <span aria-hidden="true">📸</span> 직관 요약 공유
+      </button>
+      <span class="d-share-hint">전적·승률·도장 한 장에</span>
+    </div>
     ${magSec()}
     <div class="d-board">
       <div class="d-top">
@@ -8097,6 +8155,543 @@ function bindDiaryEvents(){
   });
   bindMagEvents();
 }
+
+/* ══════════════ 📸 직관 카드 공유 (v22) ══════════════
+   · 직관 요약: 전 구장 자석 지도(팀 색 음영 + 자석 핀) + 총 전적·승률·칭호 + 도장 깬 구장
+   · 낱장 카드: 그 경기 하나(날짜·구장·승패·메모) 인증 카드
+   둘 다 1080px PNG 로 그려 미리보기 모달에서 공유하거나 저장한다.
+   피클 미니앱은 <a download> + blob 으로, 일반 브라우저는 navigator.share(files) 로 나간다. */
+const SHC_W = 1080, SHC_H = 1420, SHC_GAME_H = 1350;
+const SHC_VB = [102, 1.5, 448.5, 691];          /* 앱 지도(MAG_VIEWS.all)와 같은 범위 */
+const SHC_BG0 = '#0b1a26', SHC_BG1 = '#14293c';
+const SHC_GOLD = '#ffd282', SHC_DIM = '#8ea6bb';
+const SHC_FONT = "'Pretendard',-apple-system,'Apple SD Gothic Neo','Noto Sans CJK KR','Noto Sans KR',sans-serif";
+const SHC_DISPLAY = "'Do Hyeon','Pretendard',-apple-system,'Apple SD Gothic Neo',sans-serif";
+var SHC = { cv: null, url: '', name: '', kind: '', busy: false };
+
+function shcFont(g, px, weight, fam) {
+  g.font = (weight || 700) + ' ' + px + 'px ' + (fam || SHC_FONT);
+}
+function shcRR(g, x, y, w, h, r) {
+  var rr = Math.min(r, w / 2, h / 2);
+  g.beginPath();
+  g.moveTo(x + rr, y);
+  g.arcTo(x + w, y, x + w, y + h, rr);
+  g.arcTo(x + w, y + h, x, y + h, rr);
+  g.arcTo(x, y + h, x, y, rr);
+  g.arcTo(x, y, x + w, y, rr);
+  g.closePath();
+}
+function shcBox(g, x, y, w, h, r, fill, line, lw) {
+  shcRR(g, x, y, w, h, r);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (line) { g.strokeStyle = line; g.lineWidth = lw || 2; g.stroke(); }
+}
+function shcTxt(g, s, x, y, px, weight, color, align, fam) {
+  shcFont(g, px, weight, fam);
+  g.fillStyle = color;
+  g.textAlign = align || 'left';
+  g.fillText(s, x, y);
+  g.textAlign = 'left';
+}
+/* 긴 메모 줄바꿈 (카드 폭에 맞춰) */
+function shcWrap(g, s, maxW) {
+  var out = [], line = '';
+  var chars = String(s || '').split('');
+  for (var i = 0; i < chars.length; i++) {
+    var t = line + chars[i];
+    if (g.measureText(t).width > maxW && line) { out.push(line); line = chars[i]; }
+    else line = t;
+  }
+  if (line) out.push(line);
+  return out;
+}
+/* 오늘 기준 연도 (직관 기록은 연도 구분 없이 쌓이므로 '올해' 대신 그 해) */
+function shcYear() { return String(new Date().getFullYear()); }
+function shcDateStr() {
+  var d = new Date();
+  return d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+}
+
+/* ── 자석 지도: 시·도 팀 색 음영 + 자석 핀 ───────────────────── */
+function shcDrawMap(g, box, done, opt) {
+  opt = opt || {};
+  var geo = magProvGeo();
+  var s = Math.min(box.w / SHC_VB[2], box.h / SHC_VB[3]);
+  var ox = box.x + (box.w - SHC_VB[2] * s) / 2;
+  var oy = box.y + (box.h - SHC_VB[3] * s) / 2;
+  g.save();
+  /* 지도 칸 밖으로 한 방울도 새지 않게 잘라 둔다 */
+  g.beginPath();
+  g.rect(box.x, box.y, box.w, box.h);
+  g.clip();
+  if (!opt.noSea) {
+    var sea = g.createLinearGradient(0, box.y, 0, box.y + box.h);
+    sea.addColorStop(0, '#123243');
+    sea.addColorStop(0.55, '#0d2431');
+    sea.addColorStop(1, '#0a1a24');
+    g.fillStyle = sea;
+    g.fillRect(box.x, box.y, box.w, box.h);
+  }
+  g.translate(ox - SHC_VB[0] * s, oy - SHC_VB[1] * s);
+  g.scale(s, s);
+
+  /* 땅 */
+  var paint = {};
+  for (var i = 0; i < done.length; i++) {
+    var pv = MAG_PROV[done[i].s.id];
+    if (!pv || !geo[pv]) continue;
+    if (!paint[pv]) paint[pv] = [];
+    paint[pv].push(done[i]);
+  }
+  for (var name in geo) {
+    var gg = geo[name];
+    g.fillStyle = '#f1e6d0';
+    g.fill(new Path2D(gg.d));
+  }
+  /* 연고 구단 없는 땅 — 앱과 같이 은은한 청록 */
+  for (var en in MAG_EMPTY_PROV) {
+    var eg = geo[en];
+    if (!eg || paint[en]) continue;
+    g.save();
+    g.fillStyle = magLighten(MAG_EMPTY_COLOR.c, MAG_EMPTY_COLOR.l, MAG_EMPTY_COLOR.s);
+    g.globalAlpha = MAG_EMPTY_COLOR.a;
+    g.fill(new Path2D(eg.d));
+    g.restore();
+  }
+  /* 팀 색으로 물들인 시·도 */
+  for (var nm in paint) {
+    var arr = paint[nm], pg = geo[nm];
+    if (!pg) continue;
+    var pick = arr[0];
+    for (var k = 1; k < arr.length; k++) if (arr[k].s.tier === 1 && pick.s.tier !== 1) pick = arr[k];
+    var mix = MAG_MIX[pick.s.id];
+    if (nm === '서울' && arr.length > 1) {
+      var gx = g.createLinearGradient(pg.x0, 0, pg.x1, 0);
+      var c1 = magLighten(arr[0].s.color, magTintL(arr[0].s.color), 0.6);
+      var c2 = magLighten(arr[arr.length - 1].s.color, magTintL(arr[arr.length - 1].s.color), 0.6);
+      gx.addColorStop(0, c1); gx.addColorStop(1, c2);
+      g.save();
+      g.globalAlpha = 0.92;
+      g.fillStyle = gx;
+      g.fill(new Path2D(pg.d));
+      g.restore();
+    } else {
+      g.save();
+      g.globalAlpha = 0.92;
+      g.fillStyle = mix && mix.length > 1
+        ? magLighten(mix[0], magTintL(mix[0]), 0.6)
+        : magLighten(pick.s.color, magTintL(pick.s.color), 0.6);
+      g.fill(new Path2D(pg.d));
+      g.restore();
+    }
+    /* 세종은 충남 색으로 이어 칠한다 */
+    for (var m in MAG_PROV_MERGE) {
+      if (MAG_PROV_MERGE[m] !== nm || !geo[m]) continue;
+      g.save();
+      g.globalAlpha = 0.92;
+      g.fillStyle = magLighten(pick.s.color, magTintL(pick.s.color), 0.6);
+      g.fill(new Path2D(geo[m].d));
+      g.restore();
+    }
+  }
+  /* 시·도 경계선 */
+  for (var nn in geo) {
+    g.strokeStyle = 'rgba(96,74,44,.55)';
+    g.lineWidth = 1.5 / s;
+    g.lineJoin = 'round';
+    g.stroke(new Path2D(geo[nn].d));
+  }
+
+  /* 자석 핀 */
+  for (var q = 0; q < done.length; q++) {
+    var it = done[q], gpos = MAG_GEO[it.s.id];
+    if (!gpos) continue;
+    var fan = MAG_FAN[it.s.id] || [0, 0];
+    var px = gpos[0] + fan[0], py = gpos[1] + fan[1];
+    var r = 12.5;
+    g.beginPath(); g.arc(px, py + 1.6, r + 2.2, 0, 6.2832);
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fill();
+    g.beginPath(); g.arc(px, py, r, 0, 6.2832);
+    g.fillStyle = it.on ? it.s.color : '#f1e6d0';
+    g.fill();
+    g.strokeStyle = it.on ? '#ffffff' : it.s.color;
+    g.lineWidth = it.on ? 4.2 : 3.6;
+    g.stroke();
+    if (!it.on) {   /* 일지에만 있는 구장 — 가운데 점 */
+      g.beginPath(); g.arc(px, py, 3.4, 0, 6.2832);
+      g.fillStyle = it.s.color; g.fill();
+    }
+    if (it.diary > 1) {
+      var bx = px + r * 0.78, by = py - r * 0.78;
+      g.beginPath(); g.arc(bx, by, 7.4, 0, 6.2832);
+      g.fillStyle = '#ffb545'; g.fill();
+      g.strokeStyle = '#0b1a26'; g.lineWidth = 1.6; g.stroke();
+      g.fillStyle = '#20140a';
+      shcFont(g, 9.6, 900);
+      g.textAlign = 'center';
+      g.fillText(String(it.diary), bx, by + 3.4);
+      g.textAlign = 'left';
+    }
+  }
+  g.restore();
+}
+
+/* ── 직관 요약 카드 ─────────────────────────────────────────── */
+function shcSummaryCanvas() {
+  var cv = document.createElement('canvas');
+  cv.width = SHC_W; cv.height = SHC_H;
+  var g = cv.getContext('2d');
+  g.textBaseline = 'middle';
+
+  var p = magStats();
+  var logs = loadDiaryLogs();
+  var w = 0, l = 0, d = 0;
+  for (var i = 0; i < logs.length; i++) {
+    if (logs[i].res === 'W') w++;
+    else if (logs[i].res === 'L') l++;
+    else d++;
+  }
+  var decided = w + l;
+  var pct = decided ? w / decided * 100 : 0;
+  var pctStr = decided ? pct.toFixed(1) + '%' : '-';
+  var kboRate = decided ? (w / decided).toFixed(3).replace(/^0/, '') : '.000';
+  var grade = diaryGrade(pct, decided);
+  var done = shcDoneList();
+  var nick = '';
+  try { nick = rnkNick() || getG('dubi_nick', '') || '뚜비'; } catch (e) { nick = '뚜비'; }
+
+  /* 바탕 */
+  var bg = g.createLinearGradient(0, 0, 220, SHC_H);
+  bg.addColorStop(0, SHC_BG0);
+  bg.addColorStop(1, SHC_BG1);
+  g.fillStyle = bg;
+  g.fillRect(0, 0, SHC_W, SHC_H);
+  var gl = g.createRadialGradient(1000, 60, 10, 1000, 60, 620);
+  gl.addColorStop(0, 'rgba(255,181,69,.20)');
+  gl.addColorStop(1, 'rgba(255,181,69,0)');
+  g.fillStyle = gl;
+  g.fillRect(0, 0, SHC_W, 760);
+  var gl2 = g.createRadialGradient(90, 1400, 10, 90, 1400, 520);
+  gl2.addColorStop(0, 'rgba(46,107,67,.22)');
+  gl2.addColorStop(1, 'rgba(46,107,67,0)');
+  g.fillStyle = gl2;
+  g.fillRect(0, 900, SHC_W, 520);
+
+  /* 머리 */
+  shcTxt(g, '⚾ 뚜벅이 야구장', 60, 92, 28, 800, SHC_GOLD);
+  shcTxt(g, shcDateStr(), 1020, 92, 24, 700, '#5f7891', 'right');
+  shcTxt(g, '직관 인증서', 60, 190, 86, 400, '#ffffff', 'left', SHC_DISPLAY);
+  shcTxt(g, nick + '의 ' + shcYear() + ' 직관 기록', 62, 258, 29, 700, '#a9c0d4');
+
+  /* 숫자 세 칸 */
+  var stats = [
+    [String(logs.length) + '경기', '총 직관', w + '승 ' + l + '패' + (d ? ' ' + d + '무' : '')],
+    [pctStr, '승률', 'KBO ' + kboRate],
+    [done.length + '곳', '도장 깬 구장', '전체 ' + STADIUMS.length + '곳 중']
+  ];
+  for (var si = 0; si < 3; si++) {
+    var bx = 60 + si * 328;
+    shcBox(g, bx, 300, 304, 176, 26, 'rgba(255,255,255,.055)', 'rgba(255,255,255,.10)', 2);
+    shcTxt(g, stats[si][0], bx + 26, 368, 54, 900, si === 1 ? SHC_GOLD : '#ffffff');
+    shcTxt(g, stats[si][1], bx + 26, 412, 22, 800, '#8ea6bb');
+    shcTxt(g, stats[si][2], bx + 26, 450, 21, 700, '#6d869b');
+  }
+  /* 칭호 */
+  shcBox(g, 60, 496, 960, 66, 33, 'rgba(255,181,69,.12)', 'rgba(255,181,69,.34)', 2);
+  shcTxt(g, grade, 540, 529, 28, 800, '#ffcf8a', 'center');
+
+  /* 지도 판 — 둥근 모서리로 잘라 바다를 깔고 반도를 그린다 */
+  g.save();
+  shcRR(g, 48, 592, 566, 788, 34);
+  g.clip();
+  var seaG = g.createLinearGradient(0, 592, 0, 1380);
+  seaG.addColorStop(0, '#123243');
+  seaG.addColorStop(0.55, '#0d2431');
+  seaG.addColorStop(1, '#0a1a24');
+  g.fillStyle = seaG;
+  g.fillRect(48, 592, 566, 788);
+  shcDrawMap(g, { x: 56, y: 604, w: 550, h: 748 }, done, { noSea: true });
+  g.restore();
+  shcRR(g, 48, 592, 566, 788, 34);
+  g.strokeStyle = 'rgba(255,255,255,.10)';
+  g.lineWidth = 2;
+  g.stroke();
+  shcTxt(g, '🧲 자석 ' + done.length + '곳 · 시·도는 응원 팀 색', 540, 1354, 21, 700, '#6d869b', 'center');
+
+  /* 도장 깬 구장 목록 */
+  shcTxt(g, '도장 깬 구장', 646, 618, 30, 800, SHC_GOLD);
+  if (done.length) {
+    var cap = 12;
+    var list = done.slice(0, cap);
+    var rec = {};
+    for (var ri = 0; ri < logs.length; ri++) {
+      var sid = logs[ri].stadiumId;
+      if (!sid) continue;
+      if (!rec[sid]) rec[sid] = { w: 0, l: 0, d: 0 };
+      if (logs[ri].res === 'W') rec[sid].w++;
+      else if (logs[ri].res === 'L') rec[sid].l++;
+      else rec[sid].d++;
+    }
+    for (var li = 0; li < list.length; li++) {
+      var s2 = list[li].s, r2 = rec[s2.id];
+      var ry = 674 + li * 47;
+      g.beginPath();
+      g.arc(660, ry, 9, 0, 6.2832);
+      g.fillStyle = s2.color; g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.stroke();
+      var recStr = r2 ? (r2.w + '승' + r2.l + '패' + (r2.d ? r2.d + '무' : '')) : '자석만';
+      var nmPx = 26, nmTxt = s2.name;
+      shcFont(g, nmPx, 800);
+      if (g.measureText(nmTxt).width > 268) {
+        nmPx = 22;
+        shcFont(g, nmPx, 800);
+        while (nmTxt.length > 2 && g.measureText(nmTxt).width > 268) nmTxt = nmTxt.slice(0, -1);
+        if (nmTxt !== s2.name) nmTxt = nmTxt.slice(0, -1) + '…';
+      }
+      shcTxt(g, nmTxt, 682, ry, nmPx, 800, '#e7eef6');
+      shcTxt(g, recStr, 1032, ry, 22, 700, r2 ? '#ffcf8a' : '#6d869b', 'right');
+    }
+    if (done.length > cap) shcTxt(g, '외 ' + (done.length - cap) + '곳', 682, 674 + cap * 47, 24, 800, '#8ea6bb');
+    /* 최근 직관 — 목록이 짧을 때 오른쪽 아래를 채운다 */
+    var listEnd = 674 + Math.min(list.length, cap) * 47;
+    if (listEnd < 1100 && logs.length) {
+      var gy = Math.max(1040, listEnd + 66);
+      var room = Math.floor((1352 - (gy + 52)) / 62) + 1;
+      if (room >= 2) {
+      shcTxt(g, '최근 직관', 646, gy, 30, 800, SHC_GOLD);
+      var recent = logs.slice(0, Math.min(4, room));
+      for (var qi = 0; qi < recent.length; qi++) {
+        var it2 = recent[qi];
+        var qy = gy + 52 + qi * 62;
+        var rcol = it2.res === 'W' ? '#ffd282' : (it2.res === 'L' ? '#9ec0dc' : '#c8d6e2');
+        shcTxt(g, String(it2.date || '').replace(/-/g, '.').slice(5), 646, qy, 22, 700, '#7d94a8');
+        shcTxt(g, String(it2.stadiumName || '').replace('야구장', ''), 742, qy, 24, 800, '#e7eef6');
+        shcTxt(g, it2.res === 'W' ? '승' : (it2.res === 'L' ? '패' : '무'), 1032, qy, 24, 900, rcol, 'right');
+      }
+      }
+    }
+  } else {
+    shcTxt(g, '아직 없어요', 646, 702, 27, 800, '#7d94a8');
+    shcTxt(g, '지도에서 구장 핀을 눌러', 646, 758, 23, 700, '#5f7891');
+    shcTxt(g, '첫 자석을 붙여 보세요', 646, 796, 23, 700, '#5f7891');
+  }
+
+  /* 발치 */
+  shcTxt(g, '뚜벅이 야구장 · 직관 일지', 60, 1398, 21, 700, '#5f7891');
+  shcTxt(g, '제작자 by yu', 1020, 1398, 22, 800, SHC_GOLD, 'right');
+  return cv;
+}
+
+/* 도장 깬 구장 (자석 + 일지 기록) — 필터와 무관하게 전체 */
+function shcDoneList() {
+  var p = magStats();
+  var out = [];
+  for (var i = 0; i < STADIUMS.length; i++) {
+    var s = STADIUMS[i], st = p.st[s.id];
+    if (st && st.done) out.push({ s: s, on: st.on, diary: st.diary });
+  }
+  return out;
+}
+
+/* ── 낱장 직관 카드 ─────────────────────────────────────────── */
+function shcGameCanvas(item) {
+  var cv = document.createElement('canvas');
+  cv.width = SHC_W; cv.height = SHC_GAME_H;
+  var g = cv.getContext('2d');
+  g.textBaseline = 'middle';
+  var stad = null;
+  for (var i = 0; i < STADIUMS.length; i++) if (STADIUMS[i].id === item.stadiumId) stad = STADIUMS[i];
+  var color = stad ? stad.color : '#ffb545';
+  var resTxt = item.res === 'W' ? '승리' : (item.res === 'L' ? '패배' : '무승부');
+  var resEm = item.res === 'W' ? '🎉' : (item.res === 'L' ? '😢' : '🤝');
+  var resCol = item.res === 'W' ? SHC_GOLD : (item.res === 'L' ? '#9ec0dc' : '#c8d6e2');
+
+  var bg = g.createLinearGradient(0, 0, 220, SHC_GAME_H);
+  bg.addColorStop(0, SHC_BG0);
+  bg.addColorStop(1, SHC_BG1);
+  g.fillStyle = bg;
+  g.fillRect(0, 0, SHC_W, SHC_GAME_H);
+  g.save();
+  g.globalAlpha = 0.22;
+  var gl = g.createRadialGradient(940, 120, 10, 940, 120, 620);
+  gl.addColorStop(0, color);
+  gl.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = gl;
+  g.fillRect(0, 0, SHC_W, 900);
+  g.restore();
+
+  shcTxt(g, '⚾ 뚜벅이 야구장', 60, 92, 28, 800, SHC_GOLD);
+  shcTxt(g, '직관 인증', 1020, 92, 24, 800, '#5f7891', 'right');
+
+  shcTxt(g, resEm + ' ' + resTxt, 60, 208, 96, 400, resCol, 'left', SHC_DISPLAY);
+  shcTxt(g, item.date ? String(item.date).replace(/-/g, '.') : '', 62, 286, 30, 700, '#a9c0d4');
+
+  /* 구장 이름표 */
+  shcBox(g, 60, 336, 960, 132, 30, 'rgba(255,255,255,.055)', 'rgba(255,255,255,.10)', 2);
+  g.beginPath();
+  g.arc(112, 402, 20, 0, 6.2832);
+  g.fillStyle = color; g.fill();
+  g.strokeStyle = '#ffffff'; g.lineWidth = 3.4; g.stroke();
+  shcTxt(g, item.stadiumName || (stad ? stad.name : ''), 150, 386, 46, 900, '#ffffff');
+  shcTxt(g, stad ? stad.team : '', 152, 432, 24, 700, '#8ea6bb');
+
+  /* 한 줄 메모 */
+  var memo = String(item.memo || '').trim();
+  var my = 500;
+  if (memo) {
+    shcFont(g, 34, 700);
+    var lines = shcWrap(g, memo, 880);
+    if (lines.length > 5) lines = lines.slice(0, 5);
+    var boxH = 60 + lines.length * 48;
+    shcBox(g, 60, my, 960, boxH, 26, 'rgba(255,255,255,.05)', 'rgba(255,255,255,.09)', 2);
+    shcTxt(g, '“', 88, my + 44, 40, 800, 'rgba(255,210,130,.55)');
+    for (var li = 0; li < lines.length; li++) {
+      shcTxt(g, lines[li], 132, my + 56 + li * 48, 34, 700, '#e7eef6');
+    }
+    my += boxH + 34;
+  }
+
+  /* 어디서 봤는지 — 이 구장 하나만 찍은 지도 */
+  var mapTop = Math.max(my, 640);
+  var mapH = Math.min(560, SHC_GAME_H - mapTop - 110);
+  g.save();
+  shcRR(g, 60, mapTop, 960, mapH, 30);
+  g.clip();
+  var seaG2 = g.createLinearGradient(0, mapTop, 0, mapTop + mapH);
+  seaG2.addColorStop(0, '#123243');
+  seaG2.addColorStop(0.55, '#0d2431');
+  seaG2.addColorStop(1, '#0a1a24');
+  g.fillStyle = seaG2;
+  g.fillRect(60, mapTop, 960, mapH);
+  if (stad) {
+    shcDrawMap(g, { x: 66, y: mapTop + 6, w: 470, h: mapH - 12 }, [{ s: stad, on: true, diary: 1 }], { noSea: true });
+  }
+  g.restore();
+  if (stad) {
+    shcRR(g, 60, mapTop, 960, mapH, 30);
+    g.strokeStyle = 'rgba(255,255,255,.10)';
+    g.lineWidth = 2;
+    g.stroke();
+    var gpos = MAG_GEO[stad.id];
+    shcTxt(g, '📍 ' + (MAG_META[stad.id] ? MAG_META[stad.id].city : ''), 566, mapTop + mapH / 2 - 48, 30, 800, SHC_GOLD);
+    shcTxt(g, stad.name, 566, mapTop + mapH / 2 + 6, 42, 900, '#ffffff');
+    shcTxt(g, (MAG_PROV[stad.id] || '') + ' · ' + (stad.tier === 1 ? '1군' : '2군') + ' 구장', 568, mapTop + mapH / 2 + 56, 24, 700, '#8ea6bb');
+  }
+
+  shcTxt(g, '뚜벅이 야구장 · 직관 일지', 60, SHC_GAME_H - 46, 21, 700, '#5f7891');
+  shcTxt(g, '제작자 by yu', 1020, SHC_GAME_H - 46, 22, 800, SHC_GOLD, 'right');
+  return cv;
+}
+
+/* ── 미리보기 모달 ──────────────────────────────────────────── */
+function shcOpen(kind, item) {
+  var cv;
+  try {
+    cv = kind === 'game' ? shcGameCanvas(item) : shcSummaryCanvas();
+  } catch (e) { shcToast('카드를 만들지 못했어요'); return; }
+  SHC.cv = cv;
+  SHC.kind = kind;
+  SHC.name = (kind === 'game'
+    ? '뚜벅이_직관_' + String(item.date || '').replace(/-/g, '')
+    : '뚜벅이_직관요약_' + shcDateStr().replace(/\./g, '')) + '.png';
+  try { SHC.url = cv.toDataURL('image/png'); } catch (e) { shcToast('카드를 만들지 못했어요'); return; }
+  var img = document.getElementById('shcImg');
+  if (img) img.src = SHC.url;
+  var ov = document.getElementById('shcOv');
+  if (ov) { ov.hidden = false; ov.setAttribute('aria-hidden', 'false'); }
+  document.body.classList.add('shc-open');
+}
+function shcClose() {
+  var ov = document.getElementById('shcOv');
+  if (ov) { ov.hidden = true; ov.setAttribute('aria-hidden', 'true'); }
+  document.body.classList.remove('shc-open');
+  var img = document.getElementById('shcImg');
+  if (img) img.removeAttribute('src');
+}
+function shcBlob() {
+  return new Promise(function (res) {
+    if (!SHC.cv) return res(null);
+    if (SHC.cv.toBlob) SHC.cv.toBlob(function (b) { res(b); }, 'image/png');
+    else res(null);
+  });
+}
+function shcToast(msg) {
+  var t = document.getElementById('shcToast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'shcToast';
+    t.className = 'shc-toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t.__tm);
+  t.__tm = setTimeout(function () { t.classList.remove('on'); }, 2300);
+}
+/* 📤 공유 / 저장 — 미니앱에서는 <a download>, 일반 브라우저는 navigator.share */
+async function shcShareOut() {
+  var blob = await shcBlob();
+  if (!blob) { shcToast('카드를 만들지 못했어요'); return; }
+  var file = null;
+  try { file = new File([blob], SHC.name || 'dubi.png', { type: 'image/png' }); } catch (e) { file = null; }
+  if (file && navigator.share && navigator.canShare) {
+    var can = false;
+    try { can = navigator.canShare({ files: [file] }); } catch (e) { can = false; }
+    if (can) {
+      try {
+        await navigator.share({ files: [file], title: '뚜벅이 야구장', text: '직관 기록 공유' });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+  }
+  try {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = SHC.name || 'dubee.png';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      try { URL.revokeObjectURL(url); } catch (e) {}
+      if (a.parentNode) a.parentNode.removeChild(a);
+    }, 4000);
+    shcToast('📥 이미지를 저장했어요 (사진 앱 · 다운로드)');
+  } catch (e) {
+    shcToast('저장이 막혔어요 — 미리보기 이미지를 길게 눌러 저장해 주세요');
+  }
+}
+
+/* ── 화면 연결 ──────────────────────────────────────────────── */
+function shcInit() {
+  if (window.__shcWired) return;
+  window.__shcWired = true;
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var sum = t.closest ? t.closest('[data-dshare-summary]') : null;
+    if (sum) { e.preventDefault(); shcOpen('summary'); return; }
+    var gb = t.closest ? t.closest('[data-dshare]') : null;
+    if (gb) {
+      e.preventDefault();
+      var id = gb.getAttribute('data-dshare');
+      var logs = loadDiaryLogs();
+      for (var i = 0; i < logs.length; i++) {
+        if (logs[i].id === id) { shcOpen('game', logs[i]); return; }
+      }
+      return;
+    }
+    if (t && t.id === 'shcX') { shcClose(); return; }
+    if (t && t.id === 'shcGo') { shcShareOut(); return; }
+    if (t && t.id === 'shcOv') { shcClose(); return; }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    var ov = document.getElementById('shcOv');
+    if (e.key === 'Escape' && ov && !ov.hidden) shcClose();
+  });
+}
+shcInit();
 
 /* ────────── 🎲 부루마불 — 야구 테마 보드게임 ──────────
    28칸 정사각 보드: ⚾ 개막전(출발)에서 반시계로 돌며 1군 9구장 · 2군 11구장 ·
@@ -10519,5 +11114,20 @@ if (document.readyState === 'loading') {
   };
 })();
 </script>
+
+<!-- ══════════ 📸 직관 카드 미리보기 (v22) ══════════ -->
+<div class="shc-ov" id="shcOv" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="직관 카드 공유">
+  <div class="shc-shell">
+    <div class="shc-top">
+      <b>📸 직관 카드</b>
+      <button type="button" class="shc-x" id="shcX" aria-label="닫기">✕</button>
+    </div>
+    <div class="shc-prev"><img id="shcImg" alt="직관 카드 미리보기"></div>
+    <p class="shc-tip">이미지를 길게 눌러 저장할 수도 있어요</p>
+    <div class="shc-acts">
+      <button type="button" class="shc-go-btn" id="shcGo">📤 공유 / 이미지 저장</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
