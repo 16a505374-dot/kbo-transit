@@ -7259,7 +7259,9 @@ if (document.readyState === 'loading') {
     || window.navigator.standalone === true;
   var framed = false;
   try { framed = window.self !== window.top; } catch (e) { framed = true; }
-  if (dismissed || standalone || framed) return;
+  // 스토어용 껍데기 앱(Capacitor)·파일로 연 경우에도 안내할 필요가 없다
+  var native = !!window.Capacitor || /^(capacitor|file):/.test(location.protocol);
+  if (dismissed || standalone || framed || native) return;
 
   var ua = navigator.userAgent || '';
   var isIOS = /iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && 'ontouchend' in document);
