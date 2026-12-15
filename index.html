@@ -292,7 +292,7 @@
   .fkb-nick{flex:0 0 auto; width:132px; font-size:12.5px; padding:7px 9px;}
   .fkb-nick-hint{font-size:10.5px; color:#7d8fa0; line-height:1.35;}
   .fkb-who{font-family:'Do Hyeon',sans-serif; font-size:11.5px; color:#7b6a4d;}
-  .fb-jump-row{padding:0 0 11px; text-align:center;}
+  .fb-jump-row{padding:0 0 11px; text-align:center; display:flex; flex-wrap:wrap; gap:6px; justify-content:center;}
   .fb-jump{
     appearance:none; -webkit-appearance:none; cursor:pointer;
     font-family:'Pretendard',sans-serif; font-size:12.5px; font-weight:700;
@@ -1260,6 +1260,68 @@
   }
   .in-os ol{margin:0;}
 
+  /* ── 🏆 실시간 랭킹 (떠 있는 단추 + 아래에서 올라오는 시트) ── */
+  .rnk-fab{
+    position:fixed; right:12px; bottom:calc(126px + env(safe-area-inset-bottom)); z-index:60;
+    display:flex; align-items:center; gap:6px; cursor:pointer;
+    appearance:none; -webkit-appearance:none; border:1px solid rgba(255,230,109,.55);
+    background:linear-gradient(#2b2438,#182130); color:#ffe6b8;
+    border-radius:999px; padding:9px 13px 9px 11px;
+    font-family:'Do Hyeon',sans-serif; font-size:13.5px;
+    box-shadow:0 10px 24px -10px #000, 0 0 0 3px rgba(255,230,109,.07);
+  }
+  .rnk-fab:active{transform:translateY(1px);}
+  .rnk-fab-i{font-size:15px; line-height:1;}
+  .rnk-sheet{position:fixed; inset:0; z-index:72; touch-action:none; overscroll-behavior:none;}
+  .rnk-sheet[hidden]{display:none;}
+  .rnk-back{position:absolute; inset:0; background:rgba(4,10,16,.62); touch-action:none;}
+  /* 위(제목·탭·내 순위)와 아래(안내)는 고정, 가운데 순위표만 스크롤 */
+  .rnk-panel{
+    position:absolute; left:0; right:0; bottom:0;
+    height:auto; max-height:82vh; max-height:82dvh; min-height:0;
+    display:flex; flex-direction:column; overflow:hidden;
+    background:linear-gradient(#17293a,#0d1a26); border-top:1px solid rgba(255,230,109,.4);
+    border-radius:18px 18px 0 0; box-shadow:0 -18px 40px -18px #000;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom));
+  }
+  .rnk-grip{flex:0 0 auto; width:42px; height:4px; border-radius:2px; background:rgba(255,255,255,.22); margin:8px auto 0;}
+  .rnk-head{flex:0 0 auto; display:flex; align-items:flex-start; gap:8px; padding:8px 14px 6px;}
+  .rnk-title{font-family:'Do Hyeon',sans-serif; font-size:17px; color:#ffe66d;}
+  .rnk-sub{margin-top:3px; font-size:11.5px; color:#9fc5e8;}
+  .rnk-x{
+    margin-left:auto; appearance:none; -webkit-appearance:none; cursor:pointer;
+    width:30px; height:30px; border-radius:9px; border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06); color:#dce6f0; font-size:13px;
+  }
+  .rnk-x:active{background:rgba(255,255,255,.14);}
+  .rnk-tabs{flex:0 0 auto; display:flex; gap:6px; padding:0 14px 7px;}
+  .rnk-tab{
+    appearance:none; -webkit-appearance:none; cursor:pointer; flex:1 1 0;
+    border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.05); color:#c8d5e2;
+    border-radius:999px; padding:8px 10px; font-family:'Pretendard',sans-serif; font-size:12px; font-weight:800;
+  }
+  .rnk-tab.on{background:linear-gradient(#ffd88a,#ffb545); color:#241a05; border-color:transparent;}
+  .rnk-me{
+    flex:0 0 auto; margin:0 12px 7px; padding:8px 11px; border-radius:11px;
+    background:rgba(255,193,94,.12); border:1px solid rgba(255,193,94,.35);
+    font-size:12px; color:#ffe6bd; line-height:1.45;
+  }
+  .rnk-me b{color:#fff; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:13.5px;}
+  .rnk-list{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:0 10px 4px;}
+  .rnk-row{display:flex; align-items:center; gap:8px; padding:7px 9px; border-radius:10px; margin-bottom:4px; background:rgba(255,255,255,.035);}
+  .rnk-row.top{background:rgba(255,210,130,.1); border:1px solid rgba(255,210,130,.22);}
+  .rnk-row.mine{outline:1.5px solid rgba(126,226,168,.55); background:rgba(46,107,67,.2);}
+  .rnk-rk{flex:0 0 30px; text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:12.5px; font-weight:700; color:#a9bccb; line-height:1.1;}
+  .rnk-rk b{font-size:16px;}
+  .rnk-txt{flex:1 1 auto; min-width:0;}
+  .rnk-txt b{display:block; font-size:13px; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rnk-txt b em{font-style:normal; font-size:9.5px; font-weight:800; color:#06210f; background:#7ee2a8; border-radius:5px; padding:1px 5px; margin-left:4px; vertical-align:1px;}
+  .rnk-txt small{display:block; font-size:10.5px; color:#9fb0c0; margin-top:1px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .rnk-val{flex:0 0 auto; font-family:'Barlow Condensed',sans-serif; font-weight:700; color:#ffe66d; font-size:18px; line-height:1; text-align:right;}
+  .rnk-val small{font-family:'Pretendard',sans-serif; font-size:9.5px; font-weight:700; color:#c9b48a; margin-left:2px;}
+  .rnk-empty{text-align:center; padding:20px 10px; font-size:12px; color:#b8c7d6; line-height:1.65;}
+  .rnk-foot{flex:0 0 auto; padding:5px 14px 2px; font-size:10.5px; color:#8ea0b2; line-height:1.5; word-break:keep-all;}
+  .rnk-foot b{color:#ffd282;}
 </style>
 </head>
 <body>
@@ -1294,6 +1356,7 @@
 
   <div class="fb-jump-row">
     <button type="button" class="fb-jump" id="fbJump">💬 건의 · 수정 요청 &amp; 한마디 남기기</button>
+    <button type="button" class="fb-jump" id="fbJumpRank">🏆 실시간 순위 보기</button>
   </div>
 
   <div class="guide-box" id="tierHelp">
@@ -1478,6 +1541,32 @@
   </div>
 </div>
 
+<!-- 🏆 실시간 랭킹 — 어느 탭에서든 바로 열 수 있는 떠 있는 단추와 시트 -->
+<button type="button" class="rnk-fab" id="rnkFab" aria-label="실시간 순위 열기">
+  <span class="rnk-fab-i">🏆</span><span>순위</span>
+</button>
+
+<div class="rnk-sheet" id="rnkSheet" hidden>
+  <div class="rnk-back" id="rnkBack"></div>
+  <div class="rnk-panel" role="dialog" aria-modal="true" aria-label="뚜벅이 실시간 순위">
+    <div class="rnk-grip"></div>
+    <div class="rnk-head">
+      <div>
+        <div class="rnk-title">🏆 뚜벅이 실시간 순위</div>
+        <div class="rnk-sub" id="rnkSub">불러오는 중…</div>
+      </div>
+      <button type="button" class="rnk-x" id="rnkClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="rnk-tabs" id="rnkTabs">
+      <button type="button" class="rnk-tab on" data-rnktab="visit">🏟️ 정복 구장</button>
+      <button type="button" class="rnk-tab" data-rnktab="pang">⚾ 야구 팡!</button>
+    </div>
+    <div class="rnk-me" id="rnkMe">내 기록을 확인하는 중…</div>
+    <div class="rnk-list" id="rnkList"></div>
+    <div class="rnk-foot" id="rnkFoot">자석 지도에 붙인 구장(직관 일지 기록 포함)과 <b>⚾ 야구 팡!</b> 최고 점수로 순위를 매겨요. 자석을 붙이거나 게임을 하면 내 기록이 바로 올라가요.</div>
+  </div>
+</div>
+
 <div class="nickgate" id="nickGate" hidden>
   <div class="nickgate-card" role="dialog" aria-modal="true" aria-labelledby="nickGateTitle">
     <div class="nickgate-badge" aria-hidden="true">⚾</div>
@@ -1522,9 +1611,9 @@ const KOREA_MAP = {
    뚜벅이 야구장 · 스탠드얼론 저장소 폴백
    웹 서버가 없는 환경(Capacitor 앱·정적 호스팅)에서 api/load,
    api/posts 요청을 기기 localStorage 로 처리한다.
-   api/feedback(건의·한마디) · api/chat(팬톡) · api/presence(접속자) 는
+   api/feedback(건의·한마디) · api/chat(팬톡) · api/presence(접속자) · api/rank(실시간 순위) 는
    모두가 같은 글을 보도록 Supabase 공용 저장소(kbo_feedback / kbo_chat /
-   kbo_presence)를 직접 부르고, 그물이 아예 없을 때만 기기 저장소로 넘어간다.
+   kbo_presence / kbo_rankings)를 직접 부르고, 그물이 아예 없을 때만 기기 저장소로 넘어간다.
    서버를 붙이려면 이 스크립트보다 먼저
      window.DUBI_API_BASE = 'https://api.example.com';
    을 지정하면 그 서버를 먼저 쓰고, 연결이 실패할 때만 기기 저장소로
@@ -1685,8 +1774,65 @@ const KOREA_MAP = {
     }).then(function () { return reply({ ok: true }); });
   }
 
+  /* ── 🏆 실시간 랭킹 (kbo_rankings) — 자석 정복 구장 수 · 야구 팡! 최고 점수 ── */
+  var RANK_SELECT = 'client_id,nickname,visited_count,pang_best,level,updated_at';
+
+  function rankNum(v, min, max, dflt) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) n = dflt;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function rankRow(r) {
+    return {
+      client_id: r.client_id || '',
+      nickname: r.nickname || '원정팬',
+      visited_count: rankNum(r.visited_count, 0, 20, 0),
+      pang_best: rankNum(r.pang_best, 0, 999999, 0),
+      level: rankNum(r.level, 1, 50, 1),
+      updated_at: r.updated_at || ''
+    };
+  }
+
+  function rankRemoteGet(url) {
+    var mLimit = /[?&]limit=(\d+)/.exec(url || '');
+    var limit = Math.min(Math.max(parseInt(mLimit ? mLimit[1] : 50, 10) || 50, 1), 100);
+    var q = '?select=' + RANK_SELECT
+      + '&order=visited_count.desc,pang_best.desc,updated_at.asc&limit=' + limit;
+    return sbFetch(sbTable('kbo_rankings', q)).then(function (rows) {
+      return reply({ ok: true, source: 'shared', items: (rows || []).map(rankRow) });
+    });
+  }
+
+  function rankRemotePost(b) {
+    var cid = clean(b.client_id, 64, true);
+    if (cid.length < 6) return Promise.resolve(reply({ ok: false, error: '기기 id 가 없어요.' }, 400));
+    var nick = clean(b.nickname, 16, true);
+    if (!nick) return Promise.resolve(reply({ ok: false, error: '닉네임을 정해 주세요.' }, 400));
+    var body = {
+      client_id: cid,
+      nickname: nick,
+      visited_count: rankNum(b.visited_count, 0, 20, 0),
+      pang_best: rankNum(b.pang_best, 0, 999999, 0),
+      level: rankNum(b.level, 1, 50, 1),
+      coins: rankNum(b.coins, 0, 9999999, 0)
+    };
+    return sbFetch(sbTable('kbo_rankings'), {
+      method: 'POST',
+      headers: sbHeaders({ Prefer: 'resolution=merge-duplicates,return=representation' }),
+      body: JSON.stringify(body)
+    }).then(function (rows) {
+      var r = (rows && rows[0]) || body;
+      return reply({ ok: true, me: rankRow(r) }, 201);
+    });
+  }
+
   function remoteHandle(route, method, init, url) {
     var b = bodyOf(init);
+    if (route.res === 'rank') {
+      if (method === 'GET') return rankRemoteGet(url);
+      if (method === 'POST') return rankRemotePost(b);
+    }
     if (route.res === 'feedback') {
       if (method === 'GET') return fbRemoteGet();
       if (method === 'POST') {
@@ -1764,7 +1910,7 @@ const KOREA_MAP = {
   }
 
   function handle(route, method, init, url) {
-    if (route.res === 'feedback' || route.res === 'chat' || route.res === 'presence') {
+    if (route.res === 'feedback' || route.res === 'chat' || route.res === 'presence' || route.res === 'rank') {
       return remoteHandle(route, method, init, url).catch(function (err) {
         if (err && err.http) {
           // 서버가 답한 거절(권한·형식)은 기기 저장소로 넘기지 않고 그대로 알린다
@@ -1874,7 +2020,7 @@ const KOREA_MAP = {
   }
 
   function routeOf(url) {
-    var m = /^\.?\/?\/?api\/(load|posts|feedback|chat|presence|score|leaderboard)(?:\/(\d+))?\/?(?:[?#].*)?$/.exec(url);
+    var m = /^\.?\/?\/?api\/(load|posts|feedback|chat|presence|rank|score|leaderboard)(?:\/(\d+))?\/?(?:[?#].*)?$/.exec(url);
     if (!m) return null;
     return { res: m[1], id: m[2] ? parseInt(m[2], 10) : null };
   }
@@ -4053,6 +4199,7 @@ function lngSetNick(value){
   for (let i = 0; i < lngMsgs.length; i++) if (lngMsgs[i].mine) lngMsgs[i].nickname = nick;
   lngPaintChat();
   lngFootNote('닉네임을 "' + nick + '"(으)로 바꿨어요.');
+  try { rnkPushSoon(400); } catch(e){}   // 순위표의 내 이름도 함께 바꾼다
 }
 
 function lngBoot(){
@@ -4111,6 +4258,312 @@ function lngBoot(){
   });
 }
 
+/* ────────── 🏆 실시간 랭킹 — 자석 정복 구장 수 · 야구 팡! 최고 점수 ──────────
+   한 사람(기기) 한 줄을 Supabase kbo_rankings 표에 UPSERT 해서 모두가 같은 순위표를 본다.
+   · 자석을 붙이고 떼거나 · 직관 일지를 쓰거나 · 야구 팡! 을 하거나 · 닉네임을 바꾸면
+     조용히(디바운스) 내 줄을 다시 올린다.
+   · 순위표를 열면 받아 오고, 열어 둔 동안 12초마다 · 탭으로 돌아올 때 다시 받는다.
+   · Pickle 미니앱은 바깥 그물이 막혀 있어 백엔드 api/rank 로, 웹(GitHub Pages·스토어 앱)은
+     Supabase 를 바로 부른다. 한쪽이 막히면 다른 쪽으로 넘어간다. */
+const RNK_URL = LNG_SB + '/rest/v1/kbo_rankings';
+const RNK_MAX = 50;              // 순위표에 받아 오는 사람 수
+const RNK_POLL_MS = 12000;
+let rnkRows = [];
+let rnkTab = 'visit';
+let rnkOpen = false;
+let rnkBusy = false;
+let rnkSrc = '';
+let rnkPushTimer = 0;
+let rnkPollTimer = 0;
+let rnkAt = 0;
+let rnkChan = null;
+let rnkMsg = '';
+
+/* 기기(사람) id — 새로 고쳐도 같은 사람으로 잡혀야 순위가 한 줄로 유지된다.
+   웹 빌드·미니앱 모두 localStorage 에 오래 남긴다(미니앱 저장소는 그 사용자 것).
+   저장소를 막는 브라우저는 팬톡이 쓰는 lngCid 로 대신한다. */
+function rnkCid(){
+  let v = '';
+  try { v = window.localStorage.getItem('kbo_rank_cid') || ''; } catch(e){ v = ''; }
+  if (/^r[0-9a-f]{10,}$/.test(v)) return v;
+  v = 'r' + lngRandHex(8);
+  try { window.localStorage.setItem('kbo_rank_cid', v); return v; } catch(e){}
+  try { if (lngCid) return String(lngCid).replace(/^c/, 'r'); } catch(e){}
+  return v;
+}
+
+function rnkNick(){
+  let n = '';
+  try { n = nickClean(nickSaved()); } catch(e){ n = ''; }
+  if (!nickOk(n)) { try { n = nickClean(getG('dubi_nick', '')); } catch(e){ n = ''; } }
+  if (!nickOk(n)) { try { n = nickClean(lngNick); } catch(e){ n = ''; } }
+  return nickOk(n) ? n : '';
+}
+
+/* 정복 구장 수 — 지도에 붙인 자석 + 직관 일지에만 기록된 구장(앱 지도의 '정복'과 같은 셈) */
+function rnkVisits(){
+  let dc = {};
+  try { dc = magDiaryCounts(); } catch(e){ dc = {}; }
+  let n = 0;
+  for (let i = 0; i < STADIUMS.length; i++) {
+    const id = STADIUMS[i].id;
+    let on = false;
+    try { on = magIsOn(id); } catch(e){}
+    if (on || (dc[id] || 0) > 0) n++;
+  }
+  return n;
+}
+
+function rnkMine(){
+  let best = 0, lv = 1, coins = 0;
+  try { best = Math.round(Number(getG('dubi_best', 0)) || 0); } catch(e){}
+  try { lv = playerLevel(getG('dubi_exp', 0)); } catch(e){ lv = 1; }
+  try { coins = Math.round(coinsGet()) || 0; } catch(e){ coins = 0; }
+  return {
+    client_id: rnkCid(),
+    nickname: rnkNick(),
+    visited_count: Math.max(0, Math.min(20, rnkVisits())),
+    pang_best: Math.max(0, Math.min(999999, best)),
+    level: Math.max(1, Math.min(50, Number(lv) || 1)),
+    coins: Math.max(0, Math.min(9999999, coins))
+  };
+}
+
+function rnkJson(url, opts){
+  return fetch(url, opts).then(function(r){
+    if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+    return r.json();
+  });
+}
+function rnkHeaders(extra){
+  const h = { apikey: LNG_KEY, Authorization: 'Bearer ' + LNG_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
+  if (extra) { for (const k in extra) { if (extra.hasOwnProperty(k)) h[k] = extra[k]; } }
+  return h;
+}
+function rnkRow(x){
+  return {
+    client_id: String(x.client_id || ''),
+    nickname: String(x.nickname || '원정팬'),
+    visited_count: Math.max(0, Math.min(20, Number(x.visited_count) || 0)),
+    pang_best: Math.max(0, Math.min(999999, Number(x.pang_best) || 0)),
+    level: Math.max(1, Math.min(50, Number(x.level) || 1)),
+    updated_at: x.updated_at || ''
+  };
+}
+function rnkPullSb(){
+  const q = '?select=client_id,nickname,visited_count,pang_best,level,updated_at'
+    + '&order=visited_count.desc,pang_best.desc,updated_at.asc&limit=' + RNK_MAX;
+  return rnkJson(RNK_URL + q, { headers: rnkHeaders(), cache: 'no-store' })
+    .then(function(rows){
+      if (!Array.isArray(rows)) throw new Error('bad answer');
+      return { src: 'sb', items: rows.map(rnkRow) };
+    });
+}
+function rnkPullApi(){
+  return rnkJson('api/rank?limit=' + RNK_MAX, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+    .then(function(d){
+      if (!d || !Array.isArray(d.items)) throw new Error('bad answer');
+      return { src: 'api', items: d.items.map(rnkRow) };
+    });
+}
+function rnkPushSb(body){
+  return rnkJson(RNK_URL, {
+    method: 'POST',
+    headers: rnkHeaders({ Prefer: 'resolution=merge-duplicates,return=representation' }),
+    body: JSON.stringify(body)
+  });
+}
+function rnkPushApi(body){
+  return rnkJson('api/rank', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(body)
+  });
+}
+
+function rnkAnnounce(){
+  if (!rnkChan) return;
+  try { rnkChan.send({ type: 'broadcast', event: 'rank', payload: { at: Date.now() } }); } catch(e){}
+}
+
+/* 내 줄 올리기 — 이름을 아직 안 정했으면 올리지 않는다(익명 줄이 쌓이지 않게) */
+function rnkPush(){
+  const body = rnkMine();
+  if (!body.nickname) return Promise.resolve(false);
+  const order = (window.DUBI_WEB_BUILD && rnkSrc !== 'api') ? [rnkPushSb, rnkPushApi] : [rnkPushApi, rnkPushSb];
+  return order[0](body)
+    .catch(function(){ return order[1](body); })
+    .then(function(){ rnkAnnounce(); return true; })
+    .catch(function(){ return false; });
+}
+function rnkPushSoon(ms){
+  try {
+    if (rnkPushTimer) clearTimeout(rnkPushTimer);
+    rnkPushTimer = setTimeout(function(){ rnkPushTimer = 0; try { rnkPush(); } catch(e){} }, typeof ms === 'number' ? ms : 1200);
+  } catch(e){}
+}
+
+function rnkLoad(){
+  if (rnkBusy) return;
+  rnkBusy = true;
+  const order = (window.DUBI_WEB_BUILD && rnkSrc !== 'api') ? [rnkPullSb, rnkPullApi] : [rnkPullApi, rnkPullSb];
+  order[0]()
+    .catch(function(){ return order[1](); })
+    .then(function(res){
+      rnkBusy = false;
+      rnkSrc = res.src;
+      rnkRows = res.items || [];
+      rnkAt = Date.now();
+      rnkMsg = '';
+      rnkPaint();
+      if (typeof appMode !== 'undefined' && appMode === 'game' && !gState.playing) renderDetail();
+    })
+    .catch(function(){
+      rnkBusy = false;
+      rnkMsg = '순위표를 불러오지 못했어요. 잠시 뒤 새로고침해 주세요.';
+      rnkPaint();
+    });
+}
+
+function rnkSorted(tab){
+  const rows = rnkRows.slice();
+  if (tab === 'pang') {
+    rows.sort(function(a, b){
+      return (b.pang_best - a.pang_best) || (b.visited_count - a.visited_count) || String(a.nickname).localeCompare(String(b.nickname));
+    });
+  } else {
+    rows.sort(function(a, b){
+      return (b.visited_count - a.visited_count) || (b.pang_best - a.pang_best) || String(a.nickname).localeCompare(String(b.nickname));
+    });
+  }
+  return rows;
+}
+
+function rnkClock(at){
+  if (!at) return '-';
+  try {
+    const d = new Date(at);
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  } catch(e){ return '-'; }
+}
+
+function rnkPaint(){
+  const listEl = document.getElementById('rnkList');
+  const meEl = document.getElementById('rnkMe');
+  const subEl = document.getElementById('rnkSub');
+  if (!meEl || !listEl) return;
+  const rows = rnkSorted(rnkTab);
+  const me = rnkMine();
+  let myIdx = -1;
+  for (let i = 0; i < rows.length; i++) { if (rows[i].client_id === me.client_id) { myIdx = i; break; } }
+  const mine = myIdx >= 0 ? rows[myIdx] : me;
+
+  if (subEl) {
+    subEl.textContent = rnkRows.length
+      ? '🟢 ' + (rnkRows.length >= RNK_MAX ? RNK_MAX + '명 이상' : rnkRows.length + '명') + ' 참가 · ' + rnkClock(rnkAt) + ' 기준'
+      : (rnkMsg || '순위표를 불러오는 중…');
+  }
+  meEl.innerHTML = '내 순위 ' + (myIdx >= 0 ? '<b>' + (myIdx + 1) + '위</b>' : '<b>순위 밖</b>')
+    + ' · 🏟️ ' + mine.visited_count + '곳 정복 · ⚾ ' + rnkNum(mine.pang_best) + '점'
+    + (myIdx >= 0 ? '' : ' <span style="color:#9fb0c0;font-size:10.5px;">(위 ' + RNK_MAX + '명 안에 들면 여기에 표시돼요)</span>');
+
+  if (!rows.length) {
+    listEl.innerHTML = '<div class="rnk-empty">' + (rnkMsg ? rnkMsg
+      : '아직 참가자가 없어요.<br>자석을 붙이거나 <b>⚾ 야구 팡!</b> 을 하면<br>첫 번째 순위의 주인공이 돼요! 🏆') + '</div>';
+    return;
+  }
+  let html = '';
+  for (let j = 0; j < rows.length; j++) {
+    const r = rows[j];
+    const isMe = r.client_id === me.client_id;
+    const medal = j === 0 ? '🥇' : (j === 1 ? '🥈' : (j === 2 ? '🥉' : '<b>' + (j + 1) + '</b>'));
+    const sub = rnkTab === 'pang'
+      ? ('🏟️ ' + r.visited_count + '곳 정복 · Lv.' + r.level)
+      : ('⚾ 야구 팡! ' + rnkNum(r.pang_best) + '점 · Lv.' + r.level);
+    const val = rnkTab === 'pang' ? (rnkNum(r.pang_best) + '<small>점</small>') : (r.visited_count + '<small>곳</small>');
+    html += '<div class="rnk-row' + (j < 3 ? ' top' : '') + (isMe ? ' mine' : '') + '">'
+      + '<span class="rnk-rk">' + medal + '</span>'
+      + '<span class="rnk-txt"><b>' + escHtml(r.nickname) + (isMe ? '<em>나</em>' : '') + '</b><small>' + sub + '</small></span>'
+      + '<span class="rnk-val">' + val + '</span>'
+      + '</div>';
+  }
+  listEl.innerHTML = html;
+}
+
+function rnkNum(n){ try { return Number(n || 0).toLocaleString(); } catch(e){ return String(n || 0); } }
+
+function rnkOpenSheet(){
+  try { if (typeof lngOpen !== 'undefined' && lngOpen) lngCloseSheet(); } catch(e){}
+  const sh = document.getElementById('rnkSheet');
+  if (!sh) return;
+  rnkOpen = true;
+  try { lngLockScroll(); } catch(e){}
+  sh.hidden = false;
+  rnkPaint();
+  rnkLoad();
+  rnkPushSoon(400);
+  if (rnkPollTimer) clearInterval(rnkPollTimer);
+  rnkPollTimer = setInterval(function(){
+    if (!rnkOpen || document.hidden) return;
+    rnkLoad();
+  }, RNK_POLL_MS);
+}
+
+function rnkCloseSheet(){
+  const sh = document.getElementById('rnkSheet');
+  if (sh) sh.hidden = true;
+  rnkOpen = false;
+  if (rnkPollTimer) { clearInterval(rnkPollTimer); rnkPollTimer = 0; }
+  try { lngUnlockScroll(); } catch(e){}
+}
+
+function rnkStartRealtime(lib){
+  if (!lib || !lib.createClient) return;
+  try {
+    const client = lib.createClient(LNG_SB, LNG_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    rnkChan = client.channel('kbo-rank', { config: { broadcast: { self: false } } });
+    rnkChan.on('broadcast', { event: 'rank' }, function(){ if (rnkOpen) rnkLoad(); });
+    rnkChan.subscribe(function(){});
+  } catch(e){ rnkChan = null; }
+}
+
+function rnkBoot(){
+  const fab = document.getElementById('rnkFab');
+  if (fab) fab.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); rnkOpenSheet(); });
+  const close = document.getElementById('rnkClose');
+  if (close) close.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); rnkCloseSheet(); });
+  const back = document.getElementById('rnkBack');
+  if (back) back.addEventListener('click', function(){ rnkCloseSheet(); });
+  const jump = document.getElementById('fbJumpRank');
+  if (jump) jump.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); rnkOpenSheet(); });
+  const tabs = document.getElementById('rnkTabs');
+  if (tabs) tabs.addEventListener('click', function(e){
+    const b = (e.target && e.target.closest) ? e.target.closest('[data-rnktab]') : null;
+    if (!b) return;
+    rnkTab = b.getAttribute('data-rnktab') === 'pang' ? 'pang' : 'visit';
+    each(document.querySelectorAll('#rnkTabs .rnk-tab'), function(x){
+      x.classList.toggle('on', x.getAttribute('data-rnktab') === rnkTab);
+    });
+    rnkPaint();
+  });
+  // 게임 탭의 '전체 순위' 처럼 문서 어디서든 [data-rnkopen] 을 누르면 순위표가 열린다
+  document.addEventListener('click', function(e){
+    let el = e.target;
+    while (el && el.nodeName !== 'BUTTON') el = el.parentNode;
+    if (!el || !el.getAttribute || !el.getAttribute('data-rnkopen')) return;
+    e.preventDefault();
+    rnkOpenSheet();
+  }, false);
+
+  setTimeout(function(){ try { rnkPush(); } catch(e){} }, 1600);
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) return;
+    try { rnkPushSoon(600); } catch(e){}
+    if (rnkOpen) { try { rnkLoad(); } catch(e){} }
+  });
+  window.addEventListener('pageshow', function(){ try { rnkPushSoon(1500); } catch(e){} });
+  try { lngLoadLib().then(function(lib){ if (lib) rnkStartRealtime(lib); }); } catch(e){}
+}
 
 const DUBI_CARDS = [
   {id:'c1', name:'루키 뚜비', r:'N', emo:'🧢', desc:'야구장에 처음 온 귀염둥이 뚜비'},
@@ -4289,6 +4742,7 @@ try {
 } catch(e){}
 
 function syncScoreToServer(){
+  try { rnkPushSoon(600); } catch(e){}   // 내 순위(야구 팡! 최고점·레벨)도 함께 올린다
   try {
     var exp = getG('dubi_exp', 0);
     var lv = playerLevel(exp);
@@ -4310,6 +4764,7 @@ function syncScoreToServer(){
 }
 
 function refreshLeaderboard(){
+  try { rnkLoad(); } catch(e){}
   fetch('api/leaderboard').then(function(r){ return r.json(); }).then(function(d){
     if (d && d.ok && Array.isArray(d.leaderboard)) {
       lbRows = d.leaderboard;
@@ -4319,8 +4774,22 @@ function refreshLeaderboard(){
 }
 
 function leaderboardBox(){
+  /* 공용 순위표(kbo_rankings)를 받아 왔으면 그걸 보여 준다 — 이제 진짜 '전체 유저' 순위다.
+     아직 못 받았을 때는 예전처럼 이 기기의 api/leaderboard 기록을 보여 준다. */
+  var shared = (rnkRows && rnkRows.length) ? rnkSorted('pang').slice(0, 10) : null;
+  var meCid = '';
+  try { meCid = rnkCid(); } catch(e){}
   var rowsHtml = '';
-  if (!lbRows || !lbRows.length) {
+  if (shared && shared.length) {
+    rowsHtml = shared.map(function(r, idx){
+      var medal = idx===0?'🥇':(idx===1?'🥈':(idx===2?'🥉':((idx+1)+'위')));
+      var isMe = !!(meCid && r.client_id === meCid);
+      return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:7px;font-size:12px;'+(idx<3?'background:rgba(255,210,130,.12);font-weight:700;':'')+(isMe?'box-shadow:inset 0 0 0 1px rgba(126,226,168,.55);':'')+'margin-bottom:3px;">'
+        + '<span>' + medal + ' <b style="color:#fff;">' + escHtml(r.nickname) + (isMe?' (나)':'') + '</b> <span style="color:#9fc5e8;font-size:11px;">(🏟️' + r.visited_count + '·Lv.' + r.level + ')</span></span>'
+        + '<span style="color:#ffe66d;font-weight:800;">' + Number(r.pang_best).toLocaleString() + '점</span>'
+        + '</div>';
+    }).join('');
+  } else if (!lbRows || !lbRows.length) {
     rowsHtml = '<div style="font-size:12px;color:#b8c7d6;text-align:center;padding:8px 0;">아직 등록된 기록이 없어요! 첫 1위의 주인공이 되어 보세요! 🔥</div>';
   } else {
     rowsHtml = lbRows.map(function(r, idx){
@@ -4336,7 +4805,10 @@ function leaderboardBox(){
     + '<div class="gbox" style="margin-top:10px;border:1.5px solid rgba(255,230,109,.45);background:linear-gradient(135deg,rgba(32,26,12,.92),rgba(18,28,42,.95));">'
     + '  <div class="sec-h" style="padding:0 0 8px;border:none;display:flex;justify-content:space-between;align-items:center;">'
     + '    <div style="display:flex;align-items:center;gap:6px;"><span class="ico">🏆</span><h3 style="color:#ffe66d;">전체 유저 실시간 랭킹 TOP 10</h3></div>'
-    + '    <button type="button" class="gbtn pitch" id="btnRefreshLb" style="padding:4px 9px;font-size:11px;">🔄 새로고침</button>'
+    + '    <div style="display:flex;gap:5px;">'
+    + '      <button type="button" class="gbtn pitch" data-rnkopen="1" style="padding:4px 9px;font-size:11px;">전체 순위</button>'
+    + '      <button type="button" class="gbtn pitch" id="btnRefreshLb" style="padding:4px 9px;font-size:11px;">🔄</button>'
+    + '    </div>'
     + '  </div>'
     +    rowsHtml
     + '</div>';
@@ -4931,6 +5403,7 @@ function coinsGet(){
 function coinsSet(n){
   var v = Math.max(0, Math.floor(Number(n) || 0));
   setG('kbo_coins', v);
+  try { rnkPushSoon(2000); } catch(e){}   // 코인도 내 순위 줄에 함께 올린다
   return v;
 }
 function coinsAdd(n){ return coinsSet(coinsGet() + (Number(n) || 0)); }
@@ -7571,6 +8044,7 @@ function magTap(sid){
   if (!s) return;
   var wasOn = magIsOn(sid);
   magStore(sid, !wasOn);
+  try { rnkPushSoon(500); } catch(e){}   // 자석을 붙이고 뗀 순간 내 정복 구장 수가 바뀐다
   var n = magDiaryCounts()[sid] || 0;
   magSnapId = wasOn ? '' : sid;
   magToastId = wasOn ? '' : sid;
@@ -7647,6 +8121,7 @@ function magClearTap(){
   }
   var n = on.length;
   for (var i = 0; i < on.length; i++) magStore(on[i], false);
+  try { rnkPushSoon(600); } catch(e){}
   magClearArm = 0;
   magClearSeq++;
   magClearUndo = on.slice();
@@ -7666,6 +8141,7 @@ function magUndoClear(){
   if (!magClearUndo || !magClearUndo.length) return;
   var ids = magClearUndo.slice();
   for (var i = 0; i < ids.length; i++) magStore(ids[i], true);
+  try { rnkPushSoon(600); } catch(e){}
   magClearUndo = null;
   magClearSeq++;
   magSnapId = '';
@@ -8171,6 +8647,7 @@ function bindDiaryEvents(){
       });
       // 직관 일지를 남기면 그 구장 자석도 함께 붙여 둡니다.
       try { if (!magIsOn(st.id)) magStore(st.id, true); } catch(e){}
+      try { rnkPushSoon(500); } catch(e){}
       diaryDelConfirmId = '';
       renderDetail();
     });
@@ -8188,6 +8665,7 @@ function bindDiaryEvents(){
       if (diaryDelConfirmId === id) {
         deleteDiaryEntry(id);
         diaryDelConfirmId = '';
+        try { rnkPushSoon(600); } catch(e){}
       } else {
         diaryDelConfirmId = id;
       }
@@ -8613,6 +9091,7 @@ function nickSetEverywhere(nick){
   try { fbStore('lng_nick', nick); } catch(e){}
   var f = document.getElementById('fkbNick');
   if (f) f.value = nick;
+  try { rnkPushSoon(500); } catch(e){}   // 첫 입장·이름 변경을 순위표에 바로 반영
 }
 function nickBoot(){
   var saved = nickSaved();
@@ -8674,6 +9153,7 @@ function boot(){
   try { renderAll(); } catch(e){}
   try { fkbBoot(); } catch(e){}
   try { nickBoot(); } catch(e){}   // 닉네임이 없으면 첫 입장 모달, 있으면 팬톡 시작
+  try { rnkBoot(); } catch(e){}    // 🏆 실시간 순위 단추·시트
   try { sbFetch(true); } catch(e){}
   try {
     document.addEventListener('click', function(e){
