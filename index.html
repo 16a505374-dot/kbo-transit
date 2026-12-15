@@ -4432,8 +4432,33 @@ function rnkLoad(){
     });
 }
 
+/* 순위표 묶음 — 계정이 없는 앱이라 닉네임이 사람을 가리는 이름이다.
+   같은 닉네임이 여러 줄(예: 피클 미니앱과 웹 앱을 같이 쓰는 한 사람)이면
+   한 줄로 묶고 각 항목은 가장 좋은 값을 남긴다. */
+function rnkGroups(){
+  const map = {};
+  const out = [];
+  const myCid = rnkCid();
+  for (let i = 0; i < rnkRows.length; i++) {
+    const r = rnkRows[i];
+    const key = String(r.nickname || '').trim() || r.client_id;
+    let g = map[key];
+    if (!g) {
+      g = { nickname: r.nickname, visited_count: r.visited_count, pang_best: r.pang_best, level: r.level, mine: false };
+      map[key] = g;
+      out.push(g);
+    } else {
+      g.visited_count = Math.max(g.visited_count, r.visited_count);
+      g.pang_best = Math.max(g.pang_best, r.pang_best);
+      g.level = Math.max(g.level, r.level);
+    }
+    if (r.client_id === myCid) g.mine = true;
+  }
+  return out;
+}
+
 function rnkSorted(tab){
-  const rows = rnkRows.slice();
+  const rows = (typeof rnkRows !== 'undefined' && rnkRows.length) ? rnkGroups() : [];
   if (tab === 'pang') {
     rows.sort(function(a, b){
       return (b.pang_best - a.pang_best) || (b.visited_count - a.visited_count) || String(a.nickname).localeCompare(String(b.nickname));
@@ -4462,12 +4487,14 @@ function rnkPaint(){
   const rows = rnkSorted(rnkTab);
   const me = rnkMine();
   let myIdx = -1;
-  for (let i = 0; i < rows.length; i++) { if (rows[i].client_id === me.client_id) { myIdx = i; break; } }
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i].mine || (me.nickname && rows[i].nickname === me.nickname)) { myIdx = i; break; }
+  }
   const mine = myIdx >= 0 ? rows[myIdx] : me;
 
   if (subEl) {
-    subEl.textContent = rnkRows.length
-      ? '🟢 ' + (rnkRows.length >= RNK_MAX ? RNK_MAX + '명 이상' : rnkRows.length + '명') + ' 참가 · ' + rnkClock(rnkAt) + ' 기준'
+    subEl.textContent = rows.length
+      ? '🟢 ' + (rnkRows.length >= RNK_MAX ? RNK_MAX + '명 이상' : rows.length + '명') + ' 참가 · ' + rnkClock(rnkAt) + ' 기준'
       : (rnkMsg || '순위표를 불러오는 중…');
   }
   meEl.innerHTML = '내 순위 ' + (myIdx >= 0 ? '<b>' + (myIdx + 1) + '위</b>' : '<b>순위 밖</b>')
@@ -4482,7 +4509,7 @@ function rnkPaint(){
   let html = '';
   for (let j = 0; j < rows.length; j++) {
     const r = rows[j];
-    const isMe = r.client_id === me.client_id;
+    const isMe = r.mine || !!(me.nickname && r.nickname === me.nickname);
     const medal = j === 0 ? '🥇' : (j === 1 ? '🥈' : (j === 2 ? '🥉' : '<b>' + (j + 1) + '</b>'));
     const sub = rnkTab === 'pang'
       ? ('🏟️ ' + r.visited_count + '곳 정복 · Lv.' + r.level)
@@ -4784,13 +4811,11 @@ function leaderboardBox(){
   /* 공용 순위표(kbo_rankings)를 받아 왔으면 그걸 보여 준다 — 이제 진짜 '전체 유저' 순위다.
      아직 못 받았을 때는 예전처럼 이 기기의 api/leaderboard 기록을 보여 준다. */
   var shared = (rnkRows && rnkRows.length) ? rnkSorted('pang').slice(0, 10) : null;
-  var meCid = '';
-  try { meCid = rnkCid(); } catch(e){}
   var rowsHtml = '';
   if (shared && shared.length) {
     rowsHtml = shared.map(function(r, idx){
       var medal = idx===0?'🥇':(idx===1?'🥈':(idx===2?'🥉':((idx+1)+'위')));
-      var isMe = !!(meCid && r.client_id === meCid);
+      var isMe = !!r.mine;
       return '<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:7px;font-size:12px;'+(idx<3?'background:rgba(255,210,130,.12);font-weight:700;':'')+(isMe?'box-shadow:inset 0 0 0 1px rgba(126,226,168,.55);':'')+'margin-bottom:3px;">'
         + '<span>' + medal + ' <b style="color:#fff;">' + escHtml(r.nickname) + (isMe?' (나)':'') + '</b> <span style="color:#9fc5e8;font-size:11px;">(🏟️' + r.visited_count + '·Lv.' + r.level + ')</span></span>'
         + '<span style="color:#ffe66d;font-weight:800;">' + Number(r.pang_best).toLocaleString() + '점</span>'
