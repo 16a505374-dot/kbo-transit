@@ -8284,7 +8284,7 @@ function sbCardHtml(){
   var d = SB_STATE.data;
   var liveBadge = (d && d.state === 'live') ? '<span class="sb-live">LIVE</span>' : '';
   var left = sbOpenLeft();
-  var timeLabel = (d && d.updatedLabel)
+  var timeLabel = (d && d.ok && d.updatedLabel)
     ? ('마지막 업데이트 ' + d.updatedLabel)
     : (SB_STATE.phase === 'loading' ? '불러오는 중…'
       : (left !== null && left > 0 ? (sbOpenYear() + ' 개막 예상 D-' + left) : 'KBO 경기센터에서 확인'));
