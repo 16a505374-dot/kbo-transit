@@ -745,15 +745,22 @@
     box-shadow:0 3px 6px rgba(16,11,3,.45), 0 1px 2px rgba(16,11,3,.3), inset 0 -2.6px 5px rgba(0,0,0,.34), inset 0 2px 3px rgba(255,255,255,.42);}
   .mp.diary:not(.on) .dot{background:rgba(255,181,69,.4); border-style:solid; border-color:#c8892a;}
   .mp:active .dot{transform:translate(-50%,-50%) scale(.86);}
-  /* 구장 이름표 — 색 칠한 땅 위에서도 또렷하게 읽히도록 작은 종이 라벨 느낌으로 */
-  .mp .lbl{position:absolute; font-size:var(--lsz,10px); font-weight:900; letter-spacing:-.015em; white-space:nowrap;
-    color:#231909; background:rgba(255,251,242,.86); border-radius:5px; padding:0 3.5px; line-height:1.34;
+  /* 구장 이름표 — 색 칠한 땅 위에서도 또렷하게 읽히도록 작은 종이 라벨 느낌으로.
+     위줄에 도시, 아래줄에 구장 이름을 두 줄로 적어요 (도시만 뜨던 지도를 고친 부분). */
+  .mp .lbl{position:absolute; font-size:var(--lsz,10px); font-weight:900; letter-spacing:-.012em; white-space:nowrap;
+    color:#231909; background:rgba(255,251,242,.88); border-radius:5px; padding:.4px 3.6px 1.2px;
     box-shadow:0 1px 2.5px rgba(18,12,3,.3), inset 0 0 0 .6px rgba(120,96,60,.28);
+    display:flex; flex-direction:column; align-items:flex-start; line-height:1.08;
     left:0; top:0; transform:none;}
-  .mp.on .lbl{color:#160f05; background:rgba(255,252,244,.93);}
-  .mp.t2 .lbl{font-size:calc(var(--lsz,10px) * .88); color:#3d3260; font-weight:800; background:rgba(250,248,244,.82);}
-  /* 전국 지도에서는 2군 이름표를 잠시 접어 1군 이름표 자리를 비워 둡니다 */
-  .mp.t2hide .lbl{display:none;}
+  .mp .lbl .c{font-size:.76em; font-weight:800; color:#7d6740; letter-spacing:.02em; line-height:1.16;}
+  .mp .lbl .p{font-size:1em; font-weight:900;}
+  .mp.on .lbl{color:#160f05; background:rgba(255,252,244,.95);}
+  .mp.on .lbl .c{color:#5f4a26;}
+  /* 2군은 한 단계 작은 이름표 — 1군 이름표가 먼저 자리를 잡고, 2군은 콤팩트하게 붙어요 */
+  .mp.t2 .lbl{font-size:calc(var(--lsz,10px) * .84); color:#3d3260; font-weight:800; background:rgba(250,249,246,.88);
+    padding:.2px 3px .8px; border-radius:4px;}
+  .mp.t2 .lbl .c{font-size:.8em; color:#7d7398; font-weight:700;}
+  .mp.t2.on .lbl{color:#221a3d; background:rgba(252,250,255,.94);}
   .mp[data-lb="r"] .lbl{left:10px; top:0; transform:translateY(-50%);}
   .mp[data-lb="l"] .lbl{right:10px; top:0; transform:translateY(-50%);}
   .mp[data-lb="t"] .lbl{left:0; bottom:10px; transform:translateX(-50%);}
@@ -2142,18 +2149,21 @@ function recFoodSec(s){
     cards + '<div class="note">행정안전부 착한가격업소·소상공인시장진흥공단 백년가게 공식 자료 기준이에요. 방문 전 영업 여부를 확인해 주세요.</div>');
 }
 
+/* 구단 목록 순서 — 2026 우승 구단(KIA)을 맨 위에 두고, 그다음 최근 성적순으로 굵어 둡니다:
+   전체 구단 → KIA → 삼성 → LG → 두산 → KT → SSG → 롯데 → 한화 → NC → 키움 → 상무.
+   이 배열 순서가 구단 선택 드롭다운·구단 칩 순서를 그대로 정합니다. */
 const TEAMS = [
   {id:'all', name:'전체 구단', color:'#ffb545'},
+  {id:'kia', name:'KIA 타이거즈', color:'#ea0029', ids:['gwangju','hampyeong']},
+  {id:'samsung', name:'삼성 라이온즈', color:'#074ca1', ids:['daegu','gyeongsan']},
   {id:'lg', name:'LG 트윈스', color:'#c30452', ids:['jamsil','icheon-lg']},
   {id:'doosan', name:'두산 베어스', color:'#131230', ids:['jamsil','icheon-doosan']},
-  {id:'ssg', name:'SSG 랜더스', color:'#ce0e2d', ids:['incheon','ganghwa']},
   {id:'kt', name:'KT 위즈', color:'#231f20', ids:['suwon','iksan']},
-  {id:'kiwoom', name:'키움 히어로즈', color:'#570514', ids:['gocheok','goyang']},
-  {id:'hanwha', name:'한화 이글스', color:'#f37321', ids:['daejeon','seosan']},
-  {id:'samsung', name:'삼성 라이온즈', color:'#074ca1', ids:['daegu','gyeongsan']},
+  {id:'ssg', name:'SSG 랜더스', color:'#ce0e2d', ids:['incheon','ganghwa']},
   {id:'lotte', name:'롯데 자이언츠', color:'#041e42', ids:['sajik','sangdong']},
+  {id:'hanwha', name:'한화 이글스', color:'#f37321', ids:['daejeon','seosan']},
   {id:'nc', name:'NC 다이노스', color:'#315288', ids:['changwon','masan']},
-  {id:'kia', name:'KIA 타이거즈', color:'#ea0029', ids:['gwangju','hampyeong']},
+  {id:'kiwoom', name:'키움 히어로즈', color:'#570514', ids:['gocheok','goyang']},
   {id:'sangmu', name:'상무 피닉스', color:'#4b5320', ids:['mungyeong']}
 ];
 
@@ -5481,27 +5491,29 @@ const MAG_VIEWS = {
   yeong: { vb: [352, 276, 176, 258], name: '영남', ids: ['daegu','gyeongsan','sajik','changwon','masan','sangdong','mungyeong'], hideT2: false },
   honam: { vb: [152, 248, 176, 308], name: '호남·충청', ids: ['daejeon','seosan','gwangju','hampyeong','iksan'], hideT2: false }
 };
+/* 지도 이름표 — 위줄 city(도시), 아래줄 park(구장 이름). short는 이름표가 아주 좁아졌을 때
+   아래줄에 대신 넣는 줄임 이름이에요 (320px 전국 지도에서도 두 줄을 지키려고). */
 const MAG_META = {
-  jamsil:{short:'잠실', mark:'LG·두'},
-  gocheok:{short:'고척', mark:'키움'},
-  incheon:{short:'문학', mark:'SSG'},
-  suwon:{short:'수원', mark:'KT'},
-  daejeon:{short:'대전', mark:'한화'},
-  daegu:{short:'대구', mark:'삼성'},
-  sajik:{short:'사직', mark:'롯데'},
-  changwon:{short:'창원', mark:'NC'},
-  gwangju:{short:'광주', mark:'KIA'},
-  'icheon-doosan':{short:'이천 두산', mark:'두산'},
-  'icheon-lg':{short:'이천 LG', mark:'LG'},
-  goyang:{short:'고양', mark:'키움'},
-  ganghwa:{short:'강화', mark:'SSG'},
-  seosan:{short:'서산', mark:'한화'},
-  iksan:{short:'익산', mark:'KT'},
-  gyeongsan:{short:'경산', mark:'삼성'},
-  hampyeong:{short:'함평', mark:'KIA'},
-  masan:{short:'마산', mark:'NC'},
-  sangdong:{short:'상동', mark:'롯데'},
-  mungyeong:{short:'문경', mark:'상무'}
+  jamsil:{city:'서울', park:'잠실야구장', short:'잠실', mark:'LG·두'},
+  gocheok:{city:'서울', park:'고척스카이돔', short:'고척돔', mark:'키움'},
+  incheon:{city:'인천', park:'랜더스필드', short:'랜더스', mark:'SSG'},
+  suwon:{city:'수원', park:'위즈파크', short:'위즈', mark:'KT'},
+  daejeon:{city:'대전', park:'한화생명볼파크', short:'한화생명', mark:'한화'},
+  daegu:{city:'대구', park:'라이온즈파크', short:'라이온즈', mark:'삼성'},
+  sajik:{city:'부산', park:'사직구장', short:'사직', mark:'롯데'},
+  changwon:{city:'창원', park:'NC파크', short:'NC', mark:'NC'},
+  gwangju:{city:'광주', park:'챔피언스필드', short:'챔피언스', mark:'KIA'},
+  'icheon-doosan':{city:'이천', park:'베어스파크', short:'베어스', mark:'두산'},
+  'icheon-lg':{city:'이천', park:'챔피언스파크', short:'챔피언스', mark:'LG'},
+  goyang:{city:'고양', park:'히어로즈', short:'히어로즈', mark:'키움'},
+  ganghwa:{city:'강화', park:'퓨처스필드', short:'퓨처스', mark:'SSG'},
+  seosan:{city:'서산', park:'이글스파크', short:'이글스', mark:'한화'},
+  iksan:{city:'익산', park:'위즈', short:'위즈', mark:'KT'},
+  gyeongsan:{city:'경산', park:'볼파크', short:'볼파크', mark:'삼성'},
+  hampyeong:{city:'함평', park:'챌린저스', short:'챌린저스', mark:'KIA'},
+  masan:{city:'마산', park:'야구장', short:'야구장', mark:'NC'},
+  sangdong:{city:'김해', park:'상동야구장', short:'상동', mark:'롯데'},
+  mungyeong:{city:'문경', park:'상무', short:'상무', mark:'상무'}
 };
 let magFilter = 'tier1';   // tier1 | all
 let magView = 'all';
@@ -5846,28 +5858,33 @@ function magPinHtml(s, p){
   var x = g[0] + fan[0], y = g[1] + fan[1];
   var left = ((x - v.vb[0]) / v.vb[2] * 100).toFixed(2);
   var top = ((y - v.vb[1]) / v.vb[3] * 100).toFixed(2);
-  var meta = MAG_META[s.id] || {short:s.name, mark:''};
+  var meta = MAG_META[s.id] || {city:'', park:s.name, short:s.name, mark:''};
   var cls = 'mp' + (s.tier === 2 ? ' t2' : '') + (st.on ? ' on' : '') + (st.diary ? ' diary' : '')
-    + (magSnapId === s.id ? ' snap' : '') + (v.hideT2 && s.tier === 2 ? ' t2hide' : '');
+    + (magSnapId === s.id ? ' snap' : '');
   var label = s.name + ' · ' + (st.on ? '자석 붙음' : (st.diary ? '일지 기록 있음' : '자석 없음'))
     + (st.diary ? ' · 직관 ' + st.diary + '회' : '');
   return '<button type="button" class="' + cls + '" data-mag="' + s.id + '" data-lb="' + g[2] + '"'
     + ' style="left:' + left + '%;top:' + top + '%;--tc:' + s.color + '"'
     + ' aria-pressed="' + (st.on ? 'true' : 'false') + '" aria-label="' + escHtml(label) + '">'
     + '<span class="dot"></span>'
-    + '<span class="lbl">' + escHtml(meta.short) + '</span>'
+    + '<span class="lbl"><b class="c">' + escHtml(meta.city || '') + '</b>'
+    + '<b class="p" data-full="' + escHtml(meta.park) + '" data-short="' + escHtml(meta.short || meta.park) + '">'
+    + escHtml(meta.park) + '</b></span>'
     + (st.diary ? '<span class="bdg">' + st.diary + '</span>' : '')
     + (magSnapId === s.id ? '<span class="burst">착!</span>' : '')
     + '</button>';
 }
 /* ── 자석·이름표 겹침 정리 ────────────────────────────────────────
-   지도는 화면 폭에 맞춰 줄어들기 때문에, 전국 지도처럼 축소된 화면에서는 자석·이름표가
-   서로 겹치기 쉽습니다. 그래서 그릴 때마다 실제 화면 좌표로
-     1) 자석(도트) 크기를 지도 배율에 맞춰 줄이고(지도에서 차지하는 실제 넓이가 같도록),
-     2) 이름표를 상·하·좌·우·대각선 여덟 방향으로 밀어 보며 이미 놓인 도트·이름표와
-        겹치지 않는 첫 자리에 놓고,
+   이름표는 위줄에 도시, 아래줄에 구장 이름을 두 줄로 적습니다. 두 줄이 되면서
+   1군 이름표는 세로로 길어졌고, 전국 지도에서는 2군 11곳의 이름표까지 늘 떠 있어요.
+   지도는 화면 폭에 맞춰 줄어들기 때문에 좁은 화면에서는 이름표가 서로 겹치기 쉬워서,
+   그릴 때마다 실제 화면 좌표로 이렇게 자리를 잡습니다.
+     1) 자석(도트)·이름표 크기를 지도 배율에 맞춰 정하고,
+     2) 핀마다 자석 둘레의 여러 방향·거리에 이름표를 놓아 보고, 이미 놓인 도트·이름표·
+        지시선과 하나도 겹치지 않는 가장 가까운 자리를 고르고(1군 먼저, 그다음 2군),
      3) 조금 멀리 밀었을 때는 자석에서 이름표까지 지시선을 그어요.
-   어디에도 들어가지 않는 이름표는 숨기고(도트와 안내 문구는 남김) 겹침을 없앱니다. */
+   그래도 넣을 자리가 없는 이름표는 이름을 줄여서(짧은 이름) 한 번 더 시도하고,
+   그래도 안 되면 그때만 숨깁니다(도트와 안내 문구는 남김). */
 function magLayoutLabels(){
   var canvas = document.querySelector('.mag-canvas');
   if (!canvas || !canvas.querySelectorAll) return;
@@ -5880,13 +5897,13 @@ function magLayoutLabels(){
      폭이 좁은 화면(320px)에서는 서로 붙지 않게 배율을 따라 줄어듭니다 */
   var dsz = Math.max(9.6, Math.min(wide ? 24 : 17, 13.2 * scale + 1.3));
   canvas.style.setProperty('--dsz', dsz.toFixed(2) + 'px');
-  /* 이름표도 한 단계 크게 — 전국 지도 11.4px, 권역 보기 13px */
-  canvas.style.setProperty('--lsz', (wide ? Math.max(11, Math.min(16, 9.4 * scale)) : (scale < 1.1 ? 11.4 : 13)).toFixed(1) + 'px');
+  /* 이름표 — 전국 지도 11.4px, 권역 보기 13px에서 시작해, 자리가 모자라면 단계별로 줄입니다 */
+  var baseLsz = wide ? Math.max(11, Math.min(16, 9.4 * scale)) : (scale < 1.1 ? 11.4 : 13);
 
   var pins = canvas.querySelectorAll('.mp');
   if (!pins.length) return;
   var cr = canvas.getBoundingClientRect();
-  var list = [], dotBoxes = [], i, q;
+  var list = [], dotBoxes = [], i;
   for (i = 0; i < pins.length; i++) {
     var el = pins[i];
     var old = el.querySelector('.mp-lead');
@@ -5894,82 +5911,198 @@ function magLayoutLabels(){
     var dot = el.querySelector('.dot'), lbl = el.querySelector('.lbl');
     if (!dot) continue;
     var er = el.getBoundingClientRect(), dr = dot.getBoundingClientRect();
-    var dbox = {x: dr.left - cr.left, y: dr.top - cr.top, w: dr.width, h: dr.height};
-    dotBoxes.push(dbox);                       // 이름표를 접은 핀도 자리는 차지합니다
-    if (!lbl || el.classList.contains('t2hide')) continue;
-    el.classList.remove('nolbl');               // 숨김을 풀고 이름표 크기를 잽니다
-    lbl.style.left = '0px'; lbl.style.top = '0px';
-    lbl.style.right = 'auto'; lbl.style.bottom = 'auto';
-    lbl.style.transform = 'none';
+    dotBoxes.push({x: dr.left - cr.left, y: dr.top - cr.top, w: dr.width, h: dr.height});
+    var bdg = el.querySelector('.bdg');
+    if (bdg) {                                   // 직관 횟수 배지도 이름표가 덮지 않게
+      var br = bdg.getBoundingClientRect();
+      dotBoxes.push({x: br.left - cr.left, y: br.top - cr.top, w: br.width, h: br.height});
+    }
+    if (!lbl) continue;
+    el.classList.remove('nolbl');
+    var pEl = lbl.querySelector('.p') || lbl, cEl = lbl.querySelector('.c');
     list.push({
-      el: el, lbl: lbl,
+      el: el, lbl: lbl, p: pEl,
       cx: er.left - cr.left, cy: er.top - cr.top,
       r: dr.width / 2,
-      w: lbl.offsetWidth || 0, h: lbl.offsetHeight || 0,
+      full: pEl.getAttribute('data-full') || pEl.textContent,
+      short: pEl.getAttribute('data-short') || pEl.getAttribute('data-full') || pEl.textContent,
       t2: el.classList.contains('t2'),
-      box: dbox
+      pref: el.getAttribute('data-lb') || 'r',
+      wf: 0, hf: 0, ws: 0, hs: 0
     });
   }
   if (!list.length) return;
+  var c0 = list[0].lbl.querySelector('.c');
+  if (c0) c0.parentNode && (c0.style.display = '');
 
-  function hit(a, b, pad){
-    return a.x < b.x + b.w + pad && b.x < a.x + a.w + pad
-      && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+  /* 이름표 크기 재기 — 가득한 이름(full)과 줄인 이름(short) 두 가지 */
+  function measure(){
+    var k, it;
+    for (k = 0; k < list.length; k++) { it = list[k]; it.p.textContent = it.full; it.el.classList.remove('nolbl'); }
+    for (k = 0; k < list.length; k++) {
+      it = list[k];
+      it.lbl.style.left = '0px'; it.lbl.style.top = '0px';
+      it.lbl.style.right = 'auto'; it.lbl.style.bottom = 'auto';
+      it.lbl.style.transform = 'none';
+      it.wf = it.lbl.offsetWidth; it.hf = it.lbl.offsetHeight;
+    }
+    for (k = 0; k < list.length; k++) { it = list[k]; it.p.textContent = it.short; }
+    for (k = 0; k < list.length; k++) { it = list[k]; it.ws = it.lbl.offsetWidth; it.hs = it.lbl.offsetHeight; }
+    for (k = 0; k < list.length; k++) { it = list[k]; it.p.textContent = it.full; }
   }
-  var placedBoxes = [];
-  /* 1군 → 2군 순서로 위에서 아래로 자리를 잡습니다 (1군 이름표가 먼저 자리를 차지) */
-  var order = list.slice().sort(function(a, b){
-    if (a.t2 !== b.t2) return a.t2 ? 1 : -1;
-    if (Math.abs(a.cy - b.cy) > 0.5) return a.cy - b.cy;
-    return a.cx - b.cx;
-  });
-  var DIRS = [[1, 0], [-1, 0], [0, -1], [0, 1], [0.75, -0.75], [-0.75, -0.75], [0.75, 0.75], [-0.75, 0.75]];
-  var RINGS = [3, 12, 22, 33];
-  for (i = 0; i < order.length; i++) {
-    var it = order[i], w = it.w, h = it.h, placed = null, ring = 0;
-    for (var ri = 0; ri < RINGS.length && !placed; ri++) {
-      var gap = RINGS[ri];
-      for (var di = 0; di < DIRS.length; di++) {
-        var dx = DIRS[di][0], dy = DIRS[di][1], bx, by;
-        if (dx === 0 && dy === -1) { bx = it.cx - w / 2; by = it.cy - it.r - gap - h; }
-        else if (dx === 0 && dy === 1) { bx = it.cx - w / 2; by = it.cy + it.r + gap; }
-        else if (dy === 0) { bx = dx > 0 ? it.cx + it.r + gap : it.cx - it.r - gap - w; by = it.cy - h / 2; }
-        else {
-          bx = dx > 0 ? it.cx + it.r * 0.72 + gap : it.cx - it.r * 0.72 - gap - w;
-          by = dy < 0 ? it.cy - it.r * 0.72 - gap - h : it.cy + it.r * 0.72 + gap;
+
+  /* 붐비는 곳(가까운 이웃이 많은 핀)일수록 먼저 자리를 잡게 합니다 */
+  for (i = 0; i < list.length; i++) {
+    var it0 = list[i], n = 0;
+    for (var j = 0; j < list.length; j++) {
+      if (j === i) continue;
+      var dx = list[j].cx - it0.cx, dy = list[j].cy - it0.cy;
+      if (dx * dx + dy * dy < 40 * 40) n++;
+    }
+    it0.crowd = n;
+  }
+
+  var PREF_ANGLE = {r: 0, b: Math.PI / 2, l: Math.PI, t: -Math.PI / 2};
+
+  function overlap(a, b, pad){
+    return a.x < b.x + b.w + pad && b.x < a.x + a.w + pad
+        && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+  }
+  /* 지시선(선분)이 이름표를 가로지르는지 — 자석에서 먼 곳에 놓인 이름표일수록 미관상 중요 */
+  function segHitsBox(sx, sy, ex, ey, box){
+    var x1 = box.x - 1, x2 = box.x + box.w + 1, y1 = box.y - 1, y2 = box.y + box.h + 1;
+    for (var t = 0; t <= 1.0001; t += 0.12) {
+      var px = sx + (ex - sx) * t, py = sy + (ey - sy) * t;
+      if (px >= x1 && px <= x2 && py >= y1 && py <= y2) return true;
+    }
+    return false;
+  }
+
+  /* 한 번 배치 — 성공한 자리 목록과 실패한 핀 목록을 돌려줍니다 */
+  function attempt(){
+    var boxList = [], segs = [], out = [], missing = [];
+    var maxR = Math.max(40, Math.min(cw, ch) * 0.52);
+    var radii = [];
+    for (var r = 3; r < maxR; r += (r < 24 ? 5 : (r < 60 ? 8 : 14))) radii.push(r);
+
+    var order = list.slice().sort(function(a, b){
+      if (a.t2 !== b.t2) return a.t2 ? 1 : -1;      // 1군 이름표가 먼저 좋은 자리를
+      if (b.crowd !== a.crowd) return b.crowd - a.crowd;
+      if (Math.abs(a.cy - b.cy) > 0.5) return a.cy - b.cy;
+      return a.cx - b.cx;
+    });
+
+    function place(it, w, h){
+      var prefA = PREF_ANGLE[it.pref];
+      if (typeof prefA !== 'number') prefA = 0;
+      var N = 24;
+      for (var ri = 0; ri < radii.length; ri++) {
+        var rr = radii[ri];
+        for (var ai = 0; ai < N; ai++) {
+          /* 선호 방향부터, 그다음 좌우로 한 칸씩 번갈아 */
+          var step = Math.ceil(ai / 2) * (ai % 2 ? -1 : 1);
+          var ang = prefA + step * (Math.PI * 2 / N);
+          var ux = Math.cos(ang), uy = Math.sin(ang);
+          var sx = Math.abs(ux) * w / 2 + Math.abs(uy) * h / 2;   // 그 방향으로 이름표가 뻗은 거리
+          var bx = it.cx + ux * (rr + sx) - w / 2;
+          var by = it.cy + uy * (rr + sx) - h / 2;
+          if (bx < 5 || by < 5 || bx + w > cw - 5 || by + h > ch - 5) continue;
+          var box = {x: bx, y: by, w: w, h: h};
+          var bad = false, q;
+          for (q = 0; q < boxList.length && !bad; q++) if (overlap(box, boxList[q].box, 2.6)) bad = true;
+          for (q = 0; q < dotBoxes.length && !bad; q++) if (overlap(box, dotBoxes[q], 1.8)) bad = true;
+          if (bad) continue;
+          /* 지시선이 다른 이름표를 가로지르면 피합니다 (아주 가까운 자리는 선이 없으니 통과) */
+          if (rr > it.r + 7) {
+            var nx = Math.max(box.x, Math.min(it.cx, box.x + w));
+            var ny = Math.max(box.y, Math.min(it.cy, box.y + h));
+            for (q = 0; q < boxList.length && !bad; q++) {
+              if (segHitsBox(it.cx, it.cy, nx, ny, boxList[q].box)) bad = true;
+            }
+          }
+          if (bad) continue;
+          return {it: it, box: box, rr: rr, compact: false};
         }
-        var box = {x:bx, y:by, w:w, h:h};
-        if (box.x < 2 || box.y < 2 || box.x + w > cw - 2 || box.y + h > ch - 2) continue;
-        var bad = false;
-        for (q = 0; q < placedBoxes.length && !bad; q++) if (hit(box, placedBoxes[q], 2.5)) bad = true;
-        for (q = 0; q < dotBoxes.length && !bad; q++) if (hit(box, dotBoxes[q], 2.5)) bad = true;
-        if (bad) continue;
-        placed = box; ring = ri; break;
+      }
+      return null;
+    }
+
+    for (var oi = 0; oi < order.length; oi++) {
+      var it = order[oi];
+      if (!it.wf || !it.hf) { it.el.classList.add('nolbl'); missing.push(it); continue; }
+      var res = place(it, it.wf, it.hf);
+      if (!res && it.ws !== it.wf) {
+        it.p.textContent = it.short;
+        res = place(it, it.ws, it.hs);
+        if (res) res.compact = true;
+        else it.p.textContent = it.full;
+      }
+      if (!res) { it.el.classList.add('nolbl'); missing.push(it); continue; }
+      it.el.classList.remove('nolbl');
+      boxList.push(res);
+      out.push(res);
+      if (res.rr > it.r + 7) {
+        var b = res.box;
+        var nx2 = Math.max(b.x, Math.min(it.cx, b.x + b.w));
+        var ny2 = Math.max(b.y, Math.min(it.cy, b.y + b.h));
+        segs.push([it.cx, it.cy, nx2, ny2]);
       }
     }
-    if (!placed) { it.el.classList.add('nolbl'); continue; }
-    placedBoxes.push(placed);
-    it.lbl.style.left = (placed.x - it.cx).toFixed(1) + 'px';
-    it.lbl.style.top = (placed.y - it.cy).toFixed(1) + 'px';
-    it.lbl.style.right = 'auto';
-    it.lbl.style.bottom = 'auto';
-    it.lbl.style.transform = 'none';
-    if (ring > 0) {
+    return {missing: missing, out: out, boxList: boxList};
+  }
+
+  /* 자리가 모자라면 글자를 한 단계씩 줄여 다시 배치 (최대 세 번) */
+  var TRIES = [1, 0.94, 0.88];
+  var best = null, bestScale = 1;
+  for (var ti = 0; ti < TRIES.length; ti++) {
+    canvas.style.setProperty('--lsz', (baseLsz * TRIES[ti]).toFixed(1) + 'px');
+    measure();
+    var got = attempt();
+    if (!best || got.missing.length < best.missing.length) { best = got; bestScale = TRIES[ti]; }
+    if (got.missing.length === 0) break;
+  }
+  canvas.style.setProperty('--lsz', (baseLsz * bestScale).toFixed(1) + 'px');
+  /* 글자 크기를 마지막 시도의 것으로 돌렸으니, 이름표 글자도 그 시도에 맞춰 다시 적습니다 */
+  for (i = 0; i < list.length; i++) list[i].p.textContent = list[i].full;
+  for (i = 0; i < best.out.length; i++) {
+    if (best.out[i].compact) best.out[i].it.p.textContent = best.out[i].it.short;
+  }
+
+  /* 고른 자리를 이름표에 적어 넣기 */
+  for (i = 0; i < best.out.length; i++) {
+    var pl = best.out[i], it1 = pl.it;
+    it1.el.classList.remove('nolbl');
+    it1.lbl.style.left = (pl.box.x - it1.cx).toFixed(1) + 'px';
+    it1.lbl.style.top = (pl.box.y - it1.cy).toFixed(1) + 'px';
+    it1.lbl.style.right = 'auto';
+    it1.lbl.style.bottom = 'auto';
+    it1.lbl.style.transform = 'none';
+    var oldLead = it1.el.querySelector('.mp-lead');
+    if (oldLead && oldLead.parentNode) oldLead.parentNode.removeChild(oldLead);
+    if (pl.rr > it1.r + 7) {
       /* 멀리 밀었으면 자석 → 이름표(가까운 쪽 변) 지시선 */
-      var nx = Math.max(placed.x, Math.min(it.cx, placed.x + w));
-      var ny = Math.max(placed.y, Math.min(it.cy, placed.y + h));
-      var vx = nx - it.cx, vy = ny - it.cy;
+      var bx2 = pl.box, w2 = bx2.w, h2 = bx2.h;
+      var nx3 = Math.max(bx2.x, Math.min(it1.cx, bx2.x + w2));
+      var ny3 = Math.max(bx2.y, Math.min(it1.cy, bx2.y + h2));
+      var vx = nx3 - it1.cx, vy = ny3 - it1.cy;
       var dist = Math.sqrt(vx * vx + vy * vy);
       var rad = Math.atan2(vy, vx);
-      var len = Math.max(3, dist - it.r - 1.5);
+      var len = Math.max(3, dist - it1.r - 1.5);
       var lead = document.createElement('i');
       lead.className = 'mp-lead';
-      lead.style.left = (Math.cos(rad) * it.r).toFixed(1) + 'px';
-      lead.style.top = (Math.sin(rad) * it.r).toFixed(1) + 'px';
+      lead.style.left = (Math.cos(rad) * it1.r).toFixed(1) + 'px';
+      lead.style.top = (Math.sin(rad) * it1.r).toFixed(1) + 'px';
       lead.style.width = len.toFixed(1) + 'px';
       lead.style.transform = 'rotate(' + (rad * 180 / Math.PI).toFixed(1) + 'deg)';
-      it.el.appendChild(lead);
+      it1.el.appendChild(lead);
     }
+  }
+  for (i = 0; i < best.missing.length; i++) best.missing[i].el.classList.add('nolbl');
+  if (typeof window !== 'undefined' && window.__MAGDBG) {
+    window.__magDbg = {lsz: baseLsz * bestScale, scale: bestScale, missing: best.missing.length,
+      out: best.out.map(function(o){ return {id: o.it.el.getAttribute('data-mag'), compact: !!o.compact,
+        x: +o.box.x.toFixed(1), y: +o.box.y.toFixed(1), w: o.box.w, h: o.box.h, txt: o.it.p.textContent,
+        ws: o.it.ws, hs: o.it.hs, wf: o.it.wf, hf: o.it.hf}; }) };
   }
 }
 function magBoardHtml(){
@@ -6014,7 +6147,7 @@ function magBoardHtml(){
     + '<div class="mag-zooms">' + zoomBar + '</div>'
     + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><i class="k3"></i>일지에만 기록</span><span><b>숫자</b> 직관 횟수</span><span><i class="k4"></i>연고 구단 없음</span></div>'
     + '<p class="mag-hint">자석을 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.'
-    + (magView === 'all' && magFilter === 'all' ? ' 전국 지도에서 이름 없는 작은 점은 2군 구장이에요 — 지역을 눌러 확대하면 이름이 보여요.' : '')
+    + (magView === 'all' && magFilter === 'all' ? ' 전국 지도에서는 1군 이름표가 크고, 2군 이름표는 작게 함께 떠요 — 지역을 누르면 더 크게 볼 수 있어요.' : '')
     + '</p>'
     + '<p class="mag-credit">Made with ⚾ by yu · <b>제작자 by yu</b></p>'
     + '</div>';
@@ -6189,6 +6322,16 @@ function magSec(){
 /* 오픈 규칙은 2026 시즌 각 구단 공지·티켓링크 안내 기준(2026-12 확인).
    2027 시즌 규칙은 아직 발표 전이라 시즌 직전에 한 번 더 확인해야 합니다. */
 const TICKET_CLUBS = [
+  {id:'kia', name:'KIA 타이거즈', short:'KIA', color:'#ea0029', home:'광주',
+   vendor:'티켓링크 · KIA 타이거즈 앱', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
+   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 8매',
+   presale:'시즌권 D-8 10:00 · 얼리 멤버십 D-8 10:30',
+   note:'PC에서는 일반석, 앱에서는 특별석까지 예매돼요.'},
+  {id:'samsung', name:'삼성 라이온즈', short:'삼성', color:'#074ca1', home:'대구',
+   vendor:'티켓링크', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
+   rules:[{label:'시리즈 첫 경기', days:7, time:'11:00', desc:'첫 경기 7일 전 11:00'}, {label:'시리즈 2·3차전', days:1, time:'11:00', desc:'2·3차전 1일 전 11:00'}], limit:'1인 6매',
+   presale:'블루 멤버십 D-1 11:00',
+   note:'첫 경기만 일주일 전에 열고, 같은 시리즈 2·3차전은 하루 전에 열어요.'},
   {id:'lg', name:'LG 트윈스', short:'LG', color:'#c30452', home:'잠실',
    vendor:'티켓링크 · LG트윈스 홈페이지/앱', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
    rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 8매',
@@ -6199,46 +6342,36 @@ const TICKET_CLUBS = [
    rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'',
    presale:'베어스클럽 D-7 10:00',
    note:'2026년 7월부터 인터파크 티켓이 NOL로 옮겨 갔어요.'},
-  {id:'kiwoom', name:'키움 히어로즈', short:'키움', color:'#570514', home:'고척',
-   vendor:'NOL · 키움 히어로즈 홈페이지/앱', vs:'NOL', url:'https://www.heroesbaseball.co.kr',
-   rules:[{label:'일반예매', days:7, time:'14:00', desc:'경기 7일 전 14:00'}], limit:'1인 4매',
-   presale:'연간회원 D-7 11:00 · 히어로 멤버십 D-7 12:00',
-   note:'10개 구단 중 유일하게 오후 2시에 열어요.'},
-  {id:'ssg', name:'SSG 랜더스', short:'SSG', color:'#ce0e2d', home:'문학',
-   vendor:'쓱닷컴 앱·웹', vs:'쓱닷컴', url:'https://ticket.ssg.com',
-   rules:[{label:'일반예매', days:5, time:'11:00', desc:'경기 5일 전 11:00'}], limit:'1인 6매',
-   presale:'랜디·베티 D-7 11:00 · 푸리 D-6 11:00(구단 앱 전용)',
-   note:'경기 5일 전에 열어 10개 구단 중 가장 늦어요.'},
   {id:'kt', name:'KT 위즈', short:'KT', color:'#231f20', home:'수원',
    vendor:'티켓링크 · WIZ 앱', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
    rules:[{label:'일반예매', days:7, time:'16:00', desc:'경기 7일 전 16:00'}], limit:'',
    presale:'시즌권 D-7 13:00 · 매직·빅또리 D-7 14:00',
    note:'오후 4시 오픈이라 퇴근길에 예매하기 좋아요.'},
-  {id:'hanwha', name:'한화 이글스', short:'한화', color:'#f37321', home:'대전',
-   vendor:'한화이글스 홈페이지/앱 · 티켓링크', vs:'한화 앱·티켓링크', url:'https://www.ticketlink.co.kr',
-   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 4매(최대 2회)',
-   presale:'확인된 선예매 규칙 없음',
-   note:'1회 4매·최대 2회라 5명 이상이면 나눠서 예매해야 해요.'},
-  {id:'samsung', name:'삼성 라이온즈', short:'삼성', color:'#074ca1', home:'대구',
-   vendor:'티켓링크', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
-   rules:[{label:'시리즈 첫 경기', days:7, time:'11:00', desc:'첫 경기 7일 전 11:00'}, {label:'시리즈 2·3차전', days:1, time:'11:00', desc:'2·3차전 1일 전 11:00'}], limit:'1인 6매',
-   presale:'블루 멤버십 D-1 11:00',
-   note:'첫 경기만 일주일 전에 열고, 같은 시리즈 2·3차전은 하루 전에 열어요.'},
+  {id:'ssg', name:'SSG 랜더스', short:'SSG', color:'#ce0e2d', home:'문학',
+   vendor:'쓱닷컴 앱·웹', vs:'쓱닷컴', url:'https://ticket.ssg.com',
+   rules:[{label:'일반예매', days:5, time:'11:00', desc:'경기 5일 전 11:00'}], limit:'1인 6매',
+   presale:'랜디·베티 D-7 11:00 · 푸리 D-6 11:00(구단 앱 전용)',
+   note:'경기 5일 전에 열어 10개 구단 중 가장 늦어요.'},
   {id:'lotte', name:'롯데 자이언츠', short:'롯데', color:'#041e42', home:'사직',
    vendor:'롯데 자이언츠 앱·웹', vs:'롯데 앱', url:'https://ticket.giantsclub.com',
    rules:[{label:'시리즈 2주 전(수·금)', days:14, time:'14:00', desc:'시리즈 2주 전 수·금 14:00'}], limit:'1인 8매',
    presale:'선예매 회원 2주 전 화·목 14:00',
    note:'10개 구단 중 가장 빨라요. 오픈 요일이 수·금인 점을 구단 공지로 확인하세요.'},
+  {id:'hanwha', name:'한화 이글스', short:'한화', color:'#f37321', home:'대전',
+   vendor:'한화이글스 홈페이지/앱 · 티켓링크', vs:'한화 앱·티켓링크', url:'https://www.ticketlink.co.kr',
+   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 4매(최대 2회)',
+   presale:'확인된 선예매 규칙 없음',
+   note:'1회 4매·최대 2회라 5명 이상이면 나눠서 예매해야 해요.'},
   {id:'nc', name:'NC 다이노스', short:'NC', color:'#315288', home:'창원',
    vendor:'NC 다이노스 앱·웹', vs:'NC 앱', url:'https://ticket.ncdinos.com',
    rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 4매',
    presale:'민트멤버십 플러스 D-8 17:00',
    note:'티켓링크·NOL에는 안 나와요. NC 다이노스 사이트에서만 팔아요.'},
-  {id:'kia', name:'KIA 타이거즈', short:'KIA', color:'#ea0029', home:'광주',
-   vendor:'티켓링크 · KIA 타이거즈 앱', vs:'티켓링크', url:'https://www.ticketlink.co.kr',
-   rules:[{label:'일반예매', days:7, time:'11:00', desc:'경기 7일 전 11:00'}], limit:'1인 8매',
-   presale:'시즌권 D-8 10:00 · 얼리 멤버십 D-8 10:30',
-   note:'PC에서는 일반석, 앱에서는 특별석까지 예매돼요.'}
+  {id:'kiwoom', name:'키움 히어로즈', short:'키움', color:'#570514', home:'고척',
+   vendor:'NOL · 키움 히어로즈 홈페이지/앱', vs:'NOL', url:'https://www.heroesbaseball.co.kr',
+   rules:[{label:'일반예매', days:7, time:'14:00', desc:'경기 7일 전 14:00'}], limit:'1인 4매',
+   presale:'연간회원 D-7 11:00 · 히어로 멤버십 D-7 12:00',
+   note:'10개 구단 중 유일하게 오후 2시에 열어요.'}
 ];
 /* 2026 시즌 10개 구단 공식 캐치프레이즈 — KBO 리그 문서·구단 공지로 확인한 문구 그대로.
    (LG·두산은 잠실을 같이 쓰므로 두 구단 슬로건을 모두 보여 줍니다. 상무는 군 팀이라 슬로건 없음) */
