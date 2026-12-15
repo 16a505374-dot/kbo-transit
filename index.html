@@ -2016,6 +2016,13 @@ const KOREA_MAP = {
       if (method === 'DELETE') return reply({ ok: true });
     }
 
+    /* 순위표는 모두가 같은 공용 저장소를 봐야 뜻이 있으므로, 그물이 없을 때는
+       \"불러오지 못했어요\"로 솔직하게 알린다(올리기는 조용히 넘긴다). */
+    if (route.res === 'rank') {
+      if (method === 'GET') return reply({ ok: false, items: [], error: '지금은 순위표를 불러올 수 없어요.' }, 503);
+      if (method === 'POST') return reply({ ok: true, me: bodyOf(init) }, 201);
+    }
+
     return reply({ ok: false, error: '없는 주소예요.' }, 404);
   }
 
