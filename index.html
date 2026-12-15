@@ -1042,6 +1042,7 @@
   }
   .in-txt{flex:1; min-width:0; font-size:11.8px; line-height:1.45; color:#ffe9c6; word-break:keep-all;}
   .in-txt b{color:#fff7e8; font-weight:800; white-space:nowrap;}
+  .in-seg{display:inline-block; white-space:nowrap;}
   .in-btn{
     flex:none; appearance:none; cursor:pointer; border-radius:8px; padding:5px 8px;
     font-size:11px; font-weight:700; line-height:1.2; color:#ffe6bd;
@@ -1056,6 +1057,16 @@
   .in-body li{margin:0 0 2px; word-break:keep-all;}
   .in-body li b{color:#ffd88a;}
   .in-body .in-note{margin:7px 0 0; font-size:10.5px; color:#a89a83; line-height:1.5;}
+  /* 아이폰·안드로이드 안내를 함께 담는 기기별 묶음 */
+  .in-os{margin:9px 0 0;}
+  .in-os:first-child{margin-top:2px;}
+  .in-os-h{margin:0 0 3px; font-family:'Do Hyeon',sans-serif; font-size:11.8px; line-height:1.35; color:#ffd88a;}
+  .in-os-h .in-mine{
+    display:inline-block; margin-left:2px; padding:1px 5px; border-radius:5px; vertical-align:1px;
+    font-family:'Pretendard',sans-serif; font-size:9px; font-weight:800; line-height:1.3; letter-spacing:0;
+    color:#20180a; background:linear-gradient(#ffd88a,#ffb545);
+  }
+  .in-os ol{margin:0;}
 
 </style>
 </head>
@@ -1064,7 +1075,7 @@
   <div class="install-notice" id="installNotice" role="note" aria-label="앱처럼 쓰는 방법 안내">
     <div class="in-row">
       <span class="in-tag">공지</span>
-      <div class="in-txt" id="installHint">📱 홈 화면에 추가하면 앱처럼 열려요</div>
+      <div class="in-txt" id="installHint">📱 <span class="in-seg">아이폰 <b>공유 ⬆️</b></span> · <span class="in-seg">안드로이드 <b>⋮</b> → <b>홈 화면에 추가</b></span></div>
       <button type="button" class="in-btn in-more" id="installMore" aria-expanded="false" aria-label="자세한 설치 안내 펼치기">▾</button>
       <button type="button" class="in-btn in-x" id="installClose" aria-label="공지 닫기">✕</button>
     </div>
@@ -7270,22 +7281,29 @@ if (document.readyState === 'loading') {
 
   var hint = document.getElementById('installHint');
   var body = document.getElementById('installBody');
-  if (isIOS) {
-    hint.innerHTML = '📱 <b>앱처럼</b> 쓰기 — 사파리 <b>공유 ⬆️</b> → <b>홈 화면에 추가</b>';
-    body.innerHTML = '<ol>'
-      + '<li>카톡·인스타 안에서 열렸다면 오른쪽 위 <b>⋯</b> → <b>Safari로 열기</b></li>'
-      + '<li>사파리 아래쪽 <b>공유(⬆️)</b> 버튼을 눌러요</li>'
-      + '<li>목록에서 <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b></li>'
-      + '</ol>'
-      + '<p class="in-note">홈 화면의 뚜벅이 아이콘으로 열면 주소창 없이 전체화면으로 뜨고, 켜 둔 기록은 그대로 남아요.</p>';
-  } else if (isAndroid) {
-    hint.innerHTML = '📱 <b>앱처럼</b> 쓰기 — 크롬 <b>⋮</b> → <b>홈 화면에 추가</b>';
-    body.innerHTML = '<ol>'
-      + '<li>카톡·인스타 안에서 열렸다면 오른쪽 위 <b>⋯</b> → <b>다른 브라우저로 열기</b> → 크롬</li>'
-      + '<li>크롬 오른쪽 위 <b>⋮</b> 메뉴를 열어요</li>'
-      + '<li><b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요</li>'
-      + '</ol>'
-      + '<p class="in-note">홈 화면의 뚜벅이 아이콘으로 열면 주소창 없이 전체화면으로 뜨고, 켜 둔 기록은 그대로 남아요.</p>';
+
+  // 휴대폰에서는 아이폰·안드로이드 안내를 둘 다 보여 준다.
+  // (아이폰으로 연 사람도 안드로이드 친구에게 방법을 알려 줄 수 있게)
+  var IPHONE_STEPS = '<li>카톡·인스타 안에서 열렸다면 오른쪽 위 <b>⋯</b> → <b>Safari로 열기</b></li>'
+    + '<li>사파리 아래쪽 <b>공유(⬆️)</b> 버튼을 눌러요</li>'
+    + '<li>목록에서 <b>홈 화면에 추가</b> → 오른쪽 위 <b>추가</b></li>';
+  var ANDROID_STEPS = '<li>카톡·인스타 안에서 열렸다면 오른쪽 위 <b>⋯</b> → <b>다른 브라우저로 열기</b> → 크롬</li>'
+    + '<li>크롬 오른쪽 위 <b>⋮</b> 메뉴를 열어요</li>'
+    + '<li><b>홈 화면에 추가</b>(또는 <b>앱 설치</b>)를 눌러요</li>';
+  var NOTE = '<p class="in-note">홈 화면의 뚜벅이 아이콘으로 열면 주소창 없이 전체화면으로 뜨고, 켜 둔 기록은 그대로 남아요.</p>';
+  function osBlock(emoji, name, steps, mine) {
+    return '<div class="in-os"><div class="in-os-h">' + emoji + ' ' + name
+      + (mine ? ' <span class="in-mine">지금 쓰는 폰</span>' : '') + '</div>'
+      + '<ol>' + steps + '</ol></div>';
+  }
+
+  if (isIOS || isAndroid) {
+    hint.innerHTML = '📱 <b>앱처럼</b> 쓰기 — <span class="in-seg">아이폰 <b>공유 ⬆️</b></span>'
+      + ' · <span class="in-seg">안드로이드 <b>⋮</b> → <b>홈 화면에 추가</b></span>';
+    var iosBlock = osBlock('🍎', '아이폰', IPHONE_STEPS, isIOS);
+    var androidBlock = osBlock('🤖', '안드로이드', ANDROID_STEPS, isAndroid);
+    // 지금 쓰는 폰의 방법을 먼저 보여 준다
+    body.innerHTML = (isIOS ? iosBlock + androidBlock : androidBlock + iosBlock) + NOTE;
   } else if (isMobile) {
     hint.innerHTML = '📱 홈 화면에 추가하면 <b>앱처럼</b> 열려요';
     body.innerHTML = '<ol>'
