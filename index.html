@@ -711,16 +711,16 @@
   .mag-lead{stroke:rgba(74,56,28,.55); stroke-width:1.1; stroke-dasharray:2 2.2; stroke-linecap:round;}
   .mag-tint path{transition:opacity .35s;}
   .mag-land-line path{fill:none; stroke:rgba(96,74,44,.32); stroke-width:1; stroke-linejoin:round;}
-  @keyframes magTintIn{0%{opacity:0; transform:scale(.55);} 100%{opacity:1; transform:scale(1);}}
-  .mag-glow{transform-box:fill-box; transform-origin:center;}
-  .mag-glow.snap{animation:magTintIn .55s cubic-bezier(.2,.8,.2,1) both;}
+  /* 시·도 경계에 맞춰 칠한 땅 — 방금 자석을 붙인 시·도는 살짝 번지며 나타납니다 */
+  @keyframes magProvIn{0%{opacity:0;} 100%{opacity:1;}}
+  .mag-prov.snap, .mag-prov-cut.snap{animation:magProvIn .55s cubic-bezier(.2,.8,.2,1);}
   .mag-credit{margin:8px 2px 0; text-align:right; font-family:'Barlow Condensed',sans-serif; font-size:10.5px;
     letter-spacing:.22em; text-transform:uppercase; color:rgba(255,210,130,.55);}
   .mag-credit b{color:rgba(255,210,130,.9); font-weight:700; letter-spacing:.16em;}
   .foot .made-by{margin-top:9px; font-family:'Barlow Condensed',sans-serif; font-size:10.5px;
     letter-spacing:.2em; text-transform:uppercase; color:rgba(255,210,130,.6);}
   .foot .made-by b{color:#ffd282; font-weight:700; letter-spacing:.12em;}
-  @media (prefers-reduced-motion: reduce){ .mag-glow.snap{animation:none;} }
+  @media (prefers-reduced-motion: reduce){ .mag-prov.snap, .mag-prov-cut.snap{animation:none;} }
 
   /* 핀 (자석) */
   .mag-pins{position:absolute; inset:0;}
@@ -775,6 +775,7 @@
   .mag-legend .k1{background:#f6f0e2; border:1.5px solid #ffb545;}
   .mag-legend .k2{background:transparent; border:1.5px dashed rgba(190,208,224,.55);}
   .mag-legend .k3{background:rgba(255,181,69,.4); border:1.5px solid #c8892a;}
+  .mag-legend .k4{background:#a7d8cf; border:1.5px solid #6fa79c;}
   .mag-hint{margin:9px 0 0; font-size:10.5px; color:#7b8e9f; line-height:1.55;}
   .mag-hint b{color:#a9bccb; font-weight:700;}
 
@@ -5608,9 +5609,6 @@ function magTintL(hex){
   if (mx === mn || s < 0.12) return 0.56;          // 무채색(KT 검정)은 슬레이트 밝기로 고정
   return Math.min(0.66, Math.max(0.5, 0.46 + 0.46 * l));
 }
-function magColorId(hex){
-  return 'mg' + String(hex).replace(/[^0-9a-zA-Z]/g, '');
-}
 function magVisitedStadiums(){
   /* 지금 화면에 보이는(=필터에 맞는) 구장 중 자석이 붙은 곳.
      일지에만 기록된 구장은 음영을 조금 옅게 칠해 자석과 구분합니다. */
@@ -5623,29 +5621,37 @@ function magVisitedStadiums(){
   }
   return out;
 }
-/* ── 땅 칠하기 · 구단 권역(Voronoi) ─────────────────────────────
-   구장 좌표를 씨앗으로 땅을 보로노이 조각으로 나눕니다. 조각 하나가 그 구단의 '권역'이
-   되고, 자석이 붙은 구단의 권역은 팀 색으로 진하게 칠해요. 아직 자석이 없는 구단 옆 땅은
-   같은 색을 조금 옅게 물들여 지도에 빈 곳이 남지 않게 하고, 칠한 층 전체를 가우시안으로
-   살짝 번지게 해 구단끼리 맞닿는 경계만 부드럽게 섞이도록 했습니다. */
-let __magLandBox = null;
-function magLandBox(){
-  if (__magLandBox) return __magLandBox;
-  var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+/* ── 땅 칠하기 · 시·도 행정구역 경계에 딱 맞춘 팀 색 ──────────────
+   지도에 이미 그려져 있는 시·도 행정구역 <path>에 팀 색을 그대로 입힙니다. 경계선 밖으로
+   1px도 삐져나오지 않아요. 한 시·도에 자석이 둘 이상이면 그 시·도 모양으로 잘라 낸
+   (clipPath) 안에서만 나눠 칠하므로, 나뉘는 선도 시·도 경계 안에서 끝납니다.
+   연고 구단이 없는 강원·충북·울산은 어떤 팀 색과도 겹치지 않는 은은한 청록(포레스트 틸)으로
+   조용히 채워 두어 지도에 빈 구멍처럼 보이지 않게 했습니다. */
+const MAG_EMPTY_PROV = { '강원':1, '충북':1, '울산':1 };   // 연고 구단이 없는 땅
+const MAG_PROV_MERGE = { '세종':'충남' };   // 충남 안에 들어앉은 세종은 충남 색으로 이어 칠합니다
+const MAG_EMPTY_COLOR = {c:'#2f7d70', l:0.62, s:0.42, a:0.6};      // 어떤 팀 색과도 안 겹치는 은은한 청록
+let __magProvGeo = null;
+function magProvGeo(){
+  if (__magProvGeo) return __magProvGeo;
+  var idx = {};
   for (var i = 0; i < KOREA_MAP.prov.length; i++) {
-    var nums = String(KOREA_MAP.prov[i].d || '').match(/-?\d+(?:\.\d+)?/g) || [];
+    var p = KOREA_MAP.prov[i];
+    if (!idx[p.n]) idx[p.n] = {name:p.n, d:'', x0:Infinity, y0:Infinity, x1:-Infinity, y1:-Infinity};
+    var g = idx[p.n];
+    g.d += p.d;
+    var nums = String(p.d || '').match(/-?\d+(?:\.\d+)?/g) || [];
     for (var k = 0; k + 1 < nums.length; k += 2) {
       var x = parseFloat(nums[k]), y = parseFloat(nums[k + 1]);
-      if (x < x0) x0 = x;
-      if (x > x1) x1 = x;
-      if (y < y0) y0 = y;
-      if (y > y1) y1 = y;
+      if (x < g.x0) g.x0 = x;
+      if (x > g.x1) g.x1 = x;
+      if (y < g.y0) g.y0 = y;
+      if (y > g.y1) g.y1 = y;
     }
   }
-  __magLandBox = {x0:x0, y0:y0, x1:x1, y1:y1, cx:(x0 + x1) / 2, cy:(y0 + y1) / 2, w:x1 - x0, h:y1 - y0};
-  return __magLandBox;
+  __magProvGeo = idx;
+  return idx;
 }
-/* 반평면(a·x + b·y + c ≥ 0)으로 다각형을 잘라 냅니다 — 보로노이 조각을 만드는 기본 연산 */
+/* 반평면(a·x + b·y + c ≥ 0)으로 다각형을 잘라 냅니다 — 한 시·도를 여러 구단이 나눌 때 쓰는 연산 */
 function magClipHalf(poly, a, b, c){
   var out = [], n = poly.length;
   for (var i = 0; i < n; i++) {
@@ -5679,78 +5685,126 @@ function magPolyPath(poly){
   }
   return d + 'Z';
 }
-function magLandTintHtml(visited){
-  if (!visited || !visited.length) return {defs:'', cells:'', glows:'', strong:{}};
-  var lb = magLandBox(), pad = 70;
-  var box = [lb.x0 - pad, lb.y0 - pad, lb.x1 + pad, lb.y1 + pad];
-  var pts = [], seeds = [], strong = {}, defs = '', cells = '', glows = '', seen = {};
-  for (var i = 0; i < visited.length; i++) {
-    var s0 = visited[i].s, g0 = MAG_GEO[s0.id];
-    if (!g0) continue;
-    pts.push([g0[0], g0[1]]);
-    seeds.push(visited[i]);
-    if (MAG_PROV[s0.id]) strong[MAG_PROV[s0.id]] = 1;
+/* 한 구단이 쓰는 시·도를 통째로 칠합니다 — 지도의 시·도 <path> 모양 그대로예요. */
+function magProvFill(g, s, opacity, snap){
+  var mix = MAG_MIX[s.id];
+  if (mix && mix.length > 1) {
+    /* 잠실처럼 두 구단이 같이 쓰는 구장 — 왼쪽 LG 빨강, 오른쪽 두산 네이비 */
+    var gid = 'mgpv' + (magSeqId());
+    magDefsPush('<linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse"'
+      + ' x1="' + g.x0.toFixed(1) + '" y1="0" x2="' + g.x1.toFixed(1) + '" y2="0">'
+      + '<stop offset="0" stop-color="' + magLighten(mix[0], magTintL(mix[0]), 0.6) + '"/>'
+      + '<stop offset="0.42" stop-color="' + magLighten(mix[0], magTintL(mix[0]) - 0.02, 0.58) + '"/>'
+      + '<stop offset="0.58" stop-color="' + magLighten(mix[1], magTintL(mix[1]) - 0.02, 0.58) + '"/>'
+      + '<stop offset="1" stop-color="' + magLighten(mix[1], magTintL(mix[1]), 0.6) + '"/></linearGradient>');
+    return '<path class="mag-prov' + (snap ? ' snap' : '') + '" d="' + g.d + '" fill="url(#' + gid + ')" opacity="' + opacity + '"/>';
   }
-  if (!pts.length) return {defs:'', cells:'', glows:'', strong:{}};
-
-  /* 1) 구단 권역 조각 — 팀 색으로 땅을 채웁니다 */
-  for (var c = 0; c < pts.length; c++) {
-    var poly = magVoronoiCell(c, pts, box);
+  return '<path class="mag-prov' + (snap ? ' snap' : '') + '" d="' + g.d + '" fill="'
+    + magLighten(s.color, magTintL(s.color), 0.6) + '" opacity="' + opacity + '"/>';
+}
+let __magSeq = 0;
+function magSeqId(){ return (++__magSeq); }
+let __magDefs = [];
+function magDefsPush(s){ __magDefs.push(s); }
+/* 한 시·도에 구단이 둘 이상이면, 그 시·도 모양으로 잘라 낸(clipPath) 안에서만 나눠 칠합니다.
+   나뉘는 선은 두 구장 좌표의 수직이등분선이라, 시·도 경계 안에서만 깔끔하게 갈립니다. */
+function magProvSplit(g, arr, oi){
+  var box = [g.x0 - 30, g.y0 - 30, g.x1 + 30, g.y1 + 30];
+  var pts = [];
+  for (var a = 0; a < arr.length; a++) {
+    var gg = MAG_GEO[arr[a].s.id] || [(g.x0 + g.x1) / 2, (g.y0 + g.y1) / 2];
+    pts.push([gg[0], gg[1]]);
+  }
+  var cid = 'mgpc' + oi, sub = '';
+  magDefsPush('<clipPath id="' + cid + '"><path d="' + g.d + '"/></clipPath>');
+  for (var b = 0; b < arr.length; b++) {
+    var poly = magVoronoiCell(b, pts, box);
     if (!poly || poly.length < 3) continue;
-    var st = seeds[c], s = st.s, d = magPolyPath(poly);
-    var a = st.on ? 0.9 : 0.55;          // 일지에만 기록된 구장은 조금 옅게
+    var s = arr[b].s, op = arr[b].on ? 0.9 : 0.55;   // 일지에만 기록된 구장은 조금 옅게
     var mix = MAG_MIX[s.id];
     if (mix && mix.length > 1) {
-      /* 잠실처럼 두 구단이 같이 쓰는 구장은 땅도 반반 — 자석 도트와 같은 왼빨강·오른네이비 */
-      var gid = 'mgk' + c, gx = pts[c][0];
-      defs += '<linearGradient id="' + gid + '" gradientUnits="userSpaceOnUse"'
-        + ' x1="' + (gx - 13).toFixed(1) + '" y1="0" x2="' + (gx + 13).toFixed(1) + '" y2="0">'
+      var xs = [];
+      for (var q = 0; q < poly.length; q++) xs.push(poly[q][0]);
+      var gxb = 'mgpk' + oi + '_' + b;
+      magDefsPush('<linearGradient id="' + gxb + '" gradientUnits="userSpaceOnUse"'
+        + ' x1="' + Math.min.apply(null, xs).toFixed(1) + '" y1="0" x2="' + Math.max.apply(null, xs).toFixed(1) + '" y2="0">'
         + '<stop offset="0" stop-color="' + magLighten(mix[0], magTintL(mix[0]), 0.6) + '"/>'
         + '<stop offset="0.42" stop-color="' + magLighten(mix[0], magTintL(mix[0]) - 0.02, 0.58) + '"/>'
         + '<stop offset="0.58" stop-color="' + magLighten(mix[1], magTintL(mix[1]) - 0.02, 0.58) + '"/>'
-        + '<stop offset="1" stop-color="' + magLighten(mix[1], magTintL(mix[1]), 0.6) + '"/></linearGradient>';
-      cells += '<path d="' + d + '" fill="url(#' + gid + ')" opacity="' + a + '"/>';
+        + '<stop offset="1" stop-color="' + magLighten(mix[1], magTintL(mix[1]), 0.6) + '"/></linearGradient>');
+      sub += '<path d="' + magPolyPath(poly) + '" fill="url(#' + gxb + ')" opacity="' + op + '"/>';
     } else {
-      var cc = magLighten(s.color, magTintL(s.color), 0.6);
-      cells += '<path d="' + d + '" fill="' + cc + '" opacity="' + a + '"/>';
+      sub += '<path d="' + magPolyPath(poly) + '" fill="' + magLighten(s.color, magTintL(s.color), 0.6) + '" opacity="' + op + '"/>';
     }
+  }
+  return '<g class="mag-prov-cut' + (magSnapHit(arr) ? ' snap' : '') + '" clip-path="url(#' + cid + ')">' + sub + '</g>';
+}
+function magSnapHit(arr){
+  if (!magSnapId) return false;
+  for (var i = 0; i < arr.length; i++) if (arr[i].s.id === magSnapId) return true;
+  return false;
+}
+/* 한 시·도의 땅 색을 정하는 구단 — 1군 구단이 있으면 그 구단, 2군 캠프뿐이면 그 캠프의 구단 */
+function magProvPick(arr){
+  var best = arr[0];
+  for (var i = 1; i < arr.length; i++) {
+    if (arr[i].s.tier === 1 && best.s.tier !== 1) best = arr[i];
+  }
+  return best;
+}
+function magLandTintHtml(visited){
+  var geo = magProvGeo();
+  var paint = {};   // 시·도 이름 → 그 땅을 칠할 구장들
+  if (visited) {
+    for (var i = 0; i < visited.length; i++) {
+      var pv = MAG_PROV[visited[i].s.id];
+      if (!pv || !geo[pv]) continue;
+      /* 세종은 충남 안에 들어앉은 작은 도시라, 충남이 칠해질 때 같이 칠해져야
+         충남 한가운데에 빈 구멍이 생기지 않습니다 */
+      var key = MAG_PROV_MERGE[pv] || pv;
+      if (!paint[key]) paint[key] = [];
+      paint[key].push(visited[i]);
+    }
+  }
+  __magDefs = [];
+  var cells = '', oi = 0;
+
+  /* 0) 연고 구단이 없는 강원·충북·울산 — 쓰이지 않는 은은한 청록으로 늘 조용히 채워 둡니다 */
+  for (var en in MAG_EMPTY_PROV) {
+    var eg = geo[en];
+    if (!eg || paint[en] || MAG_PROV_MERGE[en]) continue;
+    cells += '<path class="mag-prov empty" d="' + eg.d + '" fill="'
+      + magLighten(MAG_EMPTY_COLOR.c, MAG_EMPTY_COLOR.l, MAG_EMPTY_COLOR.s)
+      + '" opacity="' + MAG_EMPTY_COLOR.a + '"/>';
   }
 
-  /* 2) 구장 자리 — 팀 색을 한 번 더 번지게 해 자석이 붙은 곳을 밝혀 줍니다 */
-  for (var j = 0; j < seeds.length; j++) {
-    var s2 = seeds[j].s, g = MAG_GEO[s2.id];
+  /* 1) 자석·기록이 있는 시·도 — 시·도 경계 그대로 그 구단 색을 입힙니다.
+     한 시·도에 구단이 둘이면 잠실(LG·두산)과 고척(키움)이 함께 있는 서울뿐이라,
+     서울만 시·도 경계 안에서 반으로 나누고 나머지 시·도는 그 도의 1군 구단 색 하나로 칠합니다.
+     (경기의 이천·고양·강화 같은 2군 캠프는 땅이 아니라 자석으로만 보여 줍니다) */
+  for (var name in paint) {
+    var arr = paint[name], g = geo[name];
     if (!g) continue;
-    var r = s2.tier === 1 ? 34 : 23;
-    var spots = (s2.id === 'jamsil')
-      ? [{x:g[0], y:g[1] - 8, c:'#c30452'}, {x:g[0], y:g[1] + 8, c:'#131230'}]
-      : [{x:g[0], y:g[1], c:s2.color}];
-    for (var k2 = 0; k2 < spots.length; k2++) {
-      var sp = spots[k2], cid = magColorId(sp.c);
-      if (!seen[cid]) {
-        seen[cid] = 1;
-        var core = magLighten(sp.c, 0.7, 0.56);
-        defs += '<radialGradient id="' + cid + '">'
-          + '<stop offset="0" stop-color="' + core + '" stop-opacity="0.5"/>'
-          + '<stop offset="0.34" stop-color="' + core + '" stop-opacity="0.34"/>'
-          + '<stop offset="0.62" stop-color="' + core + '" stop-opacity="0.17"/>'
-          + '<stop offset="0.84" stop-color="' + core + '" stop-opacity="0.05"/>'
-          + '<stop offset="1" stop-color="' + core + '" stop-opacity="0"/>'
-          + '</radialGradient>';
-      }
-      glows += '<circle class="mag-glow' + (magSnapId === s2.id ? ' snap' : '') + '" cx="' + sp.x + '" cy="' + sp.y
-        + '" r="' + r + '" fill="url(#' + cid + ')"' + (seeds[j].on ? '' : ' opacity="0.5"') + '/>';
+    if (name === '서울' && arr.length > 1) {
+      cells += magProvSplit(g, arr, oi++);
+      continue;
+    }
+    var pick = magProvPick(arr);
+    cells += magProvFill(g, pick.s, pick.on ? 0.9 : 0.55, magSnapHit(arr));
+    /* 세종처럼 충남 안에 들어앉은 도시는 충남과 같은 색으로 이어 칠합니다 */
+    for (var m in MAG_PROV_MERGE) {
+      if (MAG_PROV_MERGE[m] !== name || !geo[m]) continue;
+      cells += magProvFill(geo[m], pick.s, pick.on ? 0.9 : 0.55, magSnapHit(arr));
     }
   }
-  return {defs: defs, cells: cells, glows: glows, strong: strong};
+  return {defs: __magDefs.join(''), cells: cells};
 }
 function magSvgHtml(){
   var v = magViewCfg();
-  var land = '', softPaths = '';
+  var land = '';
   var tint = magLandTintHtml(magVisitedStadiums());
   for (var i = 0; i < KOREA_MAP.prov.length; i++) {
-    var p = KOREA_MAP.prov[i];
-    land += '<path d="' + p.d + '"/>';
-    if (!tint.strong[p.n]) softPaths += '<path d="' + p.d + '"/>';
+    land += '<path d="' + KOREA_MAP.prov[i].d + '"/>';
   }
   var leads = '';
   for (var sid in MAG_FAN) {
@@ -5771,24 +5825,12 @@ function magSvgHtml(){
     + '<filter id="magLandShadow" x="-15%" y="-15%" width="130%" height="130%">'
     + '<feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#000" flood-opacity="0.45"/>'
     + '</filter>'
-    /* 권역 색을 5.4 만큼 번지게 — 구단끼리 맞닿는 경계만 부드럽게 섞입니다 */
-    + '<filter id="magSoften" x="-8%" y="-8%" width="116%" height="116%" color-interpolation-filters="sRGB">'
-    + '<feGaussianBlur stdDeviation="5"/>'
-    + '</filter>'
-    + '<clipPath id="magLandClip">' + land + '</clipPath>'
-    + '<clipPath id="magClipSoft">' + softPaths + '</clipPath>'
     + tint.defs
     + '</defs>'
     + '<rect x="-260" y="-260" width="1100" height="1400" fill="url(#magSea)"/>'
     + '<g class="mag-land" filter="url(#magLandShadow)">' + land + '</g>'
-    /* 필터(번짐)를 먼저 적용하고 그 다음에 땅 모양으로 잘라야 해안선·섬까지 색이 닿아요 */
-    + '<g class="mag-tint" clip-path="url(#magLandClip)"><g filter="url(#magSoften)">'
-    + (tint.cells
-        ? tint.cells + tint.glows
-          /* 아직 자석이 없는 구단 옆 땅은 땅 색을 엷게 덮어 은은하게 — 경계만 부드럽게 번짐 */
-          + '<g clip-path="url(#magClipSoft)"><rect x="-260" y="-260" width="1100" height="1400" fill="#f1e6d0" opacity="0.5"/></g>'
-        : '')
-    + '</g></g>'
+    /* 시·도 경계에 딱 맞춰 칠한 층 — 시·도 <path> 모양 그대로라 경계 밖으로 새지 않습니다 */
+    + '<g class="mag-tint">' + tint.cells + '</g>'
     + '<g class="mag-land-line">' + land + '</g>'
     + '<g class="mag-seaLbl"><text x="130" y="322">서해</text><text x="506" y="138">동해</text><text x="330" y="640">남해</text></g>'
     + leads
@@ -5970,7 +6012,7 @@ function magBoardHtml(){
     + '<div class="mag-pins">' + pins + '</div>'
     + '</div>'
     + '<div class="mag-zooms">' + zoomBar + '</div>'
-    + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><i class="k3"></i>일지에만 기록</span><span><b>숫자</b> 직관 횟수</span></div>'
+    + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><i class="k3"></i>일지에만 기록</span><span><b>숫자</b> 직관 횟수</span><span><i class="k4"></i>연고 구단 없음</span></div>'
     + '<p class="mag-hint">자석을 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.'
     + (magView === 'all' && magFilter === 'all' ? ' 전국 지도에서 이름 없는 작은 점은 2군 구장이에요 — 지역을 눌러 확대하면 이름이 보여요.' : '')
     + '</p>'
