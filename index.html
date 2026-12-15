@@ -726,18 +726,27 @@
   .mp{position:absolute; width:0; height:0; padding:0; border:0; background:none; appearance:none; cursor:pointer;
     font-family:'Pretendard',sans-serif; -webkit-tap-highlight-color:transparent;}
   .mp::after{content:''; position:absolute; left:-15px; top:-15px; width:30px; height:30px; border-radius:50%;}
-  .mp .dot{position:absolute; left:0; top:0; width:13px; height:13px; border-radius:50%;
+  .mp .dot{position:absolute; left:0; top:0; width:var(--dsz,13px); height:var(--dsz,13px); border-radius:50%;
     transform:translate(-50%,-50%); transition:transform .16s, background .2s, border-color .2s;}
-  .mp.t2 .dot{width:10px; height:10px;}
+  .mp.t2 .dot{width:calc(var(--dsz,13px) * .8); height:calc(var(--dsz,13px) * .8);}
+  /* 잠실은 LG·두산이 함께 쓰는 구장이라 자석도 반반 */
+  .mp.on[data-mag="jamsil"] .dot{background:linear-gradient(90deg,#c30452 0 50%,#131230 50% 100%);
+    box-shadow:0 2px 5px rgba(20,14,4,.38), inset 0 -1px 3px rgba(0,0,0,.22);}
+  /* 이름표를 자석에서 조금 멀리 밀었을 때 잇는 지시선 */
+  .mp .mp-lead{position:absolute; left:0; top:0; height:0; width:0; border-top:1.1px dashed rgba(74,56,28,.5);
+    transform-origin:0 50%; pointer-events:none;}
   .mp .dot{background:rgba(255,255,255,.62); border:1.6px dashed rgba(74,58,34,.62); box-shadow:inset 0 1px 2px rgba(80,60,30,.18);}
   .mp.on .dot{background:radial-gradient(circle at 34% 26%, rgba(255,255,255,.62), rgba(255,255,255,0) 58%), var(--tc);
     border:1.5px solid rgba(255,255,255,.94); box-shadow:0 2px 5px rgba(20,14,4,.38), inset 0 -2px 4px rgba(0,0,0,.3);}
   .mp.diary:not(.on) .dot{background:rgba(255,181,69,.4); border-style:solid; border-color:#c8892a;}
   .mp:active .dot{transform:translate(-50%,-50%) scale(.86);}
-  .mp .lbl{position:absolute; font-size:10px; font-weight:800; letter-spacing:-.01em; white-space:nowrap;
-    color:#3a2d18; text-shadow:0 0 3px #f7f0e0,0 0 3px #f7f0e0,0 0 2px #f7f0e0,0 0 2px #f7f0e0;}
+  .mp .lbl{position:absolute; font-size:var(--lsz,10px); font-weight:800; letter-spacing:-.01em; white-space:nowrap;
+    color:#3a2d18; text-shadow:0 0 3px #f7f0e0,0 0 3px #f7f0e0,0 0 2px #f7f0e0,0 0 2px #f7f0e0;
+    left:0; top:0; transform:none;}
   .mp.on .lbl{color:#241a0c;}
-  .mp.t2 .lbl{font-size:9px; color:#6b5738; font-weight:700;}
+  .mp.t2 .lbl{font-size:calc(var(--lsz,10px) * .86); color:#6b5738; font-weight:700;}
+  /* 전국 지도에서는 2군 이름표를 잠시 접어 1군 이름표 자리를 비워 둡니다 */
+  .mp.t2hide .lbl{display:none;}
   .mp[data-lb="r"] .lbl{left:10px; top:0; transform:translateY(-50%);}
   .mp[data-lb="l"] .lbl{right:10px; top:0; transform:translateY(-50%);}
   .mp[data-lb="t"] .lbl{left:0; bottom:10px; transform:translateX(-50%);}
@@ -5457,7 +5466,6 @@ const MAG_PROV = {
   sajik:'부산', changwon:'경남', masan:'경남', sangdong:'경남'
 };
 const MAG_MIX = { jamsil:['#c30452', '#131230'] };   // LG 트윈스 레드 + 두산 네이비
-const MAG_TINT_ALPHA = 0.42;                          // 시·도 땅에 까는 팀 색 농도
 const MAG_VIEWS = {
   all:   { vb: [100, -6, 452, 818], name: '전국', ids: null, hideT2: true },
   metro: { vb: [150, 116, 186, 122], name: '수도권', ids: ['jamsil','gocheok','incheon','suwon','icheon-doosan','icheon-lg','goyang','ganghwa'], hideT2: false },
@@ -5546,8 +5554,11 @@ function magMsgText(p){
 function magViewCfg(){
   return MAG_VIEWS[magView] || MAG_VIEWS.all;
 }
-function magLighten(hex){
-  /* 어두운 팀 색(네이비·블랙)도 땅 위에서 팀 색으로 읽히도록 밝기·채도를 올려 씁니다. */
+function magLighten(hex, minL, minS){
+  /* 어두운 팀 색(네이비·블랙)도 땅 위에서 팀 색으로 읽히도록 밝기·채도를 올려 씁니다.
+     minL·minS 를 주면 더 밝고 옅은 '수채 물감' 색을 만들 수 있어요. */
+  if (minL === undefined) minL = 0.57;
+  if (minS === undefined) minS = 0.44;
   var c = String(hex || '#888888').replace('#', '');
   if (c.length === 3) c = c.charAt(0) + c.charAt(0) + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2);
   var r = parseInt(c.substr(0, 2), 16) / 255, g = parseInt(c.substr(2, 2), 16) / 255, b = parseInt(c.substr(4, 2), 16) / 255;
@@ -5560,8 +5571,11 @@ function magLighten(hex){
     else if (mx === g) hh = ((b - r) / dd + 2) / 6;
     else hh = ((r - g) / dd + 4) / 6;
   }
-  l = Math.max(l, 0.57);
-  s = Math.min(0.74, Math.max(s, 0.44));
+  l = Math.max(l, minL);
+  s = Math.min(0.74, Math.max(s, minS));
+  /* 무채색(검정·회색) 팀 색은 색상이 없어 그대로 채도를 올리면 엉뚱한 색(분홍·자주)이 됩니다.
+     KT처럼 검정을 쓰는 구단은 차분한 슬레이트 회청색으로 깔아요. */
+  if (mx === mn || s < 0.12) { hh = 0.58; s = Math.min(minS * 0.36, 0.2); }
   var q = l < 0.5 ? l * (1 + s) : l + s - l * s, pp = 2 * l - q;
   function hue(t){ if (t < 0) t += 1; if (t > 1) t -= 1;
     if (t < 1 / 6) return pp + (q - pp) * 6 * t;
@@ -5586,65 +5600,132 @@ function magVisitedStadiums(){
   }
   return out;
 }
+/* 구장이 속한 시·도 모양의 대략 외곽 상자 — 지역 음영을 도 크기에 맞춰 깔 때 씁니다.
+   (지도 경로가 전부 절대좌표 M/L 이라 숫자만 뽑으면 상자가 나옴) */
+let __magProvBox = null;
+function magProvBoxes(){
+  if (__magProvBox) return __magProvBox;
+  var out = {};
+  for (var i = 0; i < KOREA_MAP.prov.length; i++) {
+    var p = KOREA_MAP.prov[i];
+    var nums = String(p.d || '').match(/-?\d+(?:\.\d+)?/g) || [];
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (var k = 0; k + 1 < nums.length; k += 2) {
+      var x = parseFloat(nums[k]), y = parseFloat(nums[k + 1]);
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    if (x0 === Infinity) continue;
+    out[p.n] = {x0:x0, y0:y0, x1:x1, y1:y1, cx:(x0 + x1) / 2, cy:(y0 + y1) / 2, w:x1 - x0, h:y1 - y0};
+  }
+  __magProvBox = out;
+  return out;
+}
+function magHexToRgb(hex){
+  var c = String(hex || '').replace('#', '');
+  if (c.length === 3) c = c.charAt(0) + c.charAt(0) + c.charAt(1) + c.charAt(1) + c.charAt(2) + c.charAt(2);
+  return [parseInt(c.substr(0, 2), 16) || 0, parseInt(c.substr(2, 2), 16) || 0, parseInt(c.substr(4, 2), 16) || 0];
+}
+function magAvgColor(list){
+  /* 여러 구단 색을 평균 내 하나의 은은한 물감색으로 */
+  if (!list || !list.length) return '#b9a684';
+  var r = 0, g = 0, b = 0;
+  for (var i = 0; i < list.length; i++) {
+    var c = magHexToRgb(list[i]);
+    r += c[0]; g += c[1]; b += c[2];
+  }
+  var n = list.length;
+  var hx = function(v){ return ('0' + Math.round(Math.max(0, Math.min(255, v / n))).toString(16)).slice(-2); };
+  return '#' + hx(r) + hx(g) + hx(b);
+}
 function magLandTintHtml(visited){
-  /* 1) 시·도 땅 전체를 팀 색으로 은은하게 (경계선은 그대로 위에) */
-  var byProv = {}, provStrong = {}, provDefs = '', provFills = '', gi = 0;
+  /* 지역 음영 — 팀 색을 땅에 '수채 물감'처럼 얹습니다.
+     1) 시·도 한 덩어리: 그 도 구장들 색을 평균 낸 소프트 타원을 도 크기에 맞춰 깔고,
+        가장자리에서 0으로 사라지게 해 옆 도 색과 부딪히지 않고 자연스럽게 번지게 합니다.
+        (도 경계를 따라 딱 칠하면 경계에서 색이 끊기고 대각선 줄무늬가 생겼어요)
+     2) 구장 자리: 팀 색을 조금 더 진하게 네 단계로 부드럽게 번지게 해 자석 위치를 알려 줍니다. */
+  var boxes = magProvBoxes();
+  var byProv = {}, provStrong = {}, defs = '', fills = '', gi = 0;
   for (var i = 0; i < visited.length; i++) {
     var s = visited[i].s, pn = MAG_PROV[s.id];
     if (!pn) continue;
-    if (!byProv[pn]) { byProv[pn] = []; provStrong[pn] = false; }
+    if (!byProv[pn]) { byProv[pn] = {cols:[], pts:[]}; provStrong[pn] = false; }
     if (visited[i].on) provStrong[pn] = true;
     var colors = MAG_MIX[s.id] || [s.color];
-    for (var c = 0; c < colors.length; c++) {
-      var tl = magLighten(colors[c]);
-      if (byProv[pn].indexOf(tl) < 0) byProv[pn].push(tl);
-    }
+    for (var c = 0; c < colors.length; c++) byProv[pn].cols.push(magLighten(colors[c], 0.8, 0.46));
+    var g0 = MAG_GEO[s.id];
+    if (g0) byProv[pn].pts.push(g0);
   }
-  var provPaths = {};
-  for (var k = 0; k < KOREA_MAP.prov.length; k++) provPaths[KOREA_MAP.prov[k].n] = KOREA_MAP.prov[k].d;
   for (var name in byProv) {
-    var d = provPaths[name];
-    if (!d) continue;
-    var cols = byProv[name];
-    var alpha = provStrong[name] ? MAG_TINT_ALPHA : MAG_TINT_ALPHA * 0.78;
-    if (cols.length === 1) {
-      provFills += '<path d="' + d + '" fill="' + cols[0] + '" fill-opacity="' + alpha.toFixed(2) + '"/>';
-    } else {
-      var gid = 'mgp' + (gi++);
-      var stops = '', n = cols.length;
-      for (var st = 0; st < n; st++) {
-        var a = Math.max(0, (st / n) * 100 - 5), b = Math.min(100, ((st + 1) / n) * 100 + 5);
-        stops += '<stop offset="' + a.toFixed(1) + '%" stop-color="' + cols[st] + '" stop-opacity="' + alpha.toFixed(2) + '"/>'
-          + '<stop offset="' + b.toFixed(1) + '%" stop-color="' + cols[st] + '" stop-opacity="' + alpha.toFixed(2) + '"/>';
+    var box = boxes[name], rec = byProv[name];
+    if (!box) continue;
+    var col = magAvgColor(rec.cols);
+    var cx = box.cx, cy = box.cy, maxD = 0;
+    if (rec.pts.length) {
+      /* 구장이 모인 쪽으로 중심을 당겨 자석 근처가 조금 더 진하게 */
+      var mx = 0, my = 0, q;
+      for (q = 0; q < rec.pts.length; q++) { mx += rec.pts[q][0]; my += rec.pts[q][1]; }
+      mx /= rec.pts.length; my /= rec.pts.length;
+      cx = box.cx * 0.42 + mx * 0.58;
+      cy = box.cy * 0.42 + my * 0.58;
+      for (q = 0; q < rec.pts.length; q++) {
+        var dxp = rec.pts[q][0] - cx, dyp = rec.pts[q][1] - cy;
+        var dd0 = Math.sqrt(dxp * dxp + dyp * dyp);
+        if (dd0 > maxD) maxD = dd0;
       }
-      provDefs += '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' + stops + '</linearGradient>';
-      provFills += '<path d="' + d + '" fill="url(#' + gid + ')"/>';
     }
+    var rx, ry;
+    if (rec.pts.length > 1) {
+      /* 구장이 여러 곳인 도는 구장들이 퍼진 범위까지만 (도 전체를 덮는 진한 판 대신) */
+      rx = Math.min(box.w * 0.5 + 10, maxD * 1.7 + 16);
+      ry = Math.min(box.h * 0.5 + 10, maxD * 1.7 + 16);
+    } else {
+      rx = Math.max(20, box.w * 0.5 + 10);
+      ry = Math.max(20, box.h * 0.5 + 10);
+    }
+    rx = Math.max(18, rx); ry = Math.max(18, ry);
+    var a = provStrong[name] ? 0.12 : 0.075;
+    var gid = 'mgv' + (gi++);
+    defs += '<radialGradient id="' + gid + '" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="1"'
+      + ' gradientTransform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') scale(' + rx.toFixed(1) + ' ' + ry.toFixed(1) + ')">'
+      + '<stop offset="0" stop-color="' + col + '" stop-opacity="' + a.toFixed(3) + '"/>'
+      + '<stop offset="0.32" stop-color="' + col + '" stop-opacity="' + (a * 0.84).toFixed(3) + '"/>'
+      + '<stop offset="0.58" stop-color="' + col + '" stop-opacity="' + (a * 0.56).toFixed(3) + '"/>'
+      + '<stop offset="0.78" stop-color="' + col + '" stop-opacity="' + (a * 0.28).toFixed(3) + '"/>'
+      + '<stop offset="0.92" stop-color="' + col + '" stop-opacity="' + (a * 0.09).toFixed(3) + '"/>'
+      + '<stop offset="1" stop-color="' + col + '" stop-opacity="0"/></radialGradient>';
+    fills += '<ellipse cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" rx="' + rx.toFixed(1) + '" ry="' + ry.toFixed(1)
+      + '" fill="url(#' + gid + ')"/>';
   }
-  /* 2) 구장 자리에서 은은하게 번지는 팀 색 (인접 구단끼리 자연스럽게 겹쳐요) */
-  var glowDefs = '', glowFills = '', seen = {};
+  /* 2) 구장 자리 — 팀 색 번짐 (인접 구단끼리 자연스럽게 겹쳐요) */
+  var seen = {};
   for (var j = 0; j < visited.length; j++) {
     var s2 = visited[j].s, g = MAG_GEO[s2.id];
     if (!g) continue;
-    var r = s2.tier === 1 ? 48 : 32;
+    var r = s2.tier === 1 ? 36 : 24;
     var spots = (s2.id === 'jamsil')
-      ? [{x:g[0], y:g[1] - 7, c:'#c30452'}, {x:g[0], y:g[1] + 7, c:'#131230'}]
+      ? [{x:g[0], y:g[1] - 8, c:'#c30452'}, {x:g[0], y:g[1] + 8, c:'#131230'}]
       : [{x:g[0], y:g[1], c:s2.color}];
-    for (var q = 0; q < spots.length; q++) {
-      var sp = spots[q], cid = magColorId(sp.c);
+    for (var k2 = 0; k2 < spots.length; k2++) {
+      var sp = spots[k2], cid = magColorId(sp.c);
       if (!seen[cid]) {
         seen[cid] = 1;
-        glowDefs += '<radialGradient id="' + cid + '">'
-          + '<stop offset="0" stop-color="' + sp.c + '" stop-opacity="0.42"/>'
-          + '<stop offset="0.55" stop-color="' + sp.c + '" stop-opacity="0.20"/>'
-          + '<stop offset="1" stop-color="' + sp.c + '" stop-opacity="0"/>'
+        var core = magLighten(sp.c, 0.68, 0.5);
+        defs += '<radialGradient id="' + cid + '">'
+          + '<stop offset="0" stop-color="' + core + '" stop-opacity="0.42"/>'
+          + '<stop offset="0.28" stop-color="' + core + '" stop-opacity="0.3"/>'
+          + '<stop offset="0.55" stop-color="' + core + '" stop-opacity="0.16"/>'
+          + '<stop offset="0.8" stop-color="' + core + '" stop-opacity="0.05"/>'
+          + '<stop offset="1" stop-color="' + core + '" stop-opacity="0"/>'
           + '</radialGradient>';
       }
-      glowFills += '<circle class="mag-glow' + (magSnapId === s2.id ? ' snap' : '') + '" cx="' + sp.x + '" cy="' + sp.y
-        + '" r="' + r + '" fill="url(#' + cid + ')"' + (visited[j].on ? '' : ' opacity="0.5"') + '/>';
+      fills += '<circle class="mag-glow' + (magSnapId === s2.id ? ' snap' : '') + '" cx="' + sp.x + '" cy="' + sp.y
+        + '" r="' + r + '" fill="url(#' + cid + ')"' + (visited[j].on ? '' : ' opacity="0.55"') + '/>';
     }
   }
-  return {defs: provDefs + glowDefs, fills: provFills + glowFills};
+  return {defs: defs, fills: fills};
 }
 function magSvgHtml(){
   var v = magViewCfg();
@@ -5674,12 +5755,15 @@ function magSvgHtml(){
     + '<filter id="magLandShadow" x="-15%" y="-15%" width="130%" height="130%">'
     + '<feDropShadow dx="0" dy="2.2" stdDeviation="2.2" flood-color="#000" flood-opacity="0.45"/>'
     + '</filter>'
+    + '<filter id="magSoften" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">'
+    + '<feGaussianBlur stdDeviation="1.6"/>'
+    + '</filter>'
     + '<clipPath id="magLandClip">' + land + '</clipPath>'
     + tint.defs
     + '</defs>'
     + '<rect x="-260" y="-260" width="1100" height="1400" fill="url(#magSea)"/>'
     + '<g class="mag-land" filter="url(#magLandShadow)">' + land + '</g>'
-    + '<g class="mag-tint" clip-path="url(#magLandClip)">' + tint.fills + '</g>'
+    + '<g class="mag-tint" clip-path="url(#magLandClip)" filter="url(#magSoften)">' + tint.fills + '</g>'
     + '<g class="mag-land-line">' + land + '</g>'
     + '<g class="mag-seaLbl"><text x="138" y="322">서해</text><text x="498" y="246">동해</text><text x="330" y="626">남해</text></g>'
     + '<g class="mag-islandLbl"><text x="186" y="781" text-anchor="middle">제주</text></g>'
@@ -5698,7 +5782,7 @@ function magPinHtml(s, p){
   var top = ((y - v.vb[1]) / v.vb[3] * 100).toFixed(2);
   var meta = MAG_META[s.id] || {short:s.name, mark:''};
   var cls = 'mp' + (s.tier === 2 ? ' t2' : '') + (st.on ? ' on' : '') + (st.diary ? ' diary' : '')
-    + (magSnapId === s.id ? ' snap' : '') + (v.hideT2 && s.tier === 2 ? ' nolbl' : '');
+    + (magSnapId === s.id ? ' snap' : '') + (v.hideT2 && s.tier === 2 ? ' t2hide' : '');
   var label = s.name + ' · ' + (st.on ? '자석 붙음' : (st.diary ? '일지 기록 있음' : '자석 없음'))
     + (st.diary ? ' · 직관 ' + st.diary + '회' : '');
   return '<button type="button" class="' + cls + '" data-mag="' + s.id + '" data-lb="' + g[2] + '"'
@@ -5709,6 +5793,116 @@ function magPinHtml(s, p){
     + (st.diary ? '<span class="bdg">' + st.diary + '</span>' : '')
     + (magSnapId === s.id ? '<span class="burst">착!</span>' : '')
     + '</button>';
+}
+/* ── 자석·이름표 겹침 정리 ────────────────────────────────────────
+   지도는 화면 폭에 맞춰 줄어들기 때문에, 전국 지도처럼 축소된 화면에서는 자석·이름표가
+   서로 겹치기 쉽습니다. 그래서 그릴 때마다 실제 화면 좌표로
+     1) 자석(도트) 크기를 지도 배율에 맞춰 줄이고(지도에서 차지하는 실제 넓이가 같도록),
+     2) 이름표를 상·하·좌·우·대각선 여덟 방향으로 밀어 보며 이미 놓인 도트·이름표와
+        겹치지 않는 첫 자리에 놓고,
+     3) 조금 멀리 밀었을 때는 자석에서 이름표까지 지시선을 그어요.
+   어디에도 들어가지 않는 이름표는 숨기고(도트와 안내 문구는 남김) 겹침을 없앱니다. */
+function magLayoutLabels(){
+  var canvas = document.querySelector('.mag-canvas');
+  if (!canvas || !canvas.querySelectorAll) return;
+  var cw = canvas.clientWidth, ch = canvas.clientHeight;
+  if (!cw || !ch) return;
+  var vb = magViewCfg().vb;
+  var scale = cw / vb[2];                      // 지도 1단위 = 몇 px
+  var wide = cw > 520;                         // 태블릿·PC처럼 큰 화면
+  var dsz = Math.max(7.4, Math.min(wide ? 20 : 13, 9.4 * scale));
+  canvas.style.setProperty('--dsz', dsz.toFixed(2) + 'px');
+  /* 전국 지도처럼 축소된 화면에서는 이름표도 한 단계 작게, 큰 화면에서는 지도에 맞춰 키웁니다 */
+  canvas.style.setProperty('--lsz', (wide ? Math.max(10, Math.min(15, 7.2 * scale)) : (scale < 1.1 ? 9.2 : 10)).toFixed(1) + 'px');
+
+  var pins = canvas.querySelectorAll('.mp');
+  if (!pins.length) return;
+  var cr = canvas.getBoundingClientRect();
+  var list = [], dotBoxes = [], i, q;
+  for (i = 0; i < pins.length; i++) {
+    var el = pins[i];
+    var old = el.querySelector('.mp-lead');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var dot = el.querySelector('.dot'), lbl = el.querySelector('.lbl');
+    if (!dot) continue;
+    var er = el.getBoundingClientRect(), dr = dot.getBoundingClientRect();
+    var dbox = {x: dr.left - cr.left, y: dr.top - cr.top, w: dr.width, h: dr.height};
+    dotBoxes.push(dbox);                       // 이름표를 접은 핀도 자리는 차지합니다
+    if (!lbl || el.classList.contains('t2hide')) continue;
+    el.classList.remove('nolbl');               // 숨김을 풀고 이름표 크기를 잽니다
+    lbl.style.left = '0px'; lbl.style.top = '0px';
+    lbl.style.right = 'auto'; lbl.style.bottom = 'auto';
+    lbl.style.transform = 'none';
+    list.push({
+      el: el, lbl: lbl,
+      cx: er.left - cr.left, cy: er.top - cr.top,
+      r: dr.width / 2,
+      w: lbl.offsetWidth || 0, h: lbl.offsetHeight || 0,
+      t2: el.classList.contains('t2'),
+      box: dbox
+    });
+  }
+  if (!list.length) return;
+
+  function hit(a, b, pad){
+    return a.x < b.x + b.w + pad && b.x < a.x + a.w + pad
+      && a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+  }
+  var placedBoxes = [];
+  /* 1군 → 2군 순서로 위에서 아래로 자리를 잡습니다 (1군 이름표가 먼저 자리를 차지) */
+  var order = list.slice().sort(function(a, b){
+    if (a.t2 !== b.t2) return a.t2 ? 1 : -1;
+    if (Math.abs(a.cy - b.cy) > 0.5) return a.cy - b.cy;
+    return a.cx - b.cx;
+  });
+  var DIRS = [[1, 0], [-1, 0], [0, -1], [0, 1], [0.75, -0.75], [-0.75, -0.75], [0.75, 0.75], [-0.75, 0.75]];
+  var RINGS = [3, 12, 21];
+  for (i = 0; i < order.length; i++) {
+    var it = order[i], w = it.w, h = it.h, placed = null, ring = 0;
+    for (var ri = 0; ri < RINGS.length && !placed; ri++) {
+      var gap = RINGS[ri];
+      for (var di = 0; di < DIRS.length; di++) {
+        var dx = DIRS[di][0], dy = DIRS[di][1], bx, by;
+        if (dx === 0 && dy === -1) { bx = it.cx - w / 2; by = it.cy - it.r - gap - h; }
+        else if (dx === 0 && dy === 1) { bx = it.cx - w / 2; by = it.cy + it.r + gap; }
+        else if (dy === 0) { bx = dx > 0 ? it.cx + it.r + gap : it.cx - it.r - gap - w; by = it.cy - h / 2; }
+        else {
+          bx = dx > 0 ? it.cx + it.r * 0.72 + gap : it.cx - it.r * 0.72 - gap - w;
+          by = dy < 0 ? it.cy - it.r * 0.72 - gap - h : it.cy + it.r * 0.72 + gap;
+        }
+        var box = {x:bx, y:by, w:w, h:h};
+        if (box.x < 2 || box.y < 2 || box.x + w > cw - 2 || box.y + h > ch - 2) continue;
+        var bad = false;
+        for (q = 0; q < placedBoxes.length && !bad; q++) if (hit(box, placedBoxes[q], 2.5)) bad = true;
+        for (q = 0; q < dotBoxes.length && !bad; q++) if (hit(box, dotBoxes[q], 2.5)) bad = true;
+        if (bad) continue;
+        placed = box; ring = ri; break;
+      }
+    }
+    if (!placed) { it.el.classList.add('nolbl'); continue; }
+    placedBoxes.push(placed);
+    it.lbl.style.left = (placed.x - it.cx).toFixed(1) + 'px';
+    it.lbl.style.top = (placed.y - it.cy).toFixed(1) + 'px';
+    it.lbl.style.right = 'auto';
+    it.lbl.style.bottom = 'auto';
+    it.lbl.style.transform = 'none';
+    if (ring > 0) {
+      /* 멀리 밀었으면 자석 → 이름표(가까운 쪽 변) 지시선 */
+      var nx = Math.max(placed.x, Math.min(it.cx, placed.x + w));
+      var ny = Math.max(placed.y, Math.min(it.cy, placed.y + h));
+      var vx = nx - it.cx, vy = ny - it.cy;
+      var dist = Math.sqrt(vx * vx + vy * vy);
+      var rad = Math.atan2(vy, vx);
+      var len = Math.max(3, dist - it.r - 1.5);
+      var lead = document.createElement('i');
+      lead.className = 'mp-lead';
+      lead.style.left = (Math.cos(rad) * it.r).toFixed(1) + 'px';
+      lead.style.top = (Math.sin(rad) * it.r).toFixed(1) + 'px';
+      lead.style.width = len.toFixed(1) + 'px';
+      lead.style.transform = 'rotate(' + (rad * 180 / Math.PI).toFixed(1) + 'deg)';
+      it.el.appendChild(lead);
+    }
+  }
 }
 function magBoardHtml(){
   var p = magStats();
@@ -5751,7 +5945,9 @@ function magBoardHtml(){
     + '</div>'
     + '<div class="mag-zooms">' + zoomBar + '</div>'
     + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><i class="k3"></i>일지에만 기록</span><span><b>숫자</b> 직관 횟수</span></div>'
-    + '<p class="mag-hint">자석을 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.</p>'
+    + '<p class="mag-hint">자석을 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.'
+    + (magView === 'all' && magFilter === 'all' ? ' 전국 지도에서 이름 없는 작은 점은 2군 구장이에요 — 지역을 눌러 확대하면 이름이 보여요.' : '')
+    + '</p>'
     + '<p class="mag-credit">Made with ⚾ by yu · <b>제작자 by yu</b></p>'
     + '</div>';
 }
@@ -5899,6 +6095,20 @@ function bindMagEvents(){
   each(host.querySelectorAll('[data-magundo]'), function(b){
     b.onclick = function(){ magUndoClear(); };
   });
+  magLayoutLabels();
+  if (!bindMagEvents.magHooked) {
+    bindMagEvents.magHooked = 1;
+    var relayout = function(ms){
+      return function(){ if (relayout.t) clearTimeout(relayout.t); relayout.t = setTimeout(magLayoutLabels, ms); };
+    };
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('resize', relayout(110));
+      window.addEventListener('orientationchange', relayout(260));
+    }
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(function(){ magLayoutLabels(); });
+    }
+  }
 }
 function magSec(){
   return '<section class="sec" id="magSec">'
