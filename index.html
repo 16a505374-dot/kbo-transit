@@ -83,6 +83,34 @@
   }
   .stub b{color:#2b633f;}
 
+  /* ── ❄️ 겨울 눈 내리기 토글 (히어로 위 작은 칩) ── */
+  .hero-top{display:flex; align-items:center; gap:6px; justify-content:space-between; margin-bottom:6px;}
+  .hero-top .kicker{margin-bottom:0;}
+  .snow-chip{
+    flex:0 0 auto; appearance:none; cursor:pointer;
+    display:inline-flex; align-items:center; gap:4px; padding:3px 8px 3px 7px;
+    border-radius:999px; border:1px solid #d2c4a5; background:rgba(19,32,44,.05); color:#5b6a78;
+    font-family:'Pretendard',sans-serif; font-size:10.5px; font-weight:800; line-height:1.25; letter-spacing:.01em;
+    transition:background .18s ease, border-color .18s ease, color .18s ease;
+  }
+  .snow-chip .sn-em{font-size:11px; line-height:1; filter:grayscale(.7) opacity(.72); transition:filter .18s ease;}
+  .snow-chip .sn-st{margin-left:1px; font-size:9.5px; font-weight:800; color:#8a96a2;}
+  .snow-chip.on{background:linear-gradient(140deg,#e9f3fd,#cfe4f8); border-color:#8fbced; color:#1f4d78;}
+  .snow-chip.on .sn-em{filter:none; text-shadow:0 0 4px rgba(126,182,240,.9);}
+  .snow-chip.on .sn-st{color:#2f6ea8;}
+  .snow-chip:active{transform:scale(.96);}
+  .snow-chip.tap{animation:snowTap .42s ease;}
+  @keyframes snowTap{0%{transform:scale(.94);} 45%{transform:scale(1.06);} 100%{transform:scale(1);}}
+  @media (prefers-reduced-motion: reduce){ .snow-chip.tap{animation:none;} }
+  /* 눈 캔버스 — 화면 전체, 터치는 절대 가로채지 않는다.
+     팬톡 단추(60)·팬톡 시트(70)·닉네임 게이트(3000) 아래에 깔린다. */
+  #dubiSnow{
+    position:fixed; inset:0; width:100%; height:100%;
+    pointer-events:none; user-select:none; -webkit-user-select:none;
+    z-index:50;
+  }
+  #dubiSnow[hidden]{display:none;}
+
   /* ── 초보자 가이드 박스 ── */
   .guide-box{
     margin-top:10px; padding:10px 12px; border-radius:12px;
@@ -302,6 +330,14 @@
   html.lng-lock body{position:fixed; left:0; right:0; width:100%; overflow:hidden; overscroll-behavior:none;}
   .lng-sheet{position:fixed; inset:0; z-index:70; touch-action:none; overscroll-behavior:none;}
   .lng-sheet[hidden]{display:none;}
+  /* 아이폰 키보드가 올라오면(.lng-kb) 오버레이를 visualViewport 가시 영역에 맞춰 두고,
+     시트는 그 안에 들어가게 줄인다 — 제목·접속자는 위로 잘리지 않고,
+     가운데 대화 목록만 줄어 입력창이 키보드 바로 옆에 붙는다. */
+  .lng-sheet.lng-kb .lng-panel{
+    height:calc(100% - 12px); max-height:calc(100% - 12px); padding-bottom:6px;
+  }
+  .lng-sheet.lng-kb .lng-input{padding-bottom:4px;}
+  .lng-sheet.lng-kb .lng-foot{display:none;}
   .lng-back{position:absolute; inset:0; background:rgba(4,10,16,.62); touch-action:none; overscroll-behavior:none;}
   /* 위(제목·접속자·닉네임)와 아래(입력창)는 고정, 가운데 대화 목록만 스크롤.
      높이를 82dvh 로 확실히 잡아 두어 새 글이 와도 시트가 커졌다 작아졌다 하지 않는다. */
@@ -1245,7 +1281,10 @@
 
   <section class="hero">
     <div class="hero-txt">
-      <div class="kicker"><i></i>원정 길잡이 뚜비</div>
+      <div class="hero-top">
+        <div class="kicker"><i></i>원정 길잡이 뚜비</div>
+        <button type="button" class="snow-chip" id="snowChip" data-snow aria-pressed="false" aria-label="겨울 눈 내리기 켜기"><span class="sn-em" aria-hidden="true">❄️</span>눈<b class="sn-st">꺼짐</b></button>
+      </div>
       <h1>기차 타고 <em>야구장</em>까지,<br>뚜벅이 원정 가이드</h1>
       <p>구단이나 경기장을 고르면 역·터미널에서 가는 길, 밤 복귀, 짐 보관소, 포토스팟이 바로 나와요.</p>
     </div>
@@ -1639,6 +1678,13 @@ const KOREA_MAP = {
     }).then(function () { return reply({ ok: true }); });
   }
 
+  /* 창을 닫을 때 부르는 접속 종료 */
+  function presenceRemoteDelete(cid) {
+    return sbFetch(sbTable('kbo_presence', '?client_id=eq.' + encodeURIComponent(cid)), {
+      method: 'DELETE', headers: sbHeaders({ Prefer: 'return=minimal' })
+    }).then(function () { return reply({ ok: true }); });
+  }
+
   function remoteHandle(route, method, init, url) {
     var b = bodyOf(init);
     if (route.res === 'feedback') {
@@ -1672,6 +1718,12 @@ const KOREA_MAP = {
         var cid = clean(b.client_id, 64, true);
         if (cid.length < 6) return Promise.resolve(reply({ ok: false, error: '접속자 id 가 없어요.' }, 400));
         return presenceRemotePost({ client_id: cid, nickname: clean(b.nickname, 12, true) || '원정팬' });
+      }
+      if (method === 'DELETE') {
+        var mCid = /[?&]client_id=(?:eq\.)?([^&]+)/.exec(url || '');
+        var cid2 = clean(mCid ? decodeURIComponent(mCid[1]) : '', 64, true);
+        if (cid2.length < 6) return Promise.resolve(reply({ ok: false, error: '접속자 id 가 없어요.' }, 400));
+        return presenceRemoteDelete(cid2);
       }
     }
     return Promise.resolve(reply({ ok: false, error: '없는 주소예요.' }, 404));
@@ -1815,6 +1867,7 @@ const KOREA_MAP = {
     if (route.res === 'presence') {
       if (method === 'GET') return reply({ ok: true, items: [] });
       if (method === 'POST') return reply({ ok: true });
+      if (method === 'DELETE') return reply({ ok: true });
     }
 
     return reply({ ok: false, error: '없는 주소예요.' }, 404);
@@ -3424,10 +3477,52 @@ function lngCleanNick(v){
 }
 
 function lngInitIdentity(){
-  lngCid = fbLoad('lng_cid');
-  if (!lngCid) { lngCid = 'c' + lngRandHex(8); fbStore('lng_cid', lngCid); }
+  lngCid = lngCidLoad();
   lngNick = fbLoad('lng_nick') || lngDefaultNick();
   fbStore('lng_nick', lngNick);
+}
+
+/* 접속자 id — 같은 브라우저에서 다시 열어도 같은 사람으로 잡혀야 한다.
+   예전에는 탭마다 새 id 가 생겨 70초 동안 "유진" 이 여러 명으로 보였다.
+   · 웹 빌드(GitHub Pages·스토어 앱·카톡 인앱 브라우저): localStorage 에 오래 남긴다
+   · 피클 미니앱 화면: fbArea() 그대로(함께 쓰는 화면이라 기기 공용 저장소에 두지 않는다)
+   · 저장소를 막는 브라우저를 위해 window.name 에도 남긴다(같은 탭을 새로 고치면 유지) */
+function lngCidArea(){
+  try {
+    if (window.DUBI_WEB_BUILD && window.localStorage) return window.localStorage;
+  } catch(e){}
+  return fbArea();
+}
+function lngCidLoad(){
+  let cid = '';
+  try { cid = lngCidArea().getItem('fb:lng_cid') || ''; } catch(e){}
+  if (!cid) {
+    try {
+      const m = /(?:^|;)dubi_lng_cid=(c[0-9a-f]{6,})/.exec(String(window.name || ''));
+      if (m) cid = m[1];
+    } catch(e){}
+  }
+  if (!cid) cid = 'c' + lngRandHex(8);
+  try { lngCidArea().setItem('fb:lng_cid', cid); } catch(e){}
+  try { window.name = 'dubi_lng_cid=' + cid; } catch(e){}
+  return cid;
+}
+
+/* 화면을 떠날 때 접속을 바로 내린다 (유령 접속자가 70초씩 남지 않게) */
+let lngLeft = false;
+function lngUntrack(){
+  if (lngLeft || !lngCid) return;
+  lngLeft = true;
+  try { if (lngChan) lngChan.untrack(); } catch(e){}
+  try {
+    if (lngSrc === 'sb' || window.DUBI_WEB_BUILD) {
+      fetch(LNG_PRES_URL + '?client_id=eq.' + encodeURIComponent(lngCid),
+            { method: 'DELETE', headers: lngHeaders(), keepalive: true }).catch(function(){});
+    } else {
+      fetch('api/presence?client_id=' + encodeURIComponent(lngCid),
+            { method: 'DELETE', headers: { 'Accept': 'application/json' }, keepalive: true }).catch(function(){});
+    }
+  } catch(e){}
 }
 
 function lngHeaders(){
@@ -3538,15 +3633,27 @@ function lngPresenceSb(){
 }
 
 function lngPeopleList(rows){
-  const seen = {};
+  const seenId = {};
+  const byNick = {};
   const out = [];
   for (let i = 0; i < rows.length; i++) {
     const r = rows[i] || {};
     const id = String(r.client_id || '');
-    const nick = String(r.nickname || '원정팬').slice(0, 12);
-    if (!id || seen[id]) continue;
-    seen[id] = 1;
-    out.push({ id: id, nickname: nick, me: (id === lngCid) });
+    if (!id || seenId[id]) continue;
+    seenId[id] = 1;
+    const nick = (String(r.nickname || '').replace(/\s+/g, ' ').trim().slice(0, 12)) || '원정팬';
+    const me = (id === lngCid);
+    const key = nick.toLowerCase();
+    const hit = byNick[key];
+    if (!hit) {
+      const p = { id: id, nickname: nick, me: me };
+      byNick[key] = p;
+      out.push(p);
+      continue;
+    }
+    /* 같은 닉네임은 한 건만 보여 준다(예: "유진 (나)" · "유진" · "유진" → "유진 (나)" 1건).
+       목록은 최근 순서라 먼저 만난 칸이 가장 최근 사람이고, 그중 하나라도 내 것이면 '나'로 남긴다. */
+    if (me && !hit.me) { hit.id = id; hit.me = true; }
   }
   return out;
 }
@@ -3834,22 +3941,57 @@ function lngUnlockScroll(){
   try { window.scrollTo(0, back); } catch(e){}
 }
 
-/* 키보드가 올라와 화면(비주얼 뷰포트)이 줄면 시트를 키보드 위로 올린다 */
+/* 키보드가 올라와 화면(비주얼 뷰포트)이 줄면 시트를 그 가시 영역 안에 맞춘다.
+   · 예전에는 시트를 위로 밀어 올려(bottom = 키보드 높이) 제목·접속자가 화면 위로 잘렸다.
+   · 이제는 .lng 오버레이의 top/height 를 visualViewport 의 offsetTop·height 로 잡고,
+     시트 높이는 그 안에서 calc(100% - 12px) 로 줄인다 → 위쪽은 그대로, 가운데 목록만 줄어든다.
+   * 아이폰은 입력칸을 누르면 창(visualViewport)을 밀어 올리므로 offsetTop 만큼 되돌리고
+     시트를 맨 아래까지 한 번만 내려 준다(입력 중에 글을 읽으려 스크롤한 것을 흔들지 않게). */
+let lngVvApply = null;
 function lngWatchKeyboard(){
-  const vv = window.visualViewport;
-  if (!vv || !vv.addEventListener) return;
-  const apply = function(){
-    const panel = document.querySelector('.lng-panel');
-    if (!panel) return;
-    if (!lngOpen) { panel.style.bottom = ''; return; }
-    // 손가락으로 확대한 상태(scale>1)에서는 시트 위치를 건드리지 않는다
-    if ((vv.scale || 1) > 1.02) { panel.style.bottom = ''; return; }
-    const inset = Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0));
-    const max = Math.round(window.innerHeight * 0.6);
-    panel.style.bottom = (inset > 40 && inset < max) ? inset + 'px' : '';
+  const sheet = document.getElementById('lngSheet');
+  if (!sheet) return;
+  let kbOpen = false;
+
+  const toBottom = function(){
+    const body = document.getElementById('lngBody');
+    if (body) { try { body.scrollTop = body.scrollHeight; } catch(e){} }
   };
-  vv.addEventListener('resize', apply);
-  vv.addEventListener('scroll', apply);
+  const clear = function(){
+    sheet.style.top = ''; sheet.style.height = ''; sheet.style.bottom = '';
+    sheet.classList.remove('lng-kb');
+    kbOpen = false;
+  };
+  const apply = function(){
+    const vv = window.visualViewport;
+    if (!lngOpen || !vv) { clear(); return; }
+    // 손가락으로 확대한 상태(scale>1)에서는 시트 위치를 건드리지 않는다
+    if ((vv.scale || 1) > 1.02) { clear(); return; }
+    const full = window.innerHeight || document.documentElement.clientHeight || 0;
+    const h = Math.round(vv.height || 0);
+    const top = Math.max(0, Math.round(vv.offsetTop || 0));
+    const covered = full - h - top;                 // 키보드가 덮은 높이
+    if (h > 120 && covered > 60) {
+      sheet.style.top = top + 'px';
+      sheet.style.height = h + 'px';
+      sheet.style.bottom = 'auto';
+      sheet.classList.add('lng-kb');
+      if (top > 0) { try { window.scrollTo(0, 0); } catch(e){} }   // 아이폰이 밀어 올린 창 되돌리기
+      if (!kbOpen) { kbOpen = true; toBottom(); }                    // 막 올라온 순간에만 맨 아래로
+    } else {
+      if (kbOpen) toBottom();
+      clear();
+    }
+  };
+  lngVvApply = apply;
+
+  const vv = window.visualViewport;
+  if (vv && vv.addEventListener) {
+    vv.addEventListener('resize', apply);
+    vv.addEventListener('scroll', apply);
+  }
+  window.addEventListener('resize', apply);
+  window.addEventListener('orientationchange', function(){ setTimeout(apply, 250); });
 }
 
 /* ── 열기/닫기 ── */
@@ -3870,14 +4012,18 @@ function lngOpenSheet(){
     const m = document.getElementById('lngMsg');
     if (m && m.focus) { try { m.focus({ preventScroll: true }); } catch(e){} }
   }, 260);
+  if (lngVvApply) setTimeout(lngVvApply, 60);
 }
 
 function lngCloseSheet(){
   const sh = document.getElementById('lngSheet');
   if (sh) sh.hidden = true;
   lngOpen = false;
-  const panel = document.querySelector('.lng-panel');
-  if (panel) panel.style.bottom = '';
+  const sheet = document.getElementById('lngSheet');
+  if (sheet) {
+    sheet.classList.remove('lng-kb');
+    sheet.style.top = ''; sheet.style.height = ''; sheet.style.bottom = '';
+  }
   lngUnlockScroll();
 }
 
@@ -3941,6 +4087,10 @@ function lngBoot(){
     });
     nickEl.addEventListener('input', function(){ if (nickOk(nickClean(nickEl.value))) lngNickMsgShow(''); });
   }
+
+  window.addEventListener('pagehide', lngUntrack);
+  window.addEventListener('beforeunload', lngUntrack);
+  window.addEventListener('pageshow', function(){ lngLeft = false; if (lngOpen) { lngHeartbeat(); lngLoadPresence(); } });
 
   lngPaintPresence();
   lngPaintChat();
@@ -8652,6 +8802,231 @@ if (document.readyState === 'loading') {
   }
 
   el.classList.add('show');
+})();
+</script>
+<script>
+/* ─────────────────────────────────────────────────────────────
+   ❄️ 겨울 눈 내리기 (2026-12-15)
+   · 히어로의 ❄️ 눈 칩으로 켜고 끈다. 켜 둔 선택은 이 기기에 남는다.
+   · 선택을 해 본 적이 없으면 겨울(12·1·2월)에만 조용히 켜 둔다.
+     움직임을 줄여 달라는 설정(prefers-reduced-motion)이면 켜지 않는다.
+   · 캔버스 한 장(고정, 터치 통과)에 눈송이 30~44개만 천천히 흘린다.
+     pointer-events:none 이라 스크롤·버튼·게임 터치를 절대 가로채지 않는다.
+   · 팬톡 단추(60)·팬톡 시트(70)·닉네임 게이트(3000) 아래 z-index 50.
+   · 화면이 뒤로 가면 멈추고 돌아오면 다시 흐른다 (배터리·발열).
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  var KEY = 'dubi.snow.v1';
+  var S = { on: false, cv: null, ctx: null, raf: 0, last: 0, w: 0, h: 0, dpr: 1, flakes: [], dots: null, flk: null, built: false };
+
+  function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+  function reduced() {
+    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
+  }
+  function pref() {
+    var v = lsGet(KEY);
+    if (v === '1') return true;
+    if (v === '0') return false;
+    if (reduced()) return false;
+    var m = new Date().getMonth() + 1;
+    return m === 12 || m <= 2;
+  }
+
+  /* 눈송이 그림은 64px 스프라이트로 한 번만 그려 두고 크기만 바꿔 찍는다 */
+  function sprite(kind) {
+    var sp = document.createElement('canvas');
+    sp.width = sp.height = 64;
+    var c = sp.getContext('2d');
+    if (!c) return sp;
+    if (kind === 0) {
+      var g = c.createRadialGradient(32, 32, 0, 32, 32, 31);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.3, 'rgba(240,248,255,0.9)');
+      g.addColorStop(0.62, 'rgba(198,222,247,0.46)');
+      g.addColorStop(1, 'rgba(198,222,247,0)');
+      c.fillStyle = g;
+      c.beginPath(); c.arc(32, 32, 31, 0, 6.2832); c.fill();
+    } else {
+      /* 여섯 갈래 눈송이 — 밤하늘에서도 또렷하게 */
+      var i, a;
+      c.lineCap = 'round';
+      for (var pass = 0; pass < 2; pass++) {
+        c.strokeStyle = pass ? 'rgba(255,255,255,0.96)' : 'rgba(178,208,240,0.5)';
+        c.lineWidth = pass ? 2.4 : 5.2;
+        for (i = 0; i < 3; i++) {
+          a = Math.PI * i / 3;
+          c.beginPath();
+          c.moveTo(32 - Math.cos(a) * 25, 32 - Math.sin(a) * 25);
+          c.lineTo(32 + Math.cos(a) * 25, 32 + Math.sin(a) * 25);
+          c.stroke();
+        }
+      }
+      c.fillStyle = 'rgba(255,255,255,0.98)';
+      c.beginPath(); c.arc(32, 32, 5, 0, 6.2832); c.fill();
+    }
+    return sp;
+  }
+
+  function flake(w, h, scatter) {
+    var kind = Math.random() < 0.22 ? 1 : 0;
+    return {
+      kind: kind,
+      x: Math.random() * w,
+      y: scatter ? Math.random() * h : -14 - Math.random() * 70,
+      r: kind ? 2.0 + Math.random() * 1.4 : 1.0 + Math.random() * 1.5,
+      vy: 10 + Math.random() * 14,
+      vx: -5 + Math.random() * 10,
+      sway: 3 + Math.random() * 7,
+      ph: Math.random() * 6.2832,
+      sw: 0.5 + Math.random() * 0.9,
+      a: 0.3 + Math.random() * 0.36,
+      rot: Math.random() * 6.2832,
+      spin: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.55)
+    };
+  }
+  function build() {
+    var n = Math.max(16, Math.min(44, Math.round(S.w * S.h / 9000)));
+    var arr = [];
+    for (var i = 0; i < n; i++) arr.push(flake(S.w, S.h, true));
+    S.flakes = arr;
+  }
+  function resize() {
+    if (!S.cv) return;
+    var w = Math.round(window.innerWidth || 390);
+    var h = Math.round(window.innerHeight || 844);
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (w === S.w && h === S.h && dpr === S.dpr && S.ctx) return;
+    S.cv.width = Math.round(w * dpr);
+    S.cv.height = Math.round(h * dpr);
+    var ctx = S.cv.getContext('2d');
+    if (!ctx) return;
+    if (ctx.setTransform) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    S.ctx = ctx; S.w = w; S.h = h; S.dpr = dpr;
+    if (!S.built) { build(); S.built = true; }
+  }
+  function frame(now) {
+    S.raf = 0;
+    if (!S.on || !S.ctx) return;
+    var ctx = S.ctx, w = S.w, h = S.h;
+    var dt = S.last ? Math.min(0.05, (now - S.last) / 1000) : 0;
+    S.last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (var i = 0; i < S.flakes.length; i++) {
+      var f = S.flakes[i];
+      f.ph += f.sw * dt;
+      f.y += f.vy * dt;
+      f.x += (f.vx + Math.sin(f.ph) * f.sway) * dt;
+      f.rot += f.spin * dt;
+      if (f.y - 18 > h) {
+        var nf = flake(w, h, false);
+        nf.x = Math.random() * w;
+        S.flakes[i] = nf;
+        continue;
+      }
+      if (f.x < -26) f.x = w + 20; else if (f.x > w + 26) f.x = -20;
+      var s = f.r * 6;
+      ctx.globalAlpha = f.a;
+      if (f.kind && ctx.save) {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.drawImage(S.flk, -s / 2, -s / 2, s, s);
+        ctx.restore();
+      } else if (f.kind) {
+        ctx.drawImage(S.flk, f.x - s / 2, f.y - s / 2, s, s);
+      } else {
+        ctx.drawImage(S.dots, f.x - s / 2, f.y - s / 2, s, s);
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (S.on) S.raf = window.requestAnimationFrame(frame);
+  }
+  function run() {
+    if (!S.on || S.raf) return;
+    S.last = 0;
+    S.raf = window.requestAnimationFrame(frame);
+  }
+  function pause() {
+    if (S.raf) { window.cancelAnimationFrame(S.raf); S.raf = 0; }
+    S.last = 0;
+    if (S.ctx) S.ctx.clearRect(0, 0, S.w, S.h);
+  }
+  function start() {
+    S.on = true;
+    if (!S.cv) {
+      var cv = document.createElement('canvas');
+      cv.id = 'dubiSnow';
+      cv.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(cv);
+      S.cv = cv;
+    }
+    S.cv.hidden = false;
+    if (!S.dots) { S.dots = sprite(0); S.flk = sprite(1); }
+    resize();
+    if (!S.built) { build(); S.built = true; }
+    run();
+  }
+  function stop() {
+    S.on = false;
+    pause();
+    if (S.cv) S.cv.hidden = true;
+  }
+  function syncUi() {
+    var b = document.getElementById('snowChip');
+    if (!b) return;
+    b.classList.toggle('on', S.on);
+    b.setAttribute('aria-pressed', S.on ? 'true' : 'false');
+    b.setAttribute('aria-label', S.on ? '겨울 눈 내리기 끄기' : '겨울 눈 내리기 켜기');
+    var st = b.querySelector('.sn-st');
+    if (st) st.textContent = S.on ? '켜짐' : '꺼짐';
+  }
+  function apply(on) {
+    if (on) start(); else stop();
+    syncUi();
+  }
+  function toggle() {
+    var on = !S.on;
+    lsSet(KEY, on ? '1' : '0');   /* 누른 선택만 저장한다 */
+    apply(on);
+    var b = document.getElementById('snowChip');
+    if (b) {
+      b.classList.remove('tap');
+      void b.offsetWidth;
+      b.classList.add('tap');
+      window.setTimeout(function () { b.classList.remove('tap'); }, 460);
+    }
+  }
+
+  var chip = document.getElementById('snowChip');
+  if (chip) chip.addEventListener('click', toggle, false);
+  window.addEventListener('resize', function () { if (S.on) resize(); }, { passive: true });
+  window.addEventListener('orientationchange', function () { if (S.on) window.setTimeout(resize, 300); }, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (!S.on) return;
+    if (document.hidden) pause(); else run();
+  });
+  window.addEventListener('pagehide', function () { if (S.on) pause(); });
+  window.addEventListener('pageshow', function () { if (S.on) run(); });
+  apply(pref());   /* 저장해 둔 선택 (없으면 겨울이면 켜짐) */
+
+  /* 점검용 상태 노출 — 앱 동작에는 관여하지 않는다 */
+  window.__dubiSnow = function () {
+    var b = document.getElementById('snowChip');
+    return {
+      on: !!S.on,
+      running: !!S.raf,
+      hidden: S.cv ? !!S.cv.hidden : true,
+      canvas: !!S.cv,
+      w: S.w, h: S.h,
+      flakes: S.flakes.length,
+      chip: !!b,
+      chipOn: !!(b && b.classList.contains('on')),
+      label: b ? b.getAttribute('aria-label') : null,
+      pref: lsGet(KEY)
+    };
+  };
 })();
 </script>
 </body>
