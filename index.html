@@ -696,6 +696,13 @@
   .pg-c img.on{display:block;}
   .pg-c.sel{box-shadow:inset 0 0 0 2px #ffd282, 0 0 12px -2px rgba(255,210,130,.85); background:rgba(255,210,130,.15);}
   .pg-c.bomb{box-shadow:inset 0 0 0 2px rgba(255,140,70,.9), 0 0 13px -2px rgba(255,140,70,.85); background:rgba(255,120,60,.14);}
+  /* 가로(row)·세로(col) 폭탄 구분 — 아이콘이 같아 방향 뱃지와 방향 띠로 나눈다 */
+  .pg-c .pg-dir{position:absolute; right:1px; bottom:1px; z-index:3; display:none; align-items:center; justify-content:center; min-width:19px; height:16px; padding:0 3px; border-radius:8px; font-family:'Pretendard',sans-serif; font-size:13px; font-weight:900; line-height:1; color:#2a1400; background:linear-gradient(180deg,#ffe9b8,#ffa04f); box-shadow:0 1px 4px rgba(0,0,0,.7); pointer-events:none;}
+  .pg-c .pg-dir.on{display:flex;}
+  .pg-c.bomb.dir-row{box-shadow:inset 3px 0 0 -1px rgba(255,160,79,.95), inset -3px 0 0 -1px rgba(255,160,79,.95), inset 0 0 0 2px rgba(255,140,70,.9), 0 0 13px -2px rgba(255,140,70,.85); background:rgba(255,120,60,.16);}
+  .pg-c.bomb.dir-col{box-shadow:inset 0 3px 0 -1px rgba(130,195,255,.95), inset 0 -3px 0 -1px rgba(130,195,255,.95), inset 0 0 0 2px rgba(95,170,255,.9), 0 0 13px -2px rgba(95,170,255,.9); background:rgba(80,150,255,.16);}
+  .pg-c.bomb.dir-row .pg-dir{color:#2a1400;}
+  .pg-c.bomb.dir-col .pg-dir{color:#0a1a2a; background:linear-gradient(180deg,#a8e6ff,#4fb3ff);}
   .pg-c.grand{box-shadow:inset 0 0 0 2px rgba(255,214,90,.95), 0 0 15px -2px rgba(255,214,90,.9); background:rgba(255,214,90,.16);}
   .pg-c.pop img{animation:pgPop .28s ease forwards;}
   .pg-c.drop img{animation:pgDrop .2s ease;}
@@ -2863,7 +2870,8 @@ const RECOMMENDED_BAKERIES = {
   ],
   "gwangju": [
     {"name": "궁전제과 충장본점", "address": "광주 동구 충장로 93-6", "note": "1973년 개점 전국 5대 빵집 · 대표: 공룡알빵·나비파이 · 10:00~21:30"},
-    {"name": "베비에르과자점 풍암점", "address": "광주 서구 풍암중앙로 37", "note": "광주 토종 대형 베이커리 · 대표: 마왕파이·롱소세지베이글 · 07:00~22:00"}
+    {"name": "베비에르과자점 풍암점", "address": "광주 서구 풍암중앙로 37", "note": "광주 토종 대형 베이커리 · 대표: 마왕파이·롱소세지베이글 · 07:00~22:00"},
+    {"name": "박종현 베이커리", "address": "전남광주통합특별시 서구 화개1로79번길 7 1층 (금호동)", "note": "금호동 동네 명물 · 대표: 야채샐러드빵 6,000원·화이트봉봉 4,000원·꿀단지 5,500원 · 07:00~23:00 연중무휴 · 구장까지 택시 15~20분"}
   ]
 };
 
@@ -6192,6 +6200,14 @@ function pangPaint(){
     c.classList.toggle('sel', pang.sel === i && !sp);
     c.classList.toggle('bomb', sp === 'row' || sp === 'col');
     c.classList.toggle('grand', sp === 'grand');
+    var isRow = sp === 'row', isCol = sp === 'col';
+    c.classList.toggle('dir-row', isRow);
+    c.classList.toggle('dir-col', isCol);
+    var dg = c.children[2];
+    if (dg){
+      dg.textContent = isRow ? '↔' : (isCol ? '↕' : '');
+      dg.classList.toggle('on', isRow || isCol);
+    }
   }
 }
 function pangAnim(i, cls){
@@ -6678,7 +6694,7 @@ function pangSec(){
   var tc = team ? team.color : '#2e6b43';
   var it = itemsGet();
   var cells = '';
-  for (var i=0;i<PANG_N;i++) cells += '<div class="pg-c" data-i="' + i + '"><img class="pg-t" alt=""><img class="pg-b" alt=""></div>';
+  for (var i=0;i<PANG_N;i++) cells += '<div class="pg-c" data-i="' + i + '"><img class="pg-t" alt=""><img class="pg-b" alt=""><span class="pg-dir" aria-hidden="true"></span></div>';
   return ''
     + '<div class="pg-head"><h3>⚾ 야구 팡!</h3><span class="tag">3-MATCH PUZZLE</span>'
     +   '<div class="pg-snd"><button type="button" id="pgBgmBtn">🎵 BGM</button><button type="button" id="pgSfxBtn">🔔 소리</button></div></div>'
@@ -6701,7 +6717,7 @@ function pangSec(){
     +   '<div class="pg-board" id="pgBoard">' + cells + '</div>'
     +   '<div class="pg-float" id="pgFloat"></div>'
     +   '<div class="pg-over" id="pgOver"><b>⚾ 야구 팡!</b>'
-    +     '<p>이웃한 두 칸을 <b>스와이프</b>해 같은 야구 아이템 3개를 맞추면 팡!<br>4개는 <b>홈런 폭탄</b>, 5개·ㄱ자는 <b>만루 홈런 폭탄</b>이에요.<br>폭탄은 톡 누르면 바로 터져요.</p>'
+    +     '<p>이웃한 두 칸을 <b>스와이프</b>해 같은 야구 아이템 3개를 맞추면 팡!<br>4개는 <b>홈런 폭탄</b>, 5개·ㄱ자는 <b>만루 홈런 폭탄</b>이에요.<br><b>가로 4개 = ↔ 가로 폭탄</b>(가로줄 싹) · <b>세로 4개 = ↕ 세로 폭탄</b>(세로줄 싹) — 폭탄 칸 오른쪽 아래 뱃지로 방향을 확인하세요.<br>폭탄은 톡 누르면 바로 터져요.</p>'
     +     '<p class="pg-best" id="pgOvBest"></p>'
     +     '<p class="pg-wallet-ov">🪙 <b data-coin-bal>' + pangFmt(coinsGet()) + '</b> · 💣 <b data-item-n="homer">' + it.homer + '</b> · 🔥 <b data-item-n="grand">' + it.grand + '</b> · ⏱️ <b data-item-n="move">' + it.move + '</b></p>'
     +     '<button type="button" id="pgOvBtn">시작하기</button>'
@@ -6714,7 +6730,7 @@ function pangSec(){
         + '<span class="pi-n" data-item-n="' + p.id + '">' + (it[p.id] || 0) + '</span></button>';
     }).join('')
     + '</div>'
-    + '<div class="pg-rules"><span class="pg-rule"><b>3개</b> 매치</span><span class="pg-rule"><b>4개</b> → 홈런 폭탄</span><span class="pg-rule"><b>5개·ㄱ자</b> → 만루 홈런</span><span class="pg-rule">폭탄 <b>톡</b> = 발동</span><span class="pg-rule"><b>💣🔥⏱️</b> 아이템 1탭</span></div>'
+    + '<div class="pg-rules"><span class="pg-rule"><b>3개</b> 매치</span><span class="pg-rule"><b>4개</b> → ↔ 가로 · ↕ 세로 폭탄</span><span class="pg-rule"><b>5개·ㄱ자</b> → 만루 홈런</span><span class="pg-rule">폭탄 <b>톡</b> = 발동</span><span class="pg-rule"><b>💣🔥⏱️</b> 아이템 1탭</span></div>'
     + '<p class="note" style="text-align:center">30수 안에 최고 점수를 노려 보세요. <span id="pgBestLine">아직 기록 없음</span></p>';
 }
 
