@@ -254,6 +254,96 @@
   }
   .fkb-body{margin-top:4px; font-size:12.5px; color:#424e59; line-height:1.55; white-space:pre-wrap; word-break:break-word;}
   .fkb-mine{margin-top:5px; font-size:10.5px; color:#8a7a5c;}
+  .fkb-nick-row{display:flex; align-items:center; gap:7px; margin-bottom:7px;}
+  .fkb-nick{flex:0 0 auto; width:132px; font-size:12.5px; padding:7px 9px;}
+  .fkb-nick-hint{font-size:10.5px; color:#7d8fa0; line-height:1.35;}
+  .fkb-who{font-family:'Do Hyeon',sans-serif; font-size:11.5px; color:#7b6a4d;}
+  .fb-jump-row{padding:0 0 11px; text-align:center;}
+  .fb-jump{
+    appearance:none; -webkit-appearance:none; cursor:pointer;
+    font-family:'Pretendard',sans-serif; font-size:12.5px; font-weight:700;
+    color:#ffe0a8; background:rgba(255,181,69,.1); border:1px dashed rgba(255,181,69,.45);
+    border-radius:999px; padding:9px 16px;
+  }
+  .fb-jump:active{background:rgba(255,181,69,.2);}
+  #feedbackSec{scroll-margin-top:10px; margin-bottom:76px;}
+  .fkb-reload{
+    appearance:none; -webkit-appearance:none; cursor:pointer; margin-left:4px;
+    font-family:'Pretendard',sans-serif; font-size:10.5px; font-weight:700; color:#ffd282;
+    background:transparent; border:0; border-bottom:1px solid rgba(255,210,130,.45); padding:0 0 1px;
+  }
+
+  /* ── 💬 팬톡 (떠 있는 단추 + 아래에서 올라오는 시트) ── */
+  .lng-fab{
+    position:fixed; right:12px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:60;
+    display:flex; align-items:center; gap:6px; cursor:pointer;
+    appearance:none; -webkit-appearance:none; border:1px solid rgba(255,181,69,.55);
+    background:linear-gradient(#1d3b52,#132635); color:#ffe6b8;
+    border-radius:999px; padding:10px 14px 10px 12px;
+    font-family:'Do Hyeon',sans-serif; font-size:14px;
+    box-shadow:0 10px 24px -10px #000, 0 0 0 3px rgba(255,181,69,.08);
+  }
+  .lng-fab:active{transform:translateY(1px);}
+  .lng-fab-i{font-size:15px; line-height:1;}
+  .lng-fab-badge{
+    min-width:18px; height:18px; border-radius:9px; padding:0 5px; box-sizing:border-box;
+    display:inline-flex; align-items:center; justify-content:center;
+    background:#4ec97a; color:#06210f; font-family:'Barlow Condensed',sans-serif; font-size:11.5px; font-weight:700;
+  }
+  .lng-sheet{position:fixed; inset:0; z-index:70;}
+  .lng-back{position:absolute; inset:0; background:rgba(4,10,16,.62);}
+  .lng-panel{
+    position:absolute; left:0; right:0; bottom:0; max-height:88vh; display:flex; flex-direction:column;
+    background:linear-gradient(#152738,#0d1a26); border-top:1px solid rgba(255,181,69,.35);
+    border-radius:18px 18px 0 0; box-shadow:0 -18px 40px -18px #000;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom));
+  }
+  .lng-grip{width:42px; height:4px; border-radius:2px; background:rgba(255,255,255,.22); margin:8px auto 0;}
+  .lng-head{display:flex; align-items:flex-start; gap:8px; padding:8px 14px 6px;}
+  .lng-title{font-family:'Do Hyeon',sans-serif; font-size:17px; color:#ffe0a8;}
+  .lng-sub{margin-top:3px; font-size:12px; color:#9fe3b6;}
+  .lng-sub .off{color:#93a4b4;}
+  .lng-x{
+    margin-left:auto; appearance:none; -webkit-appearance:none; cursor:pointer;
+    width:30px; height:30px; border-radius:9px; border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.06); color:#dce6f0; font-size:13px;
+  }
+  .lng-people{display:flex; gap:5px; overflow-x:auto; padding:2px 14px 8px; min-height:26px;
+    -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .lng-people::-webkit-scrollbar{display:none;}
+  .lng-chip{
+    flex:0 0 auto; font-family:'Pretendard',sans-serif; font-size:11.5px; font-weight:600;
+    color:#dfeaf3; background:rgba(78,201,122,.14); border:1px solid rgba(78,201,122,.38);
+    border-radius:999px; padding:3px 9px; white-space:nowrap;
+  }
+  .lng-chip.me{background:rgba(255,181,69,.16); border-color:rgba(255,181,69,.5); color:#ffe6b8;}
+  .lng-nickrow{display:flex; gap:6px; padding:0 14px 8px;}
+  .lng-nick{flex:1; font-size:12.5px; padding:7px 9px;}
+  .lng-nickok{
+    appearance:none; -webkit-appearance:none; cursor:pointer; flex:0 0 auto;
+    font-family:'Pretendard',sans-serif; font-size:12px; font-weight:700; color:#13202c;
+    background:#f6f0e2; border:0; border-radius:9px; padding:0 12px;
+  }
+  .lng-body{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 14px 4px;
+    display:flex; flex-direction:column; gap:7px; min-height:120px;}
+  .lng-empty{margin:auto; text-align:center; font-size:12px; color:#8ba0b2; line-height:1.6; padding:18px 6px;}
+  .lng-msg{max-width:86%; align-self:flex-start; display:flex; flex-direction:column; gap:2px;}
+  .lng-msg.me{align-self:flex-end; align-items:flex-end;}
+  .lng-msg .who{font-family:'Pretendard',sans-serif; font-size:10.5px; color:#93a4b4; padding:0 3px;}
+  .lng-msg .bub{
+    font-size:12.5px; line-height:1.5; color:#22303c; background:linear-gradient(140deg,#f6f0e2,#e9dfc9);
+    border-radius:12px 12px 12px 4px; padding:7px 10px; white-space:pre-wrap; word-break:break-word;
+  }
+  .lng-msg.me .bub{background:linear-gradient(140deg,#f7d9a3,#e9b96b); border-radius:12px 12px 4px 12px;}
+  .lng-msg .tm{font-family:'Barlow Condensed','JetBrains Mono',sans-serif; font-size:10px; color:#7d8fa0; padding:0 3px;}
+  .lng-input{display:flex; gap:6px; padding:7px 14px 3px; border-top:1px solid rgba(255,255,255,.08);}
+  .lng-input .fb-in{flex:1; font-size:13px;}
+  .lng-send{flex:0 0 auto; padding:9px 14px; font-size:13px;}
+  .lng-foot{padding:5px 14px 2px; font-size:10.5px; color:#7d8fa0; line-height:1.45; min-height:14px;}
+
+  @media (min-width: 720px){
+    .lng-panel{left:auto; right:16px; width:420px; border-radius:18px 18px 0 0; bottom:0; max-height:70vh;}
+  }
 
   button > * { pointer-events: none; }
   .tab, .tchip, .spill, .seg, .favbtn, .star-lg { cursor:pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: rgba(255,181,69,.25); }
@@ -1097,6 +1187,10 @@
     <div class="stub"><b>뚜비</b> <span>·</span> AWAY GAME GUIDE <span>·</span> 1군 9개 + 2군 11개 구장 <span>·</span> 입장료 수록</div>
   </section>
 
+  <div class="fb-jump-row">
+    <button type="button" class="fb-jump" id="fbJump">💬 건의 · 수정 요청 &amp; 한마디 남기기</button>
+  </div>
+
   <div class="guide-box" id="tierHelp">
     <b>야구 초보 안내:</b> <b>1군</b>은 TV에 나오는 메인 프로야구 구장, <b>2군(퓨처스)</b>은 낮 경기 위주의 소규모 구장이에요.
   </div>
@@ -1206,39 +1300,75 @@
     </div>
   </section>
 
+  </div>
+
+  <!-- 💬 건의·수정 요청 & 한마디 — 어느 탭에서든 페이지 맨 아래에 늘 떠 있다 -->
   <section class="sec" id="feedbackSec">
     <div class="sec-h">
       <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H8l-5 4V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></div>
-      <h3>불편한 점 · 피드백 남기기</h3>
-      <span class="sub">FEEDBACK</span>
+      <h3>건의 · 수정 요청 &amp; 한마디</h3>
+      <span class="sub">SUGGESTION</span>
     </div>
     <div class="fb-wrap">
-      <p class="fb-hint">정보가 틀렸거나 길찾기가 헷갈렸던 곳을 알려 주세요. 확인해서 바로 고칠게요.</p>
+      <p class="fb-hint">추가하고 싶은 기능, 고쳤으면 하는 곳, 하고 싶은 한마디를 남겨 주세요.<br>남긴 글은 <b>앱을 여는 모두에게</b> 보이고, 확인해서 하나씩 반영할게요. (욕설·도배는 자동으로 걸러요)</p>
       <div id="fkbForm">
         <div class="fkb-cats" id="fkbCats">
-          <button type="button" class="fkb-chip on" data-cat="정보 오류">정보 오류</button>
-          <button type="button" class="fkb-chip" data-cat="길찾기 개선">길찾기 개선</button>
-          <button type="button" class="fkb-chip" data-cat="기능 추가">기능 추가</button>
-          <button type="button" class="fkb-chip" data-cat="기타">기타</button>
+          <button type="button" class="fkb-chip on" data-cat="추가 요청">💡 추가 요청</button>
+          <button type="button" class="fkb-chip" data-cat="수정·오류 제보">🛠️ 수정·오류 제보</button>
+          <button type="button" class="fkb-chip" data-cat="한마디">💬 한마디</button>
         </div>
-        <textarea class="fb-ta" id="fkbContent" maxlength="300" placeholder="어떤 점이 불편했는지 적어 주세요 (최대 300자)"></textarea>
+        <div class="fkb-nick-row">
+          <input class="fb-in fkb-nick" id="fkbNick" maxlength="12" autocomplete="off" placeholder="익명 야구팬" aria-label="닉네임(선택)">
+          <span class="fkb-nick-hint">닉네임은 비워도 돼요</span>
+        </div>
+        <textarea class="fb-ta" id="fkbContent" maxlength="300" placeholder="이런 기능이 있으면 좋겠다 싶은 걸 적어 주세요 (최대 300자)"></textarea>
         <div class="fkb-bar">
-          <button type="button" class="fb-send fkb-send" id="fkbSend">피드백 보내기</button>
+          <button type="button" class="fb-send fkb-send" id="fkbSend">등록하기</button>
           <span class="fkb-count" id="fkbCount">0 / 300</span>
         </div>
       </div>
       <div class="fb-msg" id="fkbMsg" style="display:none"></div>
       <div class="fkb-head" id="fkbHead"></div>
       <div class="fb-list" id="fkbList"></div>
-      <div class="fb-ro" id="fkbRo">지금은 보기 전용 화면이에요. 피드백은 앱에서 열어 남겨 주세요.</div>
+      <div class="fb-ro" id="fkbRo">지금은 글을 불러오지 못했어요. 잠시 뒤 다시 열어 보거나, 앱으로 열어 남겨 주세요.</div>
     </div>
   </section>
 
-  </div>
 <div class="foot">
     <b>수록</b> 1군 9개 구장 · 2군 11개 구장<br>
     교통·보관함·관광안내소 정보는 2026년 12월 공개 자료 기준, 입장료는 2026 시즌 각 구단 공식 요금표 기준입니다. 요금·운영시간은 현장 안내가 우선이에요. 구단 로고·엠블럼은 쓰지 않았습니다.
     <div class="made-by">Made with ⚾ by yu · <b>제작자 by yu</b></div>
+  </div>
+</div>
+
+<!-- 💬 팬톡 — 어느 탭에서든 구장을 보다가 바로 열 수 있는 떠 있는 단추와 시트 -->
+<button type="button" class="lng-fab" id="lngFab" aria-label="팬톡 열기">
+  <span class="lng-fab-i">💬</span><span>팬톡</span>
+  <span class="lng-fab-badge" id="lngFabBadge" hidden>1</span>
+</button>
+
+<div class="lng-sheet" id="lngSheet" hidden>
+  <div class="lng-back" id="lngBack"></div>
+  <div class="lng-panel" role="dialog" aria-modal="true" aria-label="팬톡">
+    <div class="lng-grip"></div>
+    <div class="lng-head">
+      <div>
+        <div class="lng-title">💬 뚜벅이 팬톡</div>
+        <div class="lng-sub" id="lngPresence">🟢 지금 1명 접속 중</div>
+      </div>
+      <button type="button" class="lng-x" id="lngClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="lng-people" id="lngPeople"></div>
+    <div class="lng-nickrow">
+      <input class="fb-in lng-nick" id="lngNick" maxlength="12" autocomplete="off" placeholder="닉네임 (기본: 원정팬#123)" aria-label="닉네임">
+      <button type="button" class="lng-nickok" id="lngNickSave">닉네임 저장</button>
+    </div>
+    <div class="lng-body" id="lngBody"></div>
+    <div class="lng-input">
+      <input class="fb-in" id="lngMsg" maxlength="200" autocomplete="off" placeholder="한마디 남기기 (최대 200자)" aria-label="한마디 입력">
+      <button type="button" class="fb-send lng-send" id="lngSend">보내기</button>
+    </div>
+    <div class="lng-foot" id="lngFoot">여기 남긴 이야기는 앱을 여는 모든 사람에게 보여요. 욕설·도배는 자동으로 걸러요.</div>
   </div>
 </div>
 
@@ -1272,7 +1402,10 @@ const KOREA_MAP = {
 /* ─────────────────────────────────────────────────────────────
    뚜벅이 야구장 · 스탠드얼론 저장소 폴백
    웹 서버가 없는 환경(Capacitor 앱·정적 호스팅)에서 api/load,
-   api/posts, api/feedback 요청을 기기 localStorage 로 처리한다.
+   api/posts 요청을 기기 localStorage 로 처리한다.
+   api/feedback(건의·한마디) · api/chat(팬톡) · api/presence(접속자) 는
+   모두가 같은 글을 보도록 Supabase 공용 저장소(kbo_feedback / kbo_chat /
+   kbo_presence)를 직접 부르고, 그물이 아예 없을 때만 기기 저장소로 넘어간다.
    서버를 붙이려면 이 스크립트보다 먼저
      window.DUBI_API_BASE = 'https://api.example.com';
    을 지정하면 그 서버를 먼저 쓰고, 연결이 실패할 때만 기기 저장소로
@@ -1339,6 +1472,131 @@ const KOREA_MAP = {
     };
   }
 
+  /* ── 공용 저장소(Supabase · 공개 anon 키) ── */
+  var SB_URL = 'https://njydvqnzdfuecffandoj.supabase.co';
+  var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qeWR2cW56ZGZ1ZWNmZmFuZG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjU5MzksImV4cCI6MjExMjgwMTkzOX0.FPFg3Aa5L7PxBHAjquo_qsVbaenABv91PKgBZBHADwE';
+  var CHAT_MAX = 200;
+  var FKB_MAX = { '추가 요청': 300, '수정·오류 제보': 300, '한마디': 120 };
+
+  function sbHeaders(extra) {
+    var h = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
+    if (extra) { for (var k in extra) { if (extra.hasOwnProperty(k)) h[k] = extra[k]; } }
+    return h;
+  }
+
+  function sbFetch(url, init) {
+    if (!nativeFetch) return Promise.reject(new Error('네트워크를 쓸 수 없어요.'));
+    var opts = init || {};
+    if (!opts.headers) opts.headers = sbHeaders();
+    return nativeFetch(url, opts).then(function (r) {
+      if (!r.ok) { var e = new Error('http ' + r.status); e.http = true; throw e; }
+      return r.json();
+    });
+  }
+
+  function sbTable(name, qs) { return SB_URL + '/rest/v1/' + name + (qs || ''); }
+
+  function fbRemoteGet() {
+    return sbFetch(sbTable('kbo_feedback', '?select=id,category,nickname,content,created_at&order=created_at.desc&limit=60'))
+      .then(function (rows) {
+        return reply({
+          items: (rows || []).map(function (r) {
+            return { id: 'sb-' + r.id, category: r.category, nickname: r.nickname, content: r.content, created_at: r.created_at };
+          }),
+          scope: 'all', source: 'shared', role: 'member'
+        });
+      });
+  }
+
+  function fbRemotePost(body) {
+    return sbFetch(sbTable('kbo_feedback'), {
+      method: 'POST', headers: sbHeaders({ Prefer: 'return=representation' }), body: JSON.stringify(body)
+    }).then(function (rows) {
+      var r = (rows && rows[0]) || {};
+      return reply({ ok: true, feedback: { id: 'sb-' + r.id, category: r.category, nickname: r.nickname, content: r.content, created_at: r.created_at } }, 201);
+    });
+  }
+
+  function chatRemoteGet(qs) {
+    var since = 0, limit = 60;
+    var mSince = /[?&]since=(\d+)/.exec(qs || '');
+    var mLimit = /[?&]limit=(\d+)/.exec(qs || '');
+    if (mSince) since = parseInt(mSince[1], 10) || 0;
+    if (mLimit) limit = Math.min(Math.max(parseInt(mLimit[1], 10) || 60, 1), 100);
+    var q = since
+      ? '?select=id,nickname,content,created_at&id=gt.' + since + '&order=id.asc&limit=' + limit
+      : '?select=id,nickname,content,created_at&order=id.desc&limit=' + limit;
+    return sbFetch(sbTable('kbo_chat', q)).then(function (rows) {
+      return reply({ ok: true, source: 'shared', items: (rows || []).map(function (r) {
+        return { id: r.id, nickname: r.nickname, content: r.content, created_at: r.created_at };
+      }) });
+    });
+  }
+
+  function chatRemotePost(body) {
+    return sbFetch(sbTable('kbo_chat'), {
+      method: 'POST', headers: sbHeaders({ Prefer: 'return=representation' }), body: JSON.stringify(body)
+    }).then(function (rows) {
+      var r = (rows && rows[0]) || {};
+      return reply({ ok: true, message: { id: r.id, nickname: r.nickname, content: r.content, created_at: r.created_at } }, 201);
+    });
+  }
+
+  function presenceRemoteGet(windowMs) {
+    var cut = new Date(Date.now() - windowMs).toISOString();
+    return sbFetch(sbTable('kbo_presence', '?select=client_id,nickname,last_seen&last_seen=gt.' + encodeURIComponent(cut) + '&order=last_seen.desc&limit=40'))
+      .then(function (rows) {
+        return reply({ ok: true, items: (rows || []).map(function (r) {
+          return { client_id: r.client_id, nickname: r.nickname, last_seen: r.last_seen };
+        }) });
+      });
+  }
+
+  function presenceRemotePost(body) {
+    body.last_seen = nowIso();
+    return sbFetch(sbTable('kbo_presence'), {
+      method: 'POST', headers: sbHeaders({ Prefer: 'resolution=merge-duplicates' }), body: JSON.stringify(body)
+    }).then(function () { return reply({ ok: true }); });
+  }
+
+  function remoteHandle(route, method, init, url) {
+    var b = bodyOf(init);
+    if (route.res === 'feedback') {
+      if (method === 'GET') return fbRemoteGet();
+      if (method === 'POST') {
+        var cat = clean(b.category, 20, true) || '한마디';
+        var nick = clean(b.nickname, 12, true) || '익명 야구팬';
+        var content = clean(b.content, FKB_MAX[cat] || 300, false);
+        if (!content || content.replace(/\s/g, '').length < 2) return Promise.resolve(reply({ ok: false, error: '내용을 두 글자 이상 적어 주세요.' }, 400));
+        if (['정보 오류', '길찾기 개선', '기능 추가', '기타'].indexOf(cat) >= 0) cat = '수정·오류 제보';
+        if (!FKB_MAX[cat]) cat = '한마디';
+        return fbRemotePost({ category: cat, nickname: nick, content: content });
+      }
+    }
+    if (route.res === 'chat') {
+      if (method === 'GET') return chatRemoteGet((url || '').replace(/^\.?\/?\/?api\/chat/, ''));
+      if (method === 'POST') {
+        var nick2 = clean(b.nickname, 12, true) || '원정팬';
+        var msg = clean(b.content, CHAT_MAX, false);
+        if (!msg) return Promise.resolve(reply({ ok: false, error: '한마디를 적어 주세요.' }, 400));
+        return chatRemotePost({ nickname: nick2, content: msg });
+      }
+    }
+    if (route.res === 'presence') {
+      if (method === 'GET') {
+        var mWin = /[?&]window=(\d+)/.exec(url || '');
+        var win = mWin ? Math.min(Math.max(parseInt(mWin[1], 10), 10000), 180000) : 70000;
+        return presenceRemoteGet(win);
+      }
+      if (method === 'POST') {
+        var cid = clean(b.client_id, 64, true);
+        if (cid.length < 6) return Promise.resolve(reply({ ok: false, error: '접속자 id 가 없어요.' }, 400));
+        return presenceRemotePost({ client_id: cid, nickname: clean(b.nickname, 12, true) || '원정팬' });
+      }
+    }
+    return Promise.resolve(reply({ ok: false, error: '없는 주소예요.' }, 404));
+  }
+
   function clean(v, limit, single) {
     var s = (typeof v === 'string') ? v : '';
     if (single) s = s.replace(/\s+/g, ' ');
@@ -1373,7 +1631,20 @@ const KOREA_MAP = {
     return {};
   }
 
-  function handle(route, method, init) {
+  function handle(route, method, init, url) {
+    if (route.res === 'feedback' || route.res === 'chat' || route.res === 'presence') {
+      return remoteHandle(route, method, init, url).catch(function (err) {
+        if (err && err.http) {
+          // 서버가 답한 거절(권한·형식)은 기기 저장소로 넘기지 않고 그대로 알린다
+          return reply({ ok: false, items: [], error: '지금은 연결이 원활하지 않아요. 잠시 뒤 다시 해 주세요.' }, 503);
+        }
+        return localHandle(route, method, init);   // 그물 자체가 없을 때만 기기 저장소
+      });
+    }
+    return localHandle(route, method, init);
+  }
+
+  function localHandle(route, method, init) {
     var d = db();
     var you = uid();
 
@@ -1444,23 +1715,33 @@ const KOREA_MAP = {
       }
       if (method === 'POST') {
         var fb = bodyOf(init);
-        var cat = clean(fb.category, 30, true);
-        var content = clean(fb.content, 300, false);
-        if (['정보 오류', '길찾기 개선', '기능 추가', '기타'].indexOf(cat) < 0) cat = '기타';
+        var cat = clean(fb.category, 20, true) || '한마디';
+        var nick = clean(fb.nickname, 12, true) || '익명 야구팬';
+        var content = clean(fb.content, FKB_MAX[cat] || 300, false);
         if (!content) return reply({ ok: false, error: '내용을 적어 주세요.' }, 400);
         d.seq += 1;
-        var item = { id: d.seq, category: cat, content: content, author_id: you, created_at: nowIso() };
+        var item = { id: d.seq, category: cat, nickname: nick, content: content, author_id: you, created_at: nowIso() };
         d.feedbacks.push(item);
         persist(d);
         return reply({ ok: true, feedback: item }, 201);
       }
     }
 
+    if (route.res === 'chat') {
+      if (method === 'GET') return reply({ ok: true, items: [], note: '오프라인' });
+      if (method === 'POST') return reply({ ok: false, error: '지금은 보내지 못해요. 연결을 확인해 주세요.' }, 503);
+    }
+
+    if (route.res === 'presence') {
+      if (method === 'GET') return reply({ ok: true, items: [] });
+      if (method === 'POST') return reply({ ok: true });
+    }
+
     return reply({ ok: false, error: '없는 주소예요.' }, 404);
   }
 
   function routeOf(url) {
-    var m = /^\.?\/?\/?api\/(load|posts|feedback|score|leaderboard)(?:\/(\d+))?\/?(?:[?#].*)?$/.exec(url);
+    var m = /^\.?\/?\/?api\/(load|posts|feedback|chat|presence|score|leaderboard)(?:\/(\d+))?\/?(?:[?#].*)?$/.exec(url);
     if (!m) return null;
     return { res: m[1], id: m[2] ? parseInt(m[2], 10) : null };
   }
@@ -1490,13 +1771,15 @@ const KOREA_MAP = {
     }
     var method = String((init && init.method) || (input && input.method) || 'GET').toUpperCase();
     if (!BASE || !nativeFetch) {
-      try { return Promise.resolve(handle(route, method, init)); }
-      catch (e) { return Promise.reject(e); }
+      try {
+        var handled = handle(route, method, init, url);
+        return (handled && typeof handled.then === 'function') ? handled : Promise.resolve(handled);
+      } catch (e) { return Promise.reject(e); }
     }
     var target = BASE + '/' + url.replace(/^\.?\/+/, '');
     return nativeFetch(target, init).catch(function (err) {
       if (err && /failed to fetch|networkerror|load failed|network request failed/i.test(String(err.message || err))) {
-        return handle(route, method, init);
+        return handle(route, method, init, url);
       }
       throw err;
     });
@@ -2581,16 +2864,36 @@ function storeSec(s){
   return sec('store','팀스토어 · 굿즈','STORE', body);
 }
 
-/* ────────── 오류 제보 · 피드백 ────────── */
-let fkbCat = '정보 오류';
+/* ────────── 💬 건의·수정 요청 & 한마디 (공용 게시판) ──────────
+   글은 Supabase 공용 테이블(kbo_feedback)에 쌓인다.
+   · Pickle 앱        → 백엔드 api/feedback (app.py 가 Supabase 로 넘김)
+   · GitHub Pages/앱  → 페이지가 Supabase REST 를 직접 부름(정적 페이지용 셔틀)
+   · 보기 전용 링크   → api 가 막혀서 자동으로 Supabase 직접 호출로 넘어감
+   남긴 글은 공개된다. 욕설은 가리고, 도배는 20초 쿨다운으로 막는다. */
+const FKB_CATS = ['추가 요청', '수정·오류 제보', '한마디'];
+const FKB_FACE = {'추가 요청':'💡','수정·오류 제보':'🛠️','한마디':'💬','정보 오류':'🛠️','길찾기 개선':'🛠️','기능 추가':'💡','기타':'💬'};
+const FKB_MAX = {'추가 요청':300, '수정·오류 제보':300, '한마디':120};
+const FKB_PLACE = {
+  '추가 요청':'이런 기능이 있으면 좋겠다 싶은 걸 적어 주세요',
+  '수정·오류 제보':'정보가 틀렸거나 화면이 안 눌리는 곳을 알려 주세요',
+  '한마디':'하고 싶은 한마디를 적어 주세요'
+};
+const FKB_NICK_DEFAULT = '익명 야구팬';
+const FKB_COOLDOWN_MS = 20000;
+const FKB_SB_URL = 'https://njydvqnzdfuecffandoj.supabase.co/rest/v1/kbo_feedback';
+const FKB_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qeWR2cW56ZGZ1ZWNmZmFuZG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjU5MzksImV4cCI6MjExMjgwMTkzOX0.FPFg3Aa5L7PxBHAjquo_qsVbaenABv91PKgBZBHADwE';
+const FKB_BAD = ['씨발','시발','씨바','좆','병신','지랄','엠창','창녀','걸레','fuck','shit','bitch'];
+
+let fkbCat = '추가 요청';
 let fkbItems = [];
-let fkbScope = 'mine';     // all(owner) | mine(member)
-let fkbYou = null;
+let fkbSrc = '';           // ''(아직 모름) | 'api' | 'sb'
 let fkbMode = 'unknown';   // unknown | live | readonly
 let fkbBusy = false;
 let fkbSending = false;
 let fkbMsgText = '';
 let fkbMsgErr = false;
+
+function fkbMax(){ return FKB_MAX[fkbCat] || 300; }
 
 function fkbSetMsg(text, isErr){
   fkbMsgText = text || '';
@@ -2606,28 +2909,75 @@ function fkbSetMsg(text, isErr){
 function fkbUpdateCount(){
   const el = document.getElementById('fkbContent');
   const c = document.getElementById('fkbCount');
-  if (c) c.textContent = (el ? el.value.length : 0) + ' / 300';
+  if (c) c.textContent = (el ? el.value.length : 0) + ' / ' + fkbMax();
 }
 
 function fkbSetCat(cat){
-  fkbCat = cat;
+  fkbCat = (FKB_CATS.indexOf(cat) >= 0) ? cat : '추가 요청';
   each(document.querySelectorAll('#fkbCats .fkb-chip'), function(b){
     b.classList.toggle('on', b.getAttribute('data-cat') === fkbCat);
   });
+  const el = document.getElementById('fkbContent');
+  if (el) {
+    el.setAttribute('maxlength', String(fkbMax()));
+    el.setAttribute('placeholder', FKB_PLACE[fkbCat] + ' (최대 ' + fkbMax() + '자)');
+    if (el.value.length > fkbMax()) el.value = el.value.slice(0, fkbMax());
+  }
+  fkbUpdateCount();
+}
+
+function fkbClean(v, limit, single){
+  let s = String(v == null ? '' : v).replace(/\r\n?/g, '\n');
+  if (single) s = s.replace(/\s+/g, ' ');
+  else s = s.replace(/\n{3,}/g, '\n\n');
+  s = s.trim();
+  if (limit && s.length > limit) s = s.slice(0, limit).trim();
+  return s;
+}
+
+/* 욕설은 지우지 않고 가린다 — 쓴 사람이 왜 안 보이는지 모르는 일을 줄이려고 */
+function fkbMask(s){
+  let out = String(s == null ? '' : s);
+  for (let i = 0; i < FKB_BAD.length; i++) {
+    const w = FKB_BAD[i];
+    let at = out.toLowerCase().indexOf(w);
+    while (at >= 0) {
+      out = out.slice(0, at) + '*'.repeat(w.length) + out.slice(at + w.length);
+      at = out.toLowerCase().indexOf(w, at + w.length);
+    }
+  }
+  return out;
+}
+
+function fkbMyIds(){
+  const raw = fbLoad('fkb_mine');
+  return raw ? raw.split(',') : [];
+}
+function fkbMarkMine(id){
+  if (!id) return;
+  const ids = fkbMyIds();
+  if (ids.indexOf(String(id)) >= 0) return;
+  ids.push(String(id));
+  fbStore('fkb_mine', ids.slice(-20).join(','));
 }
 
 function fkbCard(it){
+  const cat = it.category || '한마디';
   const card = document.createElement('div');
   card.className = 'fb-card';
   const top = document.createElement('div');
   top.className = 'fb-top';
   const badge = document.createElement('span');
   badge.className = 'fkb-badge';
-  badge.textContent = it.category || '기타';
+  badge.textContent = (FKB_FACE[cat] || '💬') + ' ' + cat;
+  const who = document.createElement('span');
+  who.className = 'fkb-who';
+  who.textContent = it.nickname || FKB_NICK_DEFAULT;
   const when = document.createElement('span');
   when.className = 'fb-when';
   when.textContent = fbWhen(it.created_at);
   top.appendChild(badge);
+  top.appendChild(who);
   top.appendChild(when);
   card.appendChild(top);
 
@@ -2636,7 +2986,7 @@ function fkbCard(it){
   body.textContent = it.content || '';
   card.appendChild(body);
 
-  if (fkbYou && it.author_id && it.author_id === fkbYou) {
+  if (fkbMyIds().indexOf(String(it.id)) >= 0) {
     const mine = document.createElement('div');
     mine.className = 'fkb-mine';
     mine.textContent = '내가 남긴 글';
@@ -2659,31 +3009,81 @@ function fkbRender(){
   fkbSetMsg(fkbMsgText, fkbMsgErr);
 
   if (head) {
-    if (readOnly) head.textContent = '';
-    else if (fkbScope === 'all') head.textContent = fkbItems.length ? '모두가 남긴 피드백 ' + fkbItems.length + '개' : '아직 모인 피드백이 없어요.';
-    else head.textContent = fkbItems.length ? '내가 남긴 피드백 ' + fkbItems.length + '개' : '아직 남긴 피드백이 없어요.';
+    while (head.firstChild) head.removeChild(head.firstChild);
+    if (readOnly) {
+      head.textContent = '';
+    } else if (!fkbItems.length) {
+      head.textContent = (fkbMode === 'live') ? '아직 올라온 글이 없어요. 첫 글을 남겨 보세요!' : '글을 불러오는 중…';
+    } else {
+      head.textContent = '지금까지 모인 건의 · 한마디 ' + fkbItems.length + '개 · 최근 글부터 보여요';
+      const rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'fkb-reload';
+      rb.textContent = '↻ 새로고침';
+      rb.addEventListener('click', function(e){
+        if (e && e.preventDefault) e.preventDefault();
+        fkbSetMsg('', false);
+        fkbRefresh();
+      });
+      head.appendChild(document.createTextNode(' '));
+      head.appendChild(rb);
+    }
   }
 
   if (!list) return;
   while (list.firstChild) list.removeChild(list.firstChild);
-  if (readOnly || !fkbItems.length) return;
+  if (readOnly) return;
   for (let i = 0; i < fkbItems.length; i++) list.appendChild(fkbCard(fkbItems[i]));
+}
+
+/* ── 읽기: 앱 백엔드 → (막히면) Supabase 직접 ── */
+function fkbApiGet(){
+  return fetch('api/feedback', { headers: {'Accept': 'application/json'}, cache: 'no-store' })
+    .then(function(r){
+      if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+      const ct = (r.headers && r.headers.get) ? String(r.headers.get('content-type') || '') : '';
+      if (ct && ct.indexOf('json') < 0) throw new Error('not json');
+      return r.json();
+    })
+    .then(function(d){
+      if (!d || !Array.isArray(d.items)) throw new Error('bad answer');
+      return { items: d.items, src: 'api' };
+    });
+}
+
+function fkbSbHeaders(){
+  return { apikey: FKB_SB_KEY, Authorization: 'Bearer ' + FKB_SB_KEY, 'Content-Type': 'application/json' };
+}
+
+function fkbSbGet(){
+  return fetch(FKB_SB_URL + '?select=id,category,nickname,content,created_at&order=created_at.desc&limit=60', {
+    headers: { apikey: FKB_SB_KEY, Authorization: 'Bearer ' + FKB_SB_KEY, Accept: 'application/json' },
+    cache: 'no-store'
+  }).then(function(r){
+    if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+    return r.json();
+  }).then(function(rows){
+    if (!Array.isArray(rows)) throw new Error('bad answer');
+    return {
+      src: 'sb',
+      items: rows.map(function(x){
+        return { id: 'sb-' + x.id, category: x.category, nickname: x.nickname, content: x.content, created_at: x.created_at };
+      })
+    };
+  });
 }
 
 function fkbRefresh(){
   if (fkbBusy) return;
   fkbBusy = true;
-  fetch('api/feedback', { headers: {'Accept': 'application/json'}, cache: 'no-store' })
-    .then(function(r){
-      if (!r.ok) throw new Error('http ' + r.status);
-      return r.json();
-    })
-    .then(function(d){
+  let first = fkbApiGet();
+  if (fkbSrc === 'sb') first = fkbSbGet();
+  first.catch(function(){ return fkbSbGet(); })
+    .then(function(res){
       fkbBusy = false;
-      fkbItems = Array.isArray(d.items) ? d.items : [];
-      fkbScope = d.scope || 'mine';
-      if (d.you) fkbYou = d.you;
+      fkbSrc = res.src;
       fkbMode = 'live';
+      fkbItems = res.items || [];
       fkbRender();
     })
     .catch(function(){
@@ -2695,47 +3095,90 @@ function fkbRefresh(){
     });
 }
 
-function fkbSubmit(){
-  if (fkbMode === 'readonly' || fkbSending) return;
-  const el = document.getElementById('fkbContent');
-  const content = (el ? el.value : '').replace(/\r\n?/g, '\n').trim().slice(0, 300);
-  if (!content) { fkbSetMsg('내용을 적어 주세요.', true); if (el) el.focus(); return; }
-
-  fkbSending = true;
-  const send = document.getElementById('fkbSend');
-  if (send) send.disabled = true;
-  fkbSetMsg('보내는 중…', false);
-
-  fetch('api/feedback', {
+/* ── 쓰기 ── */
+function fkbPostApi(body){
+  return fetch('api/feedback', {
     method: 'POST',
     headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-    body: JSON.stringify({ category: fkbCat, content: content })
-  })
-    .then(function(r){
-      return r.json().catch(function(){ return {}; }).then(function(d){ return {ok: r.ok, data: d}; });
-    })
-    .then(function(res){
-      if (!res.ok) {
-        const e = new Error((res.data && res.data.error) || '보내지 못했어요.');
-        e.http = true;
-        throw e;
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (!r.ok) throw new Error((d && d.error) || '보내지 못했어요.');
+      return d;
+    });
+  });
+}
+
+function fkbPostSb(body){
+  return fetch(FKB_SB_URL, {
+    method: 'POST',
+    headers: Object.assign(fkbSbHeaders(), { Prefer: 'return=representation' }),
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.text().then(function(t){
+      let d = null;
+      try { d = JSON.parse(t); } catch(e){ d = null; }
+      if (!r.ok) throw new Error('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      if (Array.isArray(d) && d[0]) {
+        const row = d[0];
+        return { feedback: { id: 'sb-' + row.id, category: row.category, nickname: row.nickname, content: row.content, created_at: row.created_at } };
       }
+      return {};
+    });
+  });
+}
+
+function fkbSubmit(){
+  if (fkbSending) return;
+  const el = document.getElementById('fkbContent');
+  const nickEl = document.getElementById('fkbNick');
+  const content = fkbMask(fkbClean(el ? el.value : '', fkbMax()));
+  const nick = fkbClean(nickEl ? nickEl.value : '', 12, true) || FKB_NICK_DEFAULT;
+
+  if (!content || content.replace(/\s/g, '').length < 2) {
+    fkbSetMsg('내용을 두 글자 이상 적어 주세요.', true);
+    if (el) el.focus();
+    return;
+  }
+
+  const last = Number(fbLoad('fkb_last') || 0);
+  if (last && (Date.now() - last) < FKB_COOLDOWN_MS) {
+    const left = Math.ceil((FKB_COOLDOWN_MS - (Date.now() - last)) / 1000);
+    fkbSetMsg('방금 올렸어요. ' + left + '초 뒤에 다시 쓸 수 있어요.', true);
+    return;
+  }
+
+  fkbSending = true;
+  fkbSetMsg('등록하는 중…', false);
+  const send = document.getElementById('fkbSend');
+  if (send) send.disabled = true;
+
+  const body = { category: fkbCat, nickname: nick, content: content };
+  const order = (fkbSrc === 'sb') ? [fkbPostSb, fkbPostApi] : [fkbPostApi, fkbPostSb];
+
+  order[0](body)
+    .catch(function(e1){
+      return order[1](body).catch(function(){ throw e1; });
+    })
+    .then(function(d){
       fkbSending = false;
       if (send) send.disabled = false;
-      if (el) el.value = '';
-      fbStore('fkb_content', '');
+      const row = (d && d.feedback) || {};
+      if (row.id) fkbMarkMine(row.id);
+      if (el) { el.value = ''; fbStore('fkb_content', ''); }
+      fbStore('fkb_last', String(Date.now()));
       fkbUpdateCount();
-      fkbSetMsg('피드백을 보냈어요. 고맙습니다!', false);
+      fkbSetMsg('등록했어요! 목록 맨 위에 올라갔어요. 고맙습니다 🙏', false);
       fkbRefresh();
+      const sec = document.getElementById('feedbackSec');
+      if (sec && sec.scrollIntoView) {
+        try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(e){}
+      }
     })
     .catch(function(err){
       fkbSending = false;
       if (send) send.disabled = false;
-      if (!err || !err.http) {
-        fkbMode = 'readonly';
-        fkbRender();
-      }
-      fkbSetMsg((err && err.message) ? err.message : '보내지 못했어요.', true);
+      fkbSetMsg((err && err.message) ? err.message : '보내지 못했어요. 잠시 뒤 다시 눌러 주세요.', true);
     });
 }
 
@@ -2745,20 +3188,592 @@ function fkbBoot(){
       if (e && e.preventDefault) e.preventDefault();
       fkbSetCat(b.getAttribute('data-cat'));
       fbStore('fkb_cat', fkbCat);
+      fkbSetMsg('', false);
     });
   });
+
   const el = document.getElementById('fkbContent');
   if (el) {
     const saved = fbLoad('fkb_content');
-    if (saved && !el.value) el.value = saved;
-    el.addEventListener('input', function(){ fbStore('fkb_content', el.value); fkbUpdateCount(); });
+    if (saved && !el.value) el.value = saved.slice(0, 300);
+    el.addEventListener('input', function(){
+      fbStore('fkb_content', el.value);
+      fkbSetMsg('', false);
+      fkbUpdateCount();
+    });
   }
+
+  const nick = document.getElementById('fkbNick');
+  if (nick) {
+    const savedNick = fbLoad('fkb_nick');
+    if (savedNick && !nick.value) nick.value = savedNick;
+    nick.addEventListener('input', function(){ fbStore('fkb_nick', nick.value); });
+  }
+
   const savedCat = fbLoad('fkb_cat');
-  if (savedCat) fkbSetCat(savedCat);
-  fkbUpdateCount();
+  fkbSetCat(savedCat && FKB_CATS.indexOf(savedCat) >= 0 ? savedCat : '추가 요청');
+
   const send = document.getElementById('fkbSend');
   if (send) send.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); fkbSubmit(); });
+
+  const jump = document.getElementById('fbJump');
+  if (jump) {
+    jump.addEventListener('click', function(e){
+      if (e && e.preventDefault) e.preventDefault();
+      const sec = document.getElementById('feedbackSec');
+      if (sec && sec.scrollIntoView) {
+        try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(err){}
+      }
+      setTimeout(function(){
+        const box = document.getElementById('fkbContent');
+        if (box && box.focus) { try { box.focus({ preventScroll: true }); } catch(err){} }
+      }, 420);
+    });
+  }
+
   fkbRefresh();
+
+  // 보드가 화면에 보일 때마다 최신 글을 다시 받아 온다 (다른 사람이 쓴 글이 바로 보이게)
+  try {
+    if (window.IntersectionObserver) {
+      const sec = document.getElementById('feedbackSec');
+      if (sec) {
+        const io = new IntersectionObserver(function(entries){
+          for (let i = 0; i < entries.length; i++) {
+            if (entries[i].isIntersecting) { fkbRefresh(); break; }
+          }
+        }, { threshold: 0.15 });
+        io.observe(sec);
+      }
+    }
+  } catch(e){}
+  setInterval(function(){
+    if (document.hidden) return;
+    const sec = document.getElementById('feedbackSec');
+    if (!sec) return;
+    const r = sec.getBoundingClientRect();
+    if (r.top < (window.innerHeight || 800) && r.bottom > 0) fkbRefresh();
+  }, 45000);
+}
+
+
+/* ────────── 💬 팬톡 — 실시간 접속자 + 한마디 채팅 ──────────
+   채팅은 Supabase kbo_chat 표에 남는다(최근 대화를 다시 볼 수 있게).
+   접속자는 kbo_presence 표에 20초마다 하트비트를 찍고, 최근 70초 안에 본 사람을 '접속 중'으로 센다.
+   화면 갱신은 Supabase Realtime(브로드캐스트)이 되면 곧바로, 안 되면 6초 폴링으로 따라간다.
+   (Pickle 미니앱은 바깥 네트워크가 막혀 있어 폴링 + 백엔드 api/chat 으로 동작한다) */
+const LNG_SB = 'https://njydvqnzdfuecffandoj.supabase.co';
+const LNG_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qeWR2cW56ZGZ1ZWNmZmFuZG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjU5MzksImV4cCI6MjExMjgwMTkzOX0.FPFg3Aa5L7PxBHAjquo_qsVbaenABv91PKgBZBHADwE';
+const LNG_CHAT_URL = LNG_SB + '/rest/v1/kbo_chat';
+const LNG_PRES_URL = LNG_SB + '/rest/v1/kbo_presence';
+const LNG_HEART_MS = 20000;
+const LNG_POLL_MS = 6000;
+const LNG_POLL_IDLE_MS = 20000;
+const LNG_WINDOW_MS = 70000;
+const LNG_MAX = 200;
+const LNG_LIB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+
+let lngOpen = false;
+let lngSrc = '';            // '' | 'api' | 'sb'
+let lngNick = '';
+let lngCid = '';
+let lngMsgs = [];
+let lngMaxId = 0;
+let lngPeople = [];
+let lngBusy = false;
+let lngSending = false;
+let lngPollTimer = 0;
+let lngHeartTimer = 0;
+let lngPollSoonTimer = 0;
+let lngTick = 0;
+let lngChan = null;
+let lngRealtime = 'off';    // off | on
+let lngNote = '';
+
+function lngRandHex(n){
+  let s = '';
+  try {
+    const a = new Uint8Array(n);
+    window.crypto.getRandomValues(a);
+    for (let i = 0; i < a.length; i++) s += ('0' + a[i].toString(16)).slice(-2);
+  } catch(e) {
+    for (let i = 0; i < n * 2; i++) s += Math.floor(Math.random() * 16).toString(16);
+  }
+  return s;
+}
+
+function lngDefaultNick(){
+  const teams = ['원정팬','뚜벅이','직관러','응원단','치맥팬','막차러'];
+  const t = teams[Math.floor(Math.random() * teams.length)];
+  return t + '#' + String(100 + Math.floor(Math.random() * 900));
+}
+
+function lngCleanNick(v){
+  let s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 12);
+  s = s.replace(/[<>&"'`]/g, '');
+  return s || lngDefaultNick();
+}
+
+function lngInitIdentity(){
+  lngCid = fbLoad('lng_cid');
+  if (!lngCid) { lngCid = 'c' + lngRandHex(8); fbStore('lng_cid', lngCid); }
+  lngNick = fbLoad('lng_nick') || lngDefaultNick();
+  fbStore('lng_nick', lngNick);
+}
+
+function lngHeaders(){
+  return { apikey: LNG_KEY, Authorization: 'Bearer ' + LNG_KEY, 'Content-Type': 'application/json' };
+}
+
+function lngRow(x){
+  return {
+    id: Number(x.id),
+    nickname: (x.nickname || '원정팬'),
+    content: (x.content || ''),
+    created_at: x.created_at,
+    mine: !!x.mine
+  };
+}
+
+function lngJsonFetch(url, opts){
+  return fetch(url, opts).then(function(r){
+    if (!r || !r.ok) throw new Error('http ' + (r && r.status));
+    const ct = (r.headers && r.headers.get) ? String(r.headers.get('content-type') || '') : '';
+    if (ct && ct.indexOf('json') < 0) throw new Error('not json');
+    return r.json();
+  });
+}
+
+/* ── 채팅 읽기/쓰기 ── */
+function lngGetApi(since){
+  let q = 'api/chat?limit=60';
+  if (since) q += '&since=' + encodeURIComponent(String(since));
+  return lngJsonFetch(q, { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+    .then(function(d){
+      if (!d || !Array.isArray(d.items)) throw new Error('bad answer');
+      return { src: 'api', items: d.items.map(lngRow) };
+    });
+}
+
+function lngGetSb(since){
+  let u = LNG_CHAT_URL + '?select=id,nickname,content,created_at&order=id.desc&limit=60';
+  if (since) u = LNG_CHAT_URL + '?select=id,nickname,content,created_at&id=gt.' + Number(since) + '&order=id.asc&limit=60';
+  return lngJsonFetch(u, { headers: { apikey: LNG_KEY, Authorization: 'Bearer ' + LNG_KEY, Accept: 'application/json' }, cache: 'no-store' })
+    .then(function(rows){
+      if (!Array.isArray(rows)) throw new Error('bad answer');
+      return { src: 'sb', items: rows.map(lngRow) };
+    });
+}
+
+function lngPostApi(body){
+  return fetch('api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.json().catch(function(){ return {}; }).then(function(d){
+      if (!r.ok) throw new Error((d && d.error) || '보내지 못했어요.');
+      return d && d.message ? lngRow(d.message) : null;
+    });
+  });
+}
+
+function lngPostSb(body){
+  return fetch(LNG_CHAT_URL, {
+    method: 'POST',
+    headers: Object.assign(lngHeaders(), { Prefer: 'return=representation' }),
+    body: JSON.stringify(body)
+  }).then(function(r){
+    return r.text().then(function(t){
+      let d = null;
+      try { d = JSON.parse(t); } catch(e){ d = null; }
+      if (!r.ok) throw new Error('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+      return (Array.isArray(d) && d[0]) ? lngRow(d[0]) : null;
+    });
+  });
+}
+
+/* ── 접속자 ── */
+function lngHeartbeat(){
+  if (!lngCid) return;
+  const body = { client_id: lngCid, nickname: lngNick };
+  if (lngSrc === 'sb') {
+    body.last_seen = new Date().toISOString();
+    fetch(LNG_PRES_URL, {
+      method: 'POST',
+      headers: Object.assign(lngHeaders(), { Prefer: 'resolution=merge-duplicates' }),
+      body: JSON.stringify(body)
+    }).catch(function(){});
+    return;
+  }
+  fetch('api/presence', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(body)
+  }).catch(function(){});
+}
+
+function lngPresenceApi(){
+  return lngJsonFetch('api/presence?window=' + LNG_WINDOW_MS, { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
+    .then(function(d){
+      if (!d || !Array.isArray(d.items)) throw new Error('bad answer');
+      return d.items;
+    });
+}
+
+function lngPresenceSb(){
+  const cut = new Date(Date.now() - LNG_WINDOW_MS).toISOString();
+  const u = LNG_PRES_URL + '?select=client_id,nickname,last_seen&last_seen=gt.' + encodeURIComponent(cut) + '&order=last_seen.desc&limit=40';
+  return lngJsonFetch(u, { headers: { apikey: LNG_KEY, Authorization: 'Bearer ' + LNG_KEY, Accept: 'application/json' }, cache: 'no-store' })
+    .then(function(rows){ return Array.isArray(rows) ? rows : []; });
+}
+
+function lngPeopleList(rows){
+  const seen = {};
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    const r = rows[i] || {};
+    const id = String(r.client_id || '');
+    const nick = String(r.nickname || '원정팬').slice(0, 12);
+    if (!id || seen[id]) continue;
+    seen[id] = 1;
+    out.push({ id: id, nickname: nick, me: (id === lngCid) });
+  }
+  return out;
+}
+
+/* ── 화면 ── */
+function lngPaintPresence(){
+  const el = document.getElementById('lngPresence');
+  const ppl = document.getElementById('lngPeople');
+  const badge = document.getElementById('lngFabBadge');
+  const n = lngPeople.length || 1;
+  if (el) {
+    el.textContent = (lngRealtime === 'on')
+      ? '🟢 지금 ' + n + '명 접속 중 · 실시간'
+      : '🟢 지금 ' + n + '명 접속 중' + (lngNote ? ' · ' + lngNote : '');
+  }
+  if (badge) {
+    badge.hidden = !(n > 1);
+    badge.textContent = String(n);
+  }
+  if (ppl) {
+    while (ppl.firstChild) ppl.removeChild(ppl.firstChild);
+    for (let i = 0; i < lngPeople.length; i++) {
+      const c = document.createElement('span');
+      c.className = 'lng-chip' + (lngPeople[i].me ? ' me' : '');
+      c.textContent = lngPeople[i].nickname + (lngPeople[i].me ? ' (나)' : '');
+      ppl.appendChild(c);
+    }
+    if (!lngPeople.length) {
+      const c = document.createElement('span');
+      c.className = 'lng-chip me';
+      c.textContent = lngNick + ' (나)';
+      ppl.appendChild(c);
+    }
+  }
+}
+
+function lngPaintChat(){
+  const body = document.getElementById('lngBody');
+  if (!body) return;
+  while (body.firstChild) body.removeChild(body.firstChild);
+  if (!lngMsgs.length) {
+    const e = document.createElement('div');
+    e.className = 'lng-empty';
+    e.textContent = '아직 대화가 없어요.\n첫 한마디를 남겨 보세요! ⚾';
+    body.appendChild(e);
+    return;
+  }
+  const list = lngMsgs.slice(-60);
+  for (let i = 0; i < list.length; i++) {
+    const m = list[i];
+    const wrap = document.createElement('div');
+    wrap.className = 'lng-msg' + (m.mine ? ' me' : '');
+    const who = document.createElement('span');
+    who.className = 'who';
+    who.textContent = m.mine ? (m.nickname + ' (나)') : m.nickname;
+    const bub = document.createElement('span');
+    bub.className = 'bub';
+    bub.textContent = m.content;
+    const tm = document.createElement('span');
+    tm.className = 'tm';
+    tm.textContent = fbWhen(m.created_at);
+    wrap.appendChild(who);
+    wrap.appendChild(bub);
+    wrap.appendChild(tm);
+    body.appendChild(wrap);
+  }
+  body.scrollTop = body.scrollHeight;
+}
+
+function lngMerge(items, replace){
+  if (replace) {
+    lngMsgs = [];
+    lngMaxId = 0;
+  }
+  let added = 0;
+  for (let i = 0; i < items.length; i++) {
+    const m = items[i];
+    if (!m || !m.id) continue;
+    let dup = false;
+    for (let j = 0; j < lngMsgs.length; j++) {
+      if (lngMsgs[j].id === m.id) { dup = true; break; }
+    }
+    if (dup) continue;
+    m.mine = false;
+    lngMsgs.push(m);
+    added++;
+    if (m.id > lngMaxId) lngMaxId = m.id;
+  }
+  lngMsgs.sort(function(a, b){ return a.id - b.id; });
+  if (lngMsgs.length > 80) lngMsgs = lngMsgs.slice(-80);
+  return added;
+}
+
+function lngMarkMine(ids){
+  for (let i = 0; i < lngMsgs.length; i++) {
+    if (ids.indexOf(lngMsgs[i].id + '') >= 0) lngMsgs[i].mine = true;
+  }
+}
+
+function lngMyIds(){
+  const raw = fbLoad('lng_mine');
+  return raw ? raw.split(',') : [];
+}
+function lngAddMine(id){
+  if (!id) return;
+  const ids = lngMyIds();
+  if (ids.indexOf(String(id)) >= 0) return;
+  ids.push(String(id));
+  fbStore('lng_mine', ids.slice(-40).join(','));
+}
+
+function lngFootNote(text){
+  lngNote = text || '';
+  const el = document.getElementById('lngFoot');
+  if (el) {
+    el.textContent = text
+      ? text
+      : '여기 남긴 이야기는 앱을 여는 모든 사람에게 보여요. 욕설·도배는 자동으로 걸러요.';
+  }
+}
+
+/* ── 새 글 받아오기 ── */
+function lngLoadChat(){
+  if (lngBusy) return;
+  lngBusy = true;
+  const since = lngMaxId || 0;
+  let p = (lngSrc === 'sb') ? lngGetSb(since) : lngGetApi(since);
+  p.catch(function(){ return (lngSrc === 'sb') ? lngGetApi(since) : lngGetSb(since); })
+    .then(function(res){
+      lngBusy = false;
+      lngSrc = res.src;
+      const added = lngMerge(res.items, !since);
+      lngMarkMine(lngMyIds());
+      if (added || !since) lngPaintChat();
+      lngFootNote('');
+    })
+    .catch(function(){
+      lngBusy = false;
+      lngFootNote('대화를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.');
+    });
+}
+
+function lngLoadPresence(){
+  let p = (lngSrc === 'sb') ? lngPresenceSb() : lngPresenceApi();
+  p.catch(function(){ return (lngSrc === 'sb') ? lngPresenceApi() : lngPresenceSb(); })
+    .then(function(rows){
+      lngPeople = lngPeopleList(rows || []);
+      if (!lngPeople.length) lngPeople = [{ id: lngCid, nickname: lngNick, me: true }];
+      lngPaintPresence();
+    })
+    .catch(function(){ lngPaintPresence(); });
+}
+
+function lngPollSoon(){
+  if (lngPollSoonTimer) return;
+  lngPollSoonTimer = setTimeout(function(){
+    lngPollSoonTimer = 0;
+    if (lngOpen) { lngLoadChat(); lngLoadPresence(); }
+    else { lngLoadPresence(); }
+  }, 300);
+}
+
+/* ── 보내기 ── */
+function lngSend(){
+  if (lngSending) return;
+  const el = document.getElementById('lngMsg');
+  const raw = el ? el.value : '';
+  const content = fkbMask(fkbClean(raw, LNG_MAX));
+  if (!content || content.replace(/\s/g, '').length < 1) {
+    lngFootNote('한마디를 적어 주세요.');
+    if (el) el.focus();
+    return;
+  }
+  lngSending = true;
+  const btn = document.getElementById('lngSend');
+  if (btn) { btn.disabled = true; btn.textContent = '…'; }
+  const body = { nickname: lngNick, content: content };
+  const order = (lngSrc === 'sb') ? [lngPostSb, lngPostApi] : [lngPostApi, lngPostSb];
+  order[0](body)
+    .catch(function(e1){ return order[1](body).catch(function(){ throw e1; }); })
+    .then(function(row){
+      lngSending = false;
+      if (btn) { btn.disabled = false; btn.textContent = '보내기'; }
+      if (el) { el.value = ''; }
+      if (row && row.id) {
+        row.mine = true;
+        lngMerge([row], false);
+        lngAddMine(row.id);
+        lngMarkMine(lngMyIds());
+        lngPaintChat();
+        if (lngChan) { try { lngChan.send({ type: 'broadcast', event: 'chat', payload: { id: row.id } }); } catch(e){} }
+      } else {
+        lngLoadChat();
+      }
+      lngFootNote('');
+    })
+    .catch(function(err){
+      lngSending = false;
+      if (btn) { btn.disabled = false; btn.textContent = '보내기'; }
+      lngFootNote((err && err.message) ? err.message : '보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
+    });
+}
+
+/* ── 실시간(있으면) ── */
+function lngLoadLib(){
+  return new Promise(function(resolve){
+    if (window.supabase && window.supabase.createClient) return resolve(window.supabase);
+    let done = false;
+    const finish = function(){ if (!done) { done = true; resolve(window.supabase || null); } };
+    try {
+      const sc = document.createElement('script');
+      sc.src = LNG_LIB_URL;
+      sc.async = true;
+      sc.onload = finish;
+      sc.onerror = finish;
+      document.head.appendChild(sc);
+    } catch(e){}
+    setTimeout(finish, 6000);
+  });
+}
+
+function lngStartRealtime(lib){
+  if (!lib || !lib.createClient) return;
+  try {
+    const client = lib.createClient(LNG_SB, LNG_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    lngChan = client.channel('kbo-lounge', {
+      config: { presence: { key: lngCid }, broadcast: { self: false } }
+    });
+    lngChan.on('broadcast', { event: 'chat' }, function(){ lngPollSoon(); });
+    lngChan.on('broadcast', { event: 'hello' }, function(){ lngLoadPresence(); });
+    lngChan.on('presence', { event: 'sync' }, function(){ lngLoadPresence(); });
+    lngChan.subscribe(function(status){
+      lngRealtime = (status === 'SUBSCRIBED') ? 'on' : 'off';
+      if (status === 'SUBSCRIBED') {
+        try { lngChan.track({ nickname: lngNick, at: Date.now() }); } catch(e){}
+        try { lngChan.send({ type: 'broadcast', event: 'hello', payload: { nickname: lngNick } }); } catch(e){}
+      }
+      lngPaintPresence();
+    });
+  } catch(e){ lngRealtime = 'off'; }
+}
+
+function lngTrack(){
+  if (!lngChan) return;
+  try { lngChan.track({ nickname: lngNick, at: Date.now() }); } catch(e){}
+  try { lngChan.send({ type: 'broadcast', event: 'hello', payload: { nickname: lngNick } }); } catch(e){}
+}
+
+/* ── 열기/닫기 ── */
+function lngOpenSheet(){
+  const sh = document.getElementById('lngSheet');
+  if (!sh) return;
+  lngOpen = true;
+  sh.hidden = false;
+  const nick = document.getElementById('lngNick');
+  if (nick) nick.value = lngNick;
+  lngPaintPresence();
+  lngLoadChat();
+  lngLoadPresence();
+  lngHeartbeat();
+  setTimeout(function(){
+    const m = document.getElementById('lngMsg');
+    if (m && m.focus) { try { m.focus({ preventScroll: true }); } catch(e){} }
+  }, 260);
+}
+
+function lngCloseSheet(){
+  const sh = document.getElementById('lngSheet');
+  if (sh) sh.hidden = true;
+  lngOpen = false;
+}
+
+function lngSetNick(value){
+  const nick = lngCleanNick(value);
+  lngNick = nick;
+  fbStore('lng_nick', nick);
+  const el = document.getElementById('lngNick');
+  if (el) el.value = nick;
+  lngPeople = lngPeople.map(function(p){ return p.me ? { id: p.id, nickname: nick, me: true } : p; });
+  if (!lngPeople.length) lngPeople = [{ id: lngCid, nickname: nick, me: true }];
+  lngPaintPresence();
+  lngHeartbeat();
+  lngTrack();
+  for (let i = 0; i < lngMsgs.length; i++) if (lngMsgs[i].mine) lngMsgs[i].nickname = nick;
+  lngPaintChat();
+  lngFootNote('닉네임을 "' + nick + '"(으)로 바꿨어요.');
+}
+
+function lngBoot(){
+  lngInitIdentity();
+
+  const fab = document.getElementById('lngFab');
+  if (fab) fab.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); lngOpenSheet(); });
+  const close = document.getElementById('lngClose');
+  if (close) close.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); lngCloseSheet(); });
+  const back = document.getElementById('lngBack');
+  if (back) back.addEventListener('click', function(){ lngCloseSheet(); });
+
+  const send = document.getElementById('lngSend');
+  if (send) send.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); lngSend(); });
+  const msg = document.getElementById('lngMsg');
+  if (msg) msg.addEventListener('keydown', function(e){
+    if (e && e.key === 'Enter') { e.preventDefault(); lngSend(); }
+  });
+
+  const nickBtn = document.getElementById('lngNickSave');
+  if (nickBtn) nickBtn.addEventListener('click', function(e){
+    if (e && e.preventDefault) e.preventDefault();
+    const el = document.getElementById('lngNick');
+    lngSetNick(el ? el.value : '');
+  });
+  const nickEl = document.getElementById('lngNick');
+  if (nickEl) {
+    nickEl.value = lngNick;
+    nickEl.addEventListener('keydown', function(e){
+      if (e && e.key === 'Enter') { e.preventDefault(); lngSetNick(nickEl.value); }
+    });
+  }
+
+  lngPaintPresence();
+  lngPaintChat();
+  lngHeartbeat();
+  lngLoadPresence();
+
+  lngHeartTimer = setInterval(lngHeartbeat, LNG_HEART_MS);
+  lngPollTimer = setInterval(function(){
+    if (document.hidden) return;
+    lngTick++;
+    if (lngOpen) { lngLoadChat(); lngLoadPresence(); }
+    else if (lngTick % 4 === 0) { lngLoadPresence(); }
+  }, LNG_POLL_MS);
+
+  lngLoadLib().then(function(lib){
+    if (lib) lngStartRealtime(lib);
+    else lngFootNote('');
+  });
 }
 
 
@@ -7211,6 +8226,7 @@ function boot(){
   try { bindEvents(); } catch(e){}
   try { renderAll(); } catch(e){}
   try { fkbBoot(); } catch(e){}
+  try { lngBoot(); } catch(e){}
   try { sbFetch(true); } catch(e){}
   try {
     document.addEventListener('click', function(e){
@@ -7225,6 +8241,7 @@ function boot(){
     document.addEventListener('visibilitychange', function(){
       if (!document.hidden) {
         try { fkbRefresh(); } catch(e){}
+        try { lngPollSoon(); } catch(e){}
         try { sbFetch(false); } catch(e){}   // 탭으로 돌아오면 최신 스코어로
       }
     });
