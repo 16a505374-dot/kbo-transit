@@ -1329,6 +1329,112 @@
   .rnk-empty{text-align:center; padding:20px 10px; font-size:12px; color:#b8c7d6; line-height:1.65;}
   .rnk-foot{flex:0 0 auto; padding:5px 14px 2px; font-size:10.5px; color:#8ea0b2; line-height:1.5; word-break:keep-all;}
   .rnk-foot b{color:#ffd282;}
+  /* ────────── 🎲 부루마불 — 야구 테마 보드게임 ────────── */
+  .bm-wrap{display:flex; flex-direction:column; gap:9px; padding-bottom:78px;}
+  .bm-head{display:flex; align-items:center; gap:8px; padding:0 2px;}
+  .bm-head h3{font-family:'Do Hyeon',sans-serif; font-size:19px; color:#ffd282; margin:0; letter-spacing:.01em;}
+  .bm-head .tag{margin-left:auto; font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:.13em; color:#8fb0c8; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:3px 8px; white-space:nowrap;}
+  .bm-lead{font-size:12.5px; color:#c4d2df; line-height:1.6; margin:0 2px;}
+  .bm-modes{display:grid; gap:7px;}
+  .bm-mode{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 12px; border-radius:13px; border:1px solid rgba(255,255,255,.13); background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03)); color:#e7eef5; font-family:'Pretendard',sans-serif; cursor:pointer; touch-action:manipulation;}
+  .bm-mode:active{transform:scale(.99);}
+  .bm-mode .me{font-size:22px; line-height:1; flex:none;}
+  .bm-mode .mt{display:block; font-size:14px; font-weight:700; color:#ffe4b0;}
+  .bm-mode .md{display:block; font-size:11.5px; color:#9fb2c4; margin-top:2px;}
+  .bm-mode.on{border-color:#e9b96b; background:linear-gradient(180deg,rgba(233,185,107,.22),rgba(233,185,107,.08));}
+  .bm-rules{background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.08); border-radius:12px; padding:9px 12px;}
+  .bm-rules li{font-size:11.5px; color:#b9c8d6; line-height:1.65; margin-left:14px;}
+  .bm-note{font-size:11px; color:#8ea3b6; text-align:center; margin:0;}
+
+  .bm-side{display:flex; flex-direction:column; gap:7px;}
+  .bm-board{
+    position:relative; display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); grid-template-rows:repeat(8,minmax(0,1fr));
+    gap:2px; width:100%; max-width:460px; margin:0 auto; aspect-ratio:1/1;
+    background:radial-gradient(120% 80% at 50% -20%, rgba(233,185,107,.16), rgba(233,185,107,0) 60%), linear-gradient(180deg,#0a141d,#12222f);
+    border:1px solid rgba(255,255,255,.14); border-radius:14px; padding:5px;
+    box-shadow:0 16px 34px -26px #000, inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .bm-cell{position:relative; border-radius:6px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.07); overflow:hidden; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:4px 0 8px; min-width:0; font-family:'Pretendard',sans-serif;}
+  .bm-cell .bar{position:absolute; left:0; right:0; top:0; height:3px; background:#2e6b43;}
+  .bm-cell .nm{font-size:8.6px; font-weight:800; line-height:1.05; color:#e9f0f7; text-align:center; letter-spacing:-.03em; max-width:100%; padding:0 1px;}
+  .bm-cell .pr{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:8.2px; font-weight:700; color:#9fb4c6; line-height:1;}
+  .bm-cell .pr.p0{color:#6fd3ff;}
+  .bm-cell .pr.p1{color:#ff9c8a;}
+  .bm-cell .em{font-size:16px; line-height:1;}
+  .bm-cell .sp{font-size:8px; font-weight:700; color:#c8d6e2; line-height:1.05; text-align:center;}
+  .bm-cell.t1{background:rgba(255,210,130,.1);}
+  .bm-cell.gold{background:linear-gradient(180deg,rgba(255,214,90,.3),rgba(255,214,90,.1)); border-color:rgba(255,214,90,.5);}
+  .bm-cell.gold .nm{color:#fff0c4;}
+  .bm-cell.corner{background:linear-gradient(180deg,rgba(126,226,168,.18),rgba(126,226,168,.06)); border-color:rgba(126,226,168,.34);}
+  .bm-cell.mine0{box-shadow:inset 0 0 0 1.5px #6fd3ff;}
+  .bm-cell.mine1{box-shadow:inset 0 0 0 1.5px #ff9c8a;}
+  .bm-cell.here{outline:1.5px solid #ffd282; outline-offset:-1px;}
+  .bm-cell .own{position:absolute; right:2px; bottom:1px; font-size:7px; font-weight:800; letter-spacing:-.04em;}
+  .bm-cell .own.p0{color:#6fd3ff;}
+  .bm-cell .own.p1{color:#ff9c8a;}
+
+  .bm-center{grid-row:2 / 8; grid-column:2 / 8; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:4px 5px; min-width:0; border-radius:10px; background:radial-gradient(120% 80% at 50% 0%, rgba(233,185,107,.14), rgba(233,185,107,0) 70%), rgba(0,0,0,.2); border:1px solid rgba(255,255,255,.07);}
+  .bm-turn{font-size:10.5px; font-weight:700; color:#ffe1a8; text-align:center; line-height:1.25;}
+  .bm-turn b{color:#fff;}
+  .bm-dices{display:flex; gap:5px;}
+  .bm-die{width:30px; height:30px; border-radius:8px; background:linear-gradient(180deg,#f7f9fb,#d7e2ec); color:#152434; display:flex; align-items:center; justify-content:center; font-family:'Do Hyeon',sans-serif; font-size:19px; line-height:1; box-shadow:0 3px 8px -4px #000, inset 0 -2px 0 rgba(0,0,0,.12);}
+  .bm-die.roll{animation:bmRoll .5s ease;}
+  @keyframes bmRoll{0%{transform:rotate(-14deg) scale(.9);} 50%{transform:rotate(12deg) scale(1.08);} 100%{transform:rotate(0) scale(1);}}
+  .bm-roll{width:100%; max-width:170px; padding:8px 10px; border-radius:11px; border:1px solid #e9b96b; background:linear-gradient(180deg,#f7d9a3,#e9b96b); color:#20180a; font-family:'Do Hyeon',sans-serif; font-size:14px; cursor:pointer; touch-action:manipulation; box-shadow:0 8px 18px -12px rgba(233,185,107,.9);}
+  .bm-roll[disabled]{opacity:.45; box-shadow:none;}
+  .bm-wallets{display:flex; gap:4px; width:100%;}
+  .bm-wal{flex:1; min-width:0; border-radius:9px; padding:3px 4px; text-align:center; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.09);}
+  .bm-wal.on{border-color:#ffd282; background:rgba(255,210,130,.16);}
+  .bm-wal b{display:block; font-size:8.5px; color:#c8d6e2; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .bm-wal span{display:block; font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:11.5px; font-weight:700; color:#ffe4b0;}
+  .bm-logbox{width:100%; max-height:38px; overflow:hidden; text-align:center;}
+  .bm-logbox p{margin:0; font-size:9.5px; line-height:1.35; color:#a8bccd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .bm-logbox p:first-child{color:#e6eff7;}
+
+  .bm-toks{position:absolute; inset:5px; pointer-events:none;}
+  .bm-tok{position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; color:#0b1620; font-weight:900; background:#6fd3ff; border:1.5px solid rgba(9,20,29,.85); box-shadow:0 2px 5px rgba(0,0,0,.55); transition:left .16s linear, top .16s linear; z-index:3;}
+  .bm-tok.p1{background:#ff9c8a;}
+  .bm-tok.ai{background:#ffd282;}
+
+  .bm-foot{display:flex; gap:6px;}
+  .bm-foot button{flex:1; padding:9px 8px; border-radius:11px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#dbe7f1; font-family:'Pretendard',sans-serif; font-size:12px; font-weight:700; cursor:pointer; touch-action:manipulation;}
+  .bm-foot button.danger{color:#ffb3a7; border-color:rgba(255,140,120,.4);}
+
+  .bm-modal{position:fixed; inset:0; z-index:70; display:none; align-items:flex-end; justify-content:center; background:rgba(4,10,16,.6);}
+  .bm-modal.on{display:flex;}
+  .bm-card{width:100%; max-width:430px; background:linear-gradient(180deg,#15293a,#0e1e2b); border:1px solid rgba(255,255,255,.15); border-radius:18px 18px 0 0; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow:0 -18px 40px -20px #000;}
+  .bm-card h4{margin:0 0 6px; font-family:'Do Hyeon',sans-serif; font-size:17px; color:#ffd282;}
+  .bm-card p{margin:0 0 12px; font-size:12.5px; line-height:1.65; color:#cfdbe6;}
+  .bm-card p b{color:#fff;}
+  .bm-card .row{display:flex; gap:7px;}
+  .bm-card .row button{flex:1; padding:11px 8px; border-radius:12px; border:1px solid rgba(255,255,255,.18); background:rgba(255,255,255,.07); color:#e6eff7; font-family:'Pretendard',sans-serif; font-size:13px; font-weight:700; cursor:pointer; touch-action:manipulation;}
+  .bm-card .row button.main{border-color:#e9b96b; background:linear-gradient(180deg,#f7d9a3,#e9b96b); color:#20180a;}
+  .bm-card .row button.ghost{background:transparent;}
+  .bm-chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; max-height:210px; overflow:auto;}
+  .bm-chips button{padding:8px 10px; border-radius:10px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#dbe7f1; font-size:11.5px; font-weight:700; cursor:pointer; touch-action:manipulation;}
+  .bm-chips button b{color:#ffd282;}
+  .bm-codebox{display:flex; gap:8px; align-items:center; justify-content:center; margin:4px 0 12px;}
+  .bm-codebox input{width:120px; text-align:center; letter-spacing:.35em; font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:22px; font-weight:700; color:#ffe4b0; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.2); border-radius:10px; padding:8px 6px 8px 12px;}
+  .bm-roomlist{display:flex; flex-direction:column; gap:6px; margin-bottom:12px; max-height:220px; overflow:auto;}
+  .bm-room{display:flex; align-items:center; gap:8px; padding:9px 11px; border-radius:11px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.05); cursor:pointer; text-align:left; color:#e6eff7; font-family:'Pretendard',sans-serif;}
+  .bm-room b{font-size:13px; color:#ffd282; letter-spacing:.08em;}
+  .bm-room span{font-size:11.5px; color:#a8bccd; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .bm-room i{margin-left:auto; font-size:10.5px; color:#8fb0c8; font-style:normal; white-space:nowrap;}
+  .bm-online-note{font-size:11px; color:#8ea3b6; text-align:center; margin:6px 0 0; line-height:1.6;}
+  @media (max-width:340px){
+    .bm-cell .nm{font-size:7px;}
+    .bm-cell .pr{font-size:6.5px;}
+    .bm-cell .em{font-size:13px;}
+    .bm-cell .sp{font-size:6.5px;}
+    .bm-die{width:26px; height:26px; font-size:19px;}
+    .bm-roll{font-size:12.5px; padding:7px 8px;}
+  }
+  /* 상단 탭 5개 — 좁은 화면에서도 한 줄에 들어가도록 아이콘 위·이름 아래 */
+  #appModeTabs{gap:3px;}
+  #appModeTabs .tab{flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:6px 2px; font-size:10.5px; line-height:1.15; letter-spacing:-.02em; white-space:nowrap;}
+  #appModeTabs .tab .tb-e{font-size:15px; line-height:1;}
+  #appModeTabs .tab .tb-t{display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
+
 </style>
 </head>
 <body>
@@ -1371,10 +1477,11 @@
   </div>
 
   <div class="tabs" id="appModeTabs" style="margin-bottom:10px;">
-    <button type="button" class="tab on" data-mode="stadium" style="flex:1;justify-content:center;padding:10px 4px;font-size:12px;">🏟️ 구장 정보</button>
-    <button type="button" class="tab" data-mode="ticketing" style="flex:1;justify-content:center;padding:10px 4px;font-size:12px;">🎫 티켓팅</button>
-    <button type="button" class="tab" data-mode="diary" style="flex:1;justify-content:center;padding:10px 4px;font-size:12px;">📓 직관 일지</button>
-    <button type="button" class="tab" data-mode="game" style="flex:1;justify-content:center;padding:10px 4px;font-size:12px;">⚾ 미니게임</button>
+    <button type="button" class="tab on" data-mode="stadium"><span class="tb-e">🏟️</span><span class="tb-t">구장 정보</span></button>
+    <button type="button" class="tab" data-mode="ticketing"><span class="tb-e">🎫</span><span class="tb-t">티켓팅</span></button>
+    <button type="button" class="tab" data-mode="diary"><span class="tb-e">📓</span><span class="tb-t">직관 일지</span></button>
+    <button type="button" class="tab" data-mode="game"><span class="tb-e">⚾</span><span class="tb-t">미니게임</span></button>
+    <button type="button" class="tab" data-mode="bm"><span class="tb-e">🎲</span><span class="tb-t">부루마불</span></button>
   </div>
   <div class="selector-panel" id="selectorPanel">
     <div class="step-lbl">1. 리그 선택 <span class="sub">1군 / 2군</span></div>
@@ -8723,6 +8830,929 @@ function bindDiaryEvents(){
   bindMagEvents();
 }
 
+/* ────────── 🎲 부루마불 — 야구 테마 보드게임 ──────────
+   28칸 정사각 보드: ⚾ 개막전(출발)에서 반시계로 돌며 1군 9구장 · 2군 11구장 ·
+   황금 구단 2곳(MLB·NPB 1위) · 특수 칸 5개(황금열쇠×2 · 우천 취소 · 원정 전세기 · 연봉 협상).
+   모드: 혼자(vs 뚜비 AI) · 같이(2인 한 화면) · 온라인(방 코드, Supabase).
+   게임 안의 돈은 '시즌 예산'이며 실제 현금·상품과 무관하다. */
+const BM_N = 28;
+const BM_START_CASH = 5000000;
+const BM_PASS = 300000;
+const BM_SHORT = {
+  jamsil:'잠실', gocheok:'고척', incheon:'문학', suwon:'수원', daejeon:'대전', daegu:'대구',
+  sajik:'사직', changwon:'창원', gwangju:'광주',
+  'icheon-doosan':'이천 두산', 'icheon-lg':'이천 LG', goyang:'고양', ganghwa:'강화',
+  seosan:'서산', gyeongsan:'경산', hampyeong:'함평', masan:'마산', iksan:'익산',
+  mungyeong:'문경', sangdong:'상동'
+};
+const BM_T1 = {
+  jamsil:[1200000,240000], gocheok:[1050000,210000], incheon:[1000000,200000],
+  suwon:[950000,190000], daejeon:[1100000,220000], daegu:[1150000,230000],
+  gwangju:[1150000,230000], sajik:[1050000,210000], changwon:[900000,180000]
+};
+const BM_T2 = {
+  'icheon-doosan':[320000,48000], 'icheon-lg':[300000,45000], goyang:[260000,40000],
+  ganghwa:[240000,36000], seosan:[260000,40000], gyeongsan:[250000,38000],
+  hampyeong:[230000,35000], masan:[240000,36000], iksan:[250000,38000],
+  mungyeong:[200000,30000], sangdong:[220000,33000]
+};
+const BM_GOLD = {
+  dodgers:{nm:'LA 다저스', flag:'🇺🇸', tag:'MLB 1위', color:'#005a9c', price:2600000, toll:420000},
+  softbank:{nm:'소프트뱅크', flag:'🇯🇵', tag:'NPB 1위', color:'#f6c700', price:2400000, toll:390000}
+};
+const BM_DEF = [
+  {t:'start'}, {t:'st', s:'jamsil'}, {t:'st', s:'icheon-doosan'}, {t:'key'},
+  {t:'st', s:'gocheok'}, {t:'st', s:'icheon-lg'}, {t:'st', s:'incheon'}, {t:'rain'},
+  {t:'st', s:'goyang'}, {t:'st', s:'suwon'}, {t:'st', s:'ganghwa'}, {t:'key'},
+  {t:'st', s:'daejeon'}, {t:'st', s:'seosan'}, {t:'plane'},
+  {t:'st', s:'daegu'}, {t:'st', s:'gyeongsan'}, {t:'gold', s:'dodgers'},
+  {t:'st', s:'gwangju'}, {t:'st', s:'hampyeong'}, {t:'st', s:'sajik'}, {t:'salary'},
+  {t:'st', s:'changwon'}, {t:'st', s:'masan'}, {t:'st', s:'iksan'},
+  {t:'st', s:'mungyeong'}, {t:'st', s:'sangdong'}, {t:'gold', s:'softbank'}
+];
+const BM_KEYCARDS = [
+  {t:'FA 대박!', d:'FA 계약 보너스로 <b>40만원</b>을 받았어요.', amt:400000},
+  {t:'만루홈런', d:'만루홈런 상금 <b>25만원</b>!', amt:250000},
+  {t:'구단주 보너스', d:'구단주가 <b>20만원</b>을 쐈어요.', amt:200000},
+  {t:'홈런 더비 우승', d:'홈런 더비 상금 <b>15만원</b>.', amt:150000},
+  {t:'트레이드', d:'트레이드 정산으로 <b>12만원</b>을 받았어요.', amt:120000},
+  {t:'부상 치료비', d:'부상 치료비 <b>-12만원</b>.', amt:-120000},
+  {t:'장비 벌금', d:'장비 규정 위반 벌금 <b>-10만원</b>.', amt:-100000},
+  {t:'원정 숙소비', d:'원정 숙소비 <b>-8만원</b>.', amt:-80000},
+  {t:'구장 보수 공사', d:'구장 보수비 <b>-15만원</b>.', amt:-150000},
+  {t:'스카우트 성공', d:'신인 스카우트 성공 보너스 <b>18만원</b>.', amt:180000}
+];
+const BM_SALARY = [
+  {t:'연봉 재계약', d:'성적이 좋아 연봉이 올랐어요. <b>+30만원</b>.', amt:300000},
+  {t:'연봉 삭감', d:'부진으로 연봉이 깎였어요. <b>-20만원</b>.', amt:-200000},
+  {t:'옵션 달성', d:'옵션 달성 보너스 <b>+22만원</b>.', amt:220000},
+  {t:'구단 구조 조정', d:'구단 구조 조정 분담금 <b>-15만원</b>.', amt:-150000}
+];
+
+function bmBlank(){
+  return {
+    phase:'setup', mode:'ai', turn:0, dice:[1,1], dbl:0, busy:false, over:false, winner:-1,
+    players:[], owners:{}, log:[], rid:''
+  };
+}
+let bm = bmBlank();
+let bmRestored = false;
+
+function bmDieFace(n){ return String(Math.max(1, Math.min(6, Number(n) || 1))); }
+function bmNum(n){ try { return Number(n || 0).toLocaleString(); } catch(e){ return String(n || 0); } }
+function bmWon(n){
+  var v = Math.abs(Number(n) || 0);
+  if (v >= 10000) return (v % 10000 === 0 ? (v / 10000) : (v / 10000).toFixed(1)) + '만';
+  return bmNum(v) + '원';
+}
+function bmSleep(ms){ return new Promise(function(res){ setTimeout(res, ms); }); }
+function bmPos(i){
+  if (i < 8) return [7, 7 - i];
+  if (i < 14) return [7 - (i - 7), 0];
+  if (i < 22) return [0, i - 14];
+  return [i - 21, 7];
+}
+function bmInfo(i){
+  var d = BM_DEF[i];
+  if (d.t === 'st'){
+    var st = null;
+    for (var k = 0; k < STADIUMS.length; k++) if (STADIUMS[k].id === d.s){ st = STADIUMS[k]; break; }
+    var pr = BM_T1[d.s] || BM_T2[d.s] || [0, 0];
+    return {kind:'st', tier: BM_T1[d.s] ? 1 : 2, name: BM_SHORT[d.s] || d.s,
+            full: (st ? st.name : d.s), team: (st ? st.team : ''), color: (st ? st.color : '#2e6b43'),
+            price: pr[0], toll: pr[1]};
+  }
+  if (d.t === 'gold'){
+    var g = BM_GOLD[d.s];
+    return {kind:'gold', name: g.nm, full: g.flag + ' ' + g.nm + ' (' + g.tag + ')',
+            color: g.color, price: g.price, toll: g.toll, flag: g.flag, tag: g.tag};
+  }
+  if (d.t === 'key') return {kind:'key', name:'황금열쇠', full:'🃏 황금열쇠', color:'#ffd282'};
+  if (d.t === 'rain') return {kind:'rain', name:'우천취소', full:'☔ 우천 취소', color:'#7fb8ff'};
+  if (d.t === 'plane') return {kind:'plane', name:'전세기', full:'✈️ 원정 전세기', color:'#c7a6ff'};
+  if (d.t === 'salary') return {kind:'salary', name:'연봉협상', full:'💸 연봉 협상', color:'#ffb3a7'};
+  return {kind:'start', name:'개막전', full:'⚾ 개막전 (출발)', color:'#7ee2a8'};
+}
+function bmBuildCost(i){
+  var info = bmInfo(i), own = bm.owners[i];
+  if (!own || info.kind !== 'st') return 0;
+  return Math.round(info.price * (own.lv === 0 ? 0.6 : 0.9));
+}
+function bmTollOf(i){
+  var info = bmInfo(i), own = bm.owners[i];
+  if (!own) return 0;
+  return info.toll * (1 + (own.lv || 0));
+}
+function bmLog(text){
+  bm.log.unshift(String(text));
+  if (bm.log.length > 40) bm.log.length = 40;
+}
+function bmNext(i){
+  var k = 0;
+  for (var j = 0; j < STADIUMS.length; j++){ if (STADIUMS[j].id === i){ k = j; break; } }
+  return STADIUMS[k] || null;
+}
+
+/* ── 화면 ── */
+function bmSec(){
+  var head = '<div class="bm-head"><h3>🎲 부루마불</h3><span class="tag">BASEBALL BOARD</span></div>';
+  if (bm.phase === 'play') return '<div class="bm-wrap">' + head + bmPlayHtml() + '</div>';
+  return '<div class="bm-wrap">' + head + bmSetupHtml() + '</div>';
+}
+
+function bmSetupHtml(){
+  var modes = [
+    {id:'ai', e:'🐻', t:'혼자 하기', d:'뚜비 AI와 1:1 대결'},
+    {id:'local', e:'👥', t:'같이 하기', d:'한 화면에서 2명이 번갈아'}
+  ];
+  if (bmOnlineOn()) modes.push({id:'online', e:'🌐', t:'온라인 대전', d:'방 코드로 접속자와 실시간 대결'});
+  var cards = modes.map(function(m){
+    return '<button type="button" class="bm-mode' + (bm.mode === m.id ? ' on' : '') + '" data-bm-mode="' + m.id + '">'
+      + '<span class="me">' + m.e + '</span>'
+      + '<span class="mt">' + m.t + '<span class="md">' + m.d + '</span></span>'
+      + '</button>';
+  }).join('');
+  var resumed = (bm.phase === 'play') ? '' : '';
+  return '<p class="bm-lead">1군 9구장 · 2군 11구장 · 황금 구단 2곳을 도는 야구 보드게임이에요. 구장을 사고 증축해서 통행료를 받고, 상대를 파산시키면 이겨요.</p>'
+    + '<div class="bm-modes">' + cards + '</div>'
+    + resumed
+    + '<div class="bm-rules"><ul>'
+    +   '<li><b>주사위 2개</b>를 굴려 나온 수만큼 말이 움직여요. 같은 눈(더블)이 나오면 한 번 더!</li>'
+    +   '<li><b>⚾ 개막전</b>을 지날 때마다 시즌 지원금 <b>' + bmWon(BM_PASS) + '원</b>.</li>'
+    +   '<li>도착한 구장이 <b>주인 없는</b> 곳이면 사고, <b>남의 구장</b>이면 통행료, <b>내 구장</b>이면 관중석·스카이박스로 증축해요.</li>'
+    +   '<li>☔ 우천 취소는 2턴 결장, ✈️ 원정 전세기는 원하는 칸으로 이동, 💸 연봉 협상 · 🃏 황금열쇠는 즉시 정산이에요.</li>'
+    +   '<li>시작 예산 <b>' + bmNum(BM_START_CASH) + '원</b>. 돈이 바닥나면 파산! 이기면 야구 코인도 받아요.</li>'
+    + '</ul></div>'
+    + '<p class="bm-note">게임 속 돈은 시즌 예산일 뿐, 실제 현금이나 상품과는 무관해요.</p>';
+}
+
+function bmPlayHtml(){
+  var p = bm.players || [];
+  var me = bm.turn;
+  var mine = (bm.mode !== 'online') || (bm.turn === bmSeat());
+  var overTxt = bm.over ? ('🏆 ' + escHtml(p[bm.winner] ? p[bm.winner].name : '') + ' 우승!') : (escHtml(p[me] ? p[me].name : '') + ' 차례');
+  var wallets = p.map(function(pl, idx){
+    return '<div class="bm-wal' + (idx === me ? ' on' : '') + '"><b>' + escHtml(pl.name) + '</b><span>' + bmWon(pl.cash) + '</span></div>';
+  }).join('');
+  var logs = bm.log.slice(0, 3).map(function(t){ return '<p>' + escHtml(t) + '</p>'; }).join('');
+  var btnTxt = bm.over ? '게임 끝' : (mine ? '🎲 주사위 굴리기' : '⏳ 상대 차례');
+  var dis = (bm.busy || bm.over || !mine) ? ' disabled' : '';
+  var foot = '<div class="bm-foot"><button type="button" id="bmRestart">🔄 새 게임</button><button type="button" class="danger" id="bmQuit">그만두기</button></div>';
+  var note = (bm.mode === 'online')
+    ? '<p class="bm-note">🌐 온라인 방 <b>' + escHtml(bm.rid) + '</b> · ' + (bm.turn === bmSeat() ? '내 차례예요' : '상대가 두는 중이에요') + '</p>'
+    : (bm.mode === 'ai' ? '<p class="bm-note">🐻 뚜비 AI와 대결 중</p>' : '<p class="bm-note">👥 2인 한 화면 · 번갈아 두세요</p>');
+  var center = '<div class="bm-center">'
+    + '<div class="bm-turn" id="bmTurnTxt">' + overTxt + '</div>'
+    + '<div class="bm-dices" id="bmDices"><span class="bm-die" id="bmDie0">' + bmDieFace(bm.dice[0]) + '</span><span class="bm-die" id="bmDie1">' + bmDieFace(bm.dice[1]) + '</span></div>'
+    + '<button type="button" class="bm-roll" id="bmRoll"' + dis + '>' + btnTxt + '</button>'
+    + '<div class="bm-wallets">' + wallets + '</div>'
+    + '<div class="bm-logbox" id="bmLogBox">' + logs + '</div>'
+    + '</div>';
+  return '<div class="bm-side">'
+    + '<div class="bm-board" id="bmBoard">' + bmBoardHtml() + center + '</div>'
+    + foot + note
+    + '</div>';
+}
+
+function bmBoardHtml(){
+  var html = '';
+  for (var i = 0; i < BM_N; i++){
+    var info = bmInfo(i), own = bm.owners[i], p = bmPos(i);
+    var cls = 'bm-cell';
+    if (info.kind === 'st' && info.tier === 1) cls += ' t1';
+    if (info.kind === 'gold') cls += ' gold';
+    if (info.kind === 'start' || info.kind === 'rain' || info.kind === 'plane' || info.kind === 'salary') cls += ' corner';
+    if (own) cls += ' p' + own.p;
+    var body;
+    if (info.kind === 'st' || info.kind === 'gold'){
+      var sub = own ? (own.lv ? '★★★'.slice(0, own.lv) : '●') : bmWon(info.price);
+      var subCls = 'pr' + (own ? (' p' + own.p) : '');
+      body = '<span class="nm">' + escHtml(info.name) + '</span><span class="' + subCls + '">' + sub + '</span>';
+    } else {
+      var em = {start:'⚾', key:'🃏', rain:'☔', plane:'✈️', salary:'💸'}[info.kind] || '⚾';
+      body = '<span class="em">' + em + '</span><span class="sp">' + escHtml(info.name) + '</span>';
+    }
+    html += '<div class="' + cls + '" data-bm-cell="' + i + '" style="grid-row:' + (p[0] + 1) + ';grid-column:' + (p[1] + 1) + '">'
+      + '<i class="bar" style="background:' + info.color + '"></i>' + body + '</div>';
+  }
+  var players = (bm.players || []).map(function(pl, idx){
+    return '<span class="bm-tok ' + (idx === 1 ? 'p1' : 'p0') + '" data-bm-tok="' + idx + '">' + (idx + 1) + '</span>';
+  }).join('');
+  html += '<div class="bm-toks" id="bmToks">' + players + '</div>';
+  return html;
+}
+
+function bmPlaceTokens(){
+  var box = document.getElementById('bmToks');
+  if (!box || !bm.players) return;
+  var occ = {};
+  for (var q = 0; q < bm.players.length; q++) occ[bm.players[q].pos || 0] = 1;
+  var cells = document.querySelectorAll('[data-bm-cell]');
+  for (var c2 = 0; c2 < cells.length; c2++){
+    cells[c2].classList.toggle('here', !!occ[Number(cells[c2].getAttribute('data-bm-cell'))]);
+  }
+  for (var idx = 0; idx < bm.players.length; idx++){
+    var el = box.querySelector('[data-bm-tok="' + idx + '"]');
+    if (!el) continue;
+    var rc = bmPos(bm.players[idx].pos || 0);
+    el.style.left = (((rc[1] + 0.5) / 8 * 100) + (idx === 0 ? -1.5 : 1.5)) + '%';
+    el.style.top = (((rc[0] + 0.5) / 8 * 100) + (bm.players.length > 1 ? (idx === 0 ? 3.0 : 4.0) : 3.6)) + '%';
+  }
+}
+
+function bmSync(opts){
+  bmSave();
+  var silent = opts && opts.silent;
+  if (appMode === 'bm'){
+    var area = document.getElementById('detailArea');
+    if (area){
+      area.innerHTML = bmSec();
+      bindBmEvents();
+      bmPlaceTokens();
+    }
+  }
+  if (!silent) bmOnlinePush();
+}
+
+function bmSave(){
+  try {
+    if (bm.phase === 'play' && bm.mode !== 'online') sessionStorage.setItem('kbo_bm_v1', JSON.stringify(bm));
+    else if (bm.phase !== 'play') sessionStorage.removeItem('kbo_bm_v1');
+  } catch(e){}
+}
+function bmRestore(){
+  try {
+    var raw = sessionStorage.getItem('kbo_bm_v1');
+    if (!raw) return;
+    var st = JSON.parse(raw);
+    if (st && st.phase === 'play' && st.players && st.players.length === 2 && st.mode !== 'online'){
+      st.busy = false;
+      bm = st;
+    }
+  } catch(e){}
+}
+
+/* ── 모달 ── */
+function bmModalEl(){
+  var el = document.getElementById('bmModal');
+  if (el) return el;
+  el = document.createElement('div');
+  el.id = 'bmModal';
+  el.className = 'bm-modal';
+  document.body.appendChild(el);
+  return el;
+}
+function bmModalOpen(title, body, buttons){
+  var el = bmModalEl();
+  var btns = (buttons || []).map(function(b, i){
+    return '<button type="button" data-bm-pick="' + i + '" class="' + (b.cls || '') + '">' + b.label + '</button>';
+  }).join('');
+  el.innerHTML = '<div class="bm-card"><h4>' + title + '</h4>' + body + '<div class="row">' + btns + '</div></div>';
+  el.classList.add('on');
+}
+function bmModalClose(){
+  var el = document.getElementById('bmModal');
+  if (el){ el.classList.remove('on'); el.innerHTML = ''; }
+}
+function bmAsk(title, body, buttons){
+  return new Promise(function(resolve){
+    var el = bmModalEl();
+    bmModalOpen(title, body, buttons);
+    el.onclick = function(ev){
+      var t = ev.target;
+      while (t && t !== el && !(t.getAttribute && t.getAttribute('data-bm-pick') !== null && t.getAttribute('data-bm-pick') !== undefined)) t = t.parentNode;
+      if (!t || t === el) return;
+      var idx = Number(t.getAttribute('data-bm-pick'));
+      el.onclick = null;
+      bmModalClose();
+      resolve(idx);
+    };
+  });
+}
+
+/* ── 게임 진행 ── */
+function bmStart(mode){
+  bm = bmBlank();
+  bm.mode = mode;
+  bm.phase = 'play';
+  var n = (typeof nickSaved === 'function' ? nickSaved() : '') || '나';
+  if (mode === 'ai'){
+    bm.players = [{name:n, cash:BM_START_CASH, pos:0, skip:0, ai:false},
+                  {name:'뚜비', cash:BM_START_CASH, pos:0, skip:0, ai:true}];
+  } else if (mode === 'local'){
+    bm.players = [{name:'플레이어 1', cash:BM_START_CASH, pos:0, skip:0, ai:false},
+                  {name:'플레이어 2', cash:BM_START_CASH, pos:0, skip:0, ai:false}];
+  }
+  bmLog('🎲 부루마불 시작! 시작 예산 ' + bmNum(BM_START_CASH) + '원');
+  bmSync({silent:true});
+  bmMaybeAI();
+}
+
+function bmSeat(){ return 0; }
+
+function bmRoll(){
+  if (bm.phase !== 'play' || bm.busy || bm.over) return;
+  if (bm.mode === 'online' && bm.turn !== bmSeat()) return;
+  var p = bm.turn, pl = bm.players[p];
+  if (!pl) return;
+  if (pl.skip > 0){
+    pl.skip--;
+    bmLog('☔ ' + pl.name + ' 우천 취소로 쉬어요 (' + pl.skip + '턴 남음)');
+    bmNextTurn();
+    return;
+  }
+  bm.busy = true;
+  var d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6);
+  bm.dice = [d1, d2];
+  var e0 = document.getElementById('bmDie0'), e1 = document.getElementById('bmDie1');
+  if (e0){ e0.textContent = bmDieFace(d1); e0.classList.add('roll'); }
+  if (e1){ e1.textContent = bmDieFace(d2); e1.classList.add('roll'); }
+  bmLog('🎲 ' + pl.name + ' ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2));
+  bmPaintLog();
+  var again = (d1 === d2);
+  bmWalk(p, d1 + d2).then(function(){
+    return bmLand(p);
+  }).then(function(){
+    if (bm.over) { bm.busy = false; bmSync(); return; }
+    if (again){ bm.dbl++; if (bm.dbl >= 3){ bmLog('더블 3번! 이번 턴은 여기까지'); bm.dbl = 0; bmNextTurn(); return; } bmLog('더블! 한 번 더 굴려요'); bm.busy = false; bmSync(); bmMaybeAI(); return; }
+    bm.dbl = 0;
+    bmNextTurn();
+  }).catch(function(){
+    /* 어떤 이유로 진행이 막혀도 판이 잠기지 않게 한 번 풀어 준다 */
+    bm.busy = false;
+    bmLog('⚠️ 이번 수를 마무리하지 못했어요. 주사위를 다시 눌러 주세요');
+    bmSync();
+  });
+}
+
+function bmPaintLog(){
+  var box = document.getElementById('bmLogBox');
+  if (!box) return;
+  box.innerHTML = bm.log.slice(0, 3).map(function(t){ return '<p>' + escHtml(t) + '</p>'; }).join('');
+  var txt = document.getElementById('bmTurnTxt');
+  if (txt && bm.players[bm.turn]) txt.textContent = bm.over ? ('🏆 ' + bm.players[bm.winner].name + ' 우승!') : (bm.players[bm.turn].name + ' 차례');
+  var wals = document.querySelectorAll('.bm-wal');
+  for (var i = 0; i < wals.length; i++){
+    var sp = wals[i].querySelector('span');
+    if (sp && bm.players[i]) sp.textContent = bmWon(bm.players[i].cash);
+    wals[i].classList.toggle('on', i === bm.turn);
+  }
+}
+
+function bmWalk(p, steps){
+  var pl = bm.players[p];
+  var chain = Promise.resolve();
+  for (var s = 0; s < Math.max(1, steps); s++){
+    chain = chain.then(function(){
+      pl.pos = (pl.pos + 1) % BM_N;
+      if (pl.pos === 0){
+        pl.cash += BM_PASS;
+        bmLog('⚾ ' + pl.name + ' 개막전 통과 · 지원금 ' + bmWon(BM_PASS) + '원');
+      }
+      bmPlaceTokens();
+      bmPaintLog();
+      return bmSleep(150);
+    });
+  }
+  return chain;
+}
+
+function bmPay(from, to, amount, why){
+  var a = bm.players[from], b = bm.players[to];
+  amount = Math.max(0, Math.round(amount));
+  a.cash -= amount;
+  if (b) b.cash += amount;
+  bmLog('💸 ' + a.name + ' → ' + (b ? b.name : '은행') + ' ' + bmWon(amount) + '원' + (why ? ' (' + why + ')' : ''));
+  if (a.cash < 0){ bmBankrupt(from); }
+}
+
+function bmBankrupt(idx){
+  var other = 1 - idx;
+  bm.over = true;
+  bm.winner = other;
+  bm.players[idx].cash = 0;
+  bmLog('🏁 ' + bm.players[idx].name + ' 파산! ' + bm.players[other].name + ' 우승');
+  var bonus = (bm.mode === 'online') ? 500 : 300;
+  try { coinsAdd(bonus); } catch(e){}
+  bm.busy = false;
+  bmSync({silent:true});
+  setTimeout(function(){
+    bmAsk('🏆 ' + escHtml(bm.players[bm.winner].name) + ' 우승!',
+      '<p>' + escHtml(bm.players[bm.winner].name) + '이(가) 시즌 예산 싸움에서 이겼어요.<br>🪙 야구 코인 <b>' + bonus + '개</b>를 받았습니다.</p>',
+      [{label:'한 번 더', cls:'main'}, {label:'그만두기', cls:'ghost'}]).then(function(i){
+        if (i === 0) bmStart(bm.mode); else bmQuit();
+      });
+  }, 260);
+}
+
+function bmLand(p){
+  var pl = bm.players[p], i = pl.pos, info = bmInfo(i), own = bm.owners[i];
+  if (info.kind === 'start'){
+    bmLog('⚾ ' + pl.name + ' 개막전 도착');
+    return Promise.resolve();
+  }
+  if (info.kind === 'key'){
+    var c = BM_KEYCARDS[Math.floor(Math.random() * BM_KEYCARDS.length)];
+    return bmCardModal(p, '🃏 황금열쇠', c).then(function(){ return bmSettle(p, c.amt, '황금열쇠'); });
+  }
+  if (info.kind === 'salary'){
+    var s = BM_SALARY[Math.floor(Math.random() * BM_SALARY.length)];
+    return bmCardModal(p, '💸 연봉 협상', s).then(function(){ return bmSettle(p, s.amt, '연봉 협상'); });
+  }
+  if (info.kind === 'rain'){
+    pl.skip = 2;
+    bmLog('☔ ' + pl.name + ' 우천 취소! 다음 2턴은 쉽니다');
+    if (pl.ai) return bmSleep(360);
+    return bmAsk('☔ 우천 취소', '<p>장마로 경기가 취소됐어요.<br><b>' + escHtml(pl.name) + '</b>은(는) <b>2턴</b>을 쉬어요.</p>', [{label:'확인', cls:'main'}]);
+  }
+  if (info.kind === 'plane'){
+    if (pl.ai){
+      var pick = 1 + Math.floor(Math.random() * (BM_N - 2));
+      if (pick >= 14) pick++;
+      pl.pos = pick;
+      bmLog('✈️ ' + pl.name + ' 원정 전세기로 ' + bmInfo(pick).name + ' 이동');
+      bmPlaceTokens();
+      return bmLand(p);
+    }
+    return bmPlanePick(p);
+  }
+  /* 구장 · 황금 구단 */
+  if (!own){
+    var canBuy = pl.cash >= info.price;
+    var body = '<p><b>' + escHtml(info.full) + '</b><br>' + (info.team ? escHtml(info.team) + ' · ' : '')
+      + (info.kind === 'gold' ? '황금 구단 · ' : (info.tier === 1 ? '1군 구장' : '2군 알짜 구장') + ' · ')
+      + '매입가 <b>' + bmWon(info.price) + '원</b> · 통행료 ' + bmWon(info.toll) + '원</p>';
+    if (bm.players[p].ai){
+      return bmSleep(420).then(function(){
+        if (canBuy && pl.cash > info.price * 1.25){ return bmBuy(p, i); }
+        bmLog(pl.name + '은(는) ' + info.name + '을(를) 사지 않았어요');
+        return Promise.resolve();
+      });
+    }
+    if (!canBuy){
+      bmLog(pl.name + ' 잔액 부족으로 ' + info.name + ' 매입 불가');
+      return Promise.resolve();
+    }
+    return bmAsk('🏟️ ' + escHtml(info.name), body + '<p>지금 사면 상대가 도착할 때 통행료를 받아요.</p>', [{label:'매입하기', cls:'main'}, {label:'그냥 지나가기', cls:'ghost'}]).then(function(pick){
+      if (pick === 0) return bmBuy(p, i);
+      bmLog(pl.name + '은(는) ' + info.name + '을(를) 사지 않았어요');
+      return Promise.resolve();
+    });
+  }
+  if (own.p === p){
+    if (info.kind !== 'st' || own.lv >= 2){
+      bmLog('🏟️ ' + pl.name + ' 내 구장 ' + info.name + '에 도착');
+      return Promise.resolve();
+    }
+    var cost = bmBuildCost(i);
+    var nextName = own.lv === 0 ? '관중석 증축' : '스카이박스 증축';
+    if (bm.players[p].ai){
+      return bmSleep(360).then(function(){
+        if (pl.cash > cost * 1.6){ return bmBuy(p, i); }
+        return Promise.resolve();
+      });
+    }
+    if (pl.cash < cost){
+      bmLog(pl.name + ' 잔액 부족으로 증축을 못 했어요');
+      return Promise.resolve();
+    }
+    return bmAsk('🔨 ' + escHtml(info.name) + ' 증축', '<p>' + nextName + ' 비용 <b>' + bmWon(cost) + '원</b><br>통행료가 ' + bmWon(bmTollOf(i)) + '원 → <b>' + bmWon(info.toll * (2 + own.lv)) + '원</b>으로 올라요.</p>', [{label:nextName, cls:'main'}, {label:'나중에', cls:'ghost'}]).then(function(pick){
+      if (pick === 0) return bmBuy(p, i);
+      return Promise.resolve();
+    });
+  }
+  var toll = bmTollOf(i);
+  return bmAsk('💸 통행료', '<p><b>' + escHtml(info.name) + '</b>은(는) <b>' + escHtml(bm.players[own.p].name) + '</b>의 구장이에요.'
+    + (own.lv ? ' (증축 ' + own.lv + '단계)' : '') + '<br>통행료 <b>' + bmWon(toll) + '원</b>을 냅니다.</p>',
+    [{label:'통행료 내기', cls:'main'}]).then(function(){
+    bmPay(p, own.p, toll, info.name + ' 통행료');
+    return Promise.resolve();
+  });
+}
+
+function bmCardModal(p, title, card){
+  if (bm.mode === 'ai' && bm.players[p].ai){
+    bmLog(title + ' — ' + card.t + ' (' + (card.amt >= 0 ? '+' : '') + bmWon(card.amt) + ')');
+    return bmSleep(320);
+  }
+  return bmAsk(title, '<p><b>' + escHtml(card.t) + '</b><br>' + card.d + '</p>', [{label:'확인', cls:'main'}]);
+}
+
+function bmSettle(p, amt, why){
+  if (amt >= 0){ bm.players[p].cash += amt; bmLog('💰 ' + bm.players[p].name + ' +' + bmWon(amt) + ' (' + why + ')'); }
+  else { bmPay(p, -1, -amt, why); }
+  return Promise.resolve();
+}
+
+function bmBuy(p, i){
+  var info = bmInfo(i), own = bm.owners[i];
+  if (!own){
+    bm.players[p].cash -= info.price;
+    bm.owners[i] = {p:p, lv:0};
+    bmLog('🏟️ ' + bm.players[p].name + ' ' + info.name + ' 매입 (' + bmWon(info.price) + '원)');
+    if (bm.players[p].cash < 0) bmBankrupt(p);
+  } else if (own.p === p && own.lv < 2){
+    var cost = bmBuildCost(i);
+    bm.players[p].cash -= cost;
+    own.lv++;
+    bmLog('🔨 ' + bm.players[p].name + ' ' + info.name + ' ' + (own.lv === 1 ? '관중석' : '스카이박스') + ' 증축 (' + bmWon(cost) + '원)');
+    if (bm.players[p].cash < 0) bmBankrupt(p);
+  }
+  bmSync({silent:true});
+  return Promise.resolve();
+}
+
+function bmPlanePick(p){
+  var el = bmModalEl();
+  var btns = '';
+  for (var i = 0; i < BM_N; i++){
+    if (i === 0) continue;
+    var info = bmInfo(i);
+    btns += '<button type="button" data-bm-plane="' + i + '"><b>' + escHtml(info.name) + '</b>'
+      + (info.price ? ' ' + bmWon(info.price) : '') + '</button>';
+  }
+  bmModalOpen('✈️ 원정 전세기', '<p>어디로 갈까요? 이동한 칸의 규칙이 바로 적용돼요.</p><div class="bm-chips">' + btns + '</div>',
+    [{label:'취소', cls:'ghost'}]);
+  return new Promise(function(resolve){
+    el.onclick = function(ev){
+      var t = ev.target;
+      while (t && t !== el && !(t.getAttribute && t.getAttribute('data-bm-plane'))) t = t.parentNode;
+      var pick = (t && t !== el) ? Number(t.getAttribute('data-bm-plane')) : -1;
+      el.onclick = null;
+      bmModalClose();
+      if (pick < 0 || isNaN(pick)) { resolve(); return; }
+      bm.players[p].pos = pick;
+      bmPlaceTokens();
+      bmLog('✈️ ' + bm.players[p].name + ' ' + bmInfo(pick).name + '으로 이동');
+      bmLand(p).then(function(){ resolve(); });
+    };
+  });
+}
+
+function bmNextTurn(){
+  bm.busy = false;
+  bm.turn = (bm.turn + 1) % 2;
+  bm.dbl = 0;
+  /* 우천 취소 결장은 굴리려는 순간(bmRoll)에 한 번만 처리한다 —
+     여기서 또 깎으면 두 사람이 서로의 턴을 잡아먹어 판이 멈춘다. */
+  bmSync();
+  bmMaybeAI();
+}
+
+function bmMaybeAI(){
+  if (bm.phase !== 'play' || bm.over || bm.busy) return;
+  var pl = bm.players[bm.turn];
+  if (bm.mode === 'ai' && pl && pl.ai){
+    setTimeout(function(){ if (bm.phase === 'play' && !bm.over && !bm.busy) bmRoll(); }, 720);
+  }
+}
+
+function bmQuit(){
+  bm = bmBlank();
+  bmOnlineStop();
+  try { sessionStorage.removeItem('kbo_bm_v1'); } catch(e){}
+  bmSync({silent:true});
+}
+
+/* ── 이벤트 ── */
+function bindBmEvents(){
+  var root = document.getElementById('detailArea');
+  if (!root) return;
+  var modes = root.querySelectorAll('[data-bm-mode]');
+  for (var i = 0; i < modes.length; i++){
+    modes[i].addEventListener('click', function(ev){
+      ev.preventDefault();
+      var m = this.getAttribute('data-bm-mode');
+      bm.mode = m;
+      if (m === 'online'){
+        if (bmOnlineOn()) bmOnlineStart();
+        return;
+      }
+      bmStart(m);
+    });
+  }
+  var roll = document.getElementById('bmRoll');
+  if (roll) roll.addEventListener('click', function(ev){ ev.preventDefault(); bmRoll(); });
+  var rs = document.getElementById('bmRestart');
+  if (rs) rs.addEventListener('click', function(ev){
+    ev.preventDefault();
+    bmAsk('새 게임', '<p>지금 판을 접고 처음부터 다시 시작할까요?</p>', [{label:'다시 시작', cls:'main'}, {label:'취소', cls:'ghost'}]).then(function(pick){
+      if (pick === 0){ var mode = bm.mode; bmOnlineStop(); if (mode === 'online') bmOnlineStart(); else bmStart(mode); }
+    });
+  });
+  var q = document.getElementById('bmQuit');
+  if (q) q.addEventListener('click', function(ev){
+    ev.preventDefault();
+    bmAsk('그만두기', '<p>게임을 끝내고 모드 선택으로 돌아갑니다.</p>', [{label:'그만두기', cls:'main'}, {label:'계속', cls:'ghost'}]).then(function(pick){
+      if (pick === 0) bmQuit();
+    });
+  });
+  bmPlaceTokens();
+  if (bm.mode === 'online') bmOnlinePoll();
+}
+/* ── 🎲 부루마불 온라인 대전 (Supabase kbo_bm_rooms) —— 시작 ──
+   방 코드(4자리) 하나가 게임 한 판이다. 판 전체 상태(말 위치·잔액·소유권·턴)를
+   state(jsonb) 한 칸에 담고, version 으로 낙관적 잠금을 건다.
+   · 웹 빌드(GitHub Pages) : Supabase REST 를 직접 부른다
+   · 피클 미니앱          : 바깥 그물이 막혀 있어 같은 일을 백엔드(api/bm/room)에 부탁한다
+   스토어 빌드에서는 이 블록이 통째로 빠진다(사용자 간 상호작용 없음). */
+const BM_SB = 'https://njydvqnzdfuecffandoj.supabase.co';
+const BM_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qeWR2cW56ZGZ1ZWNmZmFuZG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjU5MzksImV4cCI6MjExMjgwMTkzOX0.FPFg3Aa5L7PxBHAjquo_qsVbaenABv91PKgBZBHADwE';
+const BM_ONLINE_MS = 1300;
+const BM_ONLINE_TTL = 120000;
+let bmNet = {rid:'', seat:0, ver:0, timer:0, busy:false};
+
+function bmOnlineOn(){ return true; }
+function bmSeat(){ return bmNet.seat || 0; }
+function bmOlWeb(){ try { return !!window.DUBI_WEB_BUILD; } catch(e){ return false; } }
+function bmOlHdr(extra){
+  var h = {apikey: BM_SB_KEY, Authorization: 'Bearer ' + BM_SB_KEY, 'Content-Type': 'application/json', Accept: 'application/json'};
+  if (extra) for (var k in extra) h[k] = extra[k];
+  return h;
+}
+function bmOlNick(){
+  var n = '';
+  try { n = nickSaved(); } catch(e){ n = ''; }
+  return n || '원정팬';
+}
+function bmOlNewRoom(hostName){
+  return {
+    st: 'waiting',
+    p: [{n: hostName, c: BM_START_CASH, pos: 0, s: 0}, {n: '기다리는 중', c: BM_START_CASH, pos: 0, s: 0, wait: true}],
+    t: 0, o: {}, d: [1, 1], ov: false, wn: -1, lg: ['🎲 방이 열렸어요. 친구를 기다리는 중…']
+  };
+}
+function bmOlSnapshot(){
+  var p = (bm.players || []).map(function(pl){ return {n: pl.name, c: pl.cash, pos: pl.pos, s: pl.skip || 0, wait: !!pl.wait}; });
+  return {
+    st: bm.over ? 'done' : 'playing',
+    p: p, t: bm.turn, o: bm.owners || {}, d: bm.dice, ov: !!bm.over, wn: bm.winner,
+    lg: (bm.log || []).slice(0, 15)
+  };
+}
+function bmOlApply(st){
+  if (!st || !st.p) return;
+  if (st.st === 'waiting'){
+    bm.phase = 'setup';
+    return;
+  }
+  var prevPos = bm.players && bm.players[bmSeat()] ? bm.players[bmSeat()].pos : 0;
+  bm.phase = 'play';
+  bm.mode = 'online';
+  bm.rid = bmNet.rid;
+  bm.players = st.p.map(function(x){ return {name: x.n, cash: x.c, pos: x.pos, skip: x.s || 0, ai: false, wait: !!x.wait}; });
+  bm.turn = st.t || 0;
+  bm.owners = st.o || {};
+  bm.dice = st.d || [1, 1];
+  bm.over = !!st.ov;
+  bm.winner = (typeof st.wn === 'number') ? st.wn : -1;
+  bm.log = (st.lg || []).slice(0);
+  bm.busy = false;
+  var np = bm.players[bmSeat()] ? bm.players[bmSeat()].pos : 0;
+  bmSync({silent:true});
+  if (prevPos !== np){ bmStepAnim(bmSeat(), np); }
+}
+
+function bmStepAnim(idx, target){
+  var steps = (target - (bm.players[idx] ? bm.players[idx].pos : 0) + BM_N) % BM_N;
+  if (!steps) return;
+  var start = (target - steps + BM_N) % BM_N;
+  bm.players[idx].pos = start;
+  var n = 0;
+  var timer = setInterval(function(){
+    n++;
+    bm.players[idx].pos = (start + n) % BM_N;
+    bmPlaceTokens();
+    if (n >= steps){ clearInterval(timer); bm.players[idx].pos = target; bmPlaceTokens(); }
+  }, 150);
+}
+
+/* ── 저장소 호출 ── */
+function bmOlGet(code){
+  if (bmOlWeb()){
+    return fetch(BM_SB + '/rest/v1/kbo_bm_rooms?code=eq.' + encodeURIComponent(code) + '&select=*',
+      {headers: bmOlHdr()}).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(a){ return (a && a[0]) || null; });
+  }
+  return fetch('api/bm/room?code=' + encodeURIComponent(code), {headers: {Accept: 'application/json'}})
+    .then(function(r){ return r.json(); }).then(function(d){ return (d && d.room) || null; });
+}
+function bmOlRooms(){
+  if (bmOlWeb()){
+    var since = new Date(Date.now() - BM_ONLINE_TTL).toISOString();
+    return fetch(BM_SB + '/rest/v1/kbo_bm_rooms?select=code,host_nick,status,version,updated_at&status=neq.done&updated_at=gt.'
+      + encodeURIComponent(since) + '&order=updated_at.desc&limit=12', {headers: bmOlHdr()})
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  return fetch('api/bm/rooms', {headers: {Accept: 'application/json'}})
+    .then(function(r){ return r.json(); }).then(function(d){ return (d && d.rooms) || []; });
+}
+function bmOlCreate(code, hostNick, state){
+  if (bmOlWeb()){
+    return fetch(BM_SB + '/rest/v1/kbo_bm_rooms', {method: 'POST',
+      headers: bmOlHdr({Prefer: 'return=representation'}),
+      body: JSON.stringify({code: code, host_nick: hostNick, status: 'waiting', state: state, version: 1})})
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(a){ return (a && a[0]) || null; });
+  }
+  return fetch('api/bm/room', {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      body: JSON.stringify({code: code, host_nick: hostNick, state: state})})
+    .then(function(r){ return r.json(); }).then(function(d){ return (d && d.room) || null; });
+}
+function bmOlUpdate(code, ver, state){
+  if (bmOlWeb()){
+    return fetch(BM_SB + '/rest/v1/kbo_bm_rooms?code=eq.' + encodeURIComponent(code) + '&version=eq.' + ver,
+      {method: 'PATCH', headers: bmOlHdr({Prefer: 'return=representation'}),
+       body: JSON.stringify({state: state, version: ver + 1, status: state.st || 'playing'})})
+      .then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(a){ return (a && a[0]) || null; });
+  }
+  return fetch('api/bm/room?code=' + encodeURIComponent(code) + '&version=' + ver,
+      {method: 'PATCH', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+       body: JSON.stringify({state: state})})
+    .then(function(r){ return r.json(); }).then(function(d){ return (d && d.room) || null; });
+}
+
+/* ── 방 만들기 · 참여 · 목록 ── */
+function bmOnlineStart(){
+  bmOnlineStop();
+  bmModalOpen('🌐 온라인 대전',
+    '<p>같은 시각에 접속한 사람과 방 코드로 붙어서 두는 모드예요. 한 방에 2명까지 들어옵니다.</p>',
+    [{label:'방 만들기', cls:'main'}, {label:'코드로 참여', cls:''}, {label:'방 목록', cls:'ghost'}]);
+  var el = bmModalEl();
+  el.onclick = function(ev){
+    var t = ev.target;
+    while (t && t !== el && !(t.getAttribute && t.getAttribute('data-bm-pick') !== null && t.getAttribute('data-bm-pick') !== undefined)) t = t.parentNode;
+    if (!t || t === el) return;
+    var idx = Number(t.getAttribute('data-bm-pick'));
+    el.onclick = null;
+    bmModalClose();
+    if (idx === 0) bmOnlineCreate();
+    else if (idx === 1) bmOnlineJoinPrompt();
+    else if (idx === 2) bmOnlineList();
+    else bmSync({silent:true});
+  };
+}
+
+function bmOnlineCreate(){
+  var host = bmOlNick();
+  var code = String(1000 + Math.floor(Math.random() * 9000));
+  var st = bmOlNewRoom(host);
+  bmOlCreate(code, host, st).then(function(room){
+    if (!room){
+      bmModalOpen('🌐 온라인 대전', '<p>방을 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.</p>', [{label:'닫기', cls:'main'}]);
+      bmModalEl().onclick = function(){ bmModalClose(); bmSync({silent:true}); };
+      return;
+    }
+    bmNet.rid = code; bmNet.seat = 0; bmNet.ver = room.version || 1;
+    bm.mode = 'online'; bm.rid = code; bm.phase = 'setup';
+    bmModalOpen('✅ 방이 열렸어요',
+      '<p>방 코드 <b style="font-size:20px;letter-spacing:.2em">' + code + '</b><br>친구에게 이 코드를 알려 주세요. 친구가 들어오면 바로 시작해요.</p>'
+      + '<p style="color:#8ea3b6">기다리는 중…</p>',
+      [{label:'코드 복사', cls:''}, {label:'나가기', cls:'ghost'}]);
+    var el = bmModalEl();
+    el.onclick = function(ev){
+      var t = ev.target;
+      while (t && t !== el && !(t.getAttribute && t.getAttribute('data-bm-pick') !== null && t.getAttribute('data-bm-pick') !== undefined)) t = t.parentNode;
+      if (!t || t === el) return;
+      var idx = Number(t.getAttribute('data-bm-pick'));
+      if (idx === 0){
+        try { navigator.clipboard.writeText(code); } catch(e){}
+        return;
+      }
+      el.onclick = null;
+      bmModalClose();
+      bmOnlineStop();
+      bm.phase = 'setup';
+      bmSync({silent:true});
+    };
+    bmOnlinePoll();
+  }).catch(function(){
+    bmModalOpen('🌐 온라인 대전', '<p>지금은 연결이 안 돼요. 잠시 뒤 다시 시도해 주세요.</p>', [{label:'닫기', cls:'main'}]);
+    bmModalEl().onclick = function(){ bmModalClose(); bmSync({silent:true}); };
+  });
+}
+
+function bmOnlineJoinPrompt(){
+  bmModalOpen('🔑 코드로 참여', '<p>방 코드 4자리를 입력해 주세요.</p>'
+    + '<div class="bm-codebox"><input id="bmCodeIn" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off"></div>',
+    [{label:'참여하기', cls:'main'}, {label:'취소', cls:'ghost'}]);
+  var el = bmModalEl();
+  var inp = document.getElementById('bmCodeIn');
+  if (inp) try { inp.focus(); } catch(e){}
+  el.onclick = function(ev){
+    var t = ev.target;
+    while (t && t !== el && !(t.getAttribute && t.getAttribute('data-bm-pick') !== null && t.getAttribute('data-bm-pick') !== undefined)) t = t.parentNode;
+    if (!t || t === el) return;
+    var idx = Number(t.getAttribute('data-bm-pick'));
+    el.onclick = null;
+    if (idx !== 0){ bmModalClose(); bmSync({silent:true}); return; }
+    var v = document.getElementById('bmCodeIn');
+    var code = (v && v.value ? v.value : '').replace(/[^0-9]/g, '');
+    bmModalClose();
+    if (code.length !== 4){ bmOnlineJoinPrompt(); return; }
+    bmOnlineJoin(code);
+  };
+}
+
+function bmOnlineJoin(code){
+  bmOlGet(code).then(function(room){
+    if (!room){ return bmOlFail('그런 방이 없어요. 코드를 다시 확인해 주세요.'); }
+    var st = room.state || {};
+    var p = st.p || [];
+    if (p[1] && !p[1].wait){ return bmOlFail('이 방은 이미 두 명이 가득 찼어요.'); }
+    var me = bmOlNick();
+    p[1] = {n: me, c: BM_START_CASH, pos: 0, s: 0};
+    st.p = p;
+    st.st = 'playing';
+    st.lg = ['🎲 ' + me + ' 입장! 게임을 시작합니다'].concat(st.lg || []);
+    return bmOlUpdate(code, room.version, st).then(function(row){
+      if (!row){ return bmOlFail('동시에 누가 들어왔어요. 방 목록에서 다시 골라 주세요.'); }
+      bmNet.rid = code; bmNet.seat = 1; bmNet.ver = row.version;
+      bm.mode = 'online'; bm.rid = code;
+      bmOlApply(row.state);
+      bmOnlinePoll();
+    });
+  }).catch(function(){ bmOlFail('연결이 안 돼요. 잠시 뒤 다시 시도해 주세요.'); });
+}
+
+function bmOlFail(msg){
+  bmModalOpen('🌐 온라인 대전', '<p>' + escHtml(msg) + '</p>', [{label:'닫기', cls:'main'}]);
+  bmModalEl().onclick = function(){ bmModalClose(); bmSync({silent:true}); };
+}
+
+function bmOnlineList(){
+  bmOlRooms().then(function(rows){
+    var list = (rows || []).filter(function(r){ return r && r.code && r.status !== 'done' && !(r.state && r.state.p && r.state.p[1] && !r.state.p[1].wait && r.status === 'playing'); });
+    if (!list.length){
+      bmModalOpen('📋 방 목록', '<p>지금 열려 있는 방이 없어요.<br>직접 방을 만들어 코드를 알려 주세요.</p>',
+        [{label:'방 만들기', cls:'main'}, {label:'닫기', cls:'ghost'}]);
+    } else {
+      var html = '<p>최근 2분 안에 움직인 방이에요. 눌러서 들어가요.</p><div class="bm-roomlist">'
+        + list.slice(0, 8).map(function(r){
+            return '<button type="button" class="bm-room" data-bm-room="' + escHtml(r.code) + '"><b>' + escHtml(r.code) + '</b>'
+              + '<span>' + escHtml(r.host_nick || '원정팬') + '의 방</span><i>' + (r.status === 'waiting' ? '기다리는 중' : '진행 중') + '</i></button>';
+          }).join('')
+        + '</div>';
+      bmModalOpen('📋 방 목록', html, [{label:'닫기', cls:'ghost'}]);
+    }
+    var el = bmModalEl();
+    el.onclick = function(ev){
+      var t = ev.target;
+      while (t && t !== el && !(t.getAttribute && (t.getAttribute('data-bm-room') || t.getAttribute('data-bm-pick') !== null))) t = t.parentNode;
+      if (!t || t === el) return;
+      var code = t.getAttribute && t.getAttribute('data-bm-room');
+      el.onclick = null;
+      if (code){ bmModalClose(); bmOnlineJoin(code); return; }
+      var idx = Number(t.getAttribute('data-bm-pick'));
+      bmModalClose();
+      if (idx === 0) bmOnlineCreate(); else bmSync({silent:true});
+    };
+  }).catch(function(){ bmOlFail('방 목록을 불러오지 못했어요.'); });
+}
+
+/* ── 동기화 ── */
+function bmOnlinePoll(){
+  if (bm.mode !== 'online' || !bmNet.rid) return;
+  if (bmNet.timer) clearInterval(bmNet.timer);
+  bmNet.timer = setInterval(function(){
+    if (!bmNet.rid) return;
+    bmOlGet(bmNet.rid).then(function(room){
+      if (!room){ bmOnlineStop(); return; }
+      var v = room.version || 0;
+      if (v <= bmNet.ver) return;
+      bmNet.ver = v;
+      var st = room.state || {};
+      if (st.st === 'waiting') return;
+      var wasWaiting = (bm.phase !== 'play');
+      bmOlApply(st);
+      if (wasWaiting) bmModalClose();
+    }).catch(function(){});
+  }, BM_ONLINE_MS);
+}
+function bmOnlineStop(){
+  if (bmNet.timer){ clearInterval(bmNet.timer); bmNet.timer = 0; }
+  bmNet.rid = ''; bmNet.seat = 0; bmNet.ver = 0;
+}
+function bmOnlinePush(){
+  if (bm.mode !== 'online' || !bmNet.rid || bm.phase !== 'play' || bm.busy) return;
+  if (bmNet.pushing) return;
+  bmNet.pushing = true;
+  var code = bmNet.rid, ver = bmNet.ver;
+  bmOlUpdate(code, ver, bmOlSnapshot()).then(function(row){
+    bmNet.pushing = false;
+    if (row){ bmNet.ver = row.version; }
+    else {
+      return bmOlGet(code).then(function(r){
+        if (!r) return;
+        bmNet.ver = r.version;
+        if (r.state && r.state.st === 'playing' && r.state.p) bmOlApply(r.state);
+      });
+    }
+  }).catch(function(){ bmNet.pushing = false; });
+}
+/* ── 🎲 부루마불 온라인 대전 끝 ── */
+
 function renderDetail(){
   const area = document.getElementById('detailArea');
   const sp = document.getElementById('selectorPanel');
@@ -8746,6 +9776,13 @@ function renderDetail(){
     syncStaticMore();
     return;
   }
+  if (appMode === 'bm') {
+    if (!bmRestored){ bmRestored = true; bmRestore(); }
+    area.innerHTML = bmSec();
+    bindBmEvents();
+    syncStaticMore();
+    return;
+  }
   const rows = getFiltered();
   if (!rows.length) {
     area.innerHTML = `<div class="empty">${favOnly ? '★ 찜해 둔 구장이 아직 없어요.<br>구장 카드 오른쪽 <b>★ 찜하기</b>를 눌러 담아 두세요!' : '선택한 조건(리그/구단)에 맞는 구장이 없어요.<br>위에서 <b>전체</b>나 <b>전체 구단</b>을 눌러 보세요.'}</div>`;
@@ -8760,7 +9797,7 @@ function renderDetail(){
         <div style="font-size:14px;color:#dbe4ee;line-height:1.6;">위에서 <b style="color:#ffffff">구단</b>이나 <b style="color:#ffffff">경기장</b>을 고르시면<br>기차·버스 가는 법, 입장료, 주변 맛집·카페까지<br>한 번에 펼쳐져요!</div>
       </div>
       <div id="sbWrap">${sbCardHtml()}</div>
-      <p class="sb-welcome-hint">👇 구단·경기장을 고르면 전광판 아래에 교통·요금·맛집이 펼쳐져요. 미니게임은 위 <b style="color:#ffd282">⚾ 미니게임</b> 탭에 있고, 새로 나온 <b style="color:#ffd282">🎫 야구 복권 긁기</b>도 거기 있어요.</p>
+      <p class="sb-welcome-hint">👇 구단·경기장을 고르면 전광판 아래에 교통·요금·맛집이 펼쳐져요. 미니게임은 위 <b style="color:#ffd282">⚾ 미니게임</b> 탭에 있고, <b style="color:#ffd282">🎲 부루마불</b> 보드게임도 생겼어요.</p>
     `;
     try { sbFetch(false); } catch(e){}
     return;
