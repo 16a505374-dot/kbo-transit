@@ -1361,7 +1361,27 @@
   .bm-cell .nm{margin-top:1px; font-size:8.4px; font-weight:800; line-height:1.15; color:#eef5fb; text-align:center; letter-spacing:-.04em; max-width:100%; padding:0 1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .bm-cell .pk{font-size:6.5px; font-weight:600; line-height:1.25; color:#869db2; text-align:center; letter-spacing:-.04em; max-width:100%; padding:0 .5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .bm-cell .pr{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:8px; font-weight:700; color:#9fb4c6; line-height:1.1; margin-top:1px;}
-  .bm-cell .pr.lv{font-size:7px; letter-spacing:-.05em;}
+  .bm-cell .pr.lv{font-size:8px; letter-spacing:-.06em; line-height:1.05;}
+  .bm-cell .pr.lv.gold{font-size:8px;}
+  /* ── 업그레이드 단계 사다리 (모달 안) ── */
+  .bm-upg{display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin:0 0 12px;}
+  .bm-upg.none{display:block; padding:8px 10px; border-radius:9px; background:rgba(255,214,90,.1); border:1px solid rgba(255,214,90,.3);}
+  .bm-upg.none .gonly{display:block; font-size:11px; line-height:1.5; color:#e4d3a6; text-align:center;}
+  .bm-upg.none .gonly b{color:#ffe4b0;}
+  .bm-upg .stp{display:flex; flex-direction:column; align-items:center; gap:1px; padding:6px 2px 5px; border-radius:9px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.1);}
+  .bm-upg .stp i{font-style:normal; font-size:15px; line-height:1.1; opacity:.42;}
+  .bm-upg .stp b{font-size:8.6px; font-weight:800; color:#93a9bc; text-align:center; letter-spacing:-.05em; line-height:1.2; word-break:keep-all;}
+  .bm-upg .stp em{font-family:'Barlow Condensed','Pretendard',sans-serif; font-style:normal; font-size:9.5px; font-weight:700; color:#7f97ab; letter-spacing:-.02em;}
+  .bm-upg .stp.done i{opacity:.8;}
+  .bm-upg .stp.done b{color:#c6d5e1;}
+  .bm-upg .stp.now{border-color:#ffd282; background:rgba(255,210,130,.15);}
+  .bm-upg .stp.now i{opacity:1;}
+  .bm-upg .stp.now b{color:#ffe4b0;}
+  .bm-upg .stp.now em{color:#ffd282;}
+  .bm-upg .stp.next{border-style:dashed; border-color:rgba(126,226,168,.65); background:rgba(126,226,168,.1);}
+  .bm-upg .stp.next i{opacity:1;}
+  .bm-upg .stp.next b{color:#c3eed2;}
+  .bm-upg .stp.next em{color:#7ee2a8;}
   .bm-cell .pr.p0{color:#6fd3ff;}
   .bm-cell .pr.p1{color:#ff9c8a;}
   .bm-cell .em{display:flex; align-items:center; justify-content:center; width:100%; height:19px; margin-top:6px; line-height:0; flex:none;}
@@ -1436,7 +1456,10 @@
     .bm-cell .nm{margin-top:1px; font-size:7px;}
     .bm-cell .pk{font-size:5.6px; line-height:1.2;}
     .bm-cell .pr{font-size:6.6px; margin-top:.5px;}
-    .bm-cell .pr.lv{font-size:6px;}
+    .bm-cell .pr.lv{font-size:7px;}
+    .bm-upg .stp i{font-size:13px;}
+    .bm-upg .stp b{font-size:7.8px;}
+    .bm-upg .stp em{font-size:8.6px;}
     .bm-cell.gold .nm{font-size:6.6px;}
     .bm-cell .pic{height:8px;}
     .bm-cell .em{height:15px; margin-top:4px;}
@@ -8886,6 +8909,18 @@ const BM_GOLD = {
   dodgers:{nm:'LA 다저스', flag:'🇺🇸', tag:'MLB 1위', color:'#005a9c', price:2600000, toll:420000},
   softbank:{nm:'소프트뱅크', flag:'🇯🇵', tag:'NPB 1위', color:'#f6c700', price:2400000, toll:390000}
 };
+/* 건물 3단계 업그레이드 — 빌라·호텔처럼.
+   0단계는 구단만 인수한 상태(기본 통행료 ×1.0).
+   cost 는 매입가 대비 건설비 비율, toll 은 기본 통행료 배수. */
+const BM_MAX_LV = 3;
+const BM_UPG = [
+  {lv:0, icon:'⚾', name:'구단 인수', toll:1.0, cost:0},
+  {lv:1, icon:'🍗', name:'먹거리 입점', toll:1.6, cost:0.45},
+  {lv:2, icon:'🪑', name:'좌석 증설', toll:2.3, cost:0.7},
+  {lv:3, icon:'🏟️', name:'구장 리모델링', toll:3.4, cost:1.0}
+];
+/* AI(뚜비)가 업그레이드 뒤에도 남겨 두는 예비비 — 통행료·우천 대비 */
+const BM_AI_RESERVE = 400000;
 const BM_DEF = [
   {t:'start'}, {t:'st', s:'jamsil'}, {t:'st', s:'icheon-doosan'}, {t:'key'},
   {t:'st', s:'gocheok'}, {t:'st', s:'icheon-lg'}, {t:'st', s:'incheon'}, {t:'rain'},
@@ -9083,13 +9118,41 @@ function bmInfo(i){
 }
 function bmBuildCost(i){
   var info = bmInfo(i), own = bm.owners[i];
-  if (!own || info.kind !== 'st') return 0;
-  return Math.round(info.price * (own.lv === 0 ? 0.6 : 0.9));
+  if (!own || info.kind !== 'st' || (own.lv || 0) >= BM_MAX_LV) return 0;
+  return Math.round(info.price * BM_UPG[(own.lv || 0) + 1].cost);
 }
 function bmTollOf(i){
   var info = bmInfo(i), own = bm.owners[i];
   if (!own) return 0;
-  return info.toll * (1 + (own.lv || 0));
+  var lv = Math.max(0, Math.min(BM_MAX_LV, own.lv || 0));
+  return Math.round(info.toll * BM_UPG[lv].toll);
+}
+/* 보드 칸에 다는 업그레이드 배지 — 0단계 ● / 1단계 🍗 / 2단계 🍗🪑 / 3단계 🏟️ */
+function bmUpgBadge(own, info){
+  if (!own) return '';
+  if (info && info.kind === 'gold') return '🏆';
+  var lv = Math.max(0, Math.min(BM_MAX_LV, own.lv || 0));
+  if (lv === 0) return '●';
+  if (lv >= BM_MAX_LV) return BM_UPG[BM_MAX_LV].icon;
+  var s = '';
+  for (var k = 1; k <= lv; k++) s += BM_UPG[k].icon;
+  return s;
+}
+/* 업그레이드 단계 사다리 — 현재 단계는 금색, 다음 단계는 초록 점선.
+   황금 구단은 업그레이드가 없으므로 한 줄 안내로 바꿔 보여 준다. */
+function bmUpgLadder(info, cur){
+  if (info.kind === 'gold'){
+    return '<div class="bm-upg none"><span class="gonly">🏆 <b>황금 구단</b> — 구장 리모델링까지 끝난 구장이라 업그레이드가 없어요 (통행료 '
+      + bmWon(info.toll) + '원 고정)</span></div>';
+  }
+  var out = '<div class="bm-upg">';
+  for (var k = 0; k <= BM_MAX_LV; k++){
+    var u = BM_UPG[k];
+    var cls = 'stp' + (k === cur ? ' now' : (k === cur + 1 ? ' next' : (k < cur ? ' done' : '')));
+    out += '<span class="' + cls + '"><i>' + u.icon + '</i><b>' + escHtml(u.name) + '</b>'
+      + '<em>' + bmWon(Math.round(info.toll * u.toll)) + '</em></span>';
+  }
+  return out + '</div>';
 }
 function bmLog(text){
   bm.log.unshift(String(text));
@@ -9127,7 +9190,8 @@ function bmSetupHtml(){
     + '<div class="bm-rules"><ul>'
     +   '<li><b>주사위 2개</b>를 굴려 나온 수만큼 말이 움직여요. 같은 눈(더블)이 나오면 한 번 더!</li>'
     +   '<li><b>⚾ 개막전</b>을 지날 때마다 시즌 지원금 <b>' + bmWon(BM_PASS) + '원</b>.</li>'
-    +   '<li>도착한 구장이 <b>주인 없는</b> 곳이면 사고, <b>남의 구장</b>이면 통행료, <b>내 구장</b>이면 관중석·스카이박스로 증축해요.</li>'
+    +   '<li>도착한 구장이 <b>주인 없는</b> 곳이면 사고, <b>남의 구장</b>이면 통행료, <b>내 구장</b>이면 <b>🍗 먹거리 입점 → 🪑 좌석 증설 → 🏟️ 구장 리모델링</b> 3단계로 업그레이드해요.</li>'
+    +   '<li>업그레이드할수록 통행료가 <b>1.6배 → 2.3배 → 3.4배</b>로 올라요(건설비는 매입가의 45%·70%·100%). 황금 구단은 이미 완성된 구장이라 업그레이드가 없어요.</li>'
     +   '<li>☔ 우천 취소는 2턴 결장, ✈️ 원정 전세기는 원하는 칸으로 이동, 💸 연봉 협상 · 🃏 황금열쇠는 즉시 정산이에요.</li>'
     +   '<li>시작 예산 <b>' + bmNum(BM_START_CASH) + '원</b>. 돈이 바닥나면 파산! 이기면 야구 코인도 받아요.</li>'
     + '</ul></div>'
@@ -9174,12 +9238,13 @@ function bmBoardHtml(){
     if (own) cls += ' p' + own.p;
     var body;
     if (info.kind === 'st' || info.kind === 'gold'){
-      var sub = own ? (own.lv ? '★★★'.slice(0, own.lv) : '●') : bmWon(info.price);
-      var subCls = 'pr' + (own ? (' p' + own.p + ' lv') : '');
+      var sub = own ? bmUpgBadge(own, info) : bmWon(info.price);
+      var subCls = 'pr' + (own ? (' p' + own.p + ' lv' + (info.kind === 'gold' ? ' gold' : '')) : '');
+      var tip = own ? (info.name + ' · ' + (info.kind === 'gold' ? '황금 구단(업그레이드 없음)' : BM_UPG[Math.min(BM_MAX_LV, own.lv || 0)].name) + ' · 통행료 ' + bmWon(bmTollOf(i)) + '원') : (info.name + ' · 매입가 ' + bmWon(info.price) + '원');
       body = bmPicSvg(info)
         + '<span class="nm">' + escHtml(info.name) + '</span>'
         + '<span class="pk">' + escHtml(info.park) + '</span>'
-        + '<span class="' + subCls + '">' + sub + '</span>';
+        + '<span class="' + subCls + '" title="' + escHtml(tip) + '">' + sub + '</span>';
     } else {
       body = '<span class="em">' + bmIconSvg(info.kind) + '</span><span class="sp">' + escHtml(info.name) + '</span>';
     }
@@ -9430,9 +9495,13 @@ function bmLand(p){
   /* 구장 · 황금 구단 */
   if (!own){
     var canBuy = pl.cash >= info.price;
+    var buyNote = (info.kind === 'gold')
+      ? '<p>🏆 <b>황금 구단</b>은 처음부터 완성된 구장이라 업그레이드가 없어요. 대신 통행료가 <b>' + bmWon(info.toll) + '원</b>으로 가장 세요.</p>'
+      : '<p>사고 나면 <b>🍗 먹거리 입점 → 🪑 좌석 증설 → 🏟️ 구장 리모델링</b> 순서로 올려 통행료를 <b>'
+        + bmWon(info.toll * BM_UPG[1].toll) + ' → ' + bmWon(info.toll * BM_UPG[2].toll) + ' → ' + bmWon(info.toll * BM_UPG[3].toll) + '</b>까지 받을 수 있어요.</p>';
     var body = '<p><b>' + escHtml(info.full) + '</b><br>' + (info.team ? escHtml(info.team) + ' · ' : '')
       + (info.kind === 'gold' ? '황금 구단 · ' : (info.tier === 1 ? '1군 구장' : '2군 알짜 구장') + ' · ')
-      + '매입가 <b>' + bmWon(info.price) + '원</b> · 통행료 ' + bmWon(info.toll) + '원</p>';
+      + '매입가 <b>' + bmWon(info.price) + '원</b> · 통행료 ' + bmWon(info.toll) + '원</p>' + buyNote;
     if (bm.players[p].ai){
       return bmSleep(420).then(function(){
         if (canBuy && pl.cash > info.price * 1.25){ return bmBuy(p, i); }
@@ -9451,30 +9520,40 @@ function bmLand(p){
     });
   }
   if (own.p === p){
-    if (info.kind !== 'st' || own.lv >= 2){
-      bmLog('🏟️ ' + pl.name + ' 내 구장 ' + info.name + '에 도착');
+    var curLv = Math.max(0, Math.min(BM_MAX_LV, own.lv || 0));
+    if (info.kind !== 'st' || curLv >= BM_MAX_LV){
+      if (info.kind === 'gold'){
+        bmLog('🏆 ' + pl.name + ' 내 황금 구단 ' + info.name + ' 도착 — 완성된 구장이라 업그레이드가 없어요 (통행료 ' + bmWon(bmTollOf(i)) + '원)');
+        if (pl.ai) return Promise.resolve();
+        return bmAsk('🏆 ' + escHtml(info.name), '<p>황금 구단은 처음부터 <b>구장 리모델링까지 끝난</b> 구장이에요.<br>업그레이드 없이 통행료 <b>' + bmWon(bmTollOf(i)) + '원</b>을 그대로 받아요.</p>' + bmUpgLadder(info, curLv), [{label:'확인', cls:'main'}]);
+      }
+      bmLog('🏟️ ' + pl.name + ' 내 구장 ' + info.name + ' 도착 — ' + BM_UPG[BM_MAX_LV].name + ' 완료 (통행료 ' + bmWon(bmTollOf(i)) + '원)');
       return Promise.resolve();
     }
+    var nextU = BM_UPG[curLv + 1];
     var cost = bmBuildCost(i);
-    var nextName = own.lv === 0 ? '관중석 증축' : '스카이박스 증축';
+    var curToll = bmTollOf(i), nextToll = Math.round(info.toll * nextU.toll);
     if (bm.players[p].ai){
       return bmSleep(360).then(function(){
-        if (pl.cash > cost * 1.6){ return bmBuy(p, i); }
+        if (pl.cash - cost >= BM_AI_RESERVE) return bmBuy(p, i);
+        bmLog('🐻 ' + pl.name + ' 예비비 부족으로 ' + info.name + ' ' + nextU.name + ' 보류');
         return Promise.resolve();
       });
     }
     if (pl.cash < cost){
-      bmLog(pl.name + ' 잔액 부족으로 증축을 못 했어요');
-      return Promise.resolve();
+      bmLog(pl.name + ' 잔액 부족으로 ' + nextU.name + '을 못 했어요 (' + bmWon(cost) + '원 필요)');
+      return bmAsk('🪙 잔액 부족', '<p><b>' + escHtml(info.name) + '</b> ' + nextU.icon + ' ' + escHtml(nextU.name) + '에 <b>' + bmWon(cost) + '원</b>이 필요한데 지금 잔액은 <b>' + bmWon(pl.cash) + '원</b>이에요.</p>' + bmUpgLadder(info, curLv), [{label:'확인', cls:'main'}]);
     }
-    return bmAsk('🔨 ' + escHtml(info.name) + ' 증축', '<p>' + nextName + ' 비용 <b>' + bmWon(cost) + '원</b><br>통행료가 ' + bmWon(bmTollOf(i)) + '원 → <b>' + bmWon(info.toll * (2 + own.lv)) + '원</b>으로 올라요.</p>', [{label:nextName, cls:'main'}, {label:'나중에', cls:'ghost'}]).then(function(pick){
+    return bmAsk(nextU.icon + ' ' + escHtml(info.name), '<p>' + nextU.icon + ' <b>' + escHtml(nextU.name) + '</b> 건설비 <b>' + bmWon(cost) + '원</b><br>통행료 <b>' + bmWon(curToll) + '원 → ' + bmWon(nextToll) + '원</b></p>' + bmUpgLadder(info, curLv), [{label: nextU.icon + ' ' + escHtml(nextU.name) + ' +' + bmWon(cost), cls:'main'}, {label:'나중에', cls:'ghost'}]).then(function(pick){
       if (pick === 0) return bmBuy(p, i);
       return Promise.resolve();
     });
   }
   var toll = bmTollOf(i);
+  var ownLv = Math.max(0, Math.min(BM_MAX_LV, own.lv || 0));
+  var stageTxt = (info.kind === 'gold') ? ' (🏆 황금 구단)' : (ownLv ? ' (' + BM_UPG[ownLv].icon + ' ' + BM_UPG[ownLv].name + ')' : '');
   return bmAsk('💸 통행료', '<p><b>' + escHtml(info.name) + '</b>은(는) <b>' + escHtml(bm.players[own.p].name) + '</b>의 구장이에요.'
-    + (own.lv ? ' (증축 ' + own.lv + '단계)' : '') + '<br>통행료 <b>' + bmWon(toll) + '원</b>을 냅니다.</p>',
+    + stageTxt + '<br>통행료 <b>' + bmWon(toll) + '원</b>을 냅니다.</p>',
     [{label:'통행료 내기', cls:'main'}]).then(function(){
     bmPay(p, own.p, toll, info.name + ' 통행료');
     return Promise.resolve();
@@ -9502,11 +9581,13 @@ function bmBuy(p, i){
     bm.owners[i] = {p:p, lv:0};
     bmLog('🏟️ ' + bm.players[p].name + ' ' + info.name + ' 매입 (' + bmWon(info.price) + '원)');
     if (bm.players[p].cash < 0) bmBankrupt(p);
-  } else if (own.p === p && own.lv < 2){
+  } else if (own.p === p && info.kind === 'st' && (own.lv || 0) < BM_MAX_LV){
+    var lv = (own.lv || 0) + 1;
+    var u = BM_UPG[lv];
     var cost = bmBuildCost(i);
     bm.players[p].cash -= cost;
-    own.lv++;
-    bmLog('🔨 ' + bm.players[p].name + ' ' + info.name + ' ' + (own.lv === 1 ? '관중석' : '스카이박스') + ' 증축 (' + bmWon(cost) + '원)');
+    own.lv = lv;
+    bmLog(u.icon + ' ' + bm.players[p].name + ' ' + info.name + ' ' + u.name + '! (' + bmWon(cost) + '원 · 통행료 ' + bmWon(bmTollOf(i)) + '원)');
     if (bm.players[p].cash < 0) bmBankrupt(p);
   }
   bmSync({silent:true});
