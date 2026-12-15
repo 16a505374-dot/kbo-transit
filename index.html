@@ -66,9 +66,15 @@
   .kicker{display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:700; color:#2b633f;
     background:rgba(46,107,67,.11); padding:3px 9px; border-radius:999px; margin-bottom:6px;}
   .kicker i{width:6px; height:6px; border-radius:50%; background:#2e6b43; display:inline-block;}
-  .hero h1{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; line-height:1.18; margin:0 0 5px; color:#13202c;}
+  .hero h1{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:23px; line-height:1.18; margin:0 0 5px; color:#13202c;
+    word-break:keep-all; overflow-wrap:break-word;}
   .hero h1 em{font-style:normal; color:#2b633f;}
-  .hero p{margin:0; font-size:12px; color:#525f6c; max-width:34ch;}
+  .hero p{margin:0; font-size:12px; color:#525f6c; max-width:34ch; word-break:keep-all;}
+  /* 360px급 안드로이드: 제목이 '야구장까 / 지,'처럼 글자 중간에서 끊기지 않게 한 단계 줄인다 */
+  @media (max-width:374px){
+    .hero h1{font-size:21px; line-height:1.24;}
+    .hero p{font-size:11.5px;}
+  }
   .dubi{width:88px; height:auto; flex:0 0 88px; object-fit:contain; filter:drop-shadow(0 6px 10px rgba(0,0,0,.12));}
   .stub{
     flex:0 0 100%; margin-top:4px; padding-top:8px; border-top:1.5px dashed #d2c4a5;
@@ -1092,13 +1098,13 @@
   .sb-pit .sb-wls{color:#9fb0bf;}
   .sb-pit .sb-dim{color:#8b9dab; font-size:10.5px;}
   .sb-off-h,.sb-recent-h{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:10.5px; color:#8ea2b2; margin-bottom:6px;}
-  .sb-off-em{font-family:'Do Hyeon',sans-serif; font-size:13.5px; color:#ffe0a8; line-height:1.4;}
+  .sb-off-em{font-family:'Do Hyeon',sans-serif; font-size:13.5px; color:#ffe0a8; line-height:1.4; word-break:keep-all;}
   .sb-dday{display:flex; align-items:baseline; gap:8px; margin:8px 0 3px;}
   .sb-dday .lbl{font-size:11px; color:#93a5b4;}
   .sb-dday .d{font-family:'DSEG7 Classic','JetBrains Mono',monospace; font-size:24px; color:#ffb545; line-height:1;}
-  .sb-off-note{font-size:10.5px; color:#7f929f; line-height:1.5;}
+  .sb-off-note{font-size:10.5px; color:#7f929f; line-height:1.5; word-break:keep-all;}
   .sb-recent{margin-top:11px; padding-top:10px; border-top:1px dashed rgba(255,255,255,.1);}
-  .sb-off-hint{margin:9px 0 0; font-size:10.5px; color:#7f929f; line-height:1.5;}
+  .sb-off-hint{margin:9px 0 0; font-size:10.5px; color:#7f929f; line-height:1.5; word-break:keep-all;}
   .sb-fb{padding:4px 2px 2px;}
   .sb-fb-t{font-family:'Do Hyeon',sans-serif; font-size:13.5px; color:#ffe0a8; margin-bottom:5px;}
   .sb-fb-d{font-size:11.5px; color:#b6c5d2; line-height:1.6; margin:0 0 9px;}
@@ -8139,6 +8145,8 @@ const SB_CLUB_BY_NM = {
   '한화':'hanwha', '삼성':'samsung', '롯데':'lotte', 'NC':'nc', 'KIA':'kia'
 };
 const SB_SOURCE_URL = 'https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx';
+const SB_OPENING = '2027-03-20';   // 2027 개막 예상일(토) — 백엔드 app.py의 SB_OPENING과 같은 값
+const SB_OPENING_NOTE = 'KBO 공식 일정이 나오면 이 날짜가 바뀔 수 있어요.';
 function sbTeamColor(nm){
   var id = SB_CLUB_BY_NM[String(nm == null ? '' : nm).trim()];
   if (!id) return '#7c8f9e';
@@ -8222,27 +8230,44 @@ function sbOffHtml(d){
   html += '<p class="sb-off-hint">개막하면 이 자리에 오늘 경기 스코어와 선발·현재 투수가 자동으로 올라와요.</p></div>';
   return html;
 }
-function sbFallbackHtml(reason){
-  var m = new Date().getMonth();
-  var offNote = (m === 11 || m <= 1)
-    ? '<p class="sb-off-note" style="margin:0 0 9px">지금은 비시즌(12~2월)이라 오늘 올라올 KBO 경기는 없어요. 2027년 3월 개막하면 다시 확인해 주세요.</p>'
-    : '';
-  return '<div class="sb-fb">'
-    + '<div class="sb-fb-t">📙 지금은 실시간 전광판을 열 수 없어요</div>'
-    + offNote
-    + '<p class="sb-fb-d">경기 스코어는 KBO 공식 경기센터에서 바로 볼 수 있어요. 서버에 연결되면 이 카드가 자동으로 최신 스코어를 보여 줘요.</p>'
-    + '<a class="lnk" href="' + SB_SOURCE_URL + '">KBO 경기센터 바로가기 ↗</a>'
-    + (reason ? '<p class="sb-fb-e">' + escHtml(reason) + '</p>' : '')
+/* 전광판을 못 부를 때(정적 호스팅 404 · 비시즌 · 통신 실패)는 어떤 오류 문자열도
+   화면에 쓰지 않고, 비시즌 D-day 안내 카드 한 장으로 조용히 넘긴다(원인은 콘솔에만). */
+function sbOpenLeft(){
+  var t = new Date();
+  var o = new Date(SB_OPENING + 'T00:00:00');
+  if (isNaN(o.getTime())) return null;
+  t.setHours(0, 0, 0, 0);
+  return Math.round((o.getTime() - t.getTime()) / 86400000);
+}
+function sbOpenYear(){ var s = String(SB_OPENING).split('-'); return s[0]; }
+function sbOpenDot(){ var s = String(SB_OPENING).split('-'); return s.length === 3 ? (s[0] + '.' + s[1] + '.' + s[2]) : SB_OPENING; }
+function sbQuietHtml(){
+  var left = sbOpenLeft();
+  var html = '<div class="sb-off">';
+  if (left !== null && left > 0) {
+    html += '<div class="sb-off-em">⚾ ' + sbOpenYear() + ' KBO 정규시즌 개막 준비 중</div>'
+      + '<div class="sb-dday"><span class="lbl">개막 예상</span><span class="d">D-' + left + '</span></div>'
+      + '<div class="sb-off-note">' + sbOpenDot() + ' · ' + escHtml(SB_OPENING_NOTE) + '</div>'
+      + '<p class="sb-off-hint">개막하면 이 자리에 오늘 경기 스코어와 선발·현재 투수가 자동으로 올라와요.</p>';
+  } else if (left === 0) {
+    html += '<div class="sb-off-em">⚾ 오늘은 ' + sbOpenYear() + ' KBO 정규시즌 개막일이에요</div>'
+      + '<p class="sb-off-hint">오늘 경기 스코어와 선발 투수는 KBO 공식 경기센터에서 가장 먼저 확인할 수 있어요.</p>';
+  } else {
+    html += '<div class="sb-off-em">⚾ 오늘 경기 스코어는 KBO 경기센터에서</div>'
+      + '<p class="sb-off-hint">이 화면은 구장 가는 길을 안내해요. 실시간 스코어는 아래 KBO 경기센터에서 바로 볼 수 있어요.</p>';
+  }
+  html += '<a class="lnk" href="' + SB_SOURCE_URL + '">KBO 경기센터 바로가기 ↗</a>'
     + '</div>';
+  return html;
 }
 function sbBodyHtml(){
   var d = SB_STATE.data;
   if (!d) {
-    if (SB_STATE.phase === 'error') return sbFallbackHtml(SB_STATE.err);
+    if (SB_STATE.phase === 'error') return sbQuietHtml();
     if (SB_STATE.phase === 'loading') return '<div class="sb-load">KBO 경기 정보를 불러오는 중이에요…</div>';
     return '<div class="sb-load">전광판을 준비하고 있어요…</div>';
   }
-  if (!d.ok) return sbFallbackHtml(d.error || d.headline || '');
+  if (!d.ok) return sbQuietHtml();
   var html = '';
   if (SB_STATE.err) html += '<div class="sb-warn">최신 정보를 못 받아 마지막에 받은 값을 보여 주고 있어요.</div>';
   if (d.games && d.games.length) {
@@ -8258,9 +8283,11 @@ function sbBodyHtml(){
 function sbCardHtml(){
   var d = SB_STATE.data;
   var liveBadge = (d && d.state === 'live') ? '<span class="sb-live">LIVE</span>' : '';
+  var left = sbOpenLeft();
   var timeLabel = (d && d.updatedLabel)
     ? ('마지막 업데이트 ' + d.updatedLabel)
-    : (SB_STATE.phase === 'loading' ? '불러오는 중…' : '아직 못 불러왔어요');
+    : (SB_STATE.phase === 'loading' ? '불러오는 중…'
+      : (left !== null && left > 0 ? (sbOpenYear() + ' 개막 예상 D-' + left) : 'KBO 경기센터에서 확인'));
   var busy = (SB_STATE.phase === 'loading');
   return '<div class="sb-card" id="sbCard">'
     + '<div class="sb-head">'
@@ -8294,15 +8321,16 @@ function sbFetch(force){
     } else {
       SB_STATE.err = err || '전광판을 못 불러왔어요';
       SB_STATE.phase = had ? 'ok' : 'error';
+      try { if (typeof console !== 'undefined' && console.warn) console.warn('[scoreboard] ' + SB_STATE.err); } catch(e){}
     }
     sbPaint();
   };
   var url = 'api/scoreboard';
   try {
     fetch(url, { cache: 'no-store' }).then(function(res){
-      if (!res || !res.ok) throw new Error('HTTP ' + (res && res.status ? res.status : '?') + ' · 전광판 주소를 못 찾았어요');
+      if (!res || !res.ok) throw new Error('전광판 API 응답 없음 (HTTP ' + (res && res.status ? res.status : '?') + ')');
       var ct = (res.headers && res.headers.get) ? String(res.headers.get('content-type') || '') : '';
-      if (ct && ct.indexOf('json') < 0) throw new Error('전광판 주소가 없는 화면이에요(정적 페이지)');
+      if (ct && ct.indexOf('json') < 0) throw new Error('전광판 API 없음 (정적 페이지)');
       return res.json();
     }).then(function(data){
       if (!data || typeof data !== 'object') throw new Error('응답이 비어 있어요');
