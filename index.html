@@ -5486,10 +5486,10 @@ const MAG_PROV = {
 };
 const MAG_MIX = { jamsil:['#c30452', '#131230'] };   // LG 트윈스 레드 + 두산 네이비
 const MAG_VIEWS = {
-  all:   { vb: [102, 1.5, 448.5, 691], name: '전국', ids: null, hideT2: true },
-  metro: { vb: [150, 116, 186, 122], name: '수도권', ids: ['jamsil','gocheok','incheon','suwon','icheon-doosan','icheon-lg','goyang','ganghwa'], hideT2: false },
-  yeong: { vb: [352, 276, 176, 258], name: '영남', ids: ['daegu','gyeongsan','sajik','changwon','masan','sangdong','mungyeong'], hideT2: false },
-  honam: { vb: [152, 248, 176, 308], name: '호남·충청', ids: ['daejeon','seosan','gwangju','hampyeong','iksan'], hideT2: false }
+  all:   { vb: [102, 1.5, 448.5, 691], name: '전국', ids: null },
+  metro: { vb: [150, 116, 186, 122], name: '수도권', ids: ['jamsil','gocheok','incheon','suwon','icheon-doosan','icheon-lg','goyang','ganghwa'], },
+  yeong: { vb: [352, 276, 176, 258], name: '영남', ids: ['daegu','gyeongsan','sajik','changwon','masan','sangdong','mungyeong'], },
+  honam: { vb: [152, 248, 176, 308], name: '호남·충청', ids: ['daejeon','seosan','gwangju','hampyeong','iksan'], }
 };
 /* 지도 이름표 — 위줄 city(도시), 아래줄 park(구장 이름). short는 이름표가 아주 좁아졌을 때
    아래줄에 대신 넣는 줄임 이름이에요 (320px 전국 지도에서도 두 줄을 지키려고). */
@@ -5932,8 +5932,6 @@ function magLayoutLabels(){
     });
   }
   if (!list.length) return;
-  var c0 = list[0].lbl.querySelector('.c');
-  if (c0) c0.parentNode && (c0.style.display = '');
 
   /* 이름표 크기 재기 — 가득한 이름(full)과 줄인 이름(short) 두 가지 */
   function measure(){
@@ -6011,6 +6009,7 @@ function magLayoutLabels(){
           var bad = false, q;
           for (q = 0; q < boxList.length && !bad; q++) if (overlap(box, boxList[q].box, 2.6)) bad = true;
           for (q = 0; q < dotBoxes.length && !bad; q++) if (overlap(box, dotBoxes[q], 1.8)) bad = true;
+          for (q = 0; q < segs.length && !bad; q++) if (segHitsBox(segs[q][0], segs[q][1], segs[q][2], segs[q][3], box)) bad = true;
           if (bad) continue;
           /* 지시선이 다른 이름표를 가로지르면 피합니다 (아주 가까운 자리는 선이 없으니 통과) */
           if (rr > it.r + 7) {
@@ -6098,12 +6097,6 @@ function magLayoutLabels(){
     }
   }
   for (i = 0; i < best.missing.length; i++) best.missing[i].el.classList.add('nolbl');
-  if (typeof window !== 'undefined' && window.__MAGDBG) {
-    window.__magDbg = {lsz: baseLsz * bestScale, scale: bestScale, missing: best.missing.length,
-      out: best.out.map(function(o){ return {id: o.it.el.getAttribute('data-mag'), compact: !!o.compact,
-        x: +o.box.x.toFixed(1), y: +o.box.y.toFixed(1), w: o.box.w, h: o.box.h, txt: o.it.p.textContent,
-        ws: o.it.ws, hs: o.it.hs, wf: o.it.wf, hf: o.it.hf}; }) };
-  }
 }
 function magBoardHtml(){
   var p = magStats();
