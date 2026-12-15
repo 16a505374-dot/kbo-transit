@@ -348,6 +348,11 @@
   .lng-msg .tm{font-family:'Barlow Condensed','JetBrains Mono',sans-serif; font-size:10px; color:#7d8fa0; padding:0 3px;}
   .lng-input{flex:0 0 auto; display:flex; gap:6px; padding:7px 14px 3px; border-top:1px solid rgba(255,255,255,.08);}
   .lng-input .fb-in{flex:1; min-width:0; font-size:13px;}
+  /* 아이폰 사파리는 글자가 16px보다 작은 입력칸을 누르면 화면을 확대해 버린다(그래서 화면이 움직여 보임).
+     아이폰에서만 입력 중 글자를 16px로 키우고 칸 높이는 고정해 레이아웃이 흘들리지 않게 한다. */
+  @supports (-webkit-touch-callout: none){
+    .lng-input .fb-in:focus, .lng-nickrow .lng-nick:focus{height:40px; font-size:16px;}
+  }
   .lng-send{flex:0 0 auto; padding:9px 14px; font-size:13px;}
   .lng-foot{flex:0 0 auto; padding:5px 14px 2px; font-size:10.5px; color:#7d8fa0; line-height:1.45; min-height:14px;}
 
@@ -3759,8 +3764,11 @@ function lngWatchKeyboard(){
     const panel = document.querySelector('.lng-panel');
     if (!panel) return;
     if (!lngOpen) { panel.style.bottom = ''; return; }
+    // 손가락으로 확대한 상태(scale>1)에서는 시트 위치를 건드리지 않는다
+    if ((vv.scale || 1) > 1.02) { panel.style.bottom = ''; return; }
     const inset = Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0));
-    panel.style.bottom = (inset > 40) ? inset + 'px' : '';
+    const max = Math.round(window.innerHeight * 0.6);
+    panel.style.bottom = (inset > 40 && inset < max) ? inset + 'px' : '';
   };
   vv.addEventListener('resize', apply);
   vv.addEventListener('scroll', apply);
