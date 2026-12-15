@@ -291,16 +291,24 @@
     display:inline-flex; align-items:center; justify-content:center;
     background:#4ec97a; color:#06210f; font-family:'Barlow Condensed',sans-serif; font-size:11.5px; font-weight:700;
   }
-  .lng-sheet{position:fixed; inset:0; z-index:70;}
-  .lng-back{position:absolute; inset:0; background:rgba(4,10,16,.62);}
+  /* 팬톡 시트가 열려 있는 동안 뒤 페이지는 절대 움직이지 않는다(아이폰 사파리 포함) */
+  html.lng-lock{overflow:hidden; height:100%; overscroll-behavior:none;}
+  html.lng-lock body{position:fixed; left:0; right:0; width:100%; overflow:hidden; overscroll-behavior:none;}
+  .lng-sheet{position:fixed; inset:0; z-index:70; touch-action:none; overscroll-behavior:none;}
+  .lng-sheet[hidden]{display:none;}
+  .lng-back{position:absolute; inset:0; background:rgba(4,10,16,.62); touch-action:none; overscroll-behavior:none;}
+  /* 위(제목·접속자·닉네임)와 아래(입력창)는 고정, 가운데 대화 목록만 스크롤.
+     높이를 82dvh 로 확실히 잡아 두어 새 글이 와도 시트가 커졌다 작아졌다 하지 않는다. */
   .lng-panel{
-    position:absolute; left:0; right:0; bottom:0; max-height:88vh; display:flex; flex-direction:column;
+    position:absolute; left:0; right:0; bottom:0;
+    height:82vh; height:82dvh; max-height:82dvh; min-height:0;
+    display:flex; flex-direction:column; overflow:hidden;
     background:linear-gradient(#152738,#0d1a26); border-top:1px solid rgba(255,181,69,.35);
     border-radius:18px 18px 0 0; box-shadow:0 -18px 40px -18px #000;
     padding-bottom:calc(8px + env(safe-area-inset-bottom));
   }
-  .lng-grip{width:42px; height:4px; border-radius:2px; background:rgba(255,255,255,.22); margin:8px auto 0;}
-  .lng-head{display:flex; align-items:flex-start; gap:8px; padding:8px 14px 6px;}
+  .lng-grip{flex:0 0 auto; width:42px; height:4px; border-radius:2px; background:rgba(255,255,255,.22); margin:8px auto 0;}
+  .lng-head{flex:0 0 auto; display:flex; align-items:flex-start; gap:8px; padding:8px 14px 6px;}
   .lng-title{font-family:'Do Hyeon',sans-serif; font-size:17px; color:#ffe0a8;}
   .lng-sub{margin-top:3px; font-size:12px; color:#9fe3b6;}
   .lng-sub .off{color:#93a4b4;}
@@ -309,8 +317,8 @@
     width:30px; height:30px; border-radius:9px; border:1px solid rgba(255,255,255,.16);
     background:rgba(255,255,255,.06); color:#dce6f0; font-size:13px;
   }
-  .lng-people{display:flex; gap:5px; overflow-x:auto; padding:2px 14px 8px; min-height:26px;
-    -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .lng-people{flex:0 0 auto; display:flex; gap:5px; overflow-x:auto; overflow-y:hidden; padding:2px 14px 8px; min-height:26px;
+    -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:none;}
   .lng-people::-webkit-scrollbar{display:none;}
   .lng-chip{
     flex:0 0 auto; font-family:'Pretendard',sans-serif; font-size:11.5px; font-weight:600;
@@ -318,17 +326,18 @@
     border-radius:999px; padding:3px 9px; white-space:nowrap;
   }
   .lng-chip.me{background:rgba(255,181,69,.16); border-color:rgba(255,181,69,.5); color:#ffe6b8;}
-  .lng-nickrow{display:flex; gap:6px; padding:0 14px 8px;}
+  .lng-nickrow{flex:0 0 auto; display:flex; gap:6px; padding:0 14px 8px;}
   .lng-nick{flex:1; font-size:12.5px; padding:7px 9px;}
   .lng-nickok{
     appearance:none; -webkit-appearance:none; cursor:pointer; flex:0 0 auto;
     font-family:'Pretendard',sans-serif; font-size:12px; font-weight:700; color:#13202c;
     background:#f6f0e2; border:0; border-radius:9px; padding:0 12px;
   }
-  .lng-body{flex:1 1 auto; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px 14px 4px;
-    display:flex; flex-direction:column; gap:7px; min-height:120px;}
-  .lng-empty{margin:auto; text-align:center; font-size:12px; color:#8ba0b2; line-height:1.6; padding:18px 6px;}
-  .lng-msg{max-width:86%; align-self:flex-start; display:flex; flex-direction:column; gap:2px;}
+  .lng-body{flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
+    -webkit-overflow-scrolling:touch; padding:6px 14px 4px;
+    display:flex; flex-direction:column; gap:7px;}
+  .lng-empty{flex:0 0 auto; margin:auto; text-align:center; font-size:12px; color:#8ba0b2; line-height:1.6; padding:18px 6px;}
+  .lng-msg{flex:0 0 auto; max-width:86%; align-self:flex-start; display:flex; flex-direction:column; gap:2px;}
   .lng-msg.me{align-self:flex-end; align-items:flex-end;}
   .lng-msg .who{font-family:'Pretendard',sans-serif; font-size:10.5px; color:#93a4b4; padding:0 3px;}
   .lng-msg .bub{
@@ -337,13 +346,14 @@
   }
   .lng-msg.me .bub{background:linear-gradient(140deg,#f7d9a3,#e9b96b); border-radius:12px 12px 4px 12px;}
   .lng-msg .tm{font-family:'Barlow Condensed','JetBrains Mono',sans-serif; font-size:10px; color:#7d8fa0; padding:0 3px;}
-  .lng-input{display:flex; gap:6px; padding:7px 14px 3px; border-top:1px solid rgba(255,255,255,.08);}
-  .lng-input .fb-in{flex:1; font-size:13px;}
+  .lng-input{flex:0 0 auto; display:flex; gap:6px; padding:7px 14px 3px; border-top:1px solid rgba(255,255,255,.08);}
+  .lng-input .fb-in{flex:1; min-width:0; font-size:13px;}
   .lng-send{flex:0 0 auto; padding:9px 14px; font-size:13px;}
-  .lng-foot{padding:5px 14px 2px; font-size:10.5px; color:#7d8fa0; line-height:1.45; min-height:14px;}
+  .lng-foot{flex:0 0 auto; padding:5px 14px 2px; font-size:10.5px; color:#7d8fa0; line-height:1.45; min-height:14px;}
 
   @media (min-width: 720px){
-    .lng-panel{left:auto; right:16px; width:420px; border-radius:18px 18px 0 0; bottom:0; max-height:70vh;}
+    .lng-panel{left:auto; right:16px; width:420px; border-radius:18px 18px 0 0; bottom:0;
+      height:70vh; height:70dvh; max-height:70dvh;}
   }
 
   button > * { pointer-events: none; }
@@ -3084,8 +3094,23 @@ function fkbRefresh(){
       fkbBusy = false;
       fkbSrc = res.src;
       fkbMode = 'live';
+      // 자동 새로고침(탭으로 돌아올 때 등)에는 화면 위치를 강제로 움직이지 않는다.
+      // 게시판을 읽는 중이고 목록 높이가 달라졌으면 그 차이만큼만 조용히 보정해
+      // 보던 글이 손가락 밑에서 밀려나지 않게 한다.
+      const list = document.getElementById('fkbList');
+      const beforeH = list ? list.scrollHeight : 0;
+      const beforeY = window.pageYOffset || 0;
       fkbItems = res.items || [];
       fkbRender();
+      if (list && !lngLockOn && beforeY > 0) {
+        const diff = list.scrollHeight - beforeH;
+        if (diff) {
+          const box = list.getBoundingClientRect();
+          if (box.top < window.innerHeight && box.bottom > 0) {
+            try { window.scrollTo(0, Math.max(0, beforeY + diff)); } catch(e){}
+          }
+        }
+      }
     })
     .catch(function(){
       fkbBusy = false;
@@ -3475,15 +3500,20 @@ function lngPaintPresence(){
   }
 }
 
-function lngPaintChat(){
+function lngPaintChat(stickBottom){
   const body = document.getElementById('lngBody');
   if (!body) return;
+  // 다시 그리기 전에 사용자가 어디를 보고 있었는지 기억한다.
+  // 맨 아래를 보고 있을 때만 새 글로 따라 내려가고, 위로 올려 읽는 중이면 그 자리에 그대로 둔다.
+  const wasBottom = lngAtBottom(body);
+  const keepTop = body.scrollTop;
   while (body.firstChild) body.removeChild(body.firstChild);
   if (!lngMsgs.length) {
     const e = document.createElement('div');
     e.className = 'lng-empty';
     e.textContent = '아직 대화가 없어요.\n첫 한마디를 남겨 보세요! ⚾';
     body.appendChild(e);
+    body.scrollTop = 0;
     return;
   }
   const list = lngMsgs.slice(-60);
@@ -3505,7 +3535,15 @@ function lngPaintChat(){
     wrap.appendChild(tm);
     body.appendChild(wrap);
   }
-  body.scrollTop = body.scrollHeight;
+  if (stickBottom === true || wasBottom) body.scrollTop = body.scrollHeight;
+  else body.scrollTop = keepTop;
+}
+
+/* 채팅 목록이 맨 아래 근처인지(새 글이 와도 따라 내려가도 되는 상태인지) */
+const LNG_STICK_PX = 64;
+function lngAtBottom(el){
+  if (!el) return true;
+  return (el.scrollHeight - el.scrollTop - el.clientHeight) <= LNG_STICK_PX;
 }
 
 function lngMerge(items, replace){
@@ -3572,7 +3610,8 @@ function lngLoadChat(){
       lngSrc = res.src;
       const added = lngMerge(res.items, !since);
       lngMarkMine(lngMyIds());
-      if (added || !since) lngPaintChat();
+      // 처음 채우는 때(!since)만 맨 아래로, 이후 폴링은 사용자가 보던 자리를 그대로 둔다
+      if (added || !since) lngPaintChat(!since);
       lngFootNote('');
     })
     .catch(function(){
@@ -3628,7 +3667,7 @@ function lngSend(){
         lngMerge([row], false);
         lngAddMine(row.id);
         lngMarkMine(lngMyIds());
-        lngPaintChat();
+        lngPaintChat(true);
         if (lngChan) { try { lngChan.send({ type: 'broadcast', event: 'chat', payload: { id: row.id } }); } catch(e){} }
       } else {
         lngLoadChat();
@@ -3687,11 +3726,52 @@ function lngTrack(){
   try { lngChan.send({ type: 'broadcast', event: 'hello', payload: { nickname: lngNick } }); } catch(e){}
 }
 
+/* ── 배경 스크롤 잠금 ──
+   시트가 열려 있는 동안 뒤 페이지가 따라 움직이지 않도록 body 를 fixed 로 세워 두고,
+   닫을 때 기억해 둔 위치로 되돌린다(아이폰 사파리·구형 안드로이드 모두 통한다). */
+let lngLockY = 0;
+let lngLockOn = false;
+
+function lngLockScroll(){
+  if (lngLockOn) return;
+  lngLockY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  document.documentElement.classList.add('lng-lock');
+  document.body.classList.add('lng-lock');
+  document.body.style.top = (-lngLockY) + 'px';
+  lngLockOn = true;
+}
+
+function lngUnlockScroll(){
+  if (!lngLockOn) return;
+  const back = lngLockY;
+  document.body.style.top = '';
+  document.documentElement.classList.remove('lng-lock');
+  document.body.classList.remove('lng-lock');
+  lngLockOn = false;
+  try { window.scrollTo(0, back); } catch(e){}
+}
+
+/* 키보드가 올라와 화면(비주얼 뷰포트)이 줄면 시트를 키보드 위로 올린다 */
+function lngWatchKeyboard(){
+  const vv = window.visualViewport;
+  if (!vv || !vv.addEventListener) return;
+  const apply = function(){
+    const panel = document.querySelector('.lng-panel');
+    if (!panel) return;
+    if (!lngOpen) { panel.style.bottom = ''; return; }
+    const inset = Math.round(window.innerHeight - vv.height - (vv.offsetTop || 0));
+    panel.style.bottom = (inset > 40) ? inset + 'px' : '';
+  };
+  vv.addEventListener('resize', apply);
+  vv.addEventListener('scroll', apply);
+}
+
 /* ── 열기/닫기 ── */
 function lngOpenSheet(){
   const sh = document.getElementById('lngSheet');
   if (!sh) return;
   lngOpen = true;
+  lngLockScroll();
   sh.hidden = false;
   const nick = document.getElementById('lngNick');
   if (nick) nick.value = lngNick;
@@ -3709,6 +3789,9 @@ function lngCloseSheet(){
   const sh = document.getElementById('lngSheet');
   if (sh) sh.hidden = true;
   lngOpen = false;
+  const panel = document.querySelector('.lng-panel');
+  if (panel) panel.style.bottom = '';
+  lngUnlockScroll();
 }
 
 function lngSetNick(value){
@@ -3729,6 +3812,7 @@ function lngSetNick(value){
 
 function lngBoot(){
   lngInitIdentity();
+  lngWatchKeyboard();
 
   const fab = document.getElementById('lngFab');
   if (fab) fab.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); lngOpenSheet(); });
