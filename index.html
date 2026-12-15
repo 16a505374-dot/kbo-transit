@@ -751,7 +751,12 @@
     color:#231909; background:rgba(255,251,242,.88); border-radius:5px; padding:.4px 3.6px 1.2px;
     box-shadow:0 1px 2.5px rgba(18,12,3,.3), inset 0 0 0 .6px rgba(120,96,60,.28);
     display:flex; flex-direction:column; align-items:flex-start; line-height:1.08;
-    left:0; top:0; transform:none;}
+    left:0; top:0; transform:none;
+    /* 이름표도 자석처럼 눌리는 손잡이 — 버튼 안쪽 요소는 기본으로 눌리지 않아요(button > *) */
+    pointer-events:auto; cursor:pointer; touch-action:manipulation;}
+  /* 이름표를 눌렀을 때 어느 구장을 고르는지 보이게 잠깐 테두리를 밝힙니다 */
+  .mp:active .lbl{outline:2px solid rgba(255,181,69,.9); outline-offset:1px;}
+  .mp .bdg{pointer-events:auto;}
   .mp .lbl .c{font-size:.76em; font-weight:800; color:#7d6740; letter-spacing:.02em; line-height:1.16;}
   .mp .lbl .p{font-size:1em; font-weight:900;}
   .mp.on .lbl{color:#160f05; background:rgba(255,252,244,.95);}
@@ -6139,7 +6144,7 @@ function magBoardHtml(){
     + '</div>'
     + '<div class="mag-zooms">' + zoomBar + '</div>'
     + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><i class="k3"></i>일지에만 기록</span><span><b>숫자</b> 직관 횟수</span><span><i class="k4"></i>연고 구단 없음</span></div>'
-    + '<p class="mag-hint">자석을 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.'
+    + '<p class="mag-hint"><b>자석이나 구장 이름표</b>를 누르면 자석이 붙고, 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.'
     + (magView === 'all' && magFilter === 'all' ? ' 전국 지도에서는 1군 이름표가 크고, 2군 이름표는 작게 함께 떠요 — 지역을 누르면 더 크게 볼 수 있어요.' : '')
     + '</p>'
     + '<p class="mag-credit">Made with ⚾ by yu · <b>제작자 by yu</b></p>'
