@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>뚜벅이 야구장</title>
 <meta name="description" content="기차·버스로 떠나는 KBO 야구장 원정 가이드. 1군 9개·2군 11개 구장의 가는 길, 막차 시간, 1루·3루 응원석, 근처 맛집까지 한 화면에.">
 <meta name="theme-color" content="#1c2836">
@@ -41,6 +41,26 @@
     padding-bottom:calc(36px + env(safe-area-inset-bottom));
   }
   .wrap{max-width:760px; margin:0 auto; padding:10px 14px 0;}
+
+  /* ── 화면 확대·좌우 흔들림 방지 (#17279) ─────────────────────────
+     · touch-action:manipulation — 두 번 톡톡(더블탭) 확대를 막고, 세로 스크롤과
+       안쪽 팝업의 스크롤은 그대로 둔다.
+     · overscroll-behavior-x:none — 옆으로 튕길 때 화면이 흔들리는 고무줄 효과를 막는다.
+     · -webkit-user-select:none — 길게 눌러 글자를 긁을 때 화면이 끌려가지 않게.
+       (글자를 입력·선택해야 하는 칸은 아래에서 다시 허용한다) */
+  html{overflow-x:hidden;}
+  html,body{
+    touch-action:manipulation; overscroll-behavior-x:none;
+    -webkit-user-select:none; user-select:none;
+    -webkit-text-size-adjust:100%; text-size-adjust:100%;
+  }
+  input,textarea,select,[contenteditable="true"]{-webkit-user-select:text; user-select:text;}
+  /* 부루마불 보드 — 주사위 연타·칸 터치에도 확대·흔들림 없이 */
+  .bm-wrap,.bm-head,.bm-board,.bm-center,.bm-cell,.bm-dices,.bm-die,.bm-upg,
+  .bm-upg .stp,.bm-modes,.bm-mode,.bm-foot,.bm-wal{
+    touch-action:manipulation; overscroll-behavior-x:none;
+    -webkit-user-select:none; user-select:none;
+  }
 
   /* ── 전광판 상단 ── */
   .score{
@@ -1248,9 +1268,21 @@
     line-height:1.2; touch-action:manipulation;
   }
   .bm-head .bm-rnk:active{background:rgba(255,230,109,.22);}
+  /* 🔊 소리 토글 — 제목 줄 [🏆 순위] 옆, 누를 때마다 BGM·효과음을 함께 끈다 */
+  .bm-head .bm-snd{
+    flex:0 0 auto; appearance:none; -webkit-appearance:none; cursor:pointer;
+    display:inline-flex; align-items:center; gap:3px; white-space:nowrap;
+    border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); color:#dfe9f2;
+    border-radius:999px; padding:4px 9px; line-height:1.2;
+    font-family:'Pretendard',sans-serif; font-size:11.5px; font-weight:800;
+    touch-action:manipulation; transition:border-color .12s ease, background .12s ease;
+  }
+  .bm-head .bm-snd.on{border-color:rgba(126,226,168,.55); background:rgba(126,226,168,.15); color:#d6ffe6;}
+  .bm-head .bm-snd:active{background:rgba(255,255,255,.18);}
+  .bm-head .bm-snd .ic{font-size:12px; line-height:1;}
   .bm-head .tag{margin-left:auto; font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:.13em; color:#8fb0c8; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:3px 8px; white-space:nowrap;}
-  /* 좁은 화면(320px)에서는 영어 꼬리표를 빼고 제목·순위 단추만 남긴다 */
-  @media (max-width:359px){ .bm-head .tag{display:none;} }
+  /* 좁은 화면(430px 미만)에서는 영어 꼬리표를 빼고 제목·순위·소리 단추만 남긴다 */
+  @media (max-width:429px){ .bm-head .tag{display:none;} }
   .bm-lead{font-size:12.5px; color:#c4d2df; line-height:1.6; margin:0 2px;}
   .bm-modes{display:grid; gap:7px;}
   .bm-mode{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 12px; border-radius:13px; border:1px solid rgba(255,255,255,.13); background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03)); color:#e7eef5; font-family:'Pretendard',sans-serif; cursor:pointer; touch-action:manipulation;}
@@ -8484,10 +8516,240 @@ function bmNext(i){
   return STADIUMS[k] || null;
 }
 
+/* ────────── 🔊 부루마불 소리 — Web Audio 합성 (외부 파일 0) ──────────
+   야구장 오르간 느낌의 BGM 루프와 게임 사건별 효과음(SFX)을 모두 코드로 만든다.
+   오디오 파일을 하나도 쓰지 않으므로 오프라인·스토어 빌드에서도 똑같이 난다.
+   · iOS Safari·안드로이드 WebView 는 첫 터치 전에 소리를 막는다 → 모드 단추나
+     주사위를 처음 누를 때 AudioContext.resume() 으로 깨운 뒤 자연스럽게 재생한다.
+   · 제목 줄의 [🔊 소리] 단추 하나로 BGM·효과음을 함께 끄고 켠다.
+     설정은 localStorage 'bm_sound' 에 남는다(다음에 열어도 그대로). */
+var BM_BPM = 104, BM_BEAT = 60 / BM_BPM;
+/* 8마디 오르간 루프 — C · F · G · C · Am · F · G · C */
+var BM_BGM_CHORDS = [
+  [261.63, 329.63, 392.00], [349.23, 440.00, 523.25], [392.00, 493.88, 587.33],
+  [261.63, 329.63, 392.00], [220.00, 261.63, 329.63], [349.23, 440.00, 523.25],
+  [392.00, 493.88, 587.33], [261.63, 329.63, 392.00]
+];
+/* 마디마다 얹는 응원가 멜로디 — [음, 8분음표 위치] */
+var BM_BGM_MELODY = [
+  [783.99, 0, 659.25, 1, 523.25, 2, 659.25, 3, 783.99, 4, 1046.50, 6],
+  [880.00, 0, 698.46, 1, 523.25, 2, 698.46, 3, 880.00, 4, 1046.50, 6],
+  [987.77, 0, 783.99, 1, 587.33, 2, 783.99, 3, 987.77, 4, 1174.66, 6],
+  [783.99, 0, 659.25, 1, 523.25, 2, 659.25, 3, 783.99, 4, 1046.50, 6],
+  [659.25, 0, 523.25, 1, 440.00, 2, 523.25, 3, 659.25, 4, 880.00, 6],
+  [698.46, 0, 523.25, 1, 440.00, 2, 523.25, 3, 698.46, 4, 880.00, 6],
+  [783.99, 0, 587.33, 1, 493.88, 2, 587.33, 3, 783.99, 4, 987.77, 6],
+  [783.99, 0, 659.25, 1, 523.25, 2, 783.99, 3, 1046.50, 4, 1318.51, 6]
+];
+var bmSndOn = true, bmBgmTimer = null, bmBgmStep = 0;
+
+function bmSndLoad(){ bmSndOn = (getG('bm_sound', '1') !== '0'); }
+function bmSndSave(){ setG('bm_sound', bmSndOn ? '1' : '0'); }
+
+/* 공유 AudioContext(야구 팡!과 같은 것을 쓴다) — 없으면 null */
+function bmSndCtx(){
+  var ctx = lotAudio();
+  if (!ctx) return null;
+  try {
+    if (ctx.state === 'suspended'){
+      var r = ctx.resume();
+      if (r && r.then) r.then(function(){}, function(){});   /* 거절돼도 조용히 넘어간다 */
+    }
+  } catch(e){}
+  return ctx;
+}
+/* 오르간 한 음 — 기본음 + 옥타브 위(배음) + 옥타브 아래(무게) */
+function bmOrgan(ctx, f, at, dur, peak){
+  lotBeep(ctx, f, at, dur, 'triangle', peak);
+  lotBeep(ctx, f * 2, at, dur * 0.6, 'sine', peak * 0.28);
+  lotBeep(ctx, f / 2, at, dur * 0.85, 'sine', peak * 0.3);
+}
+
+/* ── 효과음 ── */
+function bmSfx(kind, n){
+  if (!bmSndOn) return;
+  var ctx = bmSndCtx();
+  if (!ctx) return;
+  if (ctx.state === 'running'){ bmSfxNow(ctx, kind, n); return; }
+  /* 아직 잠겨 있으면(첫 터치 전) 깨운 뒤에 낸다 — 잠긴 채 쌓아 두면 몰아서 터진다 */
+  try {
+    var r = ctx.resume();
+    if (r && r.then) r.then(function(){ bmSfxNow(ctx, kind, n); }, function(){});
+  } catch(e){}
+}
+
+function bmSfxNow(ctx, kind, n){
+  var i, k, at;
+  try {
+    if (kind === 'roll'){
+      /* 주사위가 컵에서 구르는 따그닥 — 나무 소리 연속, 끝에 탁 내려앉는 소리 */
+      for (i = 0; i < 7; i++){
+        at = i * 0.042 + Math.random() * 0.016;
+        lotBeep(ctx, 260 + Math.random() * 240, at, 0.055, 'square', 0.045 - i * 0.004);
+        pgNoise(ctx, at, 0.05, 0.03 - i * 0.003, 1600);
+      }
+      lotBeep(ctx, 170, 0.36, 0.13, 'triangle', 0.07);
+      lotBeep(ctx, 132, 0.45, 0.16, 'triangle', 0.06);
+      return;
+    }
+    if (kind === 'step'){
+      /* 말이 한 칸씩 — 가벼운 톡 */
+      lotBeep(ctx, 940, 0, 0.05, 'sine', 0.055);
+      lotBeep(ctx, 620, 0.015, 0.06, 'triangle', 0.035);
+      return;
+    }
+    if (kind === 'buy'){
+      /* 구단 매입 · 건물 건설 — 단계가 올라갈수록 음이 하나씩 더 얹혀 밝아진다 */
+      var lv = Math.max(0, Math.min(BM_MAX_LV, Number(n) || 0));
+      var scale = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+      k = 3 + lv;
+      for (i = 0; i < k; i++) lotBeep(ctx, scale[i], i * 0.055, 0.34, 'triangle', 0.085);
+      if (lv >= 2) lotBeep(ctx, scale[k - 1] * 2, k * 0.055, 0.3, 'sine', 0.04);
+      if (lv >= BM_MAX_LV){
+        [523.25, 659.25, 783.99, 1046.50].forEach(function(f){
+          bmOrgan(ctx, f, k * 0.055, 0.55, 0.045);
+        });
+      }
+      return;
+    }
+    if (kind === 'pay'){
+      /* 통행료 — 낮게 가라앉는 동전·부저음 */
+      lotBeep(ctx, 196.00, 0, 0.16, 'square', 0.05);
+      lotBeep(ctx, 164.81, 0.13, 0.2, 'square', 0.045);
+      lotBeep(ctx, 130.81, 0.29, 0.24, 'triangle', 0.05);
+      pgNoise(ctx, 0.02, 0.16, 0.018, 3400);
+      return;
+    }
+    if (kind === 'salary'){
+      /* 개막전 지원금 · 연봉 — 밝은 코인 띠링 */
+      [1046.50, 1318.51, 1567.98, 2093.00].forEach(function(f, j){
+        lotBeep(ctx, f, j * 0.07, 0.3, 'triangle', 0.085);
+      });
+      pgNoise(ctx, 0.05, 0.12, 0.016, 6200);
+      return;
+    }
+    if (kind === 'key'){
+      /* 황금열쇠 — 위로 올라가는 반짝임 + 오르간 받침 */
+      var spark = [659.25, 783.99, 987.77, 1174.66, 1318.51, 1567.98, 1975.53, 2349.32];
+      for (i = 0; i < spark.length; i++) lotBeep(ctx, spark[i], i * 0.045, 0.24, 'triangle', 0.045 + i * 0.004);
+      bmOrgan(ctx, 523.25, 0.1, 0.5, 0.05);
+      return;
+    }
+    if (kind === 'win'){
+      /* 우승 — 야구장 오르간 팡파르(솔~도~미~솔, 마지막에 으뜸화음) */
+      var fan = [[392.00, 0], [523.25, 0.16], [659.25, 0.32], [783.99, 0.5], [1046.50, 0.74]];
+      for (i = 0; i < fan.length; i++) bmOrgan(ctx, fan[i][0], fan[i][1], 0.3, 0.075);
+      [523.25, 659.25, 783.99, 1046.50].forEach(function(f){ bmOrgan(ctx, f, 0.98, 1.15, 0.055); });
+      [261.63, 329.63].forEach(function(f){ bmOrgan(ctx, f, 0.98, 1.25, 0.05); });
+      pgNoise(ctx, 0.98, 0.45, 0.018, 5200);
+      return;
+    }
+    if (kind === 'start'){
+      /* 판 시작 — 두 마디 오르간 인트로 */
+      [392.00, 523.25].forEach(function(f, j){ bmOrgan(ctx, f, j * 0.14, 0.26, 0.07); });
+      [523.25, 659.25, 783.99].forEach(function(f){ bmOrgan(ctx, f, 0.3, 0.6, 0.055); });
+      return;
+    }
+    if (kind === 'click'){
+      lotBeep(ctx, 880, 0, 0.06, 'sine', 0.06);
+      lotBeep(ctx, 1174.66, 0.05, 0.09, 'sine', 0.05);
+      return;
+    }
+  } catch(e){}
+}
+
+/* ── BGM 한 마디(4박) ── */
+function bmBgmBar(bar){
+  var ctx = bmSndCtx();
+  if (!ctx) return;
+  try {
+    var ch = BM_BGM_CHORDS[bar % BM_BGM_CHORDS.length];
+    /* 베이스 — 1·3박 */
+    lotBeep(ctx, ch[0] / 2, 0, BM_BEAT * 0.9, 'sine', 0.042);
+    lotBeep(ctx, ch[0] / 2, BM_BEAT * 2, BM_BEAT * 0.9, 'sine', 0.042);
+    /* 화음 — 2·4박 짧게(오르간 스타카토) */
+    [1, 3].forEach(function(b){
+      ch.forEach(function(f, j){
+        lotBeep(ctx, f, b * BM_BEAT, BM_BEAT * 0.42, 'triangle', j === 0 ? 0.026 : 0.02);
+      });
+    });
+    /* 멜로디 — 8분음표 */
+    var mel = BM_BGM_MELODY[bar % BM_BGM_MELODY.length];
+    for (var i = 0; i < mel.length; i += 2){
+      lotBeep(ctx, mel[i], mel[i + 1] * BM_BEAT * 0.5, BM_BEAT * 0.42, 'triangle', 0.03);
+      lotBeep(ctx, mel[i] * 2, mel[i + 1] * BM_BEAT * 0.5, BM_BEAT * 0.2, 'sine', 0.011);
+    }
+    /* 박자 — 아주 작은 하이햇 */
+    for (var b2 = 0; b2 < 8; b2++){
+      pgNoise(ctx, b2 * BM_BEAT * 0.5, 0.028, (b2 % 2) ? 0.009 : 0.014, 5200);
+    }
+  } catch(e){}
+}
+function bmBgmStart(){
+  if (bmBgmTimer || !bmSndOn) return;
+  if (bm.phase !== 'play' || bm.over || appMode !== 'bm') return;
+  var ctx = bmSndCtx();
+  if (!ctx || ctx.state !== 'running') return;   /* 첫 터치 전에는 조용히 기다린다 */
+  bmBgmStep = 0;
+  bmBgmBar(bmBgmStep++);
+  bmBgmTimer = setInterval(function(){
+    if (!bmSndOn || bm.phase !== 'play' || bm.over || appMode !== 'bm'){ bmBgmStop(); return; }
+    var c = bmSndCtx();
+    if (!c || c.state !== 'running') return;     /* 잠긴 동안에는 쌓지 않는다 */
+    bmBgmBar(bmBgmStep++);
+  }, BM_BEAT * 4000);
+}
+function bmBgmStop(){
+  if (bmBgmTimer){ clearInterval(bmBgmTimer); bmBgmTimer = null; }
+}
+/* 첫 터치에서 소리를 깨우고 BGM을 켠다(모드 단추·주사위) */
+function bmSndArm(){
+  if (!bmSndOn) return;
+  var ctx = bmSndCtx();
+  if (!ctx) return;
+  if (ctx.state === 'running'){ bmBgmStart(); return; }
+  try {
+    var r = ctx.resume();
+    if (r && r.then) r.then(function(){ bmBgmStart(); }, function(){});
+  } catch(e){}
+}
+
+/* ── 🔊 소리 단추 ── */
+function bmSndBtnHtml(){
+  return '<button type="button" class="bm-snd' + (bmSndOn ? ' on' : '') + '" id="bmSound" data-bmsnd="1"'
+    + ' aria-pressed="' + (bmSndOn ? 'true' : 'false') + '" aria-label="' + (bmSndOn ? '소리 끄기 (BGM·효과음)' : '소리 켜기') + '">'
+    + '<span class="ic" aria-hidden="true">' + (bmSndOn ? '🔊' : '🔇') + '</span>'
+    + '<span class="lb">' + (bmSndOn ? '소리' : '음소거') + '</span></button>';
+}
+function bmSndPaint(){
+  var b = document.getElementById('bmSound');
+  if (!b) return;
+  b.classList.toggle('on', bmSndOn);
+  b.setAttribute('aria-pressed', bmSndOn ? 'true' : 'false');
+  b.setAttribute('aria-label', bmSndOn ? '소리 끄기 (BGM·효과음)' : '소리 켜기');
+  var ic = b.querySelector('.ic');
+  if (ic) ic.textContent = bmSndOn ? '🔊' : '🔇';
+  var lb = b.querySelector('.lb');
+  if (lb) lb.textContent = bmSndOn ? '소리' : '음소거';
+}
+function bmSndToggle(){
+  bmSndOn = !bmSndOn;
+  bmSndSave();
+  bmSndPaint();
+  if (bmSndOn){
+    bmSfx('click');
+    bmBgmStart();
+  } else {
+    bmBgmStop();
+  }
+}
+bmSndLoad();
+
 /* ── 화면 ── */
 function bmSec(){
   var head = '<div class="bm-head"><h3>🎲 부루마불</h3>'
     + '<button type="button" class="bm-rnk" data-rnkopen="1" aria-label="실시간 순위 열기"><span aria-hidden="true">🏆</span> 순위</button>'
+    + bmSndBtnHtml()
     + '<span class="tag">BASEBALL BOARD</span></div>';
   if (bm.phase === 'play') return '<div class="bm-wrap">' + head + bmPlayHtml() + '</div>';
   return '<div class="bm-wrap">' + head + bmSetupHtml() + '</div>';
@@ -8684,6 +8946,8 @@ function bmStart(mode, again){
   bmLog('🎲 부루마불 시작! 시작 예산 ' + bmNum(BM_START_CASH) + '원');
   if (again) bmLog('🔄 새 게임! 판을 처음부터 시작해요');
   bmSync({silent:true});
+  bmSfx('start');
+  bmSndArm();
   bmMaybeAI();
 }
 
@@ -8701,6 +8965,7 @@ function bmRoll(){
     return;
   }
   bm.busy = true;
+  bmSndArm();
   var d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6);
   bm.dice = [d1, d2];
   var e0 = document.getElementById('bmDie0'), e1 = document.getElementById('bmDie1');
@@ -8708,6 +8973,7 @@ function bmRoll(){
   if (e1){ e1.textContent = bmDieFace(d2); e1.classList.add('roll'); }
   bmLog('🎲 ' + pl.name + ' ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2));
   bmPaintLog();
+  bmSfx('roll');
   var again = (d1 === d2);
   bmWalk(p, d1 + d2).then(function(){
     return bmLand(p);
@@ -8750,6 +9016,8 @@ function bmWalk(p, steps){
       }
       bmPlaceTokens();
       bmPaintLog();
+      /* 한 칸마다 가벼운 톡 — 개막전을 지나는 칸은 지원금 소리 */
+      bmSfx(pl.pos === 0 ? 'salary' : 'step');
       return bmSleep(150);
     });
   }
@@ -8762,6 +9030,7 @@ function bmPay(from, to, amount, why){
   a.cash -= amount;
   if (b) b.cash += amount;
   bmLog('💸 ' + a.name + ' → ' + (b ? b.name : '은행') + ' ' + bmWon(amount) + '원' + (why ? ' (' + why + ')' : ''));
+  if (amount > 0) bmSfx('pay');
   if (a.cash < 0){ bmBankrupt(from); }
 }
 
@@ -8773,6 +9042,8 @@ function bmBankrupt(idx){
   bmLog('🏁 ' + bm.players[idx].name + ' 파산! ' + bm.players[other].name + ' 우승');
   var bonus = (bm.mode === 'online') ? 500 : 300;
   try { coinsAdd(bonus); } catch(e){}
+  bmBgmStop();
+  bmSfx('win');
   bm.busy = false;
   bmSync({silent:true});
   setTimeout(function(){
@@ -8899,6 +9170,7 @@ function bmLand(p){
 }
 
 function bmCardModal(p, title, card){
+  bmSfx(title.indexOf('황금열쇠') >= 0 ? 'key' : 'salary');
   if (bm.mode === 'ai' && bm.players[p].ai){
     bmLog(title + ' — ' + card.t + ' (' + (card.amt >= 0 ? '+' : '') + bmWon(card.amt) + ')');
     return bmSleep(320);
@@ -8921,6 +9193,7 @@ function bmBuy(p, i, toLv){
     var total0 = info.price + build0;
     pl.cash -= total0;
     bm.owners[i] = {p:p, lv:lv0};
+    bmSfx('buy', lv0);
     if (lv0 > 0){
       var ic0 = '';
       for (var a = 1; a <= lv0; a++) ic0 += BM_UPG[a].icon;
@@ -8939,6 +9212,7 @@ function bmBuy(p, i, toLv){
       for (var k2 = from + 1; k2 <= lv; k2++) ic += BM_UPG[k2].icon;
       pl.cash -= cost;
       own.lv = lv;
+      bmSfx('buy', lv);
       if (lv - from === 1){
         bmLog(ic + ' ' + pl.name + ' ' + info.name + ' ' + BM_UPG[lv].name + '! (' + bmWon(cost) + '원 · 통행료 ' + bmWon(bmTollOf(i)) + '원)');
       } else {
@@ -8999,6 +9273,7 @@ function bmMaybeAI(){
 function bmQuit(){
   bm = bmBlank();
   bmOnlineStop();
+  bmBgmStop();
   try { sessionStorage.removeItem('kbo_bm_v1'); } catch(e){}
   bmSync({silent:true});
 }
@@ -9077,6 +9352,24 @@ if (!window.__bmFootDelegated){
     if (bmFootTimer) clearTimeout(bmFootTimer);
     bmFootTimer = setTimeout(function(){ bmFootTimer = 0; bmFootFire(b); }, 420);
   }, {passive:true});
+}
+/* ── 🔊 소리 단추도 같은 이유로 문서에 한 번만 위임한다(화면을 다시 그리면 단추가 새로 생긴다) ── */
+function bmSndBtn(node){
+  var t = node;
+  while (t && t !== document){
+    if (t.getAttribute && t.getAttribute('data-bmsnd')) return t;
+    t = t.parentNode;
+  }
+  return null;
+}
+if (!window.__bmSndDelegated){
+  window.__bmSndDelegated = true;
+  document.addEventListener('click', function(ev){
+    var b = bmSndBtn(ev.target);
+    if (!b) return;
+    ev.preventDefault();
+    bmSndToggle();
+  }, false);
 }
 /* ── 🎲 부루마불 온라인 대전 (Supabase kbo_bm_rooms) —— 시작 ──
    방 코드(4자리) 하나가 게임 한 판이다. 판 전체 상태(말 위치·잔액·소유권·턴)를
@@ -9384,6 +9677,9 @@ function bmOnlinePush(){
 function renderDetail(){
   const area = document.getElementById('detailArea');
   const sp = document.getElementById('selectorPanel');
+  /* 다른 탭으로 나가면 배경음은 멈춘다 — 부루마불·야구 팡! 두 BGM이 겹치지 않게 */
+  if (appMode !== 'bm'){ try { bmBgmStop(); } catch(e){} }
+  if (appMode !== 'game'){ try { pgBgmStop(); } catch(e){} }
   if (sp) sp.style.display = (appMode === 'stadium') ? '' : 'none';
   document.querySelectorAll('#appModeTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.mode === appMode));
   // 부루마불 탭에서는 보드판을 가리지 않도록 떠 있는 🏆 순위 단추를 숨긴다(보드 제목 줄의 순위 단추를 쓴다)
@@ -9411,6 +9707,7 @@ function renderDetail(){
     if (!bmRestored){ bmRestored = true; bmRestore(); }
     area.innerHTML = bmSec();
     bindBmEvents();
+    if (bm.phase === 'play') bmBgmStart();
     syncStaticMore();
     return;
   }
