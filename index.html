@@ -103,7 +103,7 @@
   @keyframes snowTap{0%{transform:scale(.94);} 45%{transform:scale(1.06);} 100%{transform:scale(1);}}
   @media (prefers-reduced-motion: reduce){ .snow-chip.tap{animation:none;} }
   /* 눈 캔버스 — 화면 전체, 터치는 절대 가로채지 않는다.
-     팬톡 단추(60)·팬톡 시트(70)·닉네임 게이트(3000) 아래에 깔린다. */
+     순위 단추(60)·순위 시트(72)·닉네임 게이트(3000) 아래에 깔린다. */
   #dubiSnow{
     position:fixed; inset:0; width:100%; height:100%;
     pointer-events:none; user-select:none; -webkit-user-select:none;
@@ -307,104 +307,9 @@
     background:transparent; border:0; border-bottom:1px solid rgba(255,210,130,.45); padding:0 0 1px;
   }
 
-  /* ── 💬 팬톡 (떠 있는 단추 + 아래에서 올라오는 시트) ── */
-  .lng-fab{
-    position:fixed; right:12px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:60;
-    display:flex; align-items:center; gap:6px; cursor:pointer;
-    appearance:none; -webkit-appearance:none; border:1px solid rgba(255,181,69,.55);
-    background:linear-gradient(#1d3b52,#132635); color:#ffe6b8;
-    border-radius:999px; padding:10px 14px 10px 12px;
-    font-family:'Do Hyeon',sans-serif; font-size:14px;
-    box-shadow:0 10px 24px -10px #000, 0 0 0 3px rgba(255,181,69,.08);
-  }
-  .lng-fab:active{transform:translateY(1px);}
-  .lng-fab-i{font-size:15px; line-height:1;}
-  .lng-fab-badge[hidden]{display:none;}
-  .lng-fab-badge{
-    min-width:18px; height:18px; border-radius:9px; padding:0 5px; box-sizing:border-box;
-    display:inline-flex; align-items:center; justify-content:center;
-    background:#4ec97a; color:#06210f; font-family:'Barlow Condensed',sans-serif; font-size:11.5px; font-weight:700;
-  }
-  /* 팬톡 시트가 열려 있는 동안 뒤 페이지는 절대 움직이지 않는다(아이폰 사파리 포함) */
-  html.lng-lock{overflow:hidden; height:100%; overscroll-behavior:none;}
-  html.lng-lock body{position:fixed; left:0; right:0; width:100%; overflow:hidden; overscroll-behavior:none;}
-  .lng-sheet{position:fixed; inset:0; z-index:70; touch-action:none; overscroll-behavior:none;}
-  .lng-sheet[hidden]{display:none;}
-  /* 아이폰 키보드가 올라오면(.lng-kb) 오버레이를 visualViewport 가시 영역에 맞춰 두고,
-     시트는 그 안에 들어가게 줄인다 — 제목·접속자는 위로 잘리지 않고,
-     가운데 대화 목록만 줄어 입력창이 키보드 바로 옆에 붙는다. */
-  .lng-sheet.lng-kb .lng-panel{
-    height:calc(100% - 12px); max-height:calc(100% - 12px); padding-bottom:6px;
-  }
-  .lng-sheet.lng-kb .lng-input{padding-bottom:4px;}
-  .lng-sheet.lng-kb .lng-foot{display:none;}
-  .lng-back{position:absolute; inset:0; background:rgba(4,10,16,.62); touch-action:none; overscroll-behavior:none;}
-  /* 위(제목·접속자·닉네임)와 아래(입력창)는 고정, 가운데 대화 목록만 스크롤.
-     높이를 82dvh 로 확실히 잡아 두어 새 글이 와도 시트가 커졌다 작아졌다 하지 않는다. */
-  .lng-panel{
-    position:absolute; left:0; right:0; bottom:0;
-    height:82vh; height:82dvh; max-height:82dvh; min-height:0;
-    display:flex; flex-direction:column; overflow:hidden;
-    background:linear-gradient(#152738,#0d1a26); border-top:1px solid rgba(255,181,69,.35);
-    border-radius:18px 18px 0 0; box-shadow:0 -18px 40px -18px #000;
-    padding-bottom:calc(8px + env(safe-area-inset-bottom));
-  }
-  .lng-grip{flex:0 0 auto; width:42px; height:4px; border-radius:2px; background:rgba(255,255,255,.22); margin:8px auto 0;}
-  .lng-head{flex:0 0 auto; display:flex; align-items:flex-start; gap:8px; padding:8px 14px 6px;}
-  .lng-title{font-family:'Do Hyeon',sans-serif; font-size:17px; color:#ffe0a8;}
-  .lng-sub{margin-top:3px; font-size:12px; color:#9fe3b6;}
-  .lng-sub .off{color:#93a4b4;}
-  .lng-x{
-    margin-left:auto; appearance:none; -webkit-appearance:none; cursor:pointer;
-    width:30px; height:30px; border-radius:9px; border:1px solid rgba(255,255,255,.16);
-    background:rgba(255,255,255,.06); color:#dce6f0; font-size:13px;
-  }
-  .lng-people{flex:0 0 auto; display:flex; gap:5px; overflow-x:auto; overflow-y:hidden; padding:2px 14px 8px; min-height:26px;
-    -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; scrollbar-width:none;}
-  .lng-people::-webkit-scrollbar{display:none;}
-  .lng-chip{
-    flex:0 0 auto; font-family:'Pretendard',sans-serif; font-size:11.5px; font-weight:600;
-    color:#dfeaf3; background:rgba(78,201,122,.14); border:1px solid rgba(78,201,122,.38);
-    border-radius:999px; padding:3px 9px; white-space:nowrap;
-  }
-  .lng-chip.me{background:rgba(255,181,69,.16); border-color:rgba(255,181,69,.5); color:#ffe6b8;}
-  .lng-nickrow{flex:0 0 auto; display:flex; gap:6px; padding:0 14px 8px;}
-  .lng-nick{flex:1; font-size:12.5px; padding:7px 9px;}
-  .lng-nickrow .lng-nick.bad{border-color:#ff9b7a; box-shadow:0 0 0 2px rgba(255,120,90,.18);}
-  .lng-nickmsg{padding:0 14px 9px; font-size:11px; line-height:1.5; color:#ffb3a6; word-break:keep-all;}
-  .lng-nickmsg[hidden]{display:none;}
-  .lng-nickok{
-    appearance:none; -webkit-appearance:none; cursor:pointer; flex:0 0 auto;
-    font-family:'Pretendard',sans-serif; font-size:12px; font-weight:700; color:#13202c;
-    background:#f6f0e2; border:0; border-radius:9px; padding:0 12px;
-  }
-  .lng-body{flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
-    -webkit-overflow-scrolling:touch; padding:6px 14px 4px;
-    display:flex; flex-direction:column; gap:7px;}
-  .lng-empty{flex:0 0 auto; margin:auto; text-align:center; font-size:12px; color:#8ba0b2; line-height:1.6; padding:18px 6px;}
-  .lng-msg{flex:0 0 auto; max-width:86%; align-self:flex-start; display:flex; flex-direction:column; gap:2px;}
-  .lng-msg.me{align-self:flex-end; align-items:flex-end;}
-  .lng-msg .who{font-family:'Pretendard',sans-serif; font-size:10.5px; color:#93a4b4; padding:0 3px;}
-  .lng-msg .bub{
-    font-size:12.5px; line-height:1.5; color:#22303c; background:linear-gradient(140deg,#f6f0e2,#e9dfc9);
-    border-radius:12px 12px 12px 4px; padding:7px 10px; white-space:pre-wrap; word-break:break-word;
-  }
-  .lng-msg.me .bub{background:linear-gradient(140deg,#f7d9a3,#e9b96b); border-radius:12px 12px 4px 12px;}
-  .lng-msg .tm{font-family:'Barlow Condensed','JetBrains Mono',sans-serif; font-size:10px; color:#7d8fa0; padding:0 3px;}
-  .lng-input{flex:0 0 auto; display:flex; gap:6px; padding:7px 14px 3px; border-top:1px solid rgba(255,255,255,.08);}
-  .lng-input .fb-in{flex:1; min-width:0; font-size:13px;}
-  /* 아이폰 사파리는 글자가 16px보다 작은 입력칸을 누르면 화면을 확대해 버린다(그래서 화면이 움직여 보임).
-     아이폰에서만 입력 중 글자를 16px로 키우고 칸 높이도 함께 키워 레이아웃이 흔들리지 않게 한다. */
-  @supports (-webkit-touch-callout: none){
-    .lng-input .fb-in:focus, .lng-nickrow .lng-nick:focus{height:40px; font-size:16px;}
-  }
-  .lng-send{flex:0 0 auto; padding:9px 14px; font-size:13px;}
-  .lng-foot{flex:0 0 auto; padding:5px 14px 2px; font-size:10.5px; color:#7d8fa0; line-height:1.45; min-height:14px;}
-
-  @media (min-width: 720px){
-    .lng-panel{left:auto; right:16px; width:420px; border-radius:18px 18px 0 0; bottom:0;
-      height:70vh; height:70dvh; max-height:70dvh;}
-  }
+  /* 시트(🏆 순위표)가 열려 있는 동안 뒤 페이지는 움직이지 않는다(아이폰 사파리 포함) */
+  html.scroll-lock{overflow:hidden; height:100%; overscroll-behavior:none;}
+  html.scroll-lock body{position:fixed; left:0; right:0; width:100%; overflow:hidden; overscroll-behavior:none;}
 
   button > * { pointer-events: none; }
   .tab, .tchip, .spill, .seg, .favbtn, .star-lg { cursor:pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: rgba(255,181,69,.25); }
@@ -1269,7 +1174,7 @@
 
   /* ── 🏆 실시간 랭킹 (떠 있는 단추 + 아래에서 올라오는 시트) ── */
   .rnk-fab{
-    position:fixed; right:12px; bottom:calc(126px + env(safe-area-inset-bottom)); z-index:60;
+    position:fixed; right:12px; bottom:calc(78px + env(safe-area-inset-bottom)); z-index:60;
     display:flex; align-items:center; gap:6px; cursor:pointer;
     appearance:none; -webkit-appearance:none; border:1px solid rgba(255,230,109,.55);
     background:linear-gradient(#2b2438,#182130); color:#ffe6b8;
@@ -1278,6 +1183,8 @@
     box-shadow:0 10px 24px -10px #000, 0 0 0 3px rgba(255,230,109,.07);
   }
   .rnk-fab:active{transform:translateY(1px);}
+  /* 부루마불 탭에서는 보드판을 가리지 않도록 떠 있는 단추를 숨기고, 보드 제목 줄의 [🏆 순위]를 쓴다 */
+  .rnk-fab.bm-hide{display:none;}
   .rnk-fab-i{font-size:15px; line-height:1;}
   .rnk-sheet{position:fixed; inset:0; z-index:72; touch-action:none; overscroll-behavior:none;}
   .rnk-sheet[hidden]{display:none;}
@@ -1333,7 +1240,17 @@
   .bm-wrap{display:flex; flex-direction:column; gap:9px; padding-bottom:78px;}
   .bm-head{display:flex; align-items:center; gap:8px; padding:0 2px;}
   .bm-head h3{font-family:'Do Hyeon',sans-serif; font-size:19px; color:#ffd282; margin:0; letter-spacing:.01em;}
+  .bm-head .bm-rnk{
+    margin-left:auto; appearance:none; -webkit-appearance:none; cursor:pointer; flex:0 0 auto;
+    display:inline-flex; align-items:center; gap:3px; white-space:nowrap;
+    border:1px solid rgba(255,230,109,.45); background:rgba(255,230,109,.12); color:#ffe6b8;
+    border-radius:999px; padding:4px 9px; font-family:'Pretendard',sans-serif; font-size:11.5px; font-weight:800;
+    line-height:1.2; touch-action:manipulation;
+  }
+  .bm-head .bm-rnk:active{background:rgba(255,230,109,.22);}
   .bm-head .tag{margin-left:auto; font-family:'Barlow Condensed',sans-serif; font-size:10px; font-weight:700; letter-spacing:.13em; color:#8fb0c8; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); border-radius:999px; padding:3px 8px; white-space:nowrap;}
+  /* 좁은 화면(320px)에서는 영어 꼬리표를 빼고 제목·순위 단추만 남긴다 */
+  @media (max-width:359px){ .bm-head .tag{display:none;} }
   .bm-lead{font-size:12.5px; color:#c4d2df; line-height:1.6; margin:0 2px;}
   .bm-modes{display:grid; gap:7px;}
   .bm-mode{display:flex; align-items:center; gap:10px; width:100%; text-align:left; padding:11px 12px; border-radius:13px; border:1px solid rgba(255,255,255,.13); background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.03)); color:#e7eef5; font-family:'Pretendard',sans-serif; cursor:pointer; touch-action:manipulation;}
@@ -1692,38 +1609,6 @@
   </div>
 </div>
 
-<!-- 💬 팬톡 — 어느 탭에서든 구장을 보다가 바로 열 수 있는 떠 있는 단추와 시트 -->
-<button type="button" class="lng-fab" id="lngFab" aria-label="팬톡 열기">
-  <span class="lng-fab-i">💬</span><span>팬톡</span>
-  <span class="lng-fab-badge" id="lngFabBadge" hidden>1</span>
-</button>
-
-<div class="lng-sheet" id="lngSheet" hidden>
-  <div class="lng-back" id="lngBack"></div>
-  <div class="lng-panel" role="dialog" aria-modal="true" aria-label="팬톡">
-    <div class="lng-grip"></div>
-    <div class="lng-head">
-      <div>
-        <div class="lng-title">💬 뚜벅이 팬톡</div>
-        <div class="lng-sub" id="lngPresence">🟢 지금 1명 접속 중</div>
-      </div>
-      <button type="button" class="lng-x" id="lngClose" aria-label="닫기">✕</button>
-    </div>
-    <div class="lng-people" id="lngPeople"></div>
-    <div class="lng-nickrow">
-      <input class="fb-in lng-nick" id="lngNick" maxlength="5" autocomplete="off" placeholder="예: 유진" aria-label="이름">
-      <button type="button" class="lng-nickok" id="lngNickSave">닉네임 저장</button>
-    </div>
-    <div class="lng-nickmsg" id="lngNickMsg" hidden></div>
-    <div class="lng-body" id="lngBody"></div>
-    <div class="lng-input">
-      <input class="fb-in" id="lngMsg" maxlength="200" autocomplete="off" placeholder="한마디 남기기 (최대 200자)" aria-label="한마디 입력">
-      <button type="button" class="fb-send lng-send" id="lngSend">보내기</button>
-    </div>
-    <div class="lng-foot" id="lngFoot">여기 남긴 이야기는 앱을 여는 모든 사람에게 보여요. 욕설·도배는 자동으로 걸러요.</div>
-  </div>
-</div>
-
 <!-- 🏆 실시간 랭킹 — 어느 탭에서든 바로 열 수 있는 떠 있는 단추와 시트 -->
 <button type="button" class="rnk-fab" id="rnkFab" aria-label="실시간 순위 열기">
   <span class="rnk-fab-i">🏆</span><span>순위</span>
@@ -1754,12 +1639,12 @@
   <div class="nickgate-card" role="dialog" aria-modal="true" aria-labelledby="nickGateTitle">
     <div class="nickgate-badge" aria-hidden="true">⚾</div>
     <h2 id="nickGateTitle">⚾ 뚜벅이 야구장</h2>
-    <p class="nickgate-guide">단톡방·야구팬들과 함께 쓰는 공간이에요.</p>
+    <p class="nickgate-guide">🏆 실시간 순위표와 💬 건의함에 보일 이름이에요.</p>
     <p class="nickgate-rule">성 빼고 한글 이름만 입력해 주세요! (예: 유진)</p>
     <input class="nickgate-input" id="nickGateInput" maxlength="5" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="예: 유진" aria-label="이름" enterkeyhint="go">
     <p class="nickgate-msg" id="nickGateMsg"></p>
     <button type="button" class="nickgate-btn" id="nickGateGo">입장하기</button>
-    <p class="nickgate-foot">정한 닉네임은 팬톡·실시간 접속자·건의함에 그대로 쓰여요. 팬톡에서 언제든 바꿀 수 있어요.</p>
+    <p class="nickgate-foot">정한 이름은 🏆 실시간 순위표와 💬 건의함에 그대로 보여요. 성은 빼고 한글 이름만 적어 주세요.</p>
   </div>
 </div>
 
@@ -1794,9 +1679,9 @@ const KOREA_MAP = {
    뚜벅이 야구장 · 스탠드얼론 저장소 폴백
    웹 서버가 없는 환경(Capacitor 앱·정적 호스팅)에서 api/load,
    api/posts 요청을 기기 localStorage 로 처리한다.
-   api/feedback(건의·한마디) · api/chat(팬톡) · api/presence(접속자) · api/rank(실시간 순위) 는
-   모두가 같은 글을 보도록 Supabase 공용 저장소(kbo_feedback / kbo_chat /
-   kbo_presence / kbo_rankings)를 직접 부르고, 그물이 아예 없을 때만 기기 저장소로 넘어간다.
+   api/feedback(건의·한마디) · api/rank(실시간 순위) 는 모두가 같은 글을 보도록
+   Supabase 공용 저장소(kbo_feedback / kbo_rankings)를 직접 부르고,
+   그물이 아예 없을 때만 기기 저장소로 넘어간다.
    서버를 붙이려면 이 스크립트보다 먼저
      window.DUBI_API_BASE = 'https://api.example.com';
    을 지정하면 그 서버를 먼저 쓰고, 연결이 실패할 때만 기기 저장소로
@@ -1866,7 +1751,6 @@ const KOREA_MAP = {
   /* ── 공용 저장소(Supabase · 공개 anon 키) ── */
   var SB_URL = 'https://njydvqnzdfuecffandoj.supabase.co';
   var SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qeWR2cW56ZGZ1ZWNmZmFuZG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjU5MzksImV4cCI6MjExMjgwMTkzOX0.FPFg3Aa5L7PxBHAjquo_qsVbaenABv91PKgBZBHADwE';
-  var CHAT_MAX = 200;
   var FKB_MAX = { '추가 요청': 300, '수정·오류 제보': 300, '한마디': 120 };
 
   function sbHeaders(extra) {
@@ -1906,55 +1790,6 @@ const KOREA_MAP = {
       var r = (rows && rows[0]) || {};
       return reply({ ok: true, feedback: { id: 'sb-' + r.id, category: r.category, nickname: r.nickname, content: r.content, created_at: r.created_at } }, 201);
     });
-  }
-
-  function chatRemoteGet(qs) {
-    var since = 0, limit = 60;
-    var mSince = /[?&]since=(\d+)/.exec(qs || '');
-    var mLimit = /[?&]limit=(\d+)/.exec(qs || '');
-    if (mSince) since = parseInt(mSince[1], 10) || 0;
-    if (mLimit) limit = Math.min(Math.max(parseInt(mLimit[1], 10) || 60, 1), 100);
-    var q = since
-      ? '?select=id,nickname,content,created_at&id=gt.' + since + '&order=id.asc&limit=' + limit
-      : '?select=id,nickname,content,created_at&order=id.desc&limit=' + limit;
-    return sbFetch(sbTable('kbo_chat', q)).then(function (rows) {
-      return reply({ ok: true, source: 'shared', items: (rows || []).map(function (r) {
-        return { id: r.id, nickname: r.nickname, content: r.content, created_at: r.created_at };
-      }) });
-    });
-  }
-
-  function chatRemotePost(body) {
-    return sbFetch(sbTable('kbo_chat'), {
-      method: 'POST', headers: sbHeaders({ Prefer: 'return=representation' }), body: JSON.stringify(body)
-    }).then(function (rows) {
-      var r = (rows && rows[0]) || {};
-      return reply({ ok: true, message: { id: r.id, nickname: r.nickname, content: r.content, created_at: r.created_at } }, 201);
-    });
-  }
-
-  function presenceRemoteGet(windowMs) {
-    var cut = new Date(Date.now() - windowMs).toISOString();
-    return sbFetch(sbTable('kbo_presence', '?select=client_id,nickname,last_seen&last_seen=gt.' + encodeURIComponent(cut) + '&order=last_seen.desc&limit=40'))
-      .then(function (rows) {
-        return reply({ ok: true, items: (rows || []).map(function (r) {
-          return { client_id: r.client_id, nickname: r.nickname, last_seen: r.last_seen };
-        }) });
-      });
-  }
-
-  function presenceRemotePost(body) {
-    body.last_seen = nowIso();
-    return sbFetch(sbTable('kbo_presence'), {
-      method: 'POST', headers: sbHeaders({ Prefer: 'resolution=merge-duplicates' }), body: JSON.stringify(body)
-    }).then(function () { return reply({ ok: true }); });
-  }
-
-  /* 창을 닫을 때 부르는 접속 종료 */
-  function presenceRemoteDelete(cid) {
-    return sbFetch(sbTable('kbo_presence', '?client_id=eq.' + encodeURIComponent(cid)), {
-      method: 'DELETE', headers: sbHeaders({ Prefer: 'return=minimal' })
-    }).then(function () { return reply({ ok: true }); });
   }
 
   /* ── 🏆 실시간 랭킹 (kbo_rankings) — 자석 정복 구장 수 · 야구 팡! 최고 점수 ── */
@@ -2028,33 +1863,6 @@ const KOREA_MAP = {
         return fbRemotePost({ category: cat, nickname: nick, content: content });
       }
     }
-    if (route.res === 'chat') {
-      if (method === 'GET') return chatRemoteGet((url || '').replace(/^\.?\/?\/?api\/chat/, ''));
-      if (method === 'POST') {
-        var nick2 = clean(b.nickname, 12, true) || '원정팬';
-        var msg = clean(b.content, CHAT_MAX, false);
-        if (!msg) return Promise.resolve(reply({ ok: false, error: '한마디를 적어 주세요.' }, 400));
-        return chatRemotePost({ nickname: nick2, content: msg });
-      }
-    }
-    if (route.res === 'presence') {
-      if (method === 'GET') {
-        var mWin = /[?&]window=(\d+)/.exec(url || '');
-        var win = mWin ? Math.min(Math.max(parseInt(mWin[1], 10), 10000), 180000) : 70000;
-        return presenceRemoteGet(win);
-      }
-      if (method === 'POST') {
-        var cid = clean(b.client_id, 64, true);
-        if (cid.length < 6) return Promise.resolve(reply({ ok: false, error: '접속자 id 가 없어요.' }, 400));
-        return presenceRemotePost({ client_id: cid, nickname: clean(b.nickname, 12, true) || '원정팬' });
-      }
-      if (method === 'DELETE') {
-        var mCid = /[?&]client_id=(?:eq\.)?([^&]+)/.exec(url || '');
-        var cid2 = clean(mCid ? decodeURIComponent(mCid[1]) : '', 64, true);
-        if (cid2.length < 6) return Promise.resolve(reply({ ok: false, error: '접속자 id 가 없어요.' }, 400));
-        return presenceRemoteDelete(cid2);
-      }
-    }
     return Promise.resolve(reply({ ok: false, error: '없는 주소예요.' }, 404));
   }
 
@@ -2093,7 +1901,7 @@ const KOREA_MAP = {
   }
 
   function handle(route, method, init, url) {
-    if (route.res === 'feedback' || route.res === 'chat' || route.res === 'presence' || route.res === 'rank') {
+    if (route.res === 'feedback' || route.res === 'rank') {
       return remoteHandle(route, method, init, url).catch(function (err) {
         if (err && err.http) {
           // 서버가 답한 거절(권한·형식)은 기기 저장소로 넘기지 않고 그대로 알린다
@@ -2188,17 +1996,6 @@ const KOREA_MAP = {
       }
     }
 
-    if (route.res === 'chat') {
-      if (method === 'GET') return reply({ ok: true, items: [], note: '오프라인' });
-      if (method === 'POST') return reply({ ok: false, error: '지금은 보내지 못해요. 연결을 확인해 주세요.' }, 503);
-    }
-
-    if (route.res === 'presence') {
-      if (method === 'GET') return reply({ ok: true, items: [] });
-      if (method === 'POST') return reply({ ok: true });
-      if (method === 'DELETE') return reply({ ok: true });
-    }
-
     /* 순위표는 모두가 같은 공용 저장소를 봐야 뜻이 있으므로, 그물이 없을 때는
        \"불러오지 못했어요\"로 솔직하게 알린다(올리기는 조용히 넘긴다). */
     if (route.res === 'rank') {
@@ -2210,7 +2007,7 @@ const KOREA_MAP = {
   }
 
   function routeOf(url) {
-    var m = /^\.?\/?\/?api\/(load|posts|feedback|chat|presence|rank|score|leaderboard)(?:\/(\d+))?\/?(?:[?#].*)?$/.exec(url);
+    var m = /^\.?\/?\/?api\/(load|posts|feedback|rank|score|leaderboard)(?:\/(\d+))?\/?(?:[?#].*)?$/.exec(url);
     if (!m) return null;
     return { res: m[1], id: m[2] ? parseInt(m[2], 10) : null };
   }
@@ -3569,7 +3366,7 @@ function fkbRefresh(){
       const beforeY = window.pageYOffset || 0;
       fkbItems = res.items || [];
       fkbRender();
-      if (list && !lngLockOn && beforeY > 0) {
+      if (list && !scrollLockOn && beforeY > 0) {
         const diff = list.scrollHeight - beforeH;
         if (diff) {
           const box = list.getBoundingClientRect();
@@ -3756,40 +3553,14 @@ function fkbBoot(){
 }
 
 
-/* ────────── 💬 팬톡 — 실시간 접속자 + 한마디 채팅 ──────────
-   채팅은 Supabase kbo_chat 표에 남는다(최근 대화를 다시 볼 수 있게).
-   접속자는 kbo_presence 표에 20초마다 하트비트를 찍고, 최근 70초 안에 본 사람을 '접속 중'으로 센다.
-   화면 갱신은 Supabase Realtime(브로드캐스트)이 되면 곧바로, 안 되면 6초 폴링으로 따라간다.
-   (Pickle 미니앱은 바깥 네트워크가 막혀 있어 폴링 + 백엔드 api/chat 으로 동작한다) */
-const LNG_SB = 'https://njydvqnzdfuecffandoj.supabase.co';
-const LNG_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qeWR2cW56ZGZ1ZWNmZmFuZG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjU5MzksImV4cCI6MjExMjgwMTkzOX0.FPFg3Aa5L7PxBHAjquo_qsVbaenABv91PKgBZBHADwE';
-const LNG_CHAT_URL = LNG_SB + '/rest/v1/kbo_chat';
-const LNG_PRES_URL = LNG_SB + '/rest/v1/kbo_presence';
-const LNG_HEART_MS = 20000;
-const LNG_POLL_MS = 6000;
-const LNG_POLL_IDLE_MS = 20000;
-const LNG_WINDOW_MS = 70000;
-const LNG_MAX = 200;
-const LNG_LIB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+/* ────────── ⚙️ 공용 저장소(Supabase · 공개 anon 키) — 🏆 실시간 순위표에 쓴다 ──────────
+   앱은 계정·자체 서버 없이 동작한다. 모두가 같은 순위표를 보도록
+   Supabase kbo_rankings 표만 직접 읽고 쓰며, 그 밖의 기록은 기기 안에만 남긴다.
+   Pickle 미니앱은 바깥 그물이 막혀 있어 백엔드 api/rank 로 넘어간다. */
+const RNK_SB = 'https://njydvqnzdfuecffandoj.supabase.co';
+const RNK_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5qeWR2cW56ZGZ1ZWNmZmFuZG9qIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcyMjU5MzksImV4cCI6MjExMjgwMTkzOX0.FPFg3Aa5L7PxBHAjquo_qsVbaenABv91PKgBZBHADwE';
 
-let lngOpen = false;
-let lngSrc = '';            // '' | 'api' | 'sb'
-let lngNick = '';
-let lngCid = '';
-let lngMsgs = [];
-let lngMaxId = 0;
-let lngPeople = [];
-let lngBusy = false;
-let lngSending = false;
-let lngPollTimer = 0;
-let lngHeartTimer = 0;
-let lngPollSoonTimer = 0;
-let lngTick = 0;
-let lngChan = null;
-let lngRealtime = 'off';    // off | on
-let lngNote = '';
-
-function lngRandHex(n){
+function rnkRandHex(n){
   let s = '';
   try {
     const a = new Uint8Array(n);
@@ -3801,651 +3572,48 @@ function lngRandHex(n){
   return s;
 }
 
-function lngDefaultNick(){
-  const teams = ['원정팬','뚜벅이','직관러','응원단','치맥팬','막차러'];
-  const t = teams[Math.floor(Math.random() * teams.length)];
-  return t + '#' + String(100 + Math.floor(Math.random() * 900));
+/* ── 배경 스크롤 잠금 ──
+   순위표 시트가 열려 있는 동안 뒤 페이지가 따라 움직이지 않도록 body 를 fixed 로 세워 두고,
+   닫을 때 기억해 둔 위치로 되돌린다(아이폰 사파리·구형 안드로이드 모두 통한다). */
+let scrollLockY = 0;
+let scrollLockOn = false;
+
+function lockScroll(){
+  if (scrollLockOn) return;
+  scrollLockY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+  document.documentElement.classList.add('scroll-lock');
+  document.body.classList.add('scroll-lock');
+  document.body.style.top = (-scrollLockY) + 'px';
+  scrollLockOn = true;
 }
 
-function lngCleanNick(v){
-  let s = String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, 12);
-  s = s.replace(/[<>&"'`]/g, '');
-  return s || lngDefaultNick();
+function unlockScroll(){
+  if (!scrollLockOn) return;
+  const back = scrollLockY;
+  document.body.style.top = '';
+  document.documentElement.classList.remove('scroll-lock');
+  document.body.classList.remove('scroll-lock');
+  scrollLockOn = false;
+  try { window.scrollTo(0, back); } catch(e){}
 }
 
-function lngInitIdentity(){
-  lngCid = lngCidLoad();
-  lngNick = fbLoad('lng_nick') || lngDefaultNick();
-  fbStore('lng_nick', lngNick);
-}
-
-/* 접속자 id — 같은 브라우저에서 다시 열어도 같은 사람으로 잡혀야 한다.
-   예전에는 탭마다 새 id 가 생겨 70초 동안 "유진" 이 여러 명으로 보였다.
-   · 웹 빌드(GitHub Pages·스토어 앱·카톡 인앱 브라우저): localStorage 에 오래 남긴다
-   · 피클 미니앱 화면: fbArea() 그대로(함께 쓰는 화면이라 기기 공용 저장소에 두지 않는다)
-   · 저장소를 막는 브라우저를 위해 window.name 에도 남긴다(같은 탭을 새로 고치면 유지) */
-function lngCidArea(){
-  try {
-    if (window.DUBI_WEB_BUILD && window.localStorage) return window.localStorage;
-  } catch(e){}
-  return fbArea();
-}
-function lngCidLoad(){
-  let cid = '';
-  try { cid = lngCidArea().getItem('fb:lng_cid') || ''; } catch(e){}
-  if (!cid) {
-    try {
-      const m = /(?:^|;)dubi_lng_cid=(c[0-9a-f]{6,})/.exec(String(window.name || ''));
-      if (m) cid = m[1];
-    } catch(e){}
-  }
-  if (!cid) cid = 'c' + lngRandHex(8);
-  try { lngCidArea().setItem('fb:lng_cid', cid); } catch(e){}
-  try { window.name = 'dubi_lng_cid=' + cid; } catch(e){}
-  return cid;
-}
-
-/* 화면을 떠날 때 접속을 바로 내린다 (유령 접속자가 70초씩 남지 않게) */
-let lngLeft = false;
-function lngUntrack(){
-  if (lngLeft || !lngCid) return;
-  lngLeft = true;
-  try { if (lngChan) lngChan.untrack(); } catch(e){}
-  try {
-    if (lngSrc === 'sb' || window.DUBI_WEB_BUILD) {
-      fetch(LNG_PRES_URL + '?client_id=eq.' + encodeURIComponent(lngCid),
-            { method: 'DELETE', headers: lngHeaders(), keepalive: true }).catch(function(){});
-    } else {
-      fetch('api/presence?client_id=' + encodeURIComponent(lngCid),
-            { method: 'DELETE', headers: { 'Accept': 'application/json' }, keepalive: true }).catch(function(){});
-    }
-  } catch(e){}
-}
-
-function lngHeaders(){
-  return { apikey: LNG_KEY, Authorization: 'Bearer ' + LNG_KEY, 'Content-Type': 'application/json' };
-}
-
-function lngRow(x){
-  return {
-    id: Number(x.id),
-    nickname: (x.nickname || '원정팬'),
-    content: (x.content || ''),
-    created_at: x.created_at,
-    mine: !!x.mine
-  };
-}
-
-function lngJsonFetch(url, opts){
-  return fetch(url, opts).then(function(r){
-    if (!r || !r.ok) throw new Error('http ' + (r && r.status));
-    const ct = (r.headers && r.headers.get) ? String(r.headers.get('content-type') || '') : '';
-    if (ct && ct.indexOf('json') < 0) throw new Error('not json');
-    return r.json();
-  });
-}
-
-/* ── 채팅 읽기/쓰기 ── */
-function lngGetApi(since){
-  let q = 'api/chat?limit=60';
-  if (since) q += '&since=' + encodeURIComponent(String(since));
-  return lngJsonFetch(q, { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
-    .then(function(d){
-      if (!d || !Array.isArray(d.items)) throw new Error('bad answer');
-      return { src: 'api', items: d.items.map(lngRow) };
-    });
-}
-
-function lngGetSb(since){
-  let u = LNG_CHAT_URL + '?select=id,nickname,content,created_at&order=id.desc&limit=60';
-  if (since) u = LNG_CHAT_URL + '?select=id,nickname,content,created_at&id=gt.' + Number(since) + '&order=id.asc&limit=60';
-  return lngJsonFetch(u, { headers: { apikey: LNG_KEY, Authorization: 'Bearer ' + LNG_KEY, Accept: 'application/json' }, cache: 'no-store' })
-    .then(function(rows){
-      if (!Array.isArray(rows)) throw new Error('bad answer');
-      return { src: 'sb', items: rows.map(lngRow) };
-    });
-}
-
-function lngPostApi(body){
-  return fetch('api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(body)
-  }).then(function(r){
-    return r.json().catch(function(){ return {}; }).then(function(d){
-      if (!r.ok) throw new Error((d && d.error) || '보내지 못했어요.');
-      return d && d.message ? lngRow(d.message) : null;
-    });
-  });
-}
-
-function lngPostSb(body){
-  return fetch(LNG_CHAT_URL, {
-    method: 'POST',
-    headers: Object.assign(lngHeaders(), { Prefer: 'return=representation' }),
-    body: JSON.stringify(body)
-  }).then(function(r){
-    return r.text().then(function(t){
-      let d = null;
-      try { d = JSON.parse(t); } catch(e){ d = null; }
-      if (!r.ok) throw new Error('보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
-      return (Array.isArray(d) && d[0]) ? lngRow(d[0]) : null;
-    });
-  });
-}
-
-/* ── 접속자 ── */
-function lngHeartbeat(){
-  if (!lngCid) return;
-  const body = { client_id: lngCid, nickname: lngNick };
-  if (lngSrc === 'sb') {
-    body.last_seen = new Date().toISOString();
-    fetch(LNG_PRES_URL, {
-      method: 'POST',
-      headers: Object.assign(lngHeaders(), { Prefer: 'resolution=merge-duplicates' }),
-      body: JSON.stringify(body)
-    }).catch(function(){});
-    return;
-  }
-  fetch('api/presence', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(body)
-  }).catch(function(){});
-}
-
-function lngPresenceApi(){
-  return lngJsonFetch('api/presence?window=' + LNG_WINDOW_MS, { headers: { 'Accept': 'application/json' }, cache: 'no-store' })
-    .then(function(d){
-      if (!d || !Array.isArray(d.items)) throw new Error('bad answer');
-      return d.items;
-    });
-}
-
-function lngPresenceSb(){
-  const cut = new Date(Date.now() - LNG_WINDOW_MS).toISOString();
-  const u = LNG_PRES_URL + '?select=client_id,nickname,last_seen&last_seen=gt.' + encodeURIComponent(cut) + '&order=last_seen.desc&limit=40';
-  return lngJsonFetch(u, { headers: { apikey: LNG_KEY, Authorization: 'Bearer ' + LNG_KEY, Accept: 'application/json' }, cache: 'no-store' })
-    .then(function(rows){ return Array.isArray(rows) ? rows : []; });
-}
-
-function lngPeopleList(rows){
-  const seenId = {};
-  const byNick = {};
-  const out = [];
-  for (let i = 0; i < rows.length; i++) {
-    const r = rows[i] || {};
-    const id = String(r.client_id || '');
-    if (!id || seenId[id]) continue;
-    seenId[id] = 1;
-    const nick = (String(r.nickname || '').replace(/\s+/g, ' ').trim().slice(0, 12)) || '원정팬';
-    const me = (id === lngCid);
-    const key = nick.toLowerCase();
-    const hit = byNick[key];
-    if (!hit) {
-      const p = { id: id, nickname: nick, me: me };
-      byNick[key] = p;
-      out.push(p);
-      continue;
-    }
-    /* 같은 닉네임은 한 건만 보여 준다(예: "유진 (나)" · "유진" · "유진" → "유진 (나)" 1건).
-       목록은 최근 순서라 먼저 만난 칸이 가장 최근 사람이고, 그중 하나라도 내 것이면 '나'로 남긴다. */
-    if (me && !hit.me) { hit.id = id; hit.me = true; }
-  }
-  return out;
-}
-
-/* ── 화면 ── */
-function lngPaintPresence(){
-  const el = document.getElementById('lngPresence');
-  const ppl = document.getElementById('lngPeople');
-  const badge = document.getElementById('lngFabBadge');
-  const n = lngPeople.length || 1;
-  if (el) {
-    el.textContent = (lngRealtime === 'on')
-      ? '🟢 지금 ' + n + '명 접속 중 · 실시간'
-      : '🟢 지금 ' + n + '명 접속 중' + (lngNote ? ' · ' + lngNote : '');
-  }
-  if (badge) {
-    badge.hidden = !(n > 1);
-    badge.textContent = String(n);
-  }
-  if (ppl) {
-    while (ppl.firstChild) ppl.removeChild(ppl.firstChild);
-    for (let i = 0; i < lngPeople.length; i++) {
-      const c = document.createElement('span');
-      c.className = 'lng-chip' + (lngPeople[i].me ? ' me' : '');
-      c.textContent = lngPeople[i].nickname + (lngPeople[i].me ? ' (나)' : '');
-      ppl.appendChild(c);
-    }
-    if (!lngPeople.length) {
-      const c = document.createElement('span');
-      c.className = 'lng-chip me';
-      c.textContent = lngNick + ' (나)';
-      ppl.appendChild(c);
-    }
-  }
-}
-
-function lngPaintChat(stickBottom){
-  const body = document.getElementById('lngBody');
-  if (!body) return;
-  // 다시 그리기 전에 사용자가 어디를 보고 있었는지 기억한다.
-  // 맨 아래를 보고 있을 때만 새 글로 따라 내려가고, 위로 올려 읽는 중이면 그 자리에 그대로 둔다.
-  const wasBottom = lngAtBottom(body);
-  const keepTop = body.scrollTop;
-  while (body.firstChild) body.removeChild(body.firstChild);
-  if (!lngMsgs.length) {
-    const e = document.createElement('div');
-    e.className = 'lng-empty';
-    e.textContent = '아직 대화가 없어요.\n첫 한마디를 남겨 보세요! ⚾';
-    body.appendChild(e);
-    body.scrollTop = 0;
-    return;
-  }
-  const list = lngMsgs.slice(-60);
-  for (let i = 0; i < list.length; i++) {
-    const m = list[i];
-    const wrap = document.createElement('div');
-    wrap.className = 'lng-msg' + (m.mine ? ' me' : '');
-    const who = document.createElement('span');
-    who.className = 'who';
-    who.textContent = m.mine ? (m.nickname + ' (나)') : m.nickname;
-    const bub = document.createElement('span');
-    bub.className = 'bub';
-    bub.textContent = m.content;
-    const tm = document.createElement('span');
-    tm.className = 'tm';
-    tm.textContent = fbWhen(m.created_at);
-    wrap.appendChild(who);
-    wrap.appendChild(bub);
-    wrap.appendChild(tm);
-    body.appendChild(wrap);
-  }
-  if (stickBottom === true || wasBottom) body.scrollTop = body.scrollHeight;
-  else body.scrollTop = keepTop;
-}
-
-/* 채팅 목록이 맨 아래 근처인지(새 글이 와도 따라 내려가도 되는 상태인지) */
-const LNG_STICK_PX = 64;
-function lngAtBottom(el){
-  if (!el) return true;
-  return (el.scrollHeight - el.scrollTop - el.clientHeight) <= LNG_STICK_PX;
-}
-
-function lngMerge(items, replace){
-  if (replace) {
-    lngMsgs = [];
-    lngMaxId = 0;
-  }
-  let added = 0;
-  for (let i = 0; i < items.length; i++) {
-    const m = items[i];
-    if (!m || !m.id) continue;
-    let dup = false;
-    for (let j = 0; j < lngMsgs.length; j++) {
-      if (lngMsgs[j].id === m.id) { dup = true; break; }
-    }
-    if (dup) continue;
-    m.mine = false;
-    lngMsgs.push(m);
-    added++;
-    if (m.id > lngMaxId) lngMaxId = m.id;
-  }
-  lngMsgs.sort(function(a, b){ return a.id - b.id; });
-  if (lngMsgs.length > 80) lngMsgs = lngMsgs.slice(-80);
-  return added;
-}
-
-function lngMarkMine(ids){
-  for (let i = 0; i < lngMsgs.length; i++) {
-    if (ids.indexOf(lngMsgs[i].id + '') >= 0) lngMsgs[i].mine = true;
-  }
-}
-
-function lngMyIds(){
-  const raw = fbLoad('lng_mine');
-  return raw ? raw.split(',') : [];
-}
-function lngAddMine(id){
-  if (!id) return;
-  const ids = lngMyIds();
-  if (ids.indexOf(String(id)) >= 0) return;
-  ids.push(String(id));
-  fbStore('lng_mine', ids.slice(-40).join(','));
-}
-
-function lngFootNote(text){
-  lngNote = text || '';
-  const el = document.getElementById('lngFoot');
-  if (el) {
-    el.textContent = text
-      ? text
-      : '여기 남긴 이야기는 앱을 여는 모든 사람에게 보여요. 욕설·도배는 자동으로 걸러요.';
-  }
-}
-
-/* ── 새 글 받아오기 ── */
-function lngLoadChat(){
-  if (lngBusy) return;
-  lngBusy = true;
-  const since = lngMaxId || 0;
-  let p = (lngSrc === 'sb') ? lngGetSb(since) : lngGetApi(since);
-  p.catch(function(){ return (lngSrc === 'sb') ? lngGetApi(since) : lngGetSb(since); })
-    .then(function(res){
-      lngBusy = false;
-      lngSrc = res.src;
-      const added = lngMerge(res.items, !since);
-      lngMarkMine(lngMyIds());
-      // 처음 채우는 때(!since)만 맨 아래로, 이후 폴링은 사용자가 보던 자리를 그대로 둔다
-      if (added || !since) lngPaintChat(!since);
-      lngFootNote('');
-    })
-    .catch(function(){
-      lngBusy = false;
-      lngFootNote('대화를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.');
-    });
-}
-
-function lngLoadPresence(){
-  let p = (lngSrc === 'sb') ? lngPresenceSb() : lngPresenceApi();
-  p.catch(function(){ return (lngSrc === 'sb') ? lngPresenceApi() : lngPresenceSb(); })
-    .then(function(rows){
-      lngPeople = lngPeopleList(rows || []);
-      if (!lngPeople.length) lngPeople = [{ id: lngCid, nickname: lngNick, me: true }];
-      lngPaintPresence();
-    })
-    .catch(function(){ lngPaintPresence(); });
-}
-
-function lngPollSoon(){
-  if (lngPollSoonTimer) return;
-  lngPollSoonTimer = setTimeout(function(){
-    lngPollSoonTimer = 0;
-    if (lngOpen) { lngLoadChat(); lngLoadPresence(); }
-    else { lngLoadPresence(); }
-  }, 300);
-}
-
-/* ── 보내기 ── */
-function lngSend(){
-  if (lngSending) return;
-  const el = document.getElementById('lngMsg');
-  const raw = el ? el.value : '';
-  const content = fkbMask(fkbClean(raw, LNG_MAX));
-  if (!content || content.replace(/\s/g, '').length < 1) {
-    lngFootNote('한마디를 적어 주세요.');
-    if (el) el.focus();
-    return;
-  }
-  lngSending = true;
-  const btn = document.getElementById('lngSend');
-  if (btn) { btn.disabled = true; btn.textContent = '…'; }
-  const body = { nickname: lngNick, content: content };
-  const order = (lngSrc === 'sb') ? [lngPostSb, lngPostApi] : [lngPostApi, lngPostSb];
-  order[0](body)
-    .catch(function(e1){ return order[1](body).catch(function(){ throw e1; }); })
-    .then(function(row){
-      lngSending = false;
-      if (btn) { btn.disabled = false; btn.textContent = '보내기'; }
-      if (el) { el.value = ''; }
-      if (row && row.id) {
-        row.mine = true;
-        lngMerge([row], false);
-        lngAddMine(row.id);
-        lngMarkMine(lngMyIds());
-        lngPaintChat(true);
-        if (lngChan) { try { lngChan.send({ type: 'broadcast', event: 'chat', payload: { id: row.id } }); } catch(e){} }
-      } else {
-        lngLoadChat();
-      }
-      lngFootNote('');
-    })
-    .catch(function(err){
-      lngSending = false;
-      if (btn) { btn.disabled = false; btn.textContent = '보내기'; }
-      lngFootNote((err && err.message) ? err.message : '보내지 못했어요. 잠시 뒤 다시 눌러 주세요.');
-    });
-}
-
-/* ── 실시간(있으면) ── */
-function lngLoadLib(){
+/* ── 실시간(웹소켓) 라이브러리 — 있으면 순위표가 곧바로 새로고침된다.
+   Pickle 미니앱은 바깥 그물이 막혀 있어 라이브러리 없이 12초 폴링으로 돈다. ── */
+const RNK_LIB_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';
+function rnkLoadLib(){
   return new Promise(function(resolve){
     if (window.supabase && window.supabase.createClient) return resolve(window.supabase);
     let done = false;
     const finish = function(){ if (!done) { done = true; resolve(window.supabase || null); } };
     try {
       const sc = document.createElement('script');
-      sc.src = LNG_LIB_URL;
+      sc.src = RNK_LIB_URL;
       sc.async = true;
       sc.onload = finish;
       sc.onerror = finish;
       document.head.appendChild(sc);
     } catch(e){}
     setTimeout(finish, 6000);
-  });
-}
-
-function lngStartRealtime(lib){
-  if (!lib || !lib.createClient) return;
-  try {
-    const client = lib.createClient(LNG_SB, LNG_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-    lngChan = client.channel('kbo-lounge', {
-      config: { presence: { key: lngCid }, broadcast: { self: false } }
-    });
-    lngChan.on('broadcast', { event: 'chat' }, function(){ lngPollSoon(); });
-    lngChan.on('broadcast', { event: 'hello' }, function(){ lngLoadPresence(); });
-    lngChan.on('presence', { event: 'sync' }, function(){ lngLoadPresence(); });
-    lngChan.subscribe(function(status){
-      lngRealtime = (status === 'SUBSCRIBED') ? 'on' : 'off';
-      if (status === 'SUBSCRIBED') {
-        try { lngChan.track({ nickname: lngNick, at: Date.now() }); } catch(e){}
-        try { lngChan.send({ type: 'broadcast', event: 'hello', payload: { nickname: lngNick } }); } catch(e){}
-      }
-      lngPaintPresence();
-    });
-  } catch(e){ lngRealtime = 'off'; }
-}
-
-function lngTrack(){
-  if (!lngChan) return;
-  try { lngChan.track({ nickname: lngNick, at: Date.now() }); } catch(e){}
-  try { lngChan.send({ type: 'broadcast', event: 'hello', payload: { nickname: lngNick } }); } catch(e){}
-}
-
-/* ── 배경 스크롤 잠금 ──
-   시트가 열려 있는 동안 뒤 페이지가 따라 움직이지 않도록 body 를 fixed 로 세워 두고,
-   닫을 때 기억해 둔 위치로 되돌린다(아이폰 사파리·구형 안드로이드 모두 통한다). */
-let lngLockY = 0;
-let lngLockOn = false;
-
-function lngLockScroll(){
-  if (lngLockOn) return;
-  lngLockY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-  document.documentElement.classList.add('lng-lock');
-  document.body.classList.add('lng-lock');
-  document.body.style.top = (-lngLockY) + 'px';
-  lngLockOn = true;
-}
-
-function lngUnlockScroll(){
-  if (!lngLockOn) return;
-  const back = lngLockY;
-  document.body.style.top = '';
-  document.documentElement.classList.remove('lng-lock');
-  document.body.classList.remove('lng-lock');
-  lngLockOn = false;
-  try { window.scrollTo(0, back); } catch(e){}
-}
-
-/* 키보드가 올라와 화면(비주얼 뷰포트)이 줄면 시트를 그 가시 영역 안에 맞춘다.
-   · 예전에는 시트를 위로 밀어 올려(bottom = 키보드 높이) 제목·접속자가 화면 위로 잘렸다.
-   · 이제는 .lng 오버레이의 top/height 를 visualViewport 의 offsetTop·height 로 잡고,
-     시트 높이는 그 안에서 calc(100% - 12px) 로 줄인다 → 위쪽은 그대로, 가운데 목록만 줄어든다.
-   * 아이폰은 입력칸을 누르면 창(visualViewport)을 밀어 올리므로 offsetTop 만큼 되돌리고
-     시트를 맨 아래까지 한 번만 내려 준다(입력 중에 글을 읽으려 스크롤한 것을 흔들지 않게). */
-let lngVvApply = null;
-function lngWatchKeyboard(){
-  const sheet = document.getElementById('lngSheet');
-  if (!sheet) return;
-  let kbOpen = false;
-
-  const toBottom = function(){
-    const body = document.getElementById('lngBody');
-    if (body) { try { body.scrollTop = body.scrollHeight; } catch(e){} }
-  };
-  const clear = function(){
-    sheet.style.top = ''; sheet.style.height = ''; sheet.style.bottom = '';
-    sheet.classList.remove('lng-kb');
-    kbOpen = false;
-  };
-  const apply = function(){
-    const vv = window.visualViewport;
-    if (!lngOpen || !vv) { clear(); return; }
-    // 손가락으로 확대한 상태(scale>1)에서는 시트 위치를 건드리지 않는다
-    if ((vv.scale || 1) > 1.02) { clear(); return; }
-    const full = window.innerHeight || document.documentElement.clientHeight || 0;
-    const h = Math.round(vv.height || 0);
-    const top = Math.max(0, Math.round(vv.offsetTop || 0));
-    const covered = full - h - top;                 // 키보드가 덮은 높이
-    if (h > 120 && covered > 60) {
-      sheet.style.top = top + 'px';
-      sheet.style.height = h + 'px';
-      sheet.style.bottom = 'auto';
-      sheet.classList.add('lng-kb');
-      if (top > 0) { try { window.scrollTo(0, 0); } catch(e){} }   // 아이폰이 밀어 올린 창 되돌리기
-      if (!kbOpen) { kbOpen = true; toBottom(); }                    // 막 올라온 순간에만 맨 아래로
-    } else {
-      if (kbOpen) toBottom();
-      clear();
-    }
-  };
-  lngVvApply = apply;
-
-  const vv = window.visualViewport;
-  if (vv && vv.addEventListener) {
-    vv.addEventListener('resize', apply);
-    vv.addEventListener('scroll', apply);
-  }
-  window.addEventListener('resize', apply);
-  window.addEventListener('orientationchange', function(){ setTimeout(apply, 250); });
-}
-
-/* ── 열기/닫기 ── */
-function lngOpenSheet(){
-  try { lngNickMsgShow(''); } catch(e){}
-  const sh = document.getElementById('lngSheet');
-  if (!sh) return;
-  lngOpen = true;
-  lngLockScroll();
-  sh.hidden = false;
-  const nick = document.getElementById('lngNick');
-  if (nick) nick.value = lngNick;
-  lngPaintPresence();
-  lngLoadChat();
-  lngLoadPresence();
-  lngHeartbeat();
-  setTimeout(function(){
-    const m = document.getElementById('lngMsg');
-    if (m && m.focus) { try { m.focus({ preventScroll: true }); } catch(e){} }
-  }, 260);
-  if (lngVvApply) setTimeout(lngVvApply, 60);
-}
-
-function lngCloseSheet(){
-  const sh = document.getElementById('lngSheet');
-  if (sh) sh.hidden = true;
-  lngOpen = false;
-  const sheet = document.getElementById('lngSheet');
-  if (sheet) {
-    sheet.classList.remove('lng-kb');
-    sheet.style.top = ''; sheet.style.height = ''; sheet.style.bottom = '';
-  }
-  lngUnlockScroll();
-}
-
-var lngNickMsgTimer = 0;
-function lngNickMsgShow(text){
-  const el = document.getElementById('lngNickMsg');
-  const inp = document.getElementById('lngNick');
-  if (el) { el.textContent = text || ''; el.hidden = !text; }
-  if (inp) { try { inp.classList.toggle('bad', !!text); } catch(e){} }
-  if (lngNickMsgTimer) { clearTimeout(lngNickMsgTimer); lngNickMsgTimer = 0; }
-  if (text) lngNickMsgTimer = setTimeout(function(){ lngNickMsgShow(''); }, 5000);
-}
-
-function lngSetNick(value){
-  const nick = nickClean(value);
-  if (!nickOk(nick)) { lngNickMsgShow(NICK_RULE_MSG); return; }
-  lngNickMsgShow('');
-  lngNick = nick;
-  fbStore('lng_nick', nick);
-  const el = document.getElementById('lngNick');
-  if (el) el.value = nick;
-  lngPeople = lngPeople.map(function(p){ return p.me ? { id: p.id, nickname: nick, me: true } : p; });
-  if (!lngPeople.length) lngPeople = [{ id: lngCid, nickname: nick, me: true }];
-  lngPaintPresence();
-  lngHeartbeat();
-  lngTrack();
-  for (let i = 0; i < lngMsgs.length; i++) if (lngMsgs[i].mine) lngMsgs[i].nickname = nick;
-  lngPaintChat();
-  lngFootNote('닉네임을 "' + nick + '"(으)로 바꿨어요.');
-  try { rnkPushSoon(400); } catch(e){}   // 순위표의 내 이름도 함께 바꾼다
-}
-
-function lngBoot(){
-  lngInitIdentity();
-  lngWatchKeyboard();
-
-  const fab = document.getElementById('lngFab');
-  if (fab) fab.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); lngOpenSheet(); });
-  const close = document.getElementById('lngClose');
-  if (close) close.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); lngCloseSheet(); });
-  const back = document.getElementById('lngBack');
-  if (back) back.addEventListener('click', function(){ lngCloseSheet(); });
-
-  const send = document.getElementById('lngSend');
-  if (send) send.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); lngSend(); });
-  const msg = document.getElementById('lngMsg');
-  if (msg) msg.addEventListener('keydown', function(e){
-    if (e && e.key === 'Enter') { e.preventDefault(); lngSend(); }
-  });
-
-  const nickBtn = document.getElementById('lngNickSave');
-  if (nickBtn) nickBtn.addEventListener('click', function(e){
-    if (e && e.preventDefault) e.preventDefault();
-    const el = document.getElementById('lngNick');
-    lngSetNick(el ? el.value : '');
-  });
-  const nickEl = document.getElementById('lngNick');
-  if (nickEl) {
-    nickEl.value = lngNick;
-    nickEl.addEventListener('keydown', function(e){
-      if (e && e.key === 'Enter') { e.preventDefault(); lngSetNick(nickEl.value); }
-    });
-    nickEl.addEventListener('input', function(){ if (nickOk(nickClean(nickEl.value))) lngNickMsgShow(''); });
-  }
-
-  window.addEventListener('pagehide', lngUntrack);
-  window.addEventListener('beforeunload', lngUntrack);
-  window.addEventListener('pageshow', function(){ lngLeft = false; if (lngOpen) { lngHeartbeat(); lngLoadPresence(); } });
-
-  lngPaintPresence();
-  lngPaintChat();
-  lngHeartbeat();
-  lngLoadPresence();
-
-  lngHeartTimer = setInterval(lngHeartbeat, LNG_HEART_MS);
-  lngPollTimer = setInterval(function(){
-    if (document.hidden) return;
-    lngTick++;
-    if (lngOpen) { lngLoadChat(); lngLoadPresence(); }
-    else if (lngTick % 4 === 0) { lngLoadPresence(); }
-  }, LNG_POLL_MS);
-
-  lngLoadLib().then(function(lib){
-    if (lib) lngStartRealtime(lib);
-    else lngFootNote('');
   });
 }
 
@@ -4456,7 +3624,7 @@ function lngBoot(){
    · 순위표를 열면 받아 오고, 열어 둔 동안 12초마다 · 탭으로 돌아올 때 다시 받는다.
    · Pickle 미니앱은 바깥 그물이 막혀 있어 백엔드 api/rank 로, 웹(GitHub Pages·스토어 앱)은
      Supabase 를 바로 부른다. 한쪽이 막히면 다른 쪽으로 넘어간다. */
-const RNK_URL = LNG_SB + '/rest/v1/kbo_rankings';
+const RNK_URL = RNK_SB + '/rest/v1/kbo_rankings';
 const RNK_MAX = 50;              // 순위표에 받아 오는 사람 수
 const RNK_POLL_MS = 12000;
 let rnkRows = [];
@@ -4472,14 +3640,13 @@ let rnkMsg = '';
 
 /* 기기(사람) id — 새로 고쳐도 같은 사람으로 잡혀야 순위가 한 줄로 유지된다.
    웹 빌드·미니앱 모두 localStorage 에 오래 남긴다(미니앱 저장소는 그 사용자 것).
-   저장소를 막는 브라우저는 팬톡이 쓰는 lngCid 로 대신한다. */
+   저장소를 막는 브라우저는 순위표 기기 id 를 메모리에만 둔다. */
 function rnkCid(){
   let v = '';
   try { v = window.localStorage.getItem('kbo_rank_cid') || ''; } catch(e){ v = ''; }
   if (/^r[0-9a-f]{10,}$/.test(v)) return v;
-  v = 'r' + lngRandHex(8);
+  v = 'r' + rnkRandHex(8);
   try { window.localStorage.setItem('kbo_rank_cid', v); return v; } catch(e){}
-  try { if (lngCid) return String(lngCid).replace(/^c/, 'r'); } catch(e){}
   return v;
 }
 
@@ -4487,7 +3654,6 @@ function rnkNick(){
   let n = '';
   try { n = nickClean(nickSaved()); } catch(e){ n = ''; }
   if (!nickOk(n)) { try { n = nickClean(getG('dubi_nick', '')); } catch(e){ n = ''; } }
-  if (!nickOk(n)) { try { n = nickClean(lngNick); } catch(e){ n = ''; } }
   return nickOk(n) ? n : '';
 }
 
@@ -4527,7 +3693,7 @@ function rnkJson(url, opts){
   });
 }
 function rnkHeaders(extra){
-  const h = { apikey: LNG_KEY, Authorization: 'Bearer ' + LNG_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
+  const h = { apikey: RNK_KEY, Authorization: 'Bearer ' + RNK_KEY, 'Content-Type': 'application/json', Accept: 'application/json' };
   if (extra) { for (const k in extra) { if (extra.hasOwnProperty(k)) h[k] = extra[k]; } }
   return h;
 }
@@ -4711,11 +3877,10 @@ function rnkPaint(){
 function rnkNum(n){ try { return Number(n || 0).toLocaleString(); } catch(e){ return String(n || 0); } }
 
 function rnkOpenSheet(){
-  try { if (typeof lngOpen !== 'undefined' && lngOpen) lngCloseSheet(); } catch(e){}
   const sh = document.getElementById('rnkSheet');
   if (!sh) return;
   rnkOpen = true;
-  try { lngLockScroll(); } catch(e){}
+  try { lockScroll(); } catch(e){}
   sh.hidden = false;
   rnkPaint();
   rnkLoad();
@@ -4732,13 +3897,13 @@ function rnkCloseSheet(){
   if (sh) sh.hidden = true;
   rnkOpen = false;
   if (rnkPollTimer) { clearInterval(rnkPollTimer); rnkPollTimer = 0; }
-  try { lngUnlockScroll(); } catch(e){}
+  try { unlockScroll(); } catch(e){}
 }
 
 function rnkStartRealtime(lib){
   if (!lib || !lib.createClient) return;
   try {
-    const client = lib.createClient(LNG_SB, LNG_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    const client = lib.createClient(RNK_SB, RNK_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     rnkChan = client.channel('kbo-rank', { config: { broadcast: { self: false } } });
     rnkChan.on('broadcast', { event: 'rank' }, function(){ if (rnkOpen) rnkLoad(); });
     rnkChan.subscribe(function(){});
@@ -4780,7 +3945,7 @@ function rnkBoot(){
     if (rnkOpen) { try { rnkLoad(); } catch(e){} }
   });
   window.addEventListener('pageshow', function(){ try { rnkPushSoon(1500); } catch(e){} });
-  try { lngLoadLib().then(function(lib){ if (lib) rnkStartRealtime(lib); }); } catch(e){}
+  try { rnkLoadLib().then(function(lib){ if (lib) rnkStartRealtime(lib); }); } catch(e){}
 }
 
 const DUBI_CARDS = [
@@ -8905,8 +8070,8 @@ function bindDiaryEvents(){
    모드: 혼자(vs 뚜비 AI) · 같이(2인 한 화면) · 온라인(방 코드, Supabase).
    게임 안의 돈은 '시즌 예산'이며 실제 현금·상품과 무관하다. */
 const BM_N = 28;
-const BM_START_CASH = 5000000;
-const BM_PASS = 300000;
+const BM_START_CASH = 10000000;
+const BM_PASS = 1000000;
 const BM_SHORT = {
   jamsil:'잠실', gocheok:'고척', incheon:'문학', suwon:'수원', daejeon:'대전', daegu:'대구',
   sajik:'사직', changwon:'창원', gwangju:'광주',
@@ -8936,8 +8101,8 @@ const BM_T2 = {
   mungyeong:[200000,30000], sangdong:[220000,33000]
 };
 const BM_GOLD = {
-  dodgers:{nm:'LA 다저스', flag:'🇺🇸', tag:'MLB 1위', color:'#005a9c', price:2600000, toll:420000},
-  softbank:{nm:'소프트뱅크', flag:'🇯🇵', tag:'NPB 1위', color:'#f6c700', price:2400000, toll:390000}
+  dodgers:{nm:'LA 다저스', flag:'🇺🇸', tag:'MLB 1위', color:'#005a9c', price:3200000, toll:1200000},
+  softbank:{nm:'소프트뱅크', flag:'🇯🇵', tag:'NPB 1위', color:'#f6c700', price:2400000, toll:850000},
 };
 /* 건물 3단계 업그레이드 — 빌라·호텔처럼.
    0단계는 구단만 인수한 상태(기본 통행료 ×1.0).
@@ -8945,12 +8110,12 @@ const BM_GOLD = {
 const BM_MAX_LV = 3;
 const BM_UPG = [
   {lv:0, icon:'⚾', name:'구단 인수', toll:1.0, cost:0},
-  {lv:1, icon:'🍗', name:'먹거리 입점', toll:1.6, cost:0.45},
-  {lv:2, icon:'🪑', name:'좌석 증설', toll:2.3, cost:0.7},
-  {lv:3, icon:'🏟️', name:'구장 리모델링', toll:3.4, cost:1.0}
+  {lv:1, icon:'🍗', name:'먹거리 입점', toll:1.5, cost:0.45},
+  {lv:2, icon:'🪑', name:'좌석 증설', toll:2.1, cost:0.7},
+  {lv:3, icon:'🏟️', name:'구장 리모델링', toll:3.0, cost:1.0}
 ];
 /* AI(뚜비)가 업그레이드 뒤에도 남겨 두는 예비비 — 통행료·우천 대비 */
-const BM_AI_RESERVE = 400000;
+const BM_AI_RESERVE = 1000000;
 const BM_DEF = [
   {t:'start'}, {t:'st', s:'jamsil'}, {t:'st', s:'icheon-doosan'}, {t:'key'},
   {t:'st', s:'gocheok'}, {t:'st', s:'icheon-lg'}, {t:'st', s:'incheon'}, {t:'rain'},
@@ -8962,22 +8127,22 @@ const BM_DEF = [
   {t:'st', s:'mungyeong'}, {t:'st', s:'sangdong'}, {t:'gold', s:'softbank'}
 ];
 const BM_KEYCARDS = [
-  {t:'FA 대박!', d:'FA 계약 보너스로 <b>40만원</b>을 받았어요.', amt:400000},
-  {t:'만루홈런', d:'만루홈런 상금 <b>25만원</b>!', amt:250000},
-  {t:'구단주 보너스', d:'구단주가 <b>20만원</b>을 쐈어요.', amt:200000},
-  {t:'홈런 더비 우승', d:'홈런 더비 상금 <b>15만원</b>.', amt:150000},
-  {t:'트레이드', d:'트레이드 정산으로 <b>12만원</b>을 받았어요.', amt:120000},
-  {t:'부상 치료비', d:'부상 치료비 <b>-12만원</b>.', amt:-120000},
-  {t:'장비 벌금', d:'장비 규정 위반 벌금 <b>-10만원</b>.', amt:-100000},
-  {t:'원정 숙소비', d:'원정 숙소비 <b>-8만원</b>.', amt:-80000},
-  {t:'구장 보수 공사', d:'구장 보수비 <b>-15만원</b>.', amt:-150000},
-  {t:'스카우트 성공', d:'신인 스카우트 성공 보너스 <b>18만원</b>.', amt:180000}
+  {t:'FA 대박!', d:'FA 계약 보너스로 <b>80만원</b>을 받았어요.', amt:800000},
+  {t:'만루홈런', d:'만루홈런 상금 <b>50만원</b>!', amt:500000},
+  {t:'구단주 보너스', d:'구단주가 <b>40만원</b>을 쐈어요.', amt:400000},
+  {t:'홈런 더비 우승', d:'홈런 더비 상금 <b>30만원</b>.', amt:300000},
+  {t:'트레이드', d:'트레이드 정산으로 <b>24만원</b>을 받았어요.', amt:240000},
+  {t:'부상 치료비', d:'부상 치료비 <b>-24만원</b>.', amt:-240000},
+  {t:'장비 벌금', d:'장비 규정 위반 벌금 <b>-20만원</b>.', amt:-200000},
+  {t:'원정 숙소비', d:'원정 숙소비 <b>-16만원</b>.', amt:-160000},
+  {t:'구장 보수 공사', d:'구장 보수비 <b>-30만원</b>.', amt:-300000},
+  {t:'스카우트 성공', d:'신인 스카우트 성공 보너스 <b>36만원</b>.', amt:360000}
 ];
 const BM_SALARY = [
-  {t:'연봉 재계약', d:'성적이 좋아 연봉이 올랐어요. <b>+30만원</b>.', amt:300000},
-  {t:'연봉 삭감', d:'부진으로 연봉이 깎였어요. <b>-20만원</b>.', amt:-200000},
-  {t:'옵션 달성', d:'옵션 달성 보너스 <b>+22만원</b>.', amt:220000},
-  {t:'구단 구조 조정', d:'구단 구조 조정 분담금 <b>-15만원</b>.', amt:-150000}
+  {t:'연봉 재계약', d:'성적이 좋아 연봉이 올랐어요. <b>+60만원</b>.', amt:600000},
+  {t:'연봉 삭감', d:'부진으로 연봉이 깎였어요. <b>-40만원</b>.', amt:-400000},
+  {t:'옵션 달성', d:'옵션 달성 보너스 <b>+44만원</b>.', amt:440000},
+  {t:'구단 구조 조정', d:'구단 구조 조정 분담금 <b>-30만원</b>.', amt:-300000}
 ];
 
 /* ── 칸 그림 — 구단 색을 입힌 미니 야구장 일러스트 ─────────────────
@@ -9321,7 +8486,9 @@ function bmNext(i){
 
 /* ── 화면 ── */
 function bmSec(){
-  var head = '<div class="bm-head"><h3>🎲 부루마불</h3><span class="tag">BASEBALL BOARD</span></div>';
+  var head = '<div class="bm-head"><h3>🎲 부루마불</h3>'
+    + '<button type="button" class="bm-rnk" data-rnkopen="1" aria-label="실시간 순위 열기"><span aria-hidden="true">🏆</span> 순위</button>'
+    + '<span class="tag">BASEBALL BOARD</span></div>';
   if (bm.phase === 'play') return '<div class="bm-wrap">' + head + bmPlayHtml() + '</div>';
   return '<div class="bm-wrap">' + head + bmSetupHtml() + '</div>';
 }
@@ -9346,7 +8513,7 @@ function bmSetupHtml(){
     +   '<li><b>주사위 2개</b>를 굴려 나온 수만큼 말이 움직여요. 같은 눈(더블)이 나오면 한 번 더!</li>'
     +   '<li><b>⚾ 개막전</b>을 지날 때마다 시즌 지원금 <b>' + bmWon(BM_PASS) + '원</b>.</li>'
     +   '<li>도착한 구장이 <b>주인 없는</b> 곳이면 사고, <b>남의 구장</b>이면 통행료, <b>내 구장</b>이면 <b>🍗 먹거리 입점 → 🪑 좌석 증설 → 🏟️ 구장 리모델링</b> 3단계로 업그레이드해요. 황금 구단은 이미 완성된 구장이라 업그레이드가 없어요.</li>'
-    +   '<li>업그레이드할수록 통행료가 <b>1.6배 → 2.3배 → 3.4배</b>로 올라요(건설비는 매입가의 45%·70%·100%). 땅을 살 때도, 내 구장에 다시 왔을 때도 <b>원하는 단계까지 한 번에</b> 골라 지을 수 있어요.</li>'
+    +   '<li>업그레이드할수록 통행료가 <b>1.5배 → 2.1배 → 3.0배</b>로 올라요(건설비는 매입가의 45%·70%·100%). 땅을 살 때도, 내 구장에 다시 왔을 때도 <b>원하는 단계까지 한 번에</b> 골라 지을 수 있어요.</li>'
     +   '<li>☔ 우천 취소는 2턴 결장, ✈️ 원정 전세기는 원하는 칸으로 이동, 💸 연봉 협상 · 🃏 황금열쇠는 즉시 정산이에요.</li>'
     +   '<li>시작 예산 <b>' + bmNum(BM_START_CASH) + '원</b>. 돈이 바닥나면 파산! 이기면 야구 코인도 받아요.</li>'
     + '</ul></div>'
@@ -9656,7 +8823,8 @@ function bmLand(p){
       : '';
     if (pl.ai){
       return bmSleep(420).then(function(){
-        if (!canBuy || pl.cash < info.price * 1.25){
+        // 예비비(BM_AI_RESERVE)를 남길 수 없으면 사지 않는다 — 초반에 올인했다가 통행료 한 번에 파산하지 않게
+        if (!canBuy || pl.cash < info.price * 1.25 || pl.cash - info.price < BM_AI_RESERVE){
           bmLog(pl.name + '은(는) ' + info.name + '을(를) 사지 않았어요');
           return Promise.resolve();
         }
@@ -10218,6 +9386,9 @@ function renderDetail(){
   const sp = document.getElementById('selectorPanel');
   if (sp) sp.style.display = (appMode === 'stadium') ? '' : 'none';
   document.querySelectorAll('#appModeTabs .tab').forEach(b=>b.classList.toggle('on', b.dataset.mode === appMode));
+  // 부루마불 탭에서는 보드판을 가리지 않도록 떠 있는 🏆 순위 단추를 숨긴다(보드 제목 줄의 순위 단추를 쓴다)
+  const rnkFabEl = document.getElementById('rnkFab');
+  if (rnkFabEl) rnkFabEl.classList.toggle('bm-hide', appMode === 'bm');
   if (appMode === 'diary') {
     area.innerHTML = diarySec();
     bindDiaryEvents();
@@ -10604,9 +9775,7 @@ function sbFetch(force){
 
 /* ────────────── 🚪 첫 입장 닉네임 게이트 ──────────────
    처음 여는 사람은 닉네임을 정하고 '입장하기'를 눌러야 들어온다.
-   정한 이름은 팬톡 · 실시간 접속자(Presence) · 건의함의 기본 닉네임으로 그대로 이어진다.
-   팬톡 안에서 닉네임을 바꾸는 건 지금처럼 그대로 된다. */
-var lngStarted = false;
+   정한 이름은 🏆 실시간 순위표와 💬 건의함의 기본 닉네임으로 그대로 이어진다. */
 var nickGateBound = false;
 var NICK_RULE_MSG = '성 빼고 한글 이름만 입력해 주세요 (예: 유진)';
 function nickTake(v){
@@ -10623,17 +9792,18 @@ function nickClean(v){
   return s.slice(0, 5);
 }
 function nickSaved(){
-  var n = '', l = '';
+  var n = '';
+  try { n = nickClean(fbLoad('kbo_nick')); } catch(e){ n = ''; }
+  if (nickOk(n)) return n;
+  // 예전 빌드에서 쓰던 이름도 그대로 이어받는다
   try { n = nickClean(fbLoad('fkb_nick')); } catch(e){ n = ''; }
   if (nickOk(n)) return n;
-  try { l = nickClean(fbLoad('lng_nick')); } catch(e){ l = ''; }
-  // 팬톡에서 이미 이름을 정해 뒀다면 그 이름을 그대로 쓴다
-  if (nickOk(l)) return l;
-  return '';
+  try { n = nickClean(fbLoad('lng_nick')); } catch(e){ n = ''; }
+  return nickOk(n) ? n : '';
 }
 function nickSetEverywhere(nick){
+  try { fbStore('kbo_nick', nick); } catch(e){}
   try { fbStore('fkb_nick', nick); } catch(e){}
-  try { fbStore('lng_nick', nick); } catch(e){}
   var f = document.getElementById('fkbNick');
   if (f) f.value = nick;
   try { rnkPushSoon(500); } catch(e){}   // 첫 입장·이름 변경을 순위표에 바로 반영
@@ -10642,7 +9812,6 @@ function nickBoot(){
   var saved = nickSaved();
   if (!saved) { nickGateOpen(); return; }        // 첫 입장 → 닉네임 모달
   nickSetEverywhere(saved);
-  if (!lngStarted) { lngStarted = true; try { lngBoot(); } catch(e){} }
 }
 function nickGateMsg(text){
   var m = document.getElementById('nickGateMsg');
@@ -10676,8 +9845,6 @@ function nickGateSubmit(){
   nickSetEverywhere(nick);
   nickGateMsg('');
   nickGateClose();
-  if (!lngStarted) { lngStarted = true; try { lngBoot(); } catch(e){} }
-  else { try { lngSetNick(nick); } catch(e){} }
 }
 function nickGateBind(){
   if (nickGateBound) return;
@@ -10697,7 +9864,7 @@ function boot(){
   try { bindEvents(); } catch(e){}
   try { renderAll(); } catch(e){}
   try { fkbBoot(); } catch(e){}
-  try { nickBoot(); } catch(e){}   // 닉네임이 없으면 첫 입장 모달, 있으면 팬톡 시작
+  try { nickBoot(); } catch(e){}   // 닉네임이 없으면 첫 입장 모달
   try { rnkBoot(); } catch(e){}    // 🏆 실시간 순위 단추·시트
   try { sbFetch(true); } catch(e){}
   try {
@@ -10713,7 +9880,6 @@ function boot(){
     document.addEventListener('visibilitychange', function(){
       if (!document.hidden) {
         try { fkbRefresh(); } catch(e){}
-        try { lngPollSoon(); } catch(e){}
         try { sbFetch(false); } catch(e){}   // 탭으로 돌아오면 최신 스코어로
       }
     });
@@ -10837,7 +10003,7 @@ if (document.readyState === 'loading') {
      움직임을 줄여 달라는 설정(prefers-reduced-motion)이면 켜지 않는다.
    · 캔버스 한 장(고정, 터치 통과)에 눈송이 30~44개만 천천히 흘린다.
      pointer-events:none 이라 스크롤·버튼·게임 터치를 절대 가로채지 않는다.
-   · 팬톡 단추(60)·팬톡 시트(70)·닉네임 게이트(3000) 아래 z-index 50.
+   · 순위 단추(60)·순위 시트(72)·닉네임 게이트(3000) 아래 z-index 50.
    · 화면이 뒤로 가면 멈추고 돌아오면 다시 흐른다 (배터리·발열).
    ───────────────────────────────────────────────────────────── */
 (function () {
