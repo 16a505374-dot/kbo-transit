@@ -117,6 +117,14 @@
   .lu-nm{flex:1; min-width:0; font-size:11px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .lu-ov{flex:none; font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:12.5px; color:var(--ink2);}
   .lu-ov.hi{color:var(--gold);}
+  @media (max-width:340px){
+    .lu-grid{gap:4px;}
+    .lu-cell{gap:2px; padding:4px 4px;}
+    .lu-no{width:13px; height:13px; font-size:9.5px;}
+    .lu-pos{font-size:8px;}
+    .lu-nm{font-size:10px;}
+    .lu-ov{font-size:11.5px;}
+  }
 
   /* ── 스카우트 보유 카드 필터 ── */
   .fchips{display:flex; gap:5px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:1px 0 4px; margin:0 0 1px; min-width:0;
@@ -726,7 +734,7 @@ const GTHEMES=[
 const FACILITIES=[
   {id:'screen',   n:'대형 전광판',   ic:'📺', cost:4000,  d:'외야 전광판에 슬로건이 흐릅니다', b:'관중 +4% · 굿즈 +6%', att:0.04, goods:0.06, fans:0},
   {id:'cheer',    n:'응원단상',     ic:'🥁', cost:2500,  d:'응원단이 분위기를 끌어올립니다', b:'관중 +5% · 인기 +15%', att:0.05, goods:0, fans:0.15},
-  {id:'fireworks',n:'불꽃놀이 포',   ic:'🎆', cost:6000,  d:'승리·홈런에 불꽃이 터집니다',   b:'관중 +6% · 굿즈 +10%', att:0.06, goods:0.10, fans:0},
+  {id:'fireworks',n:'불꽃놀이 쇼',   ic:'🎆', cost:6000,  d:'승리·홈런에 불꽃이 터집니다',   b:'관중 +6% · 굿즈 +10%', att:0.06, goods:0.10, fans:0},
   {id:'foodtruck',n:'푸드트럭 존',   ic:'🍔', cost:3500,  d:'경기장 먹거리 매출이 늘어납니다', b:'굿즈 +12%', att:0, goods:0.12, fans:0.05},
   {id:'skyroof',  n:'지붕 스카이돔', ic:'🛖', cost:12000, d:'날씨 걱정 없는 반 돔 지붕', b:'관중 +8% · 굿즈 +5%', att:0.08, goods:0.05, fans:0}
 ];
@@ -909,7 +917,7 @@ function autoRotation(){
   save.rot=rot.map(p=>p.id);
   const cp=ps.filter(p=>p.pos==='CP').sort((a,b)=>ovOf(b)-ovOf(a))[0] || ps.sort((a,b)=>ovOf(b)-ovOf(a))[0];
   save.closer=cp?cp.id:null;
-  /* 중계/셋업 불펀 3자리 — 기존 배치를 살리고 빈 자리만 채움 */
+  /* 중계/셋업 불펜 3자리 — 기존 배치를 살리고 빈 자리만 채움 */
   const used=new Set([...save.rot, save.closer].filter(Boolean));
   const prev=(save.bull||[]).filter(id=>id&&P[id]&&P[id].isP&&!used.has(id));
   const pool=ps.filter(p=>!used.has(p.id)&&!prev.includes(p.id)).sort((a,b)=>ovOf(b)-ovOf(a));
@@ -933,13 +941,21 @@ function sanitize(){
   if(save.lineup.filter(s=>s.id&&!P[s.id].isP).length<9) autoLineup();
   save.rot=(save.rot||[]).filter(id=>ids[id]&&P[id]&&P[id].isP);
   if(save.rot.length<3) autoRotation();
+  /* 선발 로테이션에 같은 투수가 두 번 오르지 않게 정리 */
+  const usedRot={};
+  save.rot=save.rot.filter(id=>{ if(usedRot[id]) return false; usedRot[id]=1; return true; });
+  if(save.closer && usedRot[save.closer]) save.closer=null;
   if(!save.closer||!ids[save.closer]) autoRotation();
-  save.bull=(Array.isArray(save.bull)?save.bull:[null,null,null]).map(id=>(id&&ids[id]&&P[id]&&P[id].isP)?id:null);
+  const usedStaff={}; save.rot.forEach(id=>{ if(id) usedStaff[id]=1; });
+  if(save.closer) usedStaff[save.closer]=1;
+  save.bull=(Array.isArray(save.bull)?save.bull:[null,null,null]).map(id=>{
+    if(!(id&&ids[id]&&P[id]&&P[id].isP) || usedStaff[id]) return null;
+    usedStaff[id]=1; return id; });
   while(save.bull.length<3) save.bull.push(null);
   if(!save.bull.some(Boolean)) autoRotation();
   ensureBullDepth();
 }
-/* 불펀 자리(3명)를 채울 투수가 모자라면 신인 불펀 카드를 보강 — 기존 세이브도 6~8회 불펀이 돌게 */
+/* 불펜 자리(3명)를 채울 투수가 모자라면 신인 불펜 카드를 보강 — 기존 세이브도 6~8회 불펜이 돌게 */
 function ensureBullDepth(){
   if(!save||!save.starters) return;
   const avail=()=>{ const used=new Set([...save.rot, save.closer].filter(Boolean));
@@ -997,7 +1013,9 @@ function newGame(homeTid,awayTid){
     pit:{}, innRuns:{home:0,away:0}, stage:{home:0,away:0}, used:{home:[],away:[]},
     sideOf:{home:homeTid,away:awayTid}, hr:{home:0,away:0}, holdWait:{home:[],away:[]}};
   g.r[homeTid]=0; g.r[awayTid]=0; g.line[homeTid]=[]; g.line[awayTid]=[];
-  const arm=s=>(s.sp[0]||s.rp[0]||s.cp);
+  const dayIdx=(save&&save.season&&save.season.day)||0;
+  const arm=s=>{ const sp=(s.sp||[]).filter(Boolean); if(!sp.length) return s.rp[0]||s.cp||null;
+    return sp[dayIdx % sp.length]||s.rp[0]||s.cp||null; };
   g.pit.home={p:arm(g.home),outs:0,r:0,k:0,seq:0};
   g.pit.away={p:arm(g.away),outs:0,r:0,k:0,seq:0};
   g.used.home=[g.pit.home.p.id]; g.used.away=[g.pit.away.p.id];
@@ -1057,7 +1075,7 @@ function prepPitcher(g,key){
   g.pit[key]={p:arm,outs:0,r:0,k:0,seq:0}; g.stage[key]=target; g.used[key].push(arm.id);
   const role=target>=3?'마무리':target>=2?'셋업':'중계';
   pushEv(g, `투수 교체 · ${arm.name} (${role}) 등판`, {});
-  /* 홈드 상황(6~8회 · 3점 이내 리드)에 등록 불펀 투입 → 경기 종료 시 홈드 기록 */
+  /* 홀드 상황(6~8회 · 3점 이내 리드)에 등록 불펜 투입 → 경기 종료 시 홀드 기록 */
   const lead=g.r[g.sideOf[key]]-g.r[g.sideOf[oppKey]];
   if(g.inn>=6 && g.inn<=8 && lead>0 && lead<=3 && arm.id!==((st.cp||{}).id)){
     g.holdWait=g.holdWait||{home:[],away:[]};
@@ -1262,7 +1280,7 @@ function recordResult(g){
 function finishGame(g, silent){
   if(g._done) return; g._done=true;
   recordResult(g); mergeStats(g);
-  save.season.last={home:g.sideOf.home,away:g.sideOf.away,hs:g.r[g.sideOf.home],as:g.r[g.sideOf.away],tie:g.tie};
+  if(g.mySide) save.season.last={home:g.sideOf.home,away:g.sideOf.away,hs:g.r[g.sideOf.home],as:g.r[g.sideOf.away],tie:g.tie};
   if(g.mySide){
     const hA=g.sideOf.home, aw=g.sideOf.away;
     const myRuns=g.mySide==='home'?g.r[hA]:g.r[aw];
@@ -1474,22 +1492,26 @@ function refreshMarket(){
   save.market={fa:faSeasonOpen()?faPool():[],tr,day:save.season?save.season.day:-1};
 }
 function spareCard(){
-  const inUse={};
-  (save.lineup||[]).forEach(s=>{ if(s.id) inUse[s.id]=1; });
-  (save.rot||[]).forEach(id=>inUse[id]=1);
-  if(save.closer) inUse[save.closer]=1;
-  return PLAYERS.find(p=>p.id!=='MY' && save.cards[p.id] && !inUse[p.id] && p.tid!==save.team && !(save.join&&save.join[p.id]));
+  /* 트레이드에 내줄 '중복 카드' — ★2 이상(한계돌파로 쌓인 여분 1장) 또는 복사 카드 1장 */
+  return PLAYERS.find(p=>p.id!=='MY' && save.cards[p.id] && ((save.cards[p.id].star||1)>=2 || save.cards[p.id].copy));
+}
+function consumeSpareCard(d){
+  const c=save.cards[d.id]; if(!c) return;
+  if((c.star||1)>=2) c.star=(c.star||1)-1;
+  else if(c.copy) delete save.cards[d.id];
 }
 function signPlayer(id,cost,needDup){
   if(save.gold<cost){ toast('코인이 부족해요'); return; }
   let d=null;
-  if(needDup){ d=spareCard(); if(!d){ toast('트레이드 카드가 필요해요 (타 구단 보유 카드 1장)'); return; } }
-  else if(!save.cards[id] && myRoster().length>=CARD_MAX){ ui.sheet=fullGuideSheet(); render(); toast(`보유 카드가 ${CARD_MAX}명 가득 찼어요 · 계약해지로 자리를 비워 주세요`); return; }
+  if(needDup){ d=spareCard(); if(!d){ toast('트레이드 카드가 필요해요 (★2 이상 중복 카드 1장)'); return; } }
+  if(!save.cards[id] && myRoster().length>=CARD_MAX){ ui.sheet=fullGuideSheet(); render(); toast(`보유 카드가 ${CARD_MAX}명 가득 찼어요 · 계약해지로 자리를 비워 주세요`); return; }
   save.gold-=cost;
-  if(d){ delete save.cards[d.id]; if(save.join) delete save.join[d.id]; }
-  if(!save.cards[id]) save.cards[id]={star:1,tr:[0,0,0,0,0]};
+  if(d) consumeSpareCard(d);
+  const dup=!!save.cards[id];
+  if(!dup) save.cards[id]={star:1,tr:[0,0,0,0,0]};
+  else if((save.cards[id].star||1)<5) save.cards[id].star=(save.cards[id].star||1)+1;
   save.join[id]=true;
-  toast(`${P[id].name} 영입 완료!`);
+  toast(needDup?`🤝 트레이드 완료! ${P[id].name}${dup?' ★한계돌파':''}`:`${P[id].name} 영입 완료!`);
   sanitize(); persist(); render();
 }
 
@@ -2296,7 +2318,8 @@ function renderPregame(){
   const mine=pairs.find(([h,a])=>h===save.team||a===save.team);
   const home=mine[0]===save.team, opp=home?mine[1]:mine[0];
   const s=standings(); const myRank=s.findIndex(x=>x.t===save.team)+1, oppRank=s.findIndex(x=>x.t===opp)+1;
-  const mySP=save.rot[0]?P[save.rot[0]]:null;
+  const myRot=(save.rot||[]).map(id=>P[id]).filter(Boolean);
+  const mySP=myRot.length?myRot[day%myRot.length]:null;
   const st=staffOf(opp); const osp=st.sp.length?st.sp[day%st.sp.length]:null;
   const t=TEAMS[opp];
   const myLine=(save.lineup||[]).map(x=>P[x.id]).filter(p=>p&&!p.isP);
@@ -2426,11 +2449,13 @@ function renderLive(){
     const hs=g.r[g.sideOf.home], as=g.r[g.sideOf.away];
     const myS=mine==='home'?hs:as, opS=mine==='home'?as:hs;
     const w=myS>opS?'승리':myS<opS?'패배':'무승부';
+    const spC=sponsorCur(), spL=(save.club&&save.club.sponsor&&save.club.sponsor.left)||0;
+    const spDue=(spC&&spL>0)?(spC.base+(myS>opS?spC.win:0)):0;
     actions=`<div class="sec-h" style="margin:12px 2px 6px"><h2>경기 종료 — ${w}</h2></div>
       <div class="card" style="padding:12px">
         <div class="row"><span class="tag">${TEAMS[g.sideOf.home].k} ${hs}</span><span class="tag">${TEAMS[g.sideOf.away].k} ${as}</span>${g.tie?'<span class="tag">12회 무승부</span>':''}</div>
         ${g.mySide==='home'?`<div class="kv" style="margin-top:6px"><span class="k2">관중 예상</span><span class="v2">${fmt(Math.round(capacity()*fillRate()))}명</span><span class="tag" style="margin-left:auto;color:var(--green)">홈 수익 +${gateIncome(Math.round(capacity()*fillRate())).net} 🪙</span></div>`:''}
-        ${g.sponsor?`<div class="kv" style="margin-top:4px"><span class="k2">스폰서</span><span class="v2">${esc((sponsorCur()||{}).n||'')}</span><span class="tag" style="margin-left:auto;color:var(--gold)">지원금 +${fmt(g.sponsor)} 🪙</span></div>`:''}
+        ${spDue?`<div class="kv" style="margin-top:4px"><span class="k2">스폰서</span><span class="v2 grow" style="min-width:0">${esc(spC.n)}</span><span class="tag" style="margin-left:auto;color:var(--gold)">지원금 +${fmt(spDue)} 🪙</span></div>`:''}
       </div>
       <button class="btn pri wide" style="margin-top:9px" data-act="endday">결과 확정 · 다음 경기로</button>`;
   }else if(myBat){
@@ -2533,7 +2558,7 @@ function renderLineup(){
     <div class="card" style="padding:11px">
       <div class="row" style="align-items:center"><span class="tag">팀 전력</span>
         <span class="tag">타격 ${avg}</span><span class="tag">투수 ${pitAvg}</span><span class="tag">케미 ${chem}</span></div>
-      <div style="margin-top:8px" class="tiny muted">${TEAMS[save.team].n} · 라인업 ${bat.length}명 · 선발 ${pits.length}명 · 불펀 ${bullList().filter(Boolean).length}명</div>
+      <div style="margin-top:8px" class="tiny muted">${TEAMS[save.team].n} · 라인업 ${bat.length}명 · 선발 ${pits.length}명 · 불펜 ${bullList().filter(Boolean).length}명</div>
     </div>
     <div class="sec-h" style="margin-top:12px"><h2>타순 · 수비</h2>
       <button class="btn" style="min-height:28px;padding:2px 9px;font-size:11.5px;margin-left:auto" data-act="autolineup">AI 추천</button></div>
@@ -2564,7 +2589,7 @@ function renderLineup(){
     <div class="card" style="padding:0;overflow:hidden">
       ${[0,1,2].map(i=>{ const id=bullOf()[i]; const p=id?P[id]:null;
         const sst=p?(save.season.stats[p.id]||{}):null;
-        const roleNm=i===0?'중계':i===1?'셋업':(p&&p.pos==='SP'?'롱릴리프':'팔승조');
+        const roleNm=i===0?'중계':i===1?'셋업':(p&&p.pos==='SP'?'롱릴리프':'필승조');
         return `<button class="pl ${p&&p.grade==='기본'?'base':''}" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="bullslot" data-i="${i}">
           <span class="idx">${i+1}</span><span class="pos">RP</span>
           <span class="grow" style="min-width:0"><span class="nm" style="display:block">${p?p.name:'<span class="muted">비어 있음</span>'}</span>
@@ -2797,7 +2822,8 @@ function faTradeHTML(){
         <span class="ov ${ovOf(p)>=80?'hi':'mid'}">${ovOf(p)}</span>
         <button class="btn" style="min-height:28px;padding:3px 8px;font-size:11px;flex:none" data-act="trade" data-id="${o.id}" data-price="${o.gold}">🪙${fmt(o.gold)}</button></div>`;}).join(''):'<div class="empty">지금은 제안이 없어요</div>'}
     </div>
-    <div class="tiny muted" style="margin:8px 2px">트레이드는 시즌 중에도 가능하고, 보유 중인 ★2 이상 중복 카드 1장을 함께 내야 해요.</div>
+    <div class="tiny muted" style="margin:8px 2px">트레이드는 시즌 중에도 가능하고, 보유 중인 ★2 이상 중복 카드 1장을 함께 내야 해요. (내준 카드는 ★1이 돼요)</div>
+    ${(()=>{const sp=spareCard(); return sp?`<div class="tiny" style="margin:4px 2px;font-weight:800;color:var(--green)">내줄 중복 카드: ${esc(sp.name)} ★${save.cards[sp.id].star||1}</div>`:`<div class="tiny" style="margin:4px 2px;font-weight:800;color:var(--red)">내줄 ★2 이상 중복 카드가 아직 없어요 — 같은 선수를 한 번 더 뽑으면 ★2가 돼요</div>`;})()}
   </div>`;
 }
 /* 🔥 오프시즌(스토브리그) — 경기 탭에 표시되는 시즌 종료 후 화면 */
@@ -3066,9 +3092,10 @@ function buyFacility(id){
 }
 function toggleFacility(id){
   ensureClub(); const c=save.club, f=facOf(id); if(!f) return;
-  if(!(c.fac||[]).includes(id)) return buyFacility(id);
-  c.fac=c.fac.filter(x=>x!==id); ui.pop=1; persist(); render();
-  toast(`${f.n} 해제`);
+  if((c.fac||[]).includes(id)){ c.fac=c.fac.filter(x=>x!==id); persist(); render(); toast(`${f.n} 해제`); return; }
+  if(!(c.facOwn||[]).includes(id)) return buyFacility(id);
+  c.fac=(c.fac||[]).concat(id); ui.pop=1; persist(); render();
+  toast(`${f.ic} ${f.n} 장착! ${f.b}`);
 }
 function saleRate(price,opt){
   ensureClub();
@@ -3082,7 +3109,7 @@ function homeAtt(){ return Math.round(capacity()*fillRate()); }
 function cgoodIncome(){
   ensureClub(); const c=save.club;
   if(!c.cgoods.length) return 0;
-  return Math.round(homeAtt()*c.cgoods.reduce((a,g)=>a+cgRevenue(g).per,0)/600000*goodsMult());
+  return Math.round(homeAtt()*c.cgoods.reduce((a,g)=>a+cgRevenue(g).per,0)/600000*goodsMult()*(1+facBonus('goods')));
 }
 function pushEvent(ev){
   ensureClub(); const c=save.club;
@@ -4399,15 +4426,18 @@ document.addEventListener('click',e=>{
     case 'autolineup': autoLineup(); autoRotation(); persist(); render(); toast('AI 추천 라인업 적용'); break;
     case 'slot': ui.sheet=slotSheet(+d.i); render(); break;
     case 'picklineup': { const i=+d.i; if(d.pid==='none'){ save.lineup[i]={id:null,pos:save.lineup[i]?save.lineup[i].pos:'DH'}; }
-      else { const pid=d.pid; const other=save.lineup.findIndex(s=>s.id===pid); if(other>=0&&other!==i){ const tmp=save.lineup[i]; save.lineup[i]={id:pid,pos:save.lineup[i].pos}; save.lineup[other]=tmp; }
-        else save.lineup[i]={id:pid,pos:P[pid].pos==='DH'?'DH':P[pid].pos}; }
+      else { const pid=d.pid; const other=save.lineup.findIndex(s=>s.id===pid);
+        if(other>=0&&other!==i){ const oldId=save.lineup[i]?save.lineup[i].id:null;
+          save.lineup[i]={id:pid,pos:save.lineup[i]?save.lineup[i].pos:'DH'};
+          save.lineup[other]={id:oldId,pos:save.lineup[other]?save.lineup[other].pos:'DH'}; }
+        else save.lineup[i]={id:pid,pos:(save.lineup[i]&&save.lineup[i].pos)||(P[pid].pos==='DH'?'DH':P[pid].pos)}; }
       persist(); ui.sheet=null; render(); break; }
     case 'rotslot': ui.sheet=rotSheet(+d.i); render(); break;
     case 'bullslot': ui.sheet=bullSheet(+d.i); render(); break;
-    case 'setbull': { const b=bullOf(); b[+d.i]=(d.id==='none'?null:d.id); persist(); ui.sheet=null; render(); toast('불펀 자리 변경'); break; }
-    case 'setrot': { save.rot[+d.i]=d.id; persist(); ui.sheet=null; render(); break; }
+    case 'setbull': { staffAssign('bull', +d.i, d.id==='none'?null:d.id); persist(); ui.sheet=null; render(); toast('불펜 자리 변경'); break; }
+    case 'setrot': { if(d.id) staffAssign('rot', +d.i, d.id); persist(); ui.sheet=null; render(); break; }
     case 'closerslot': ui.sheet=closerSheet(); render(); break;
-    case 'setcloser': { save.closer=d.id; persist(); ui.sheet=null; render(); break; }
+    case 'setcloser': { if(d.id) staffAssign('closer', 0, d.id); persist(); ui.sheet=null; render(); break; }
     /* 스카우트 */
     case 'pack': openPack(+d.n, d.n==='1'?800:3600, d.cur); break;
     case 'scoutfilter': ui.scoutFilter=d.v||'all'; render(); break;
@@ -4554,6 +4584,39 @@ document.addEventListener('click',e=>{
     case 'opreset': opReset(); break;
   }
 });
+/* 선발 로테이션·불펜·마무리 배치 — 이미 다른 자리에 있는 투수를 고르면 두 자리를 맞바꾼다(중복 배치 방지) */
+function staffAssign(type, idx, id){
+  if(!save) return;
+  const rot=save.rot=(save.rot||[]);
+  const b=bullOf();
+  const prev = type==='rot' ? (rot[idx]||null) : type==='bull' ? (b[idx]||null) : (save.closer||null);
+  if(id==null){
+    if(type==='rot') rot[idx]=null; else if(type==='bull') b[idx]=null; else save.closer=null;
+    return;
+  }else if(type==='rot'){
+    const j=rot.indexOf(id);
+    if(j>=0 && j!==idx) rot[j]=prev;
+    else if(save.closer===id) save.closer=prev;
+    else { const k=b.indexOf(id); if(k>=0) b[k]=prev; }
+    rot[idx]=id;
+  }else if(type==='bull'){
+    const k=b.indexOf(id);
+    if(k>=0 && k!==idx) b[k]=prev;
+    else if(save.closer===id) save.closer=prev;
+    else { const j=rot.indexOf(id); if(j>=0) rot[j]=prev; }
+    b[idx]=id;
+  }else{
+    const j=rot.indexOf(id);
+    if(j>=0) rot[j]=prev;
+    else { const k=b.indexOf(id); if(k>=0) b[k]=prev; }
+    save.closer=id;
+  }
+  const free=()=>{ const used=new Set([...rot, save.closer, ...b].filter(Boolean));
+    return myRoster().filter(p=>p.isP && !used.has(p.id)).sort((a,b)=>ovOf(b)-ovOf(a)); };
+  for(let i=0;i<rot.length;i++){ if(!rot[i]){ const f=free()[0]; if(f) rot[i]=f.id; } }
+  if(!save.closer){ const f=free()[0]; if(f) save.closer=f.id; }
+  for(let k=0;k<b.length;k++){ if(!b[k]){ const f=free()[0]; if(f) b[k]=f.id; } }
+}
 function slotSheet(i){
   const cur=save.lineup[i];
   const cands=myRoster().filter(p=>!p.isP).sort((a,b)=>ovOf(b)-ovOf(a));
@@ -4569,9 +4632,8 @@ function slotSheet(i){
   return {title:'타순 변경',body};
 }
 function bullSheet(i){
-  const used=new Set([...(save.rot||[]), save.closer, ...bullOf().filter((id,j)=>j!==i)].filter(Boolean));
-  const cands=myRoster().filter(p=>p.isP && !used.has(p.id)).sort((a,b)=>ovOf(b)-ovOf(a));
-  const body=`<div class="tiny muted" style="margin-bottom:7px;font-weight:700">${i+1}번째 불펀 자리에 넣을 투수 (6~8회에 올라옵니다)</div>
+  const cands=myRoster().filter(p=>p.isP).sort((a,b)=>ovOf(b)-ovOf(a));
+  const body=`<div class="tiny muted" style="margin-bottom:7px;font-weight:700">${i+1}번째 불펜 자리에 넣을 투수 (6~8회에 올라옵니다)</div>
     <div class="card" style="padding:0;overflow:hidden;max-height:52dvh;overflow-y:auto">
       <button class="pl" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="setbull" data-i="${i}" data-id="none">
         <span class="grow"><span class="nm">비우기</span></span></button>
