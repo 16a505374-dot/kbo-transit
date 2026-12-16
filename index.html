@@ -1434,10 +1434,40 @@
   .bm-center > *:not(.bm-diamond){position:relative; z-index:2;}
   .bm-turn{font-size:10.5px; font-weight:700; color:#ffe1a8; text-align:center; line-height:1.25;}
   .bm-turn b{color:#fff;}
-  .bm-dices{display:flex; gap:5px;}
-  .bm-die{width:30px; height:30px; border-radius:8px; background:linear-gradient(180deg,#f7f9fb,#d7e2ec); color:#152434; display:flex; align-items:center; justify-content:center; font-family:'Do Hyeon',sans-serif; font-size:19px; line-height:1; box-shadow:0 3px 8px -4px #000, inset 0 -2px 0 rgba(0,0,0,.12);}
-  .bm-die.roll{animation:bmRoll .5s ease;}
-  @keyframes bmRoll{0%{transform:rotate(-14deg) scale(.9);} 50%{transform:rotate(12deg) scale(1.08);} 100%{transform:rotate(0) scale(1);}}
+  /* 🎲 주사위 — 진짜 정육면체(3D 큐브). 굴릴 때 공중에서 마구 돌고, 착지에 스파크·링·판 울림 */
+  .bm-dices{position:relative; display:flex; gap:8px;}
+  .bm-die{position:relative; width:31px; height:31px; perspective:220px; will-change:transform;}
+  .bm-cube{position:absolute; inset:0; transform-style:preserve-3d; transform-origin:50% 50%;}
+  .bm-cube .fc{position:absolute; inset:0; box-sizing:border-box; padding:3px; border-radius:7px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:1px; background:linear-gradient(155deg,#ffffff 0%,#eef4fa 42%,#ccd9e6 78%,#b2c1d0 100%); box-shadow:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.16);}
+  .bm-cube .f1{transform:translateZ(15.5px);}
+  .bm-cube .f2{transform:rotateY(180deg) translateZ(15.5px);}
+  .bm-cube .f3{transform:rotateY(90deg) translateZ(15.5px);}
+  .bm-cube .f4{transform:rotateY(-90deg) translateZ(15.5px);}
+  .bm-cube .f5{transform:rotateX(90deg) translateZ(15.5px);}
+  .bm-cube .f6{transform:rotateX(-90deg) translateZ(15.5px);}
+  .bm-cube .fc b{display:block; width:100%; height:100%; border-radius:50%; background:transparent;}
+  .bm-cube .fc b.on{background:radial-gradient(circle at 34% 30%,#54687c,#0d1721 78%); box-shadow:inset 0 .5px .5px rgba(255,255,255,.5);}
+  .bm-die.rolling{animation:bmDiceHop .3s ease-in-out infinite;}
+  @keyframes bmDiceHop{0%{transform:translateY(0) scale(1);} 45%{transform:translateY(-6px) scale(1.06);} 100%{transform:translateY(0) scale(1);}}
+  .bm-die.land{animation:bmDieLand .36s cubic-bezier(.2,1.7,.4,1);}
+  @keyframes bmDieLand{0%{transform:scale(1.3);} 55%{transform:scale(.94);} 100%{transform:scale(1);}}
+  /* 착지 스파크 — 주사위 사이에서 링이 퍼지고 불똥이 튄다 */
+  .bm-fx{position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; z-index:6;}
+  /* 불빛은 주사위 뒤(.bm-glow)에서 번지고, 링·불똥·글자는 앞(.bm-fx)에서 터진다 */
+  .bm-glow{position:absolute; left:50%; top:50%; margin:-59px 0 0 -59px; width:118px; height:118px; border-radius:50%; pointer-events:none; z-index:-1; background:radial-gradient(circle,rgba(255,244,206,.9) 0%,rgba(255,216,136,.52) 42%,rgba(255,214,130,0) 74%); animation:bmFlash .56s ease-out forwards;}
+  .bm-fx .rg{position:absolute; left:-38px; top:-38px; width:76px; height:76px; border-radius:50%; border:2.5px solid rgba(255,234,168,1); box-shadow:0 0 18px rgba(255,214,130,.9); animation:bmRing .62s ease-out forwards;}
+  .bm-fx .sp{position:absolute; left:-2.5px; top:-2.5px; width:5px; height:5px; border-radius:50%; background:#ffdf76; box-shadow:0 0 9px #ffc65a, 0 0 3px #fff6d8; animation:bmSpark .7s cubic-bezier(.2,.7,.3,1) forwards;}
+  @keyframes bmFlash{0%{opacity:.95; transform:scale(.55);} 100%{opacity:0; transform:scale(1.45);}}
+  .bm-fx em{position:absolute; left:38px; top:-9px; font-family:'Do Hyeon',sans-serif; font-style:normal; font-size:12px; line-height:1.3; color:#20180a; background:linear-gradient(180deg,#ffeec6,#e9b96b); border-radius:999px; padding:1px 7px 2px; white-space:nowrap; box-shadow:0 3px 10px -4px rgba(0,0,0,.85); animation:bmPop .7s ease-out forwards;}
+  @keyframes bmRing{0%{transform:scale(.42); opacity:.95;} 100%{transform:scale(1.5); opacity:0;}}
+  .bm-board.flash{animation:bmBoardFlash .44s ease-out;}
+  @keyframes bmBoardFlash{0%{box-shadow:0 0 0 0 rgba(255,214,130,.85), inset 0 0 34px rgba(255,214,130,.35);} 100%{box-shadow:0 0 0 12px rgba(255,214,130,0), inset 0 0 0 rgba(255,214,130,0);}}
+  @keyframes bmSpark{0%{opacity:1; transform:rotate(var(--a)) translateX(3px) scale(1.1);} 100%{opacity:0; transform:rotate(var(--a)) translateX(var(--d,32px)) scale(.2);}}
+  @keyframes bmPop{0%{opacity:0; transform:translateX(-7px) scale(.7);} 28%{opacity:1; transform:translateX(0) scale(1.08);} 45%{opacity:1; transform:translateX(0) scale(1);} 100%{opacity:0; transform:translateX(5px) scale(1);}}
+  /* 판이 살짝 울리는 타격감 — 레이아웃은 그대로(transform 만) */
+  .bm-board.shake{animation:bmShake .32s ease;}
+  @keyframes bmShake{0%{transform:translate(0,0);} 25%{transform:translate(-1.5px,1px);} 50%{transform:translate(1.5px,-1px);} 75%{transform:translate(-1px,-1px);} 100%{transform:translate(0,0);}}
+  .bm-roll.rolling{background:linear-gradient(180deg,#ffe9c4,#eec27c);}
   .bm-roll{width:100%; max-width:170px; padding:8px 10px; border-radius:11px; border:1px solid #e9b96b; background:linear-gradient(180deg,#f7d9a3,#e9b96b); color:#20180a; font-family:'Do Hyeon',sans-serif; font-size:14px; cursor:pointer; touch-action:manipulation; box-shadow:0 8px 18px -12px rgba(233,185,107,.9);}
   .bm-roll[disabled]{opacity:.45; box-shadow:none;}
   .bm-wallets{display:flex; gap:4px; width:100%;}
@@ -1453,6 +1483,11 @@
   .bm-tok{position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; color:#0b1620; font-weight:900; background:#6fd3ff; border:1.5px solid rgba(9,20,29,.85); box-shadow:0 2px 5px rgba(0,0,0,.55); transition:left .16s linear, top .16s linear; z-index:3;}
   .bm-tok.p1{background:#ff9c8a;}
   .bm-tok.ai{background:#ffd282;}
+  /* 말이 한 칸 옮길 때마다 톡톡 튀고, 도착한 칸이 반짝인다 */
+  .bm-tok.hop{animation:bmTokHop .28s ease-out;}
+  @keyframes bmTokHop{0%{transform:translateY(0) scale(1);} 38%{transform:translateY(-6px) scale(1.2);} 70%{transform:translateY(0) scale(.94);} 100%{transform:translateY(0) scale(1);}}
+  .bm-cell.hit{animation:bmCellHit .36s ease-out;}
+  @keyframes bmCellHit{0%{box-shadow:inset 0 0 0 2px rgba(255,230,168,.95), 0 0 9px rgba(255,214,130,.5);} 100%{box-shadow:inset 0 0 0 0 rgba(255,230,168,0), 0 0 0 rgba(255,214,130,0);}}
 
   .bm-foot{display:flex; gap:6px;}
   .bm-foot button{flex:1; padding:9px 8px; border-radius:11px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#dbe7f1; font-family:'Pretendard',sans-serif; font-size:12px; font-weight:700; cursor:pointer; touch-action:manipulation;}
@@ -1495,7 +1530,14 @@
     .bm-cell .em{height:15px; margin-top:4px;}
     .bm-cell .em svg{width:15px; height:15px;}
     .bm-cell .sp{font-size:6.8px; margin-top:1.5px;}
-    .bm-die{width:26px; height:26px; font-size:19px;}
+    .bm-die{width:27px; height:27px;}
+    .bm-cube .f1{transform:translateZ(13.5px);}
+    .bm-cube .f2{transform:rotateY(180deg) translateZ(13.5px);}
+    .bm-cube .f3{transform:rotateY(90deg) translateZ(13.5px);}
+    .bm-cube .f4{transform:rotateY(-90deg) translateZ(13.5px);}
+    .bm-cube .f5{transform:rotateX(90deg) translateZ(13.5px);}
+    .bm-cube .f6{transform:rotateX(-90deg) translateZ(13.5px);}
+    .bm-cube .fc{padding:2.5px;}
     .bm-roll{font-size:12.5px; padding:7px 8px;}
   }
   /* 상단 탭 5개 — 좁은 화면에서도 한 줄에 들어가도록 아이콘 위·이름 아래 */
@@ -8904,7 +8946,49 @@ function bmBlank(){
 let bm = bmBlank();
 let bmRestored = false;
 
-function bmDieFace(n){ return String(Math.max(1, Math.min(6, Number(n) || 1))); }
+function bmDieFace(n){
+  /* 주사위 눈 — 숫자 대신 진짜 주사위처럼 3×3 점으로 찍는다 */
+  var PIPS = {1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8]};
+  var v = Math.max(1, Math.min(6, Number(n) || 1)), on = PIPS[v], s = '';
+  for (var i = 0; i < 9; i++) s += '<b' + (on.indexOf(i) >= 0 ? ' class="on"' : '') + '></b>';
+  return s;
+}
+/* 정육면체 주사위 — 눈마다 그 눈이 정면을 보는 회전각 */
+var BM_DIE_ROT = {1:[0, 0], 2:[0, 180], 3:[0, 270], 4:[0, 90], 5:[270, 0], 6:[90, 0]};
+function bmDieRot(n){
+  var r = BM_DIE_ROT[Math.max(1, Math.min(6, Number(n) || 1))] || [0, 0];
+  return 'rotateX(' + r[0] + 'deg) rotateY(' + r[1] + 'deg)';
+}
+function bmDieCube(n){
+  var s = '<span class="bm-cube" style="transform:' + bmDieRot(n) + '">';
+  for (var k = 1; k <= 6; k++) s += '<i class="fc f' + k + '">' + bmDieFace(k) + '</i>';
+  return s + '</span>';
+}
+/* 주사위 하나를 공중에서 마구 돌린다 — land(눈) 이 가장 가까운 각도에서 딱 멈춘다 */
+function bmCubeSpin(cube){
+  var ax = 0, ay = 0, timer = 0, stopped = false;
+  cube.style.transition = 'transform .12s linear';
+  function tick(){
+    if (stopped) return;
+    ax += 160 + Math.random() * 190;
+    ay += 190 + Math.random() * 230;
+    var az = Math.random() * 44 - 22;
+    cube.style.transform = 'rotateX(' + ax + 'deg) rotateY(' + ay + 'deg) rotateZ(' + az + 'deg)';
+    timer = setTimeout(tick, 118);
+  }
+  tick();
+  return {
+    stop: function(){ stopped = true; if (timer) clearTimeout(timer); timer = 0; },
+    land: function(n){
+      stopped = true; if (timer) clearTimeout(timer); timer = 0;
+      var r = BM_DIE_ROT[Math.max(1, Math.min(6, Number(n) || 1))] || [0, 0];
+      var fx = r[0] + 360 * Math.round((ax - r[0]) / 360);
+      var fy = r[1] + 360 * Math.round((ay - r[1]) / 360);
+      cube.style.transition = 'transform .24s cubic-bezier(.2,1.5,.4,1)';
+      cube.style.transform = 'rotateX(' + fx + 'deg) rotateY(' + fy + 'deg) rotateZ(0deg)';
+    }
+  };
+}
 function bmNum(n){ try { return Number(n || 0).toLocaleString(); } catch(e){ return String(n || 0); } }
 function bmWon(n){
   var v = Math.abs(Number(n) || 0);
@@ -9113,11 +9197,16 @@ function bmNext(i){
   return STADIUMS[k] || null;
 }
 
-/* ────────── 🔊 부루마불 소리 — Web Audio 합성 (외부 파일 0) ──────────
-   야구장 오르간 느낌의 BGM 루프와 게임 사건별 효과음(SFX)을 모두 코드로 만든다.
-   오디오 파일을 하나도 쓰지 않으므로 오프라인·스토어 빌드에서도 똑같이 난다.
-   · iOS Safari·안드로이드 WebView 는 첫 터치 전에 소리를 막는다 → 모드 단추나
-     주사위를 처음 누를 때 AudioContext.resume() 으로 깨운 뒤 자연스럽게 재생한다.
+/* ────────── 🔊 부루마불 소리 — mp3 파일 재생 (예비: Web Audio 합성) ──────────
+   🎧 아이폰(피클 미니앱 화면·Safari)에는 AudioContext 가 없어서, 코드로 만든
+      합성음은 그 화면에서 아예 들리지 않았다(2026-12-16 신고). 그래서 소리를
+      코드가 아니라 "파일"로 낸다 — sound/ 폴더의 mp3 를 <audio> 로 재생한다.
+      · 파일은 이 앱 안에 들어 있어 네트워크를 부르지 않는다(오프라인·스토어 빌드 동일).
+      · 같은 악보를 굽는 도구: store-release/kbo-transit/scripts/make-blumabul-audio.py
+   · AudioContext 가 살아 있는 곳(안드로이드·PC)에서 파일을 못 읽으면
+     예전 합성 경로로 넘어간다(bmEng === 'synth').
+   · 첫 터치 전에는 브라우저가 소리를 막는다 → 모드 단추·주사위를 누를 때
+     play() 로 깨운다(.catch 로 조용히 넘어간다).
    · 제목 줄의 [🔊 소리] 단추 하나로 BGM·효과음을 함께 끄고 켠다.
      설정은 localStorage 'bm_sound' 에 남는다(다음에 열어도 그대로). */
 var BM_BPM = 104, BM_BEAT = 60 / BM_BPM;
@@ -9143,6 +9232,70 @@ var bmSndOn = true, bmBgmTimer = null, bmBgmStep = 0;
 function bmSndLoad(){ bmSndOn = (getG('bm_sound', '1') !== '0'); }
 function bmSndSave(){ setG('bm_sound', bmSndOn ? '1' : '0'); }
 
+/* ── 재생기 ① 파일(mp3) ────────────────────────────────────────── */
+var BM_SND_DIR = 'sound/';
+var BM_SND_FILE = { roll:'bm-roll.mp3', land:'bm-land.mp3', step:'bm-step.mp3', click:'bm-click.mp3',
+  pay:'bm-pay.mp3', salary:'bm-salary.mp3', key:'bm-key.mp3', win:'bm-win.mp3',
+  start:'bm-start.mp3', bgm:'bm-bgm.mp3' };
+var bmEng = 'file';      /* 'file' = mp3 재생 · 'synth' = Web Audio 합성(예비) */
+var bmAudio = {};        /* key -> <audio> (한 번 만들면 계속 쓴다) */
+var bmBad = {};          /* 이 파일은 못 읽는다 */
+var bmPrimed = false;
+
+function bmEl(key, file, loop){
+  var a = bmAudio[key];
+  if (a) return a;
+  a = document.createElement('audio');
+  a.preload = 'auto';
+  a.setAttribute('playsinline', '');
+  a.setAttribute('webkit-playsinline', '');
+  if (loop) a.loop = true;
+  a.addEventListener('error', function(){ bmBad[key] = 1; bmEng = 'synth'; }, false);
+  a.src = BM_SND_DIR + file;
+  bmAudio[key] = a;
+  return a;
+}
+function bmPlayFile(key, file, loop){
+  var a = bmEl(key, file, loop);
+  if (bmBad[key]) return false;
+  try {
+    a.muted = false;   /* 첫 터치 미리듣기(무음)와 겹치지 않게 */
+    if (!loop){ try { a.currentTime = 0; } catch(e){} }
+    var p = a.play();
+    if (p && p.catch) p.catch(function(err){
+      var nm = (err && err.name) || '';
+      /* 아직 손대기 전(자동재생 잠금)은 파일 문제가 아니다 — 다음 터치에 다시 시도 */
+      if (nm === 'NotAllowedError' || nm === 'AbortError') return;
+      bmBad[key] = 1; bmEng = 'synth';
+    });
+  } catch(e){ return false; }
+  return true;
+}
+/* 첫 터치 안에서 파일들을 한 번씩 물려 둔다 — 첫 재생이 늦지 않게(소리는 꺼 두고) */
+function bmPrimeAudio(){
+  if (bmPrimed || bmEng === 'synth') return;
+  bmPrimed = true;
+  var list = [['click', 'bm-click.mp3'], ['step', 'bm-step.mp3'], ['roll', 'bm-roll.mp3'],
+    ['land', 'bm-land.mp3'], ['pay', 'bm-pay.mp3'], ['salary', 'bm-salary.mp3'],
+    ['key', 'bm-key.mp3'], ['win', 'bm-win.mp3'], ['start', 'bm-start.mp3'],
+    ['buy0', 'bm-buy0.mp3'], ['buy1', 'bm-buy1.mp3'], ['buy2', 'bm-buy2.mp3'], ['buy3', 'bm-buy3.mp3']];
+  for (var i = 0; i < list.length; i++){
+    (function(el){
+      try {
+        el.muted = true;
+        var pr = el.play();
+        var done = function(){
+          if (!el.muted) return;      /* 이미 진짜 재생이 시작됐다 — 건드리지 않는다 */
+          try { el.pause(); el.currentTime = 0; el.muted = false; } catch(e){}
+        };
+        if (pr && pr.then) pr.then(done, function(){ try { el.muted = false; } catch(e){} });
+        else done();
+      } catch(e){ try { el.muted = false; } catch(e2){} }
+    })(bmEl(list[i][0], list[i][1]));
+  }
+}
+
+/* ── 재생기 ② 합성(예비) — AudioContext 가 있는 곳에서만 ────────────── */
 /* 공유 AudioContext(야구 팡!과 같은 것을 쓴다) — 없으면 null */
 function bmSndCtx(){
   var ctx = lotAudio();
@@ -9165,6 +9318,19 @@ function bmOrgan(ctx, f, at, dur, peak){
 /* ── 효과음 ── */
 function bmSfx(kind, n){
   if (!bmSndOn) return;
+  if (bmEng !== 'synth'){
+    var key = kind, file = BM_SND_FILE[kind];
+    if (kind === 'buy'){
+      var lv0 = Math.max(0, Math.min(BM_MAX_LV, Number(n) || 0));
+      key = 'buy' + lv0; file = 'bm-buy' + lv0 + '.mp3';
+    }
+    if (file && bmPlayFile(key, file)) return;
+    if (!file) return;
+  }
+  bmSfxSynth(kind, n);
+}
+
+function bmSfxSynth(kind, n){
   var ctx = bmSndCtx();
   if (!ctx) return;
   if (ctx.state === 'running'){ bmSfxNow(ctx, kind, n); return; }
@@ -9187,6 +9353,14 @@ function bmSfxNow(ctx, kind, n){
       }
       lotBeep(ctx, 170, 0.36, 0.13, 'triangle', 0.07);
       lotBeep(ctx, 132, 0.45, 0.16, 'triangle', 0.06);
+      return;
+    }
+    if (kind === 'land'){
+      /* 주사위가 톡 내려앉는 착 — 낮은 타격 + 짧은 반짝임 */
+      lotBeep(ctx, 150, 0, 0.15, 'triangle', 0.13);
+      lotBeep(ctx, 96, 0.006, 0.2, 'sine', 0.11);
+      pgNoise(ctx, 0, 0.075, 0.09, 1800);
+      lotBeep(ctx, 1568, 0.03, 0.15, 'sine', 0.035);
       return;
     }
     if (kind === 'step'){
@@ -9282,7 +9456,7 @@ function bmBgmBar(bar){
     }
   } catch(e){}
 }
-function bmBgmStart(){
+function bmBgmSynthStart(){
   if (bmBgmTimer || !bmSndOn) return;
   if (bm.phase !== 'play' || bm.over || appMode !== 'bm') return;
   var ctx = bmSndCtx();
@@ -9296,19 +9470,37 @@ function bmBgmStart(){
     bmBgmBar(bmBgmStep++);
   }, BM_BEAT * 4000);
 }
+/* BGM — 파일이 기본, 못 읽으면 합성으로 */
+function bmBgmStart(){
+  if (!bmSndOn) return;
+  if (bm.phase !== 'play' || bm.over || appMode !== 'bm') return;
+  if (bmEng !== 'synth'){
+    var a = bmAudio.bgm;
+    if (a && !a.paused) return;                      /* 이미 돌고 있다(처음부터 다시 틀지 않는다) */
+    if (bmPlayFile('bgm', 'bm-bgm.mp3', true)) return;
+  }
+  bmBgmSynthStart();
+}
 function bmBgmStop(){
+  var a = bmAudio.bgm;
+  if (a && !a.paused){ try { a.pause(); } catch(e){} }
   if (bmBgmTimer){ clearInterval(bmBgmTimer); bmBgmTimer = null; }
 }
 /* 첫 터치에서 소리를 깨우고 BGM을 켠다(모드 단추·주사위) */
 function bmSndArm(){
   if (!bmSndOn) return;
-  var ctx = bmSndCtx();
-  if (!ctx) return;
-  if (ctx.state === 'running'){ bmBgmStart(); return; }
-  try {
-    var r = ctx.resume();
-    if (r && r.then) r.then(function(){ bmBgmStart(); }, function(){});
-  } catch(e){}
+  if (bmEng === 'synth'){
+    var ctx = bmSndCtx();
+    if (!ctx) return;
+    if (ctx.state === 'running'){ bmBgmStart(); return; }
+    try {
+      var r = ctx.resume();
+      if (r && r.then) r.then(function(){ bmBgmStart(); }, function(){});
+    } catch(e){}
+    return;
+  }
+  bmPrimeAudio();
+  bmBgmStart();
 }
 
 /* ── 🔊 소리 단추 ── */
@@ -9397,7 +9589,7 @@ function bmPlayHtml(){
   var center = '<div class="bm-center">'
     + bmCenterArt()
     + '<div class="bm-turn" id="bmTurnTxt">' + overTxt + '</div>'
-    + '<div class="bm-dices" id="bmDices"><span class="bm-die" id="bmDie0">' + bmDieFace(bm.dice[0]) + '</span><span class="bm-die" id="bmDie1">' + bmDieFace(bm.dice[1]) + '</span></div>'
+    + '<div class="bm-dices" id="bmDices"><span class="bm-die" id="bmDie0" role="img" aria-label="주사위 ' + bm.dice[0] + '">' + bmDieCube(bm.dice[0]) + '</span><span class="bm-die" id="bmDie1" role="img" aria-label="주사위 ' + bm.dice[1] + '">' + bmDieCube(bm.dice[1]) + '</span></div>'
     + '<button type="button" class="bm-roll" id="bmRoll"' + dis + '>' + btnTxt + '</button>'
     + '<div class="bm-wallets">' + wallets + '</div>'
     + '<div class="bm-logbox" id="bmLogBox">' + logs + '</div>'
@@ -9550,6 +9742,90 @@ function bmStart(mode, again){
 
 function bmSeat(){ return 0; }
 
+/* ── 주사위 굴림 연출 ────────────────────────────────────────
+   회전·바운스(0.56초) → 최종 눈 → 착지 스파크·링·판 울림 → 말 이동.
+   요소가 중간에 사라져도(탭 전환·다시 그리기) 약속은 반드시 끝나 판이 잠기지 않는다. */
+function bmSparkBurst(box, label){
+  if (!box) return;
+  var fx = document.createElement('span');
+  fx.className = 'bm-fx';
+  fx.setAttribute('aria-hidden', 'true');
+  var glow = document.createElement('span');
+  glow.className = 'bm-glow';
+  glow.setAttribute('aria-hidden', 'true');
+  box.appendChild(glow);
+  var html = '<span class="rg"></span>';
+  for (var i = 0; i < 12; i++){
+    html += '<i class="sp" style="--a:' + (i * 30 + (i % 2 ? 8 : 0)) + 'deg; --d:' + (40 + (i % 3) * 12) + 'px"></i>';
+  }
+  if (label) html += '<em>' + label + '</em>';
+  fx.innerHTML = html;
+  box.appendChild(fx);
+  setTimeout(function(){
+    if (fx.parentNode) fx.parentNode.removeChild(fx);
+    if (glow.parentNode) glow.parentNode.removeChild(glow);
+  }, 780);
+}
+function bmDiceShow(d1, d2){
+  return new Promise(function(resolve){
+    var box = document.getElementById('bmDices');
+    var e0 = document.getElementById('bmDie0'), e1 = document.getElementById('bmDie1');
+    var btn = document.getElementById('bmRoll');
+    var alive = function(){ return !!(e0 && e1 && e0.isConnected && e1.isConnected); };
+    if (!box || !e0 || !e1){ resolve(); return; }
+    /* 두 주사위(정육면체)가 공중에서 마구 돈다 */
+    var c0 = e0.querySelector('.bm-cube'), c1 = e1.querySelector('.bm-cube');
+    var s0 = c0 ? bmCubeSpin(c0) : null, s1 = c1 ? bmCubeSpin(c1) : null;
+    e0.classList.remove('land'); e1.classList.remove('land');
+    e0.classList.add('rolling'); e1.classList.add('rolling');
+    if (btn){ btn.classList.add('rolling'); btn.textContent = '🎲 또르르…'; }
+    setTimeout(function(){
+      if (!alive()){
+        if (s0) s0.stop(); if (s1) s1.stop();
+        resolve(); return;
+      }
+      if (s0) s0.land(d1); if (s1) s1.land(d2);
+      e0.setAttribute('aria-label', '주사위 ' + d1);
+      e1.setAttribute('aria-label', '주사위 ' + d2);
+      e0.classList.remove('rolling'); e1.classList.remove('rolling');
+      e0.classList.add('land'); e1.classList.add('land');
+      /* 착지 — 링·불똥·합계/더블 표시에 판이 살짝 울린다 */
+      bmSparkBurst(box, d1 === d2 ? '더블!' : String(d1 + d2));
+      bmSfx('land');
+      var b = document.getElementById('bmBoard');
+      if (b){
+        b.classList.remove('shake', 'flash'); void b.offsetWidth;
+        b.classList.add('shake', 'flash');
+        setTimeout(function(){ if (b.classList) b.classList.remove('flash'); }, 480);
+      }
+      setTimeout(function(){
+        if (e0) e0.classList.remove('land');
+        if (e1) e1.classList.remove('land');
+        if (btn){ btn.classList.remove('rolling'); btn.textContent = '⚾ 이동 중…'; }
+        resolve();
+      }, 290);
+    }, 560);
+  });
+}
+/* 말이 한 칸 옮길 때 톡 튀고, 도착한 칸이 반짝인다 */
+function bmTokHop(idx){
+  var box = document.getElementById('bmToks');
+  if (!box) return;
+  var el = box.querySelector('[data-bm-tok="' + idx + '"]');
+  if (!el) return;
+  el.classList.remove('hop');
+  void el.offsetWidth;
+  el.classList.add('hop');
+}
+function bmCellHit(pos){
+  var c = document.querySelector('.bm-cell[data-bm-cell="' + pos + '"]');
+  if (!c) return;
+  c.classList.remove('hit');
+  void c.offsetWidth;
+  c.classList.add('hit');
+  setTimeout(function(){ if (c && c.classList) c.classList.remove('hit'); }, 420);
+}
+
 function bmRoll(){
   if (bm.phase !== 'play' || bm.busy || bm.over) return;
   if (bm.mode === 'online' && bm.turn !== bmSeat()) return;
@@ -9565,15 +9841,12 @@ function bmRoll(){
   bmSndArm();
   var d1 = 1 + Math.floor(Math.random() * 6), d2 = 1 + Math.floor(Math.random() * 6);
   bm.dice = [d1, d2];
-  var e0 = document.getElementById('bmDie0'), e1 = document.getElementById('bmDie1');
-  if (e0){ e0.textContent = bmDieFace(d1); e0.classList.add('roll'); }
-  if (e1){ e1.textContent = bmDieFace(d2); e1.classList.add('roll'); }
   bmLog('🎲 ' + pl.name + ' ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2));
   bmPaintLog();
   bmSfx('roll');
   var again = (d1 === d2);
-  bmWalk(p, d1 + d2).then(function(){
-    return bmLand(p);
+  bmDiceShow(d1, d2).then(function(){
+    return bmWalk(p, d1 + d2);
   }).then(function(){
     if (bm.over) { bm.busy = false; bmSync(); return; }
     if (again){ bm.dbl++; if (bm.dbl >= 3){ bmLog('더블 3번! 이번 턴은 여기까지'); bm.dbl = 0; bmNextTurn(); return; } bmLog('더블! 한 번 더 굴려요'); bm.busy = false; bmSync(); bmMaybeAI(); return; }
@@ -9613,7 +9886,9 @@ function bmWalk(p, steps){
       }
       bmPlaceTokens();
       bmPaintLog();
-      /* 한 칸마다 가벼운 톡 — 개막전을 지나는 칸은 지원금 소리 */
+      /* 한 칸마다 말이 톡 튀고 도착 칸이 반짝인다 — 개막전을 지나는 칸은 지원금 소리 */
+      bmTokHop(p);
+      bmCellHit(pl.pos);
       bmSfx(pl.pos === 0 ? 'salary' : 'step');
       return bmSleep(150);
     });
