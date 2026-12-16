@@ -1434,39 +1434,64 @@
   .bm-center > *:not(.bm-diamond){position:relative; z-index:2;}
   .bm-turn{font-size:10.5px; font-weight:700; color:#ffe1a8; text-align:center; line-height:1.25;}
   .bm-turn b{color:#fff;}
-  /* 🎲 주사위 — 진짜 정육면체(3D 큐브). 굴릴 때 공중에서 마구 돌고, 착지에 스파크·링·판 울림 */
-  .bm-dices{position:relative; display:flex; gap:8px;}
-  .bm-die{position:relative; width:31px; height:31px; perspective:220px; will-change:transform;}
+  /* 🎲 주사위 — 진짜 정육면체(3D 큐브). 큼직하게, 굴릴 때 공중에서 크게 돌고,
+     착지에 충격파 링 두 겹 + 별빛·하트 폭죽 + 합계 팝업 + 판 울림 */
+  .bm-center .bm-dices{z-index:8;}
+  .bm-dices{--s:clamp(38px,11.4vw,46px); position:relative; display:flex; align-items:center; justify-content:center; gap:10px; padding:2px 0; transition:transform .16s cubic-bezier(.2,1.3,.4,1);}
+  .bm-dices::before{content:''; position:absolute; left:50%; top:50%; width:170%; height:170%; margin:-85% 0 0 -85%; border-radius:50%; pointer-events:none; opacity:0; transform:scale(.55); background:radial-gradient(circle, rgba(255,240,196,.5) 0%, rgba(255,214,130,.2) 44%, rgba(255,214,130,0) 72%); transition:opacity .2s ease, transform .3s ease;}
+  .bm-dices.roll{transform:scale(1.16);}
+  .bm-center.rolling .bm-turn, .bm-center.rolling .bm-wallets, .bm-center.rolling .bm-logbox, .bm-center.rolling .bm-roll{opacity:.42; transition:opacity .22s ease;}
+  .bm-center .bm-turn, .bm-center .bm-wallets, .bm-center .bm-logbox, .bm-center .bm-roll{transition:opacity .28s ease;}
+  .bm-dices.roll::before{opacity:1; transform:scale(1);}
+  .bm-die{position:relative; width:var(--s); height:var(--s); perspective:calc(var(--s) * 6); will-change:transform;}
   .bm-cube{position:absolute; inset:0; transform-style:preserve-3d; transform-origin:50% 50%;}
-  .bm-cube .fc{position:absolute; inset:0; box-sizing:border-box; padding:3px; border-radius:7px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:1px; background:linear-gradient(155deg,#ffffff 0%,#eef4fa 42%,#ccd9e6 78%,#b2c1d0 100%); box-shadow:inset 0 1px 0 #fff, inset 0 -2px 0 rgba(0,0,0,.16);}
-  .bm-cube .f1{transform:translateZ(15.5px);}
-  .bm-cube .f2{transform:rotateY(180deg) translateZ(15.5px);}
-  .bm-cube .f3{transform:rotateY(90deg) translateZ(15.5px);}
-  .bm-cube .f4{transform:rotateY(-90deg) translateZ(15.5px);}
-  .bm-cube .f5{transform:rotateX(90deg) translateZ(15.5px);}
-  .bm-cube .f6{transform:rotateX(-90deg) translateZ(15.5px);}
+  .bm-cube .fc{position:absolute; inset:0; box-sizing:border-box; padding:4px; border-radius:calc(var(--s) * .21); display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:1.5px; background:linear-gradient(155deg,#ffffff 0%,#eef4fa 42%,#ccd9e6 78%,#b2c1d0 100%); box-shadow:inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.18);}
+  .bm-cube .f1{transform:translateZ(calc(var(--s) / 2));}
+  .bm-cube .f2{transform:rotateY(180deg) translateZ(calc(var(--s) / 2));}
+  .bm-cube .f3{transform:rotateY(90deg) translateZ(calc(var(--s) / 2));}
+  .bm-cube .f4{transform:rotateY(-90deg) translateZ(calc(var(--s) / 2));}
+  .bm-cube .f5{transform:rotateX(90deg) translateZ(calc(var(--s) / 2));}
+  .bm-cube .f6{transform:rotateX(-90deg) translateZ(calc(var(--s) / 2));}
   .bm-cube .fc b{display:block; width:100%; height:100%; border-radius:50%; background:transparent;}
-  .bm-cube .fc b.on{background:radial-gradient(circle at 34% 30%,#54687c,#0d1721 78%); box-shadow:inset 0 .5px .5px rgba(255,255,255,.5);}
-  .bm-die.rolling{animation:bmDiceHop .3s ease-in-out infinite;}
-  @keyframes bmDiceHop{0%{transform:translateY(0) scale(1);} 45%{transform:translateY(-6px) scale(1.06);} 100%{transform:translateY(0) scale(1);}}
-  .bm-die.land{animation:bmDieLand .36s cubic-bezier(.2,1.7,.4,1);}
-  @keyframes bmDieLand{0%{transform:scale(1.3);} 55%{transform:scale(.94);} 100%{transform:scale(1);}}
-  /* 착지 스파크 — 주사위 사이에서 링이 퍼지고 불똥이 튄다 */
+  .bm-cube .fc b.on{background:radial-gradient(circle at 34% 30%,#54687c,#0d1721 78%); box-shadow:inset 0 1px 1px rgba(255,255,255,.55);}
+  /* 밝은 섬광 위에서도 주사위 윤곽이 살아나게 — 면마다 옅은 그림자 */
+  .bm-cube .fc{box-shadow:inset 0 1px 0 #fff, inset 0 -3px 0 rgba(0,0,0,.2), 0 2px 5px rgba(0,0,0,.45);}
+  .bm-die.rolling{animation:bmDiceHop .26s ease-in-out infinite;}
+  @keyframes bmDiceHop{0%{transform:translateY(0) rotate(-3deg) scale(1);} 45%{transform:translateY(-11px) rotate(4deg) scale(1.12);} 100%{transform:translateY(0) rotate(-2deg) scale(1);}}
+  .bm-die.land{animation:bmDieLand .46s cubic-bezier(.2,1.8,.4,1);}
+  @keyframes bmDieLand{0%{transform:scale(1.34) translateY(-5px);} 40%{transform:scale(.9) translateY(2px);} 66%{transform:scale(1.07) translateY(-1px);} 100%{transform:scale(1) translateY(0);}}
+  /* 착지 스파크 — 주사위 자리에서 충격파 링이 퍼지고 별빛·하트가 터진다 */
   .bm-fx{position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; z-index:6;}
-  /* 불빛은 주사위 뒤(.bm-glow)에서 번지고, 링·불똥·글자는 앞(.bm-fx)에서 터진다 */
-  .bm-glow{position:absolute; left:50%; top:50%; margin:-59px 0 0 -59px; width:118px; height:118px; border-radius:50%; pointer-events:none; z-index:-1; background:radial-gradient(circle,rgba(255,244,206,.9) 0%,rgba(255,216,136,.52) 42%,rgba(255,214,130,0) 74%); animation:bmFlash .56s ease-out forwards;}
-  .bm-fx .rg{position:absolute; left:-38px; top:-38px; width:76px; height:76px; border-radius:50%; border:2.5px solid rgba(255,234,168,1); box-shadow:0 0 18px rgba(255,214,130,.9); animation:bmRing .62s ease-out forwards;}
-  .bm-fx .sp{position:absolute; left:-2.5px; top:-2.5px; width:5px; height:5px; border-radius:50%; background:#ffdf76; box-shadow:0 0 9px #ffc65a, 0 0 3px #fff6d8; animation:bmSpark .7s cubic-bezier(.2,.7,.3,1) forwards;}
-  @keyframes bmFlash{0%{opacity:.95; transform:scale(.55);} 100%{opacity:0; transform:scale(1.45);}}
-  .bm-fx em{position:absolute; left:38px; top:-9px; font-family:'Do Hyeon',sans-serif; font-style:normal; font-size:12px; line-height:1.3; color:#20180a; background:linear-gradient(180deg,#ffeec6,#e9b96b); border-radius:999px; padding:1px 7px 2px; white-space:nowrap; box-shadow:0 3px 10px -4px rgba(0,0,0,.85); animation:bmPop .7s ease-out forwards;}
-  @keyframes bmRing{0%{transform:scale(.42); opacity:.95;} 100%{transform:scale(1.5); opacity:0;}}
-  .bm-board.flash{animation:bmBoardFlash .44s ease-out;}
-  @keyframes bmBoardFlash{0%{box-shadow:0 0 0 0 rgba(255,214,130,.85), inset 0 0 34px rgba(255,214,130,.35);} 100%{box-shadow:0 0 0 12px rgba(255,214,130,0), inset 0 0 0 rgba(255,214,130,0);}}
-  @keyframes bmSpark{0%{opacity:1; transform:rotate(var(--a)) translateX(3px) scale(1.1);} 100%{opacity:0; transform:rotate(var(--a)) translateX(var(--d,32px)) scale(.2);}}
-  @keyframes bmPop{0%{opacity:0; transform:translateX(-7px) scale(.7);} 28%{opacity:1; transform:translateX(0) scale(1.08);} 45%{opacity:1; transform:translateX(0) scale(1);} 100%{opacity:0; transform:translateX(5px) scale(1);}}
-  /* 판이 살짝 울리는 타격감 — 레이아웃은 그대로(transform 만) */
-  .bm-board.shake{animation:bmShake .32s ease;}
-  @keyframes bmShake{0%{transform:translate(0,0);} 25%{transform:translate(-1.5px,1px);} 50%{transform:translate(1.5px,-1px);} 75%{transform:translate(-1px,-1px);} 100%{transform:translate(0,0);}}
+  /* 불빛은 주사위 뒤(.bm-glow)에서 크게 번지고, 링·불똥·글자는 앞(.bm-fx)에서 터진다 */
+  .bm-glow{position:absolute; left:50%; top:50%; margin:-124px 0 0 -124px; width:248px; height:248px; border-radius:50%; pointer-events:none; z-index:-1; background:radial-gradient(circle,rgba(255,232,176,.6) 0%,rgba(255,200,112,.34) 40%,rgba(255,214,130,0) 72%); animation:bmFlash .46s ease-out forwards;}
+  .bm-fx .rg{position:absolute; border-radius:50%; border:5px solid rgba(255,242,190,1); box-shadow:0 0 30px rgba(255,206,110,1), inset 0 0 20px rgba(255,240,190,.7); animation:bmRing .78s cubic-bezier(.16,.72,.3,1) forwards;}
+  .bm-fx .rg.a{left:-58px; top:-58px; width:116px; height:116px;}
+  .bm-fx .rg.b{left:-37px; top:-37px; width:74px; height:74px; border-color:rgba(255,252,232,1); border-width:4px; animation-delay:.1s;}
+  .bm-fx .rg.c{left:-44px; top:-44px; width:88px; height:88px; border-color:rgba(255,190,124,1); animation-delay:.2s;}
+  /* 착지 순간의 흰 섬광 — 링보다 먼저 '펑' 하고 번진다 */
+  .bm-fx .w{position:absolute; left:-50px; top:-50px; width:100px; height:100px; border-radius:50%; background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,246,206,.7) 40%,rgba(255,230,160,0) 72%); animation:bmWhite .26s ease-out forwards;}
+  /* 가운데 크게 터지는 별 */
+  .bm-fx .bigstar{position:absolute; left:-21px; top:-21px; width:42px; height:42px; font-style:normal; font-size:42px; line-height:42px; text-align:center; color:#fff8cf; text-shadow:0 0 18px #ffcf5e, 0 0 8px #fff, 0 0 3px #fff; animation:bmBigStar .62s cubic-bezier(.2,1.5,.4,1) forwards;}
+  @keyframes bmWhite{0%{opacity:1; transform:scale(.16);} 100%{opacity:0; transform:scale(1.6);}}
+  @keyframes bmBigStar{0%{opacity:0; transform:scale(.2) rotate(-40deg);} 30%{opacity:1; transform:scale(1.18) rotate(8deg);} 62%{opacity:.92; transform:scale(1) rotate(18deg);} 100%{opacity:0; transform:scale(1.5) rotate(40deg);}}
+  .bm-fx .sp{position:absolute; left:-4px; top:-4px; width:8px; height:8px; border-radius:50%; background:#ffe082; box-shadow:0 0 14px #ffc65a, 0 0 6px #fff6d8; animation:bmSpark .86s cubic-bezier(.2,.7,.3,1) forwards;}
+  .bm-fx .sp.st{left:-9px; top:-10px; width:auto; height:auto; background:none; box-shadow:none; font-size:16px; line-height:1; font-style:normal; color:#fff6c4; text-shadow:0 0 12px #ffd15a, 0 0 4px #fff;}
+  .bm-fx .sp.hr{left:-9px; top:-10px; width:auto; height:auto; background:none; box-shadow:none; font-size:15px; line-height:1; font-style:normal; color:#ffb0cb; text-shadow:0 0 12px #ff6f9b, 0 0 4px #fff0f5;}
+  @keyframes bmFlash{0%{opacity:.85; transform:scale(.5);} 100%{opacity:0; transform:scale(1.55);}}
+  @keyframes bmRing{0%{transform:scale(.3); opacity:0;} 16%{opacity:1;} 100%{transform:scale(1.8); opacity:0;}}
+  @keyframes bmSpark{0%{opacity:1; transform:rotate(var(--a)) translateX(4px) scale(.9);} 20%{opacity:1; transform:rotate(var(--a)) translateX(var(--d,48px)) scale(1.25);} 100%{opacity:0; transform:rotate(var(--a)) translateX(calc(var(--d,48px) * 1.25)) scale(.3);}}
+  .bm-fx em{position:absolute; left:0; bottom:calc(var(--s) / 2 + 12px); transform:translateX(-50%); font-family:'Do Hyeon',sans-serif; font-style:normal; font-size:clamp(14px,4.1vw,18px); line-height:1.25; color:#1d1608; background:linear-gradient(180deg,#fff9e0,#ffd77e 52%,#e8b25c); border:2px solid rgba(255,255,255,.95); border-radius:999px; padding:3px 13px 4px; white-space:nowrap; box-shadow:0 9px 22px -8px rgba(0,0,0,.95), 0 0 0 4px rgba(255,208,110,.28), 0 0 20px rgba(255,206,120,.45); animation:bmPop 1.04s cubic-bezier(.2,1.4,.3,1) forwards;}
+  .bm-fx.dbl em{font-size:clamp(15px,4.5vw,20px); color:#2a1405; background:linear-gradient(180deg,#fff8d4,#ffc94f 46%,#ff9f5a); box-shadow:0 10px 26px -8px rgba(0,0,0,.95), 0 0 0 4px rgba(255,178,80,.42), 0 0 28px rgba(255,196,80,.7);}
+  @keyframes bmPop{0%{opacity:0; transform:translateX(-50%) translateY(7px) scale(.5);} 22%{opacity:1; transform:translateX(-50%) translateY(-3px) scale(1.14);} 38%{opacity:1; transform:translateX(-50%) translateY(0) scale(1);} 74%{opacity:1; transform:translateX(-50%) translateY(0) scale(1);} 100%{opacity:0; transform:translateX(-50%) translateY(-11px) scale(.98);}}
+  /* 보드 전체로 퍼지는 충격파 */
+  .bm-board .bm-wave{position:absolute; inset:-3%; z-index:5; pointer-events:none; border-radius:50%; border:3px solid rgba(255,228,158,.8); box-shadow:0 0 34px rgba(255,200,90,.6), inset 0 0 26px rgba(255,214,130,.35); animation:bmWave .66s cubic-bezier(.16,.72,.3,1) forwards;}
+  @keyframes bmWave{0%{transform:scale(.16); opacity:.92;} 100%{transform:scale(1.04); opacity:0;}}
+  .bm-board.flash{animation:bmBoardFlash .5s ease-out;}
+  @keyframes bmBoardFlash{0%{box-shadow:0 0 0 0 rgba(255,224,150,.95), inset 0 0 46px rgba(255,214,130,.5);} 100%{box-shadow:0 0 0 18px rgba(255,214,130,0), inset 0 0 0 rgba(255,214,130,0);}}
+  /* 판이 울리는 타격감 — 레이아웃은 그대로(transform 만) */
+  .bm-board.shake{animation:bmShake .4s cubic-bezier(.36,.07,.19,.97);}
+  @keyframes bmShake{0%{transform:translate(0,0) scale(1);} 16%{transform:translate(-2.6px,1.6px) scale(1.008);} 36%{transform:translate(2.6px,-1.8px) scale(1.006);} 56%{transform:translate(-2px,-1.2px) scale(1.003);} 78%{transform:translate(1.4px,1px) scale(1.001);} 100%{transform:translate(0,0) scale(1);}}
+  .bm-roll.rolling{background:linear-gradient(180deg,#ffe9c4,#eec27c);}
   .bm-roll.rolling{background:linear-gradient(180deg,#ffe9c4,#eec27c);}
   .bm-roll{width:100%; max-width:170px; padding:8px 10px; border-radius:11px; border:1px solid #e9b96b; background:linear-gradient(180deg,#f7d9a3,#e9b96b); color:#20180a; font-family:'Do Hyeon',sans-serif; font-size:14px; cursor:pointer; touch-action:manipulation; box-shadow:0 8px 18px -12px rgba(233,185,107,.9);}
   .bm-roll[disabled]{opacity:.45; box-shadow:none;}
@@ -1483,11 +1508,11 @@
   .bm-tok{position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; color:#0b1620; font-weight:900; background:#6fd3ff; border:1.5px solid rgba(9,20,29,.85); box-shadow:0 2px 5px rgba(0,0,0,.55); transition:left .16s linear, top .16s linear; z-index:3;}
   .bm-tok.p1{background:#ff9c8a;}
   .bm-tok.ai{background:#ffd282;}
-  /* 말이 한 칸 옮길 때마다 톡톡 튀고, 도착한 칸이 반짝인다 */
-  .bm-tok.hop{animation:bmTokHop .28s ease-out;}
-  @keyframes bmTokHop{0%{transform:translateY(0) scale(1);} 38%{transform:translateY(-6px) scale(1.2);} 70%{transform:translateY(0) scale(.94);} 100%{transform:translateY(0) scale(1);}}
-  .bm-cell.hit{animation:bmCellHit .36s ease-out;}
-  @keyframes bmCellHit{0%{box-shadow:inset 0 0 0 2px rgba(255,230,168,.95), 0 0 9px rgba(255,214,130,.5);} 100%{box-shadow:inset 0 0 0 0 rgba(255,230,168,0), 0 0 0 rgba(255,214,130,0);}}
+  /* 말이 한 칸 옮길 때마다 톡톡 튀고, 도착한 칸이 반짝인다 — 크게 튀고 세게 반짝인다 */
+  .bm-tok.hop{animation:bmTokHop .36s cubic-bezier(.3,.8,.4,1); z-index:5;}
+  @keyframes bmTokHop{0%{transform:translateY(0) scale(1);} 28%{transform:translateY(-14px) scale(1.38);} 60%{transform:translateY(-2px) scale(.88);} 82%{transform:translateY(1px) scale(1.06);} 100%{transform:translateY(0) scale(1);}}
+  .bm-cell.hit{animation:bmCellHit .46s ease-out;}
+  @keyframes bmCellHit{0%{box-shadow:inset 0 0 0 2.5px rgba(255,240,184,1), 0 0 16px rgba(255,214,130,.8);} 55%{box-shadow:inset 0 0 0 1.5px rgba(255,232,160,.7), 0 0 8px rgba(255,214,130,.35);} 100%{box-shadow:inset 0 0 0 0 rgba(255,232,160,0), 0 0 0 rgba(255,214,130,0);}}
 
   .bm-foot{display:flex; gap:6px;}
   .bm-foot button{flex:1; padding:9px 8px; border-radius:11px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.06); color:#dbe7f1; font-family:'Pretendard',sans-serif; font-size:12px; font-weight:700; cursor:pointer; touch-action:manipulation;}
@@ -1530,14 +1555,8 @@
     .bm-cell .em{height:15px; margin-top:4px;}
     .bm-cell .em svg{width:15px; height:15px;}
     .bm-cell .sp{font-size:6.8px; margin-top:1.5px;}
-    .bm-die{width:27px; height:27px;}
-    .bm-cube .f1{transform:translateZ(13.5px);}
-    .bm-cube .f2{transform:rotateY(180deg) translateZ(13.5px);}
-    .bm-cube .f3{transform:rotateY(90deg) translateZ(13.5px);}
-    .bm-cube .f4{transform:rotateY(-90deg) translateZ(13.5px);}
-    .bm-cube .f5{transform:rotateX(90deg) translateZ(13.5px);}
-    .bm-cube .f6{transform:rotateX(-90deg) translateZ(13.5px);}
-    .bm-cube .fc{padding:2.5px;}
+    .bm-dices{--s:36px; gap:9px;}
+    .bm-cube .fc{padding:3.5px;}
     .bm-roll{font-size:12.5px; padding:7px 8px;}
   }
   /* 상단 탭 5개 — 좁은 화면에서도 한 줄에 들어가도록 아이콘 위·이름 아래 */
@@ -8955,9 +8974,15 @@ function bmDieFace(n){
 }
 /* 정육면체 주사위 — 눈마다 그 눈이 정면을 보는 회전각 */
 var BM_DIE_ROT = {1:[0, 0], 2:[0, 180], 3:[0, 270], 4:[0, 90], 5:[270, 0], 6:[90, 0]};
-function bmDieRot(n){
+/* 착지 자세 — 정면만 보이면 납작해 보여서, 살짝 기울여 옆면이 함께 보이게 둔다 */
+var BM_DIE_TILT = [-9, 15];
+function bmDieTiltOf(n){
   var r = BM_DIE_ROT[Math.max(1, Math.min(6, Number(n) || 1))] || [0, 0];
-  return 'rotateX(' + r[0] + 'deg) rotateY(' + r[1] + 'deg)';
+  return [r[0] + BM_DIE_TILT[0], r[1] + BM_DIE_TILT[1]];
+}
+function bmDieRot(n){
+  var t = bmDieTiltOf(n);
+  return 'rotateX(' + t[0] + 'deg) rotateY(' + t[1] + 'deg)';
 }
 function bmDieCube(n){
   var s = '<span class="bm-cube" style="transform:' + bmDieRot(n) + '">';
@@ -8970,21 +8995,22 @@ function bmCubeSpin(cube){
   cube.style.transition = 'transform .12s linear';
   function tick(){
     if (stopped) return;
-    ax += 160 + Math.random() * 190;
-    ay += 190 + Math.random() * 230;
-    var az = Math.random() * 44 - 22;
+    ax += 210 + Math.random() * 230;
+    ay += 250 + Math.random() * 280;
+    var az = Math.random() * 52 - 26;
     cube.style.transform = 'rotateX(' + ax + 'deg) rotateY(' + ay + 'deg) rotateZ(' + az + 'deg)';
-    timer = setTimeout(tick, 118);
+    timer = setTimeout(tick, 104);
   }
   tick();
   return {
     stop: function(){ stopped = true; if (timer) clearTimeout(timer); timer = 0; },
     land: function(n){
       stopped = true; if (timer) clearTimeout(timer); timer = 0;
-      var r = BM_DIE_ROT[Math.max(1, Math.min(6, Number(n) || 1))] || [0, 0];
-      var fx = r[0] + 360 * Math.round((ax - r[0]) / 360);
-      var fy = r[1] + 360 * Math.round((ay - r[1]) / 360);
-      cube.style.transition = 'transform .24s cubic-bezier(.2,1.5,.4,1)';
+      var t2 = bmDieTiltOf(n);
+      var fx = t2[0] + 360 * Math.round((ax - t2[0]) / 360);
+      var fy = t2[1] + 360 * Math.round((ay - t2[1]) / 360);
+      cube.style.transition = 'transform .3s cubic-bezier(.2,1.6,.36,1)';
+      /* 착지 뒤에도 살짝 기운 채로 서 있어 입체로 보인다 */
       cube.style.transform = 'rotateX(' + fx + 'deg) rotateY(' + fy + 'deg) rotateZ(0deg)';
     }
   };
@@ -9745,18 +9771,24 @@ function bmSeat(){ return 0; }
 /* ── 주사위 굴림 연출 ────────────────────────────────────────
    회전·바운스(0.56초) → 최종 눈 → 착지 스파크·링·판 울림 → 말 이동.
    요소가 중간에 사라져도(탭 전환·다시 그리기) 약속은 반드시 끝나 판이 잠기지 않는다. */
-function bmSparkBurst(box, label){
+function bmSparkBurst(box, label, dbl){
   if (!box) return;
   var fx = document.createElement('span');
-  fx.className = 'bm-fx';
+  fx.className = 'bm-fx' + (dbl ? ' dbl' : '');
   fx.setAttribute('aria-hidden', 'true');
   var glow = document.createElement('span');
   glow.className = 'bm-glow';
   glow.setAttribute('aria-hidden', 'true');
   box.appendChild(glow);
-  var html = '<span class="rg"></span>';
-  for (var i = 0; i < 12; i++){
-    html += '<i class="sp" style="--a:' + (i * 30 + (i % 2 ? 8 : 0)) + 'deg; --d:' + (40 + (i % 3) * 12) + 'px"></i>';
+  /* 충격파 링 — 기본 2겹, 더블이면 한 겹 더. 그 앞에 흰 섬광과 큰 별이 먼저 터진다 */
+  var html = '<span class="w"></span><i class="bigstar">★</i><span class="rg a"></span><span class="rg b"></span>' + (dbl ? '<span class="rg c"></span>' : '');
+  /* 별빛·하트 폭죽 — 불똥(금) · 별(★) · 하트(❤)가 4방향으로 터진다 */
+  var n = dbl ? 26 : 20;
+  for (var i = 0; i < n; i++){
+    var kind = '', ch = '';
+    if (i % 4 === 1){ kind = ' hr'; ch = '❤'; }
+    else if (i % 4 === 3){ kind = ' st'; ch = '★'; }
+    html += '<i class="sp' + kind + '" style="--a:' + Math.round(i * (360 / n) + (i % 3) * 7) + 'deg; --d:' + (54 + (i % 4) * 17) + 'px">' + ch + '</i>';
   }
   if (label) html += '<em>' + label + '</em>';
   fx.innerHTML = html;
@@ -9764,24 +9796,41 @@ function bmSparkBurst(box, label){
   setTimeout(function(){
     if (fx.parentNode) fx.parentNode.removeChild(fx);
     if (glow.parentNode) glow.parentNode.removeChild(glow);
-  }, 780);
+  }, 1080);
+}
+/* 보드 전체로 충격파를 한 번 보낸다 — 착지 순간의 '쿵' */
+function bmBoardWave(){
+  var b = document.getElementById('bmBoard');
+  if (!b) return;
+  var w = document.createElement('span');
+  w.className = 'bm-wave';
+  w.setAttribute('aria-hidden', 'true');
+  b.appendChild(w);
+  setTimeout(function(){ if (w.parentNode) w.parentNode.removeChild(w); }, 720);
 }
 function bmDiceShow(d1, d2){
   return new Promise(function(resolve){
     var box = document.getElementById('bmDices');
     var e0 = document.getElementById('bmDie0'), e1 = document.getElementById('bmDie1');
     var btn = document.getElementById('bmRoll');
+    var dbl = (d1 === d2);
     var alive = function(){ return !!(e0 && e1 && e0.isConnected && e1.isConnected); };
     if (!box || !e0 || !e1){ resolve(); return; }
-    /* 두 주사위(정육면체)가 공중에서 마구 돈다 */
+    /* 두 주사위(정육면체)가 공중에서 크게 마구 돈다 */
     var c0 = e0.querySelector('.bm-cube'), c1 = e1.querySelector('.bm-cube');
     var s0 = c0 ? bmCubeSpin(c0) : null, s1 = c1 ? bmCubeSpin(c1) : null;
     e0.classList.remove('land'); e1.classList.remove('land');
     e0.classList.add('rolling'); e1.classList.add('rolling');
+    box.classList.add('roll');
+    var ctr = box.parentNode;
+    if (ctr && ctr.classList) ctr.classList.add('rolling');
     if (btn){ btn.classList.add('rolling'); btn.textContent = '🎲 또르르…'; }
     setTimeout(function(){
       if (!alive()){
         if (s0) s0.stop(); if (s1) s1.stop();
+        box.classList.remove('roll');
+        var c2 = box.parentNode;
+        if (c2 && c2.classList) c2.classList.remove('rolling');
         resolve(); return;
       }
       if (s0) s0.land(d1); if (s1) s1.land(d2);
@@ -9789,22 +9838,37 @@ function bmDiceShow(d1, d2){
       e1.setAttribute('aria-label', '주사위 ' + d2);
       e0.classList.remove('rolling'); e1.classList.remove('rolling');
       e0.classList.add('land'); e1.classList.add('land');
-      /* 착지 — 링·불똥·합계/더블 표시에 판이 살짝 울린다 */
-      bmSparkBurst(box, d1 === d2 ? '더블!' : String(d1 + d2));
+      box.classList.remove('roll');
+      var ctr2 = box.parentNode;
+      if (ctr2 && ctr2.classList) ctr2.classList.remove('rolling');
+      /* 착지 — 충격파 링·별빛·하트 폭죽 + '🎲 5 + 3 = 8!' 팝업 + 판 울림 + 보드 웨이브 */
+      bmSparkBurst(box, dbl ? ('🎉 더블! ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2)) : ('🎲 ' + d1 + ' + ' + d2 + ' = ' + (d1 + d2)), dbl);
       bmSfx('land');
+      if (dbl) setTimeout(function(){ bmSfx('key'); }, 130);
+      bmBoardWave();
       var b = document.getElementById('bmBoard');
       if (b){
         b.classList.remove('shake', 'flash'); void b.offsetWidth;
         b.classList.add('shake', 'flash');
-        setTimeout(function(){ if (b.classList) b.classList.remove('flash'); }, 480);
+        setTimeout(function(){ if (b.classList) b.classList.remove('flash'); }, 520);
+        setTimeout(function(){ if (b.classList) b.classList.remove('shake'); }, 440);
+      }
+      /* 더블은 한 번 더 통통 튄다 */
+      if (dbl){
+        setTimeout(function(){
+          if (!alive()) return;
+          e0.classList.remove('land'); e1.classList.remove('land');
+          void e0.offsetWidth;
+          e0.classList.add('land'); e1.classList.add('land');
+        }, 200);
       }
       setTimeout(function(){
         if (e0) e0.classList.remove('land');
         if (e1) e1.classList.remove('land');
         if (btn){ btn.classList.remove('rolling'); btn.textContent = '⚾ 이동 중…'; }
         resolve();
-      }, 290);
-    }, 560);
+      }, dbl ? 430 : 380);
+    }, 780);
   });
 }
 /* 말이 한 칸 옮길 때 톡 튀고, 도착한 칸이 반짝인다 */
@@ -9816,6 +9880,7 @@ function bmTokHop(idx){
   el.classList.remove('hop');
   void el.offsetWidth;
   el.classList.add('hop');
+  setTimeout(function(){ if (el && el.classList) el.classList.remove('hop'); }, 380);
 }
 function bmCellHit(pos){
   var c = document.querySelector('.bm-cell[data-bm-cell="' + pos + '"]');
@@ -9890,7 +9955,7 @@ function bmWalk(p, steps){
       bmTokHop(p);
       bmCellHit(pl.pos);
       bmSfx(pl.pos === 0 ? 'salary' : 'step');
-      return bmSleep(150);
+      return bmSleep(165);
     });
   }
   return chain;
