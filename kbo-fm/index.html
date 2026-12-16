@@ -88,6 +88,12 @@
   .xpwrap{flex:1; height:4px; border-radius:99px; background:var(--line); overflow:hidden; min-width:24px;}
   .xpfill{height:100%; background:var(--accent); border-radius:99px;}
   .dot-sep{width:1px; height:10px; background:var(--line2); flex:none;}
+  .capstrip{display:flex; align-items:center; gap:4px; margin:4px 1px 0; font-size:10px; font-weight:800; color:var(--ink2); min-width:0; white-space:nowrap;}
+  .capstrip .capk{flex:none;}
+  .capstrip .bar{flex:1; min-width:20px; height:4px;}
+  .capstrip .capn{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:11.5px; font-weight:700; color:var(--ink); letter-spacing:.01em; flex:none;}
+  .capstrip .capr{flex:none; color:var(--green);}
+  .capstrip.over .capr{color:var(--red);}
 
   /* ── 구장 서브탭 (건설 / 운영) ── */
   .clubsubs{position:sticky; top:var(--hdh,0px); z-index:35; display:grid; grid-template-columns:1fr 1fr; gap:5px;
@@ -240,6 +246,37 @@
   .pl .sub2{font-size:10px; color:var(--ink2); font-weight:700;}
   .pl .ov{margin-left:auto; font-family:'Barlow Condensed',sans-serif; font-size:19px; font-weight:700; flex:none;}
   .stars{color:var(--gold); font-size:8.5px; letter-spacing:-1px;}
+  .pl .rcol{margin-left:auto; flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:1px; min-width:0;}
+  .pl .rtop{display:flex; align-items:center; gap:4px;}
+  .pl .rtop .grade{margin-left:0;}
+  .pl .rtop .ov{margin-left:0;}
+  .pl .rsal{font-size:9.5px; line-height:1.15; font-weight:800; color:var(--gold); white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .pl .sub2.sal{color:var(--gold); white-space:nowrap; font-variant-numeric:tabular-nums;}
+  .pl .sub2.sal.bad{color:var(--red);}
+  /* ── 📰 스토브리그 속보 뉴스 ── */
+  .newscard{background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line2); border-left:5px solid var(--accent); border-radius:12px; padding:12px 13px; animation:newsIn .28s ease both;}
+  .newscard.mine{border-left-color:var(--gold);}
+  .news-top{display:flex; align-items:center; gap:6px;}
+  .news-flag{font-size:10px; font-weight:900; color:var(--accent-ink); background:var(--accent); border-radius:5px; padding:2px 6px; flex:none;}
+  .newscard.mine .news-flag{background:var(--gold); color:#1a1206;}
+  .news-date{font-size:10.5px; font-weight:800; color:var(--ink2); margin-left:auto; font-family:'Barlow Condensed','Pretendard',sans-serif;}
+  .news-kicker{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:10.5px; letter-spacing:.12em; font-weight:700; color:var(--ink2); margin-top:8px;}
+  .news-head{font-family:'Do Hyeon',sans-serif; font-size:17px; line-height:1.32; margin-top:3px; word-break:keep-all; overflow-wrap:anywhere;}
+  .news-head .ntagb{color:var(--accent);}
+  .newscard.mine .news-head .ntagb{color:var(--gold);}
+  .news-rule{height:2px; background:var(--line2); margin:8px 0 7px; border-radius:2px;}
+  .news-sub{font-size:11.5px; font-weight:800; color:var(--ink2);}
+  .news-quote{font-size:11px; line-height:1.55; font-weight:700; color:var(--ink2); margin-top:7px; padding-left:8px; border-left:2px solid var(--line2);}
+  @keyframes newsIn{from{opacity:0; transform:translateY(8px) scale(.985);} to{opacity:1; transform:none;}}
+  .newsfeed{background:var(--panel); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow); overflow:hidden;}
+  .newsline{display:flex; gap:7px; padding:8px 10px; border-bottom:1px solid var(--line); align-items:flex-start;}
+  .newsline:last-child{border-bottom:0;}
+  .newsline.mine{background:color-mix(in srgb,var(--gold) 9%,transparent);}
+  .newsline .nic{font-size:15px; line-height:1.2; flex:none;}
+  .newsline .nhead{font-size:12px; font-weight:800; line-height:1.4; word-break:keep-all; overflow-wrap:anywhere;}
+  .newsline .nhead b{color:var(--accent);}
+  .newsline.mine .nhead b{color:var(--gold);}
+  .newsline .nmeta{font-size:10px; font-weight:700; color:var(--ink2); margin-top:2px; overflow-wrap:anywhere;}
   .pos{font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; min-width:25px; text-align:center;
     padding:1px 0; border-radius:5px; background:var(--panel2); border:1px solid var(--line); flex:none;}
 
@@ -780,7 +817,7 @@ const ui={mode:'mgr',tab:{mgr:'game',ply:'ptrain'},clubSub:'build',clubAnim:fals
   lb:'타율',pg:null,confirm:0,pgResult:null,uni:null,gd:null,delId:null,pop:0,
   op:{unlocked:false,pin:'',goldIn:'',del:0}};
 
-function persist(){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
+function persist(){ try{ syncSalaryBook(); localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
 function loadSave(){
   try{ const raw=localStorage.getItem(KEY); if(raw) return JSON.parse(raw); }catch(e){}
   return null;
@@ -823,6 +860,189 @@ function myRoster(){
 }
 function isMine(p){ return !!(save.cards[p.id] && (p.tid===save.team || (save.join&&save.join[p.id]))); }
 
+/* ═══════════ 💰 샐러리캡 · 선수 연봉 · 모기업 지원 ═══════════ */
+const TEAM_OWNERS={
+  KIA:{n:'기아자동차', ic:'🚗'}, SAM:{n:'삼성전자', ic:'📱'}, LG:{n:'LG전자', ic:'📺'}, DOO:{n:'두산그룹', ic:'🏗️'}, KT:{n:'KT', ic:'📡'},
+  SSG:{n:'신세계그룹', ic:'🛍️'}, LOT:{n:'롯데그룹', ic:'🍬'}, HAN:{n:'한화그룹', ic:'💥'}, NC:{n:'엔씨소프트', ic:'🎮'}, KIW:{n:'키움증권', ic:'📈'}
+};
+const SALARY_CAP_BASE=20000;
+const SALARY_GRADE_MIN={'노멀':260,'레어':480,'올스':850,'골글':1350,'시그':2100};
+const SALARY_GRADE_STEP={'노멀':22,'레어':26,'올스':32,'골글':38,'시그':48};
+const SALARY_GRADE_OV0={'노멀':70,'레어':75,'올스':79,'골글':83,'시그':88};
+const FA_SIGN_MAX=3;                 /* 스토브리그당 FA 영입 인원 상한 */
+const PARENT_COOL=24;                /* 모기업 특별 지원 쿨타임(경기) */
+const PARENT_MIN_DAY=15, PARENT_MIN_REP=25;
+/* 연봉 = 등급·OVR 기본액 × ★한계돌파 보너스(★1당 +12%) — 모든 카드 공통 */
+function salaryOf(p, starOverride){
+  if(!p) return 0;
+  const ov=ovOf(p);
+  const g=p.grade||'기본';
+  let base;
+  if(g==='기본') base=Math.round(clamp(110+(ov-50)*8,120,200)/10)*10;
+  else if(SALARY_GRADE_MIN[g]!=null) base=SALARY_GRADE_MIN[g]+Math.max(0,ov-SALARY_GRADE_OV0[g])*SALARY_GRADE_STEP[g];
+  else base=Math.round(300+(ov-68)*22);
+  const star=starOverride!=null?starOverride:((save&&save.cards&&save.cards[p.id]&&save.cards[p.id].star)||1);
+  const mult=1+Math.max(0,star-1)*0.12;
+  return Math.max(10,Math.round(base*mult/10)*10);
+}
+/* 카드·선수 레지스트리에 salary 필드를 채워 넣는다 (기존 세이브 호환 포함) */
+function syncSalaryBook(){
+  if(!save||!save.cards) return;
+  PLAYERS.forEach(p=>{ if(!p||p.id==='MY'&&!(save.mp&&save.mp.created)) return; try{ p.salary=salaryOf(p); }catch(e){} });
+  Object.keys(save.cards).forEach(id=>{ const p=P[id]; if(!p||!save.cards[id]) return; const s=salaryOf(p); save.cards[id].salary=s; p.salary=s; });
+}
+function teamSalary(){ return myRoster().reduce((a,p)=>a+salaryOf(p),0); }
+function salaryCap(){ return SALARY_CAP_BASE + (mgrLevel()-1)*500 + (((save&&save.mgr&&save.mgr.titles)||0))*1000; }
+function capRoom(){ return salaryCap()-teamSalary(); }
+function payrollPerGame(){ return Math.round(teamSalary()/144); }
+function ownerOf(tid){ return TEAM_OWNERS[tid||(save&&save.team)] || {n:'모기업', ic:'🏢'}; }
+function faSignedCount(){ return (save&&save.off&&Array.isArray(save.off.log))?save.off.log.length:0; }
+function faLimitLeft(){ return Math.max(0, FA_SIGN_MAX - faSignedCount()); }
+/* 시즌 재정 원장 — 표값·굿즈·스폰서 수입 / 운영비 / 선수단 연봉 */
+function ensureFinance(){
+  if(!save) return null;
+  if(!save.finance || typeof save.finance!=='object') save.finance={};
+  const f=save.finance, yr=(save.season&&save.season.year)||0;
+  if(f.year!==yr){
+    f.year=yr; f.income={ticket:0,goods:0,sponsor:0,upkeep:0}; f.payroll=0; f.paygames=0; f.short=0;
+  }
+  if(!f.income || typeof f.income!=='object') f.income={ticket:0,goods:0,sponsor:0,upkeep:0};
+  ['ticket','goods','sponsor','upkeep'].forEach(k=>{ if(typeof f.income[k]!=='number') f.income[k]=0; });
+  if(typeof f.payroll!=='number') f.payroll=0;
+  if(typeof f.paygames!=='number') f.paygames=0;
+  if(typeof f.short!=='number') f.short=0;
+  return f;
+}
+/* 경기마다 팀 연봉 총액의 1/144을 정산 — 시즌 144경기면 연봉 총액만큼 빠져나간다 (코인은 0 아래로 내려가지 않음) */
+function chargePayroll(g){
+  const f=ensureFinance(); if(!f) return 0;
+  const due=payrollPerGame();
+  if(due<=0) return 0;
+  const paid=Math.min(Math.max(0,Math.floor(save.gold)), due);
+  save.gold-=paid;
+  f.payroll+=paid; f.paygames++;
+  if(paid<due) f.short+=(due-paid);
+  if(g && g.sideOf && g.sideOf.home===save.team && save.club && save.club.last){
+    save.club.last.salary=due; save.club.last.salaryPaid=paid;
+  }
+  return paid;
+}
+function myRank(){ if(!save||!save.season) return 10; const i=standings().findIndex(x=>x.t===save.team); return i<0?10:i+1; }
+/* ── 모기업 지원 ── */
+function parentState(){
+  ensureClub(); const c=save.club;
+  if(!c.parent || typeof c.parent!=='object') c.parent={baseYear:0,lastSpecial:null,specialCount:0,baseCount:0,total:0,log:[]};
+  const p=c.parent;
+  if(typeof p.baseYear!=='number') p.baseYear=0;
+  if(p.lastSpecial===undefined) p.lastSpecial=null;
+  if(typeof p.specialCount!=='number') p.specialCount=0;
+  if(typeof p.baseCount!=='number') p.baseCount=0;
+  if(typeof p.total!=='number') p.total=0;
+  if(!Array.isArray(p.log)) p.log=[];
+  return p;
+}
+function parentBaseAmount(){ return Math.round((1600+mgrRep()*35)/50)*50; }
+function parentSpecialAmount(){ const a=1800+mgrRep()*60+(myRank()<=3?1000:0); return Math.min(6000,Math.max(1500,Math.round(a/50)*50)); }
+function parentSpecialChecks(){
+  const p=parentState(), day=gamesPlayed(), rep=mgrRep(), rank=myRank(), yr=(save.season&&save.season.year)||0;
+  let coolLeft=0;
+  if(p.lastSpecial && p.lastSpecial.year===yr) coolLeft=Math.max(0, PARENT_COOL-(day-p.lastSpecial.day));
+  const list=[
+    {k:'day', ok:day>=PARENT_MIN_DAY, txt:`시즌 ${PARENT_MIN_DAY}경기 이상`, cur:`${day}경기`},
+    {k:'rank', ok:day>=1 && rank<=5, txt:'리그 5위 이내', cur:day>=1?`${rank}위`:'경기 전'},
+    {k:'rep', ok:rep>=PARENT_MIN_REP, txt:`감독 명성 ${PARENT_MIN_REP} 이상`, cur:`명성 ${rep}`},
+    {k:'cool', ok:coolLeft<=0, txt:`쿨타임 ${PARENT_COOL}경기`, cur:coolLeft>0?`${coolLeft}경기 남음`:'가능'}
+  ];
+  return {list, ok:list.every(x=>x.ok), coolLeft};
+}
+function claimParentBase(){
+  if(!save||!save.season) return;
+  const p=parentState(), yr=save.season.year, ow=ownerOf();
+  if(p.baseYear===yr) return toast('이번 시즌 모기업 기본 지원금은 이미 받았어요');
+  const amt=parentBaseAmount();
+  save.gold+=amt; p.baseYear=yr; p.baseCount++; p.total+=amt;
+  p.log.unshift({year:yr, day:gamesPlayed(), kind:'base', amt}); if(p.log.length>10) p.log.length=10;
+  persist(); render(); toast(`🏢 ${ow.n} 시즌 기본 지원금 🪙${fmt(amt)} 입금!`);
+}
+function requestParentSpecial(){
+  if(!save||!save.season) return;
+  const chk=parentSpecialChecks(), p=parentState(), yr=save.season.year, ow=ownerOf();
+  if(!chk.ok){
+    const miss=chk.list.filter(x=>!x.ok).map(x=>`${x.txt} (${x.cur})`).join(' · ');
+    toast(`🏢 특별 지원 조건 미달 — ${miss}`);
+    return;
+  }
+  const amt=parentSpecialAmount();
+  save.gold+=amt; p.lastSpecial={year:yr, day:gamesPlayed()}; p.specialCount++; p.total+=amt;
+  p.log.unshift({year:yr, day:gamesPlayed(), kind:'special', amt}); if(p.log.length>10) p.log.length=10;
+  persist(); render(); toast(`🏢 ${ow.n} 특별 지원금 🪙${fmt(amt)} 입금!`);
+}
+function parentCardHTML(){
+  const ow=ownerOf(), p=parentState(), yr=(save.season&&save.season.year)||0;
+  const baseDone=p.baseYear===yr, baseAmt=parentBaseAmount();
+  const chk=parentSpecialChecks(), spAmt=parentSpecialAmount();
+  const conds=chk.list.map(x=>`<span class="tag" style="${x.ok?'color:var(--green)':'opacity:.8'}">${x.ok?'✓':'·'} ${x.txt} <b style="font-weight:900">${x.cur}</b></span>`).join('');
+  const logs=(p.log||[]).slice(0,3).map(l=>`<div class="tiny muted" style="font-weight:700">· ${l.year} 시즌 ${l.day+1}일차 ${l.kind==='base'?'기본 운영 지원금':'특별 지원금'} <b style="color:var(--gold)">🪙+${fmt(l.amt)}</b></div>`).join('');
+  return `<div class="sec-h" style="margin-top:13px"><h2>🏢 모기업 지원</h2><span class="sub">${ow.ic} ${esc(ow.n)}</span></div>
+  <div class="card" style="padding:11px 12px;border-left:4px solid ${TEAMS[save.team].c}">
+    <div class="row" style="align-items:center;gap:7px">
+      <span style="font-size:20px;line-height:1">${ow.ic}</span>
+      <div class="grow" style="min-width:0"><div style="font-family:'Do Hyeon',sans-serif;font-size:15px;line-height:1.25">${esc(ow.n)}</div>
+        <div class="tiny muted" style="font-weight:700">${TEAMS[save.team].n} 모기업 · ${yr} 시즌 지원 누적 🪙${fmt(p.total||0)}</div></div>
+    </div>
+    <div class="tiny muted" style="margin-top:7px;font-weight:700;line-height:1.5">모기업 지원금은 구단 코인으로 입금돼 <b>선수 연봉 유지와 FA 영입 자금</b>에 보태집니다.</div>
+    <div class="card" style="padding:9px 10px;margin-top:8px;background:var(--panel2);box-shadow:none">
+      <div class="row" style="align-items:center;gap:5px"><span class="tag">시즌 기본 운영 지원금</span><b class="num" style="margin-left:auto;color:var(--gold);font-size:14px">🪙${fmt(baseAmt)}</b></div>
+      ${baseDone?`<div class="tiny" style="font-weight:800;color:var(--green);margin-top:5px">✓ ${yr} 시즌 기본 지원금 수령 완료 · 다음 시즌에 다시 받을 수 있어요</div>`
+      :`<button class="btn pri wide" style="margin-top:6px" data-act="parentbase">🏢 시즌 기본 지원금 받기 · 🪙${fmt(baseAmt)}</button>`}
+    </div>
+    <div class="card" style="padding:9px 10px;margin-top:7px;background:var(--panel2);box-shadow:none">
+      <div class="row" style="align-items:center;gap:5px"><span class="tag">특별 지원 요청</span><b class="num" style="margin-left:auto;color:var(--gold);font-size:14px">🪙${fmt(spAmt)}</b></div>
+      <div class="tiny muted" style="font-weight:700;line-height:1.5;margin-top:5px">조건을 모두 채우면 모기업 투자금을 받아요 · 쿨타임 ${PARENT_COOL}경기</div>
+      <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:5px">${conds}</div>
+      <button class="btn ${chk.ok?'gold':'ghost'} wide" style="margin-top:7px" data-act="parentspecial">${chk.ok?`🏢 특별 지원 요청하기 · 🪙${fmt(spAmt)}`:'🏢 특별 지원 요청 (조건 확인)'}</button>
+    </div>
+    ${logs?`<div style="margin-top:7px">${logs}</div>`:''}
+  </div>`;
+}
+function capCardHTML(opts){
+  opts=opts||{};
+  const ts=teamSalary(), cap=salaryCap(), room=cap-ts, over=room<0;
+  const pct=Math.min(100,Math.round(ts/Math.max(1,cap)*100));
+  return `<div class="card capcard" style="padding:11px;margin-top:8px;${over?'border-color:color-mix(in srgb,var(--red) 45%,var(--line))':''}">
+    <div class="row" style="align-items:center;gap:5px">
+      <span class="tag" style="color:var(--gold)">💰 샐러리캡</span>
+      ${opts.extra||''}
+      <b class="num" style="margin-left:auto;font-size:13px;${over?'color:var(--red)':''}">🪙${fmt(ts)} / ${fmt(cap)}</b>
+    </div>
+    <div class="bar capbar" style="margin-top:6px;height:8px"><i style="width:${pct}%;${over?'background:var(--red)':''}"></i></div>
+    <div class="row" style="align-items:center;margin-top:6px;gap:5px">
+      <span class="tiny muted" style="font-weight:800">현재 줄 수 있는 여유 연봉</span>
+      <b class="num" style="margin-left:auto;font-size:14px;color:${over?'var(--red)':'var(--green)'}">${over?'초과 🪙'+fmt(-room):'🪙'+fmt(room)}</b>
+    </div>
+    <div class="tiny muted" style="margin-top:4px;font-weight:700;line-height:1.5">선수단 ${myRoster().length}명 · 경기당 연봉 정산 🪙${fmt(payrollPerGame())}<br>기본 캡 ${fmt(SALARY_CAP_BASE)} + 감독 Lv·우승 보너스 ${fmt(cap-SALARY_CAP_BASE)} · FA 영입 시 연봉이 캡에 합산돼요</div>
+  </div>`;
+}
+function capBlockSheet(p, kind){
+  const ts=teamSalary(), cap=salaryCap(), need=salaryOf(p), room=Math.max(0,cap-ts), over=ts+need-cap;
+  const top=myRoster().slice().sort((a,b)=>salaryOf(b)-salaryOf(a)).slice(0,3);
+  const body=`<div class="tiny" style="font-weight:800;line-height:1.6">${kind==='trade'?'트레이드':'FA 영입'}하면 <b>${esc(p.name)}</b>(연봉 <b style="color:var(--gold)">🪙${fmt(need)}</b>)가 팀 연봉에 합산되는데 샐러리캡을 <b style="color:var(--red)">🪙${fmt(over)}</b> 초과해요.</div>
+    <div class="card" style="padding:9px 11px;margin-top:8px;background:var(--panel2);box-shadow:none">
+      <div class="kv"><span class="k2">팀 연봉</span><span class="v2">🪙${fmt(ts)}</span></div>
+      <div class="kv"><span class="k2">샐러리캡</span><span class="v2">🪙${fmt(cap)}</span></div>
+      <div class="kv"><span class="k2">여유 연봉</span><span class="v2" style="color:var(--red)">🪙${fmt(room)}</span></div>
+      <div class="kv"><span class="k2">필요 연봉</span><span class="v2">🪙${fmt(need)}</span></div>
+    </div>
+    ${top.length?`<div class="tiny muted" style="margin-top:8px;font-weight:800">고액 연봉자 상위 3명</div>
+    <div class="card" style="padding:0;overflow:hidden;margin-top:4px">${top.map(x=>{const prot=cardProtectLabel(x.id); return `<div class="pl" style="padding:6px 10px"><span class="pos">${x.pos}</span><div class="grow" style="min-width:0"><div class="nm" style="font-size:12.5px">${esc(x.name)}</div><div class="sub2">${prot?prot+' 보호':'방출 가능'}</div></div><span class="sub2 sal" style="font-size:10px">연봉 🪙${fmt(salaryOf(x))}</span></div>`;}).join('')}</div>`:''}
+    <div class="tiny" style="font-weight:800;margin-top:8px;line-height:1.55">고액 연봉자를 라인업에서 빼 <b>📋 보유 카드</b>에서 방출하거나, 모기업 지원금과 구단 수익으로 캡을 늘려 보세요.</div>
+    <div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">
+      <button class="btn ghost grow" data-act="sheetclose">닫기</button>
+      <button class="btn pri grow" data-act="tocards">📋 보유 카드로 가기</button>
+    </div>`;
+  return {title:'🚫 샐러리캡 초과', body};
+}
+
 /* ═══════════ 감독 저장 구조 ═══════════ */
 function newSeason(){
   const st={}; TEAM_IDS.forEach(t=>st[t]={w:0,l:0,d:0});
@@ -836,7 +1056,9 @@ function startCareer(tid,name,style){
   save.club={st:1, sec:{in:1,out:1,vip:1}, names:{in:'내야석',out:'외야석',vip:'특석(VIP)'},
     name:null, slogan:'', gtheme:'natural', fac:[], facOwn:[],
     ticket:10000, goods:[], uniforms:[], wear:null, cgoods:[], events:[], boost:null,
-    fans:12000, last:null, total:0, gates:0, best:0};
+    fans:12000, last:null, total:0, gates:0, best:0,
+    parent:{baseYear:0, lastSpecial:null, specialCount:0, baseCount:0, total:0, log:[]}};
+  save.finance={year:0, income:{ticket:0,goods:0,sponsor:0,upkeep:0}, payroll:0, paygames:0, short:0};
   ui.uni=null; ui.gd=null; ui.delId=null;
   save.starters=makeStarters(tid);
   registerStarters();
@@ -1294,9 +1516,10 @@ function finishGame(g, silent){
     const gold=win?120:draw?45:25;
     save.gold+=gold; addXp(win?42:draw?22:12);
     const spAmt=sponsorPay(win);
-    if(spAmt){ save.gold+=spAmt; g.sponsor=spAmt; }
+    if(spAmt){ save.gold+=spAmt; g.sponsor=spAmt; const f=ensureFinance(); if(f) f.income.sponsor+=spAmt; }
     if(win){ const w=save.season.std[save.team].w; if(w%15===0) save.tickets+=1; }
     if(g.sideOf.home===save.team) applyGate(g);
+    chargePayroll(g);   /* 경기마다 선수단 연봉 1/144 정산 */
     checkGameEvents(g);
   }
 }
@@ -1406,9 +1629,9 @@ function releaseCardSheet(id){
         <b style="font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b>
         <span class="grade g-${p.grade}">${GRADE_NAME[p.grade]}</span>
         <span class="ov mid" style="margin-left:auto">${ovOf(p)}</span></div>
-      <div class="tiny muted" style="font-weight:700;margin-top:6px">${TEAMS[p.tid].k} · ${POS_KR[p.pos]} · ${'★'.repeat(c.star||1)}</div>
+      <div class="tiny muted" style="font-weight:700;margin-top:6px">${TEAMS[p.tid].k} · ${POS_KR[p.pos]} · ${'★'.repeat(c.star||1)} · 연봉 🪙${fmt(salaryOf(p))}</div>
     </div>
-    <div class="tiny" style="font-weight:800;margin-top:9px;line-height:1.6">계약을 해지하면 이 카드를 보유 목록에서 정리하고 등급에 맞는 <b style="color:var(--gold)">🪙${fmt(ref)}</b>을 돌려받아요. 되돌릴 수 없어요.</div>
+    <div class="tiny" style="font-weight:800;margin-top:9px;line-height:1.6">계약을 해지하면 이 카드를 보유 목록에서 정리하고 등급에 맞는 <b style="color:var(--gold)">🪙${fmt(ref)}</b>을 돌려받아요. 연봉 <b>🪙${fmt(salaryOf(p))}</b>만큼 샐러리캡도 비워져요. 되돌릴 수 없어요.</div>
     <div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">
       <button class="btn ghost grow" data-act="sheetclose">취소</button>
       <button class="btn grow" style="color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line2))" data-act="relcard" data-id="${id}">방출하기 · 🪙+${fmt(ref)}</button>
@@ -1501,10 +1724,18 @@ function consumeSpareCard(d){
   else if(c.copy) delete save.cards[d.id];
 }
 function signPlayer(id,cost,needDup){
-  if(save.gold<cost){ toast('코인이 부족해요'); return; }
+  const tp=P[id]; if(!tp) return;
+  if(save.gold<cost){ toast(`코인이 부족해요 (🪙${fmt(cost)} 필요 · 보유 🪙${fmt(save.gold)})`); return; }
   let d=null;
   if(needDup){ d=spareCard(); if(!d){ toast('트레이드 카드가 필요해요 (★2 이상 중복 카드 1장)'); return; } }
   if(!save.cards[id] && myRoster().length>=CARD_MAX){ ui.sheet=fullGuideSheet(); render(); toast(`보유 카드가 ${CARD_MAX}명 가득 찼어요 · 계약해지로 자리를 비워 주세요`); return; }
+  const curStar=(save.cards[id]&&save.cards[id].star)||1;
+  const addSal=save.cards[id] ? Math.max(0, salaryOf(tp, Math.min(5,curStar+1))-salaryOf(tp, curStar)) : salaryOf(tp);
+  if(teamSalary()+addSal>salaryCap()){
+    ui.sheet=capBlockSheet(tp, needDup?'trade':'fa'); render();
+    toast('🚫 샐러리캡을 초과해 영입할 수 없어요');
+    return;
+  }
   save.gold-=cost;
   if(d) consumeSpareCard(d);
   const dup=!!save.cards[id];
@@ -2199,9 +2430,12 @@ function renderHeader(){
   const hd=$('#hd');
   const team=TEAMS[save.team];
   document.documentElement.style.setProperty('--accent', team.c);
+  ensureFinance();
   const lv=mgrLevel(), rep=mgrRep();
   const xp=(save.mgr.xp||0)%320;
   const strip=`<b>Lv.${lv} ${save.mgr.name}</b><span class="dot-sep"></span>명성 ${rep}<span class="xpwrap"><i class="xpfill" style="width:${Math.round(xp/320*100)}%"></i></span>`;
+  const ts=teamSalary(), cap=salaryCap(), room=cap-ts, over=room<0;
+  const capPct=Math.min(100,Math.round(ts/Math.max(1,cap)*100));
   hd.innerHTML=`
   <div class="hd-row">
     <span class="badge" style="background:${team.c}">${team.k}</span>
@@ -2212,7 +2446,13 @@ function renderHeader(){
     </div>
     <button class="opbtn" data-act="opopen" title="운영자 테스트" aria-label="운영자 테스트">🔧</button>
   </div>
-  <div class="mstrip">${strip}</div>`;
+  <div class="mstrip">${strip}</div>
+  <div class="capstrip${over?' over':''}" title="팀 연봉 / 샐러리캡 · 남은 여유 연봉">
+    <span class="capk">💰 연봉</span>
+    <div class="bar capbar"><i style="width:${capPct}%;${over?'background:var(--red)':''}"></i></div>
+    <span class="capn">${fmt(ts)} / ${fmt(cap)}</span>
+    <span class="capr">${over?'초과 '+fmt(-room):'여유 '+fmt(room)}</span>
+  </div>`;
   try{ document.documentElement.style.setProperty('--hdh', hd.offsetHeight+'px'); }catch(e){}
 }
 function renderTabs(){
@@ -2548,8 +2788,8 @@ function renderAfterSeason(){
 /* ── 라인업 ── */
 /* 등급 배지 · 한계돌파 별 — 타자·투수(선발·불펜·마무리) 행 공용 */
 function tierStar(p){ return p&&p.grade!=='기본'?((save.cards[p.id]&&save.cards[p.id].star)||1):0; }
-function tierBadge(p){ return `<span class="grade g-${p.grade}" style="margin-left:auto">${GRADE_NAME[p.grade]}</span>`; }
-function tierOv(p){ return `${tierBadge(p)}<span class="ov ${ovOf(p)>=80?'hi':'mid'}">${ovOf(p)}</span>`; }
+function tierBadge(p){ return `<span class="grade g-${p.grade}">${GRADE_NAME[p.grade]}</span>`; }
+function tierOv(p){ return `<span class="rcol"><span class="rtop">${tierBadge(p)}<span class="ov ${ovOf(p)>=80?'hi':'mid'}">${ovOf(p)}</span></span><span class="rsal">연봉 🪙${fmt(salaryOf(p))}</span></span>`; }
 function renderLineup(){
   const line=save.lineup.filter(s=>s.id);
   const bat=line.map(s=>P[s.id]).filter(p=>p&&!p.isP);
@@ -2564,6 +2804,7 @@ function renderLineup(){
         <span class="tag">타격 ${avg}</span><span class="tag">투수 ${pitAvg}</span><span class="tag">케미 ${chem}</span></div>
       <div style="margin-top:8px" class="tiny muted">${TEAMS[save.team].n} · 라인업 ${bat.length}명 · 선발 ${pits.length}명 · 불펜 ${bullList().filter(Boolean).length}명</div>
     </div>
+    ${capCardHTML()}
     <div class="sec-h" style="margin-top:12px"><h2>타순 · 수비</h2>
       <button class="btn" style="min-height:28px;padding:2px 9px;font-size:11.5px;margin-left:auto" data-act="autolineup">AI 추천</button></div>
     <div class="card" style="padding:0;overflow:hidden">
@@ -2691,7 +2932,8 @@ function scoutCardsHTML(){
       ${shown.length?shown.map(p=>{const c=save.cards[p.id]||{}; const prot=cardProtectLabel(p.id); return `<div class="pl">
         <span class="pos">${p.pos}</span>
         <div class="grow" style="min-width:0"><div class="nm">${p.name}${p.id==='MY'?' 🌟':''}</div>
-        <div class="sub2">${TEAMS[p.tid].k} · ${GRADE_NAME[p.grade]} <span class="stars">${'★'.repeat(c.star||1)}</span>${prot?` · <span style="color:var(--gold)">${prot} 보호</span>`:''}</div></div>
+        <div class="sub2">${TEAMS[p.tid].k} · ${GRADE_NAME[p.grade]} <span class="stars">${'★'.repeat(c.star||1)}</span>${prot?` · <span style="color:var(--gold)">${prot} 보호</span>`:''}</div>
+        <div class="sub2 sal">연봉 🪙${fmt(salaryOf(p))}</div></div>
         <span class="ov mid">${ovOf(p)}</span>
         ${prot?'':`<button class="btn ghost" style="min-height:26px;padding:2px 7px;font-size:10.5px;color:var(--red);flex:none" data-act="relcardsheet" data-id="${p.id}">방출</button>`}
       </div>`;}).join(''):'<div class="empty">이 자리에 보유한 선수가 없어요</div>'}
@@ -2747,13 +2989,64 @@ function makeFAPool(){
   FA_TIERS.forEach(t=>{
     let got=take(pools[t.k],t.want);
     if(got.length<t.want){ const fill=leftBest().slice(0,t.want-got.length); fill.forEach(p=>used[p.id]=1); got=got.concat(fill); }
-    got.forEach(p=>out.push({id:p.id, tier:t.k, price:Math.round(ov(p)*t.mult)}));
+    got.forEach(p=>out.push({id:p.id, tier:t.k, price:Math.round(ov(p)*t.mult), salary:salaryOf(p)}));
   });
   return out;
 }
+/* 📰 스토브리그 속보 — FA 계약 뉴스 카드/피드 */
+function faNewsItem(kind, teamTid, p, note){
+  const sal=salaryOf(p), total=sal*3;
+  const tag=kind==='mine'?'오피셜':'속보';
+  return {id:'n'+Date.now().toString(36)+ri(0,999), kind, tag, year:(save.season&&save.season.year)||0,
+    day:gamesPlayed(), team:teamTid, pid:p.id, name:p.name, sal, total,
+    headline:`${TEAMS[teamTid].n}, ${p.name} 3년 총액 🪙${fmt(total)} FA 전격 영입!`,
+    note:note||`연봉 🪙${fmt(sal)} × 3년 · ${POS_KR[p.pos]} ${p.age}세 · ${GRADE_NAME[p.grade]}`};
+}
+function makeOtherFANews(){
+  const out=[], used={};
+  const pool=(save.off&&Array.isArray(save.off.fa))?save.off.fa.slice():[];
+  const cand=pool.filter(x=>{ const p=P[x.id]; return p && p.tid!==save.team && ovOf(p)>=78; });
+  const teams=TEAM_IDS.filter(t=>t!==save.team);
+  let guard=0;
+  while(out.length<2 && cand.length && guard++<30){
+    const x=cand.splice(Math.floor(Math.random()*cand.length),1)[0];
+    if(used[x.id]) continue; used[x.id]=1;
+    const p=P[x.id]; if(!p) continue;
+    const dest=pick(teams);
+    const sn=salaryOf(p);
+    out.push(faNewsItem('other', dest, p, `${TEAMS[p.tid].k} → ${TEAMS[dest].k} · 연봉 🪙${fmt(sn)} × 3년 · ${POS_KR[p.pos]} ${p.age}세`));
+  }
+  return out;
+}
+function faNewsFeedHTML(){
+  if(!save.off || !Array.isArray(save.off.news) || !save.off.news.length) return '';
+  return `<div class="sec-h" style="margin-top:13px"><h2>📰 스토브리그 속보</h2><span class="sub">FA 계약 뉴스</span></div>
+    <div class="newsfeed">${save.off.news.slice(0,6).map(n=>`<div class="newsline ${n.kind==='mine'?'mine':''}">
+      <span class="nic">${n.kind==='mine'?'⭐':'📰'}</span>
+      <div class="grow" style="min-width:0"><div class="nhead"><b>[${esc(n.tag)}]</b> ${esc(n.headline)}</div>
+        <div class="nmeta">${n.year} 스토브리그 · ${esc(n.note||'')}</div></div>
+    </div>`).join('')}</div>`;
+}
+function faNewsSheet(n){
+  const mine=n.kind==='mine';
+  const body=`<div class="newscard${mine?' mine':''}">
+      <div class="news-top"><span class="news-flag">${mine?'🔥 단독':'⚡ 속보'}</span><span class="news-date">${n.year} 스토브리그</span></div>
+      <div class="news-kicker">📰 STOVE LEAGUE NEWS · FA MARKET</div>
+      <div class="news-head"><span class="ntagb">[${esc(n.tag)}]</span> ${esc(n.headline)}</div>
+      <div class="news-rule"></div>
+      <div class="news-sub">${esc(n.note||'')}</div>
+      <div class="news-quote">“${esc(n.name)}의 FA 계약이 ${mine?'구단 공식 발표로 ':''}확정됐습니다. 3년 연봉 총액은 🪙${fmt(n.total)}입니다.”<br><span style="opacity:.75">— ${esc(TEAMS[n.team].n)} 구단 발표</span></div>
+    </div>
+    ${mine?`<div class="tiny" style="font-weight:800;color:var(--gold);margin-top:8px;text-align:center">연봉 🪙${fmt(n.sal)}이 팀 샐러리캡에 합산됐어요 · FA 영입 ${faSignedCount()}/${FA_SIGN_MAX}명</div>`:''}
+    <button class="btn pri wide" style="margin-top:10px" data-act="sheetclose">확인 · FA 시장으로 돌아가기</button>`;
+  return {title:'📰 스토브리그 속보', body};
+}
 function openOffseason(){
   if(!save||!save.season) return;
-  save.off={active:true, year:save.season.year, fa:makeFAPool(), log:[]};
+  save.off={active:true, year:save.season.year, fa:makeFAPool(), log:[], news:[]};
+  const other=makeOtherFANews();
+  save.off.news=other;
+  if(other.length){ const moved={}; other.forEach(n=>{ moved[n.pid]=1; }); save.off.fa=save.off.fa.filter(x=>!moved[x.id]); }
   save.market={fa:[], tr:(save.market&&save.market.tr)||[], day:-1};
   try{ sanitize(); }catch(e){}
   persist(); render();
@@ -2762,7 +3055,8 @@ function openOffseason(){
 function refreshFAPool(){
   if(!faSeasonOpen()) return toast('FA 시장은 스토브리그에만 열려요');
   save.off.reroll=(save.off.reroll||0)+1;
-  save.off.fa=makeFAPool();
+  const moved={}; (save.off.news||[]).forEach(n=>{ if(n.kind==='other') moved[n.pid]=1; });
+  save.off.fa=makeFAPool().filter(x=>!moved[x.id]);
   persist(); render();
   toast('🔄 FA 명단을 새로 받았어요');
 }
@@ -2770,40 +3064,52 @@ function signFA(id){
   if(!faSeasonOpen()) return toast('FA 시장은 시즌 종료 후 스토브리그에만 열려요');
   const o=faOf(id); const p=P[id];
   if(!o||!p) return;
-  if(save.gold<o.price){ toast(`코인이 부족해요 (🪙${fmt(o.price)} 필요)`); return; }
+  if(faLimitLeft()<=0){ toast(`이번 스토브리그 FA 영입은 최대 ${FA_SIGN_MAX}명까지예요`); return; }
   const dup=!!save.cards[id];
+  const sal=salaryOf(p, dup?Math.min(5,((save.cards[id].star||1)+1)):1);
+  if(teamSalary()+sal>salaryCap()){
+    ui.sheet=capBlockSheet(p); render();
+    toast('🚫 샐러리캡을 초과해 FA 영입할 수 없어요');
+    return;
+  }
+  if(save.gold<o.price){ toast(`코인이 부족해요 (🪙${fmt(o.price)} 필요 · 보유 🪙${fmt(save.gold)})`); return; }
   if(!dup && myRoster().length>=CARD_MAX){ ui.sheet=fullGuideSheet(); render(); toast(`보유 카드가 ${CARD_MAX}명 가득 찼어요 · 계약해지로 자리를 비워 주세요`); return; }
   save.gold-=o.price;
   if(!dup) save.cards[id]={star:1,tr:[0,0,0,0,0]};
   else if((save.cards[id].star||1)<5) save.cards[id].star=(save.cards[id].star||1)+1;
   save.join[id]=true;
   save.off.fa=faPool().filter(x=>x.id!==id);
-  save.off.log=[{id, price:o.price}, ...(save.off.log||[])];
-  toast(dup?`${p.name} ★한계돌파! (중복 카드)`:`🤝 ${p.name} FA 영입 완료!`);
-  sanitize(); persist(); render();
+  const salNow=salaryOf(p);
+  save.off.log=[{id, price:o.price, salary:salNow, year:save.season.year}, ...(save.off.log||[])];
+  const newsItem=faNewsItem('mine', save.team, p, `연봉 🪙${fmt(salNow)} × 3년 · 영입 보너스 🪙${fmt(o.price)} · ${POS_KR[p.pos]} ${p.age}세`);
+  save.off.news=[newsItem, ...(save.off.news||[])];
+  toast(dup?`${p.name} ★한계돌파! (연봉 🪙${fmt(salNow)} 합산)`:`🤝 ${p.name} FA 영입 완료! 연봉 🪙${fmt(salNow)} 합산`);
+  sanitize(); persist();
+  ui.sheet=faNewsSheet(newsItem); render();
 }
 /* FA 후보 목록 — 등급(대어급·준척급·육성형)별 카드 */
 function faMarketHTML(){
-  const pool=faPool();
-  if(!pool.length) return `<div class="card" style="padding:0"><div class="empty">FA 명단이 비었어요 · 새로고침해 보세요</div></div>`;
-  return FA_TIERS.map(t=>{
+  const pool=faPool(), signed=faSignedCount();
+  const capHead=capCardHTML({extra:`<span class="tag" style="${signed>=FA_SIGN_MAX?'color:var(--red)':''}">FA 영입 ${signed}/${FA_SIGN_MAX}명</span>`});
+  if(!pool.length) return capHead+`<div class="card" style="padding:0;margin-top:8px"><div class="empty">FA 명단이 비었어요 · 새로고침해 보세요</div></div>`+faNewsFeedHTML();
+  return capHead+FA_TIERS.map(t=>{
     const list=pool.filter(x=>x.tier===t.k).sort((a,b)=>ovOf(P[b.id])-ovOf(P[a.id]));
     if(!list.length) return '';
     return `<div class="sec-h" style="margin-top:12px"><h2>${t.ic} ${t.n} FA</h2><span class="sub">${t.d}</span></div>
       <div class="card" style="padding:0;overflow:hidden">
-      ${list.map(x=>{ const p=P[x.id]; const ov=ovOf(p); const sal=Math.round(x.price/3);
+      ${list.map(x=>{ const p=P[x.id]; const ov=ovOf(p); const sal=salaryOf(p); const fits=sal<=capRoom();
         return `<div class="pl">
           <span class="pos">${p.pos}</span>
           <div class="grow" style="min-width:0">
             <div class="nm">${p.name} <span class="grade g-${p.grade}">${GRADE_NAME[p.grade]}</span></div>
             <div class="sub2">${TEAMS[p.tid].k} · ${p.age}세 · ${p.trait}</div>
-            <div class="sub2">연봉 🪙${fmt(sal)} × 3년</div>
+            <div class="sub2 sal${fits?'':' bad'}">연봉 🪙${fmt(sal)}${fits?' · 3년':' · 캡 초과'}</div>
           </div>
           <span class="ov ${ov>=80?'hi':'mid'}">${ov}</span>
           <button class="btn gold" style="min-height:28px;padding:3px 8px;font-size:11px;flex:none" data-act="offfa" data-id="${x.id}">영입 🪙${fmt(x.price)}</button>
         </div>`; }).join('')}
       </div>`;
-  }).join('');
+  }).join('')+faNewsFeedHTML();
 }
 /* 🔒 시즌 중 FA 잠금 안내 */
 function faLockHTML(){
@@ -2829,11 +3135,12 @@ function faTradeHTML(){
     <div class="sec-h"><h2>FA 영입 시장</h2>
       ${open?`<button class="btn" style="min-height:27px;padding:2px 8px;font-size:11px;margin-left:auto" data-act="offrefresh">🔄 새로고침</button>`:`<span class="sub">스토브리그 전용</span>`}</div>
     ${open?`<div class="tiny" style="margin:6px 2px 0;font-weight:800;color:var(--gold)">🔥 스토브리그 진행 중 · ${save.season.year+1} 시즌 개막과 함께 FA 시장이 닫힙니다</div>`:''}
-    ${open?faMarketHTML():faLockHTML()}
+    ${open?faMarketHTML():capCardHTML()+faLockHTML()}
     <div class="sec-h" style="margin-top:12px"><h2>트레이드 제안</h2><span class="sub">중복 카드 1장 + 골드</span></div>
     <div class="card" style="padding:0;overflow:hidden">
       ${m.tr.length?m.tr.map((o,i)=>{const p=P[o.id];return `<div class="pl"><span class="pos">${p.pos}</span>
-        <div class="grow" style="min-width:0"><div class="nm">${p.name}</div><div class="sub2">${TEAMS[p.tid].k} · ${p.age}세 · ${p.trait}</div></div>
+        <div class="grow" style="min-width:0"><div class="nm">${p.name}</div><div class="sub2">${TEAMS[p.tid].k} · ${p.age}세 · ${p.trait}</div>
+        <div class="sub2 sal">연봉 🪙${fmt(salaryOf(p))}</div></div>
         <span class="ov ${ovOf(p)>=80?'hi':'mid'}">${ovOf(p)}</span>
         <button class="btn" style="min-height:28px;padding:3px 8px;font-size:11px;flex:none" data-act="trade" data-id="${o.id}" data-price="${o.gold}">🪙${fmt(o.gold)}</button></div>`;}).join(''):'<div class="empty">지금은 제안이 없어요</div>'}
     </div>
@@ -2859,9 +3166,9 @@ function renderOffseason(){
     </div>
     <div class="sec-h" style="margin-top:12px"><h2>🤝 FA 영입 시장</h2>
       <button class="btn" style="min-height:27px;padding:2px 8px;font-size:11px;margin-left:auto" data-act="offrefresh">🔄 새로고침</button></div>
-    <div class="tiny muted" style="margin:0 2px;font-weight:700">FA 영입은 3년 연봉 총액을 코인으로 한 번에 지급해요.</div>
+    <div class="tiny muted" style="margin:0 2px;font-weight:700">FA 영입은 영입금(보너스)을 한 번에 지급하고, 선수 연봉이 샐러리캡에 합산돼요 · 스토브리그 최대 ${FA_SIGN_MAX}명</div>
     ${faMarketHTML()}
-    ${signed?`<div class="tiny" style="margin:10px 2px 0;font-weight:800">이번 스토브리그 영입 ${signed}명 · 🪙${fmt((off.log||[]).reduce((a,x)=>a+(x.price||0),0))} 사용</div>`:''}
+    ${signed?`<div class="tiny" style="margin:10px 2px 0;font-weight:800">이번 스토브리그 영입 ${signed}/${FA_SIGN_MAX}명 · 🪙${fmt((off.log||[]).reduce((a,x)=>a+(x.price||0),0))} 사용 · 연봉 🪙${fmt((off.log||[]).reduce((a,x)=>a+(x.salary||0),0))} 합산</div>`:''}
     <button class="btn pri wide" style="margin-top:12px" data-act="nextseason">${year+1} 시즌 개막 ▶</button>
     <div class="tiny muted" style="margin-top:6px;text-align:center;font-weight:700">개막하면 FA 시장이 다시 닫혀요 · 트레이드는 시즌 중에도 가능</div>
   </div>`;
@@ -3244,6 +3551,8 @@ function applyGate(g){
   c.best=Math.max(c.best||0,att);
   c.last={opp:g.sideOf.away,att,capv,win,price:c.ticket,ticket:inc.ticket,goods:inc.goods,upkeep:inc.upkeep,net:inc.net,
     boost:b?b.mult:1, boostTitle:b?b.title:'', uniform:worn?worn.name:''};
+  const fin=ensureFinance();
+  if(fin){ fin.income.ticket+=inc.ticket; fin.income.goods+=inc.goods; fin.income.upkeep+=inc.upkeep; }
   if(b){ b.left--; if(b.left<=0) c.boost=null; }
 }
 function upStadium(){
@@ -3788,6 +4097,7 @@ function renderClub(){
   const d=uniDraft(), gd=gdDraft(), gk=cgKind(gd.kind);
   const cgInc=cgoodIncome();
   const released=c.uniforms||[];
+  const fin=ensureFinance();
   const th=groundTheme();
   const sub=ui.clubSub==='ops'?'ops':'build';
 
@@ -3883,6 +4193,18 @@ function renderClub(){
       <div class="row" style="margin-top:7px"><span class="tag">누적 수익 🪙${fmt(c.total||0)}</span><span class="tag">홈경기 ${c.gates||0}회</span><span class="tag">최다 관중 ${fmt(c.best||0)}</span></div>
     </div>
 
+    <div class="card" style="padding:10px 11px;margin-top:9px">
+      <div class="row" style="align-items:center;gap:5px"><span class="tag" style="color:var(--gold)">💰 이번 시즌 재정</span><span class="tiny muted" style="margin-left:auto;font-weight:800">${fin.year} 시즌</span></div>
+      <div class="kv"><span class="k2">티켓 수입</span><span class="v2">+${fmt(fin.income.ticket)} 🪙</span><span class="tag" style="margin-left:auto">표값</span></div>
+      <div class="kv"><span class="k2">굿즈 수입</span><span class="v2">+${fmt(fin.income.goods)} 🪙</span></div>
+      <div class="kv"><span class="k2">스폰서</span><span class="v2">+${fmt(fin.income.sponsor)} 🪙</span></div>
+      <div class="kv"><span class="k2">운영비</span><span class="v2">−${fmt(fin.income.upkeep)} 🪙</span></div>
+      <div class="kv"><span class="k2">선수단 연봉</span><span class="v2">−${fmt(fin.payroll)} 🪙</span><span class="tag" style="margin-left:auto">${fin.paygames||0}경기 정산</span></div>
+      ${(()=>{const net=fin.income.ticket+fin.income.goods+fin.income.sponsor-fin.income.upkeep-fin.payroll; return `<div class="kv" style="border-top:1px dashed var(--line);margin-top:3px;padding-top:6px"><span class="k2">시즌 손익</span><span class="v2 grow">수입 − 운영비 − 연봉</span><b style="color:${net>=0?'var(--green)':'var(--red)'}">${net>=0?'+':''}${fmt(net)} 🪙</b></div>`;})()}
+      ${fin.short>0?`<div class="tiny" style="color:var(--red);font-weight:800;margin-top:3px">연봉 미납(코인 부족) 누적 🪙${fmt(fin.short)}</div>`:''}
+      <div class="tiny muted" style="margin-top:5px;font-weight:700;line-height:1.5">홈경기 표값·굿즈·스폰서 수입이 들어오고, 경기마다 선수단 연봉의 1/144이 빠져나가요. 모기업 지원금은 <b>💼 구단 운영</b> 탭에서 챙기세요.</div>
+    </div>
+
     <div class="sec-h" style="margin-top:13px"><h2>🏗️ 구장 꾸미기</h2><span class="sub">테마 · 슬로건 · 시설</span></div>
     <div class="card" style="padding:10px 11px">
       <div class="tiny muted" style="font-weight:800;margin-bottom:5px">그라운드 테마 <span style="font-weight:700">· 잔디 색은 Lv.2부터 적용</span></div>
@@ -3935,12 +4257,15 @@ function renderClub(){
       <div class="kv"><span class="k2">굿즈</span><span class="v2">+${c.last.goods} 🪙</span>${c.last.boost>1?`<span class="tag" style="margin-left:auto;color:#e0672c">🎉 이벤트 ×${c.last.boost}</span>`:(c.last.uniform?`<span class="tag" style="margin-left:auto;color:var(--gold)">커스텀 유니폼</span>`:'')}</div>
       <div class="kv" style="border-top:1px dashed var(--line);margin-top:4px;padding-top:6px">
         <span class="k2">정산</span><span class="v2 grow">관중석 + 굿즈 − 운영비</span><b style="color:var(--green)">+${c.last.net} 🪙</b></div>
+      <div class="kv"><span class="k2">선수단 연봉</span><span class="v2">−${fmt(c.last.salary||0)} 🪙</span><span class="tag" style="margin-left:auto">경기당 1/144</span></div>
+      ${c.last.salary!=null?(()=>{const net=c.last.net-(c.last.salary||0); return `<div class="kv" style="padding-top:0"><span class="k2">홈경기 손익</span><span class="v2 grow">관중석 + 굿즈 − 운영비 − 연봉</span><b style="color:${net>=0?'var(--green)':'var(--red)'}">${net>=0?'+':''}${fmt(net)} 🪙</b></div>`;})():''}
     </div></div>`:''}
         <div class="tiny muted" style="margin:9px 2px;line-height:1.5">관중석·티켓·꾸미기 시설이 홈경기 수익을 만듭니다. 응원단·유니폼·굿즈는 <b>💼 구단 운영</b> 서브탭에서 챙기세요.</div>
   </div>`;
 
   const opsHTML=`<div class="sec" style="margin-top:8px">
-    <div class="card" style="padding:0;overflow:hidden">
+    ${parentCardHTML()}
+    <div class="card" style="padding:0;overflow:hidden;margin-top:13px">
       ${cheerStageSVG()}
       <div class="row" style="align-items:center;gap:5px;padding:7px 10px 8px;flex-wrap:nowrap">
         <b style="font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:12.5px;flex:none">📣 응원단상</b>
@@ -4522,6 +4847,12 @@ document.addEventListener('click',e=>{
     /* 🤝 스폰서 */
     case 'sponsorsign': signSponsor(d.id); break;
     case 'sponsoroff': endSponsor(); break;
+    /* 🏢 모기업 지원 */
+    case 'parentbase': claimParentBase(); break;
+    case 'parentspecial': requestParentSpecial(); break;
+    case 'tocards': { ui.tab.mgr='scout'; ui.scoutSub='cards'; ui.sheet=null;
+      try{ sessionStorage.setItem('kbo-fm.ui.scoutsub','cards'); }catch(e){}
+      render(); window.scrollTo(0,0); break; }
     case 'fa': signPlayer(d.id,+d.price,false); break;
     case 'trade': signPlayer(d.id,+d.price,true); break;
     case 'lb': ui.lb=d.v; render(); break;
@@ -4708,6 +5039,8 @@ function migrateSave(){
     try{ migrateSave(); }catch(e){ console.warn(e); }
     syncMyPlayer();
     try{ sanitize(); }catch(e){ console.warn(e); }
+    /* 기존 세이브 호환: 재정 원장·모기업·연봉 필드를 조용히 보정 */
+    try{ ensureFinance(); parentState(); syncSalaryBook(); }catch(e){ console.warn(e); }
     try{ const cs=sessionStorage.getItem('kbo-fm.ui.clubsub'); if(cs==='ops'||cs==='build') ui.clubSub=cs; }catch(e){}
     try{ const ss=sessionStorage.getItem('kbo-fm.ui.scoutsub'); if(ss==='draw'||ss==='cards'||ss==='fa') ui.scoutSub=ss; }catch(e){}
     render();
