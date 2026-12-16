@@ -2546,6 +2546,10 @@ function renderAfterSeason(){
 }
 
 /* ── 라인업 ── */
+/* 등급 배지 · 한계돌파 별 — 타자·투수(선발·불펜·마무리) 행 공용 */
+function tierStar(p){ return p&&p.grade!=='기본'?((save.cards[p.id]&&save.cards[p.id].star)||1):0; }
+function tierBadge(p){ return `<span class="grade g-${p.grade}" style="margin-left:auto">${GRADE_NAME[p.grade]}</span>`; }
+function tierOv(p){ return `${tierBadge(p)}<span class="ov ${ovOf(p)>=80?'hi':'mid'}">${ovOf(p)}</span>`; }
 function renderLineup(){
   const line=save.lineup.filter(s=>s.id);
   const bat=line.map(s=>P[s.id]).filter(p=>p&&!p.isP);
@@ -2565,7 +2569,7 @@ function renderLineup(){
     <div class="card" style="padding:0;overflow:hidden">
       ${Array.from({length:9}).map((_,i)=>{
         const s=save.lineup[i]; const p=s&&s.id?P[s.id]:null;
-        const st=p&&p.grade!=='기본'?((save.cards[p.id]&&save.cards[p.id].star)||1):0;
+        const st=tierStar(p);
         return `<button class="pl ${p&&p.grade==='기본'?'base':''}" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="slot" data-i="${i}">
           <span class="idx">${i+1}</span>
           <span class="pos">${s&&s.pos?s.pos:'-'}</span>
@@ -2573,31 +2577,42 @@ function renderLineup(){
             <span class="nm" style="display:block">${p?p.name:'<span class="muted">비어 있음</span>'}</span>
             <span class="sub2">${p?`${p.age}세 · ${GRADE_NAME[p.grade]}${st?' '+'★'.repeat(st):''}`:''}</span>
           </span>
-          ${p?`<span class="grade g-${p.grade}" style="margin-left:auto">${GRADE_NAME[p.grade]}</span><span class="ov ${ovOf(p)>=80?'hi':'mid'}">${ovOf(p)}</span>`:''}
+          ${p?tierOv(p):''}
         </button>`;
       }).join('')}
     </div>
     <div class="sec-h" style="margin-top:12px"><h2>선발 로테이션</h2><span class="sub">1~5선발</span></div>    <div class="card" style="padding:0;overflow:hidden">
       ${Array.from({length:5}).map((_,i)=>{ const p=save.rot[i]?P[save.rot[i]]:null;
+        const st=tierStar(p);
         return `<button class="pl ${p&&p.grade==='기본'?'base':''}" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="rotslot" data-i="${i}">
           <span class="idx">${i+1}</span><span class="pos">SP</span>
           <span class="grow" style="min-width:0"><span class="nm" style="display:block">${p?p.name:'<span class="muted">비어 있음</span>'}</span>
-          <span class="sub2">${p?`${p.age}세 · ${GRADE_NAME[p.grade]}`:''}</span></span>
-          ${p?`<span class="ov ${ovOf(p)>=80?'hi':'mid'}">${ovOf(p)}</span>`:''}</button>`;}).join('')}
+          <span class="sub2">${p?`${p.age}세 · ${GRADE_NAME[p.grade]}${st?' '+'★'.repeat(st):''}`:''}</span></span>
+          ${p?tierOv(p):''}</button>`;}).join('')}
     </div>
     <div class="sec-h" style="margin-top:12px"><h2>중계 · 셋업 불펜</h2><span class="sub">최대 3명 · 6~8회</span></div>
     <div class="card" style="padding:0;overflow:hidden">
       ${[0,1,2].map(i=>{ const id=bullOf()[i]; const p=id?P[id]:null;
         const sst=p?(save.season.stats[p.id]||{}):null;
+        const st=tierStar(p);
         const roleNm=i===0?'중계':i===1?'셋업':(p&&p.pos==='SP'?'롱릴리프':'필승조');
         return `<button class="pl ${p&&p.grade==='기본'?'base':''}" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="bullslot" data-i="${i}">
           <span class="idx">${i+1}</span><span class="pos">RP</span>
           <span class="grow" style="min-width:0"><span class="nm" style="display:block">${p?p.name:'<span class="muted">비어 있음</span>'}</span>
-          <span class="sub2">${p?`${roleNm} · ${GRADE_NAME[p.grade]}${sst&&sst.hold?' · '+sst.hold+'홀드':''}`:'탭해서 선택'}</span></span>
-          ${p?`<span class="ov ${ovOf(p)>=80?'hi':'mid'}">${ovOf(p)}</span>`:''}</button>`;}).join('')}
+          <span class="sub2">${p?`${roleNm} · ${GRADE_NAME[p.grade]}${st?' '+'★'.repeat(st):''}${sst&&sst.hold?' · '+sst.hold+'홀드':''}`:'탭해서 선택'}</span></span>
+          ${p?tierOv(p):''}</button>`;}).join('')}
     </div>
-    <div class="kv" style="margin-top:8px"><span class="k2">마무리</span>
-      <button class="btn grow" style="justify-content:space-between" data-act="closerslot"><span>${save.closer&&P[save.closer]?P[save.closer].name:'-'}</span><span>${save.closer&&P[save.closer]?ovOf(P[save.closer])+((save.season.stats[save.closer]||{}).sv?' · '+save.season.stats[save.closer].sv+'세이브':''):''}</span></button></div>
+    <div class="sec-h" style="margin-top:12px"><h2>마무리</h2><span class="sub">9회 · 세이브</span></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      ${(()=>{ const p=save.closer?P[save.closer]:null;
+        const sst=p?(save.season.stats[p.id]||{}):null;
+        const st=tierStar(p);
+        return `<button class="pl ${p&&p.grade==='기본'?'base':''}" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="closerslot">
+          <span class="idx">1</span><span class="pos">CP</span>
+          <span class="grow" style="min-width:0"><span class="nm" style="display:block">${p?p.name:'<span class="muted">비어 있음</span>'}</span>
+          <span class="sub2">${p?`${p.age}세 · ${GRADE_NAME[p.grade]}${st?' '+'★'.repeat(st):''}${sst&&sst.sv?' · '+sst.sv+'세이브':''}`:'탭해서 선택'}</span></span>
+          ${p?tierOv(p):''}</button>`;})()}
+    </div>
     <div class="tiny muted" style="margin:8px 2px">기본 카드는 OVR 55~62 · 특기가 없어요. 스카우트로 실제 KBO 스타 카드를 영입해 한 자리씩 교체해 보세요.</div>
   </div>`;
 }
