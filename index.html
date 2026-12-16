@@ -9914,6 +9914,10 @@ function bmRoll(){
   bmDiceShow(d1, d2).then(function(){
     return bmWalk(p, d1 + d2);
   }).then(function(){
+    /* 도착한 칸의 규칙(매입 창·통행료·황금열쇠·우천·전세기)을 반드시 처리한다.
+       이 한 줄이 빠지면 말만 움직이고 땅을 살 수 없다(2026-12-16 신고). */
+    return bmLand(p);
+  }).then(function(){
     if (bm.over) { bm.busy = false; bmSync(); return; }
     if (again){ bm.dbl++; if (bm.dbl >= 3){ bmLog('더블 3번! 이번 턴은 여기까지'); bm.dbl = 0; bmNextTurn(); return; } bmLog('더블! 한 번 더 굴려요'); bm.busy = false; bmSync(); bmMaybeAI(); return; }
     bm.dbl = 0;
