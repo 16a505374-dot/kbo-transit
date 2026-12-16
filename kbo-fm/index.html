@@ -2119,7 +2119,7 @@ function opExportSheet(){
   if(!save) return {title:'📤 세이브 내보내기',body:'<div class="empty">세이브가 없습니다</div>'};
   const raw=JSON.stringify(save);
   return {title:'📤 세이브 내보내기',body:`
-    <div class="tiny muted" style="font-weight:700;line-height:1.55;margin-bottom:7px">아래 글자를 길게 눌러 전체 선택·복사한 뒤, 옮길 쪽 앱의 <b>🔧 → 📥 세이브 불러오기</b>에 붙여넣으세요.</div>
+    <div class="tiny muted" style="font-weight:700;line-height:1.55;margin-bottom:7px">아래 글자를 길게 눌러 전체 선택·복사한 뒤, 옮길 쪽 앱의 <b>🔧 → 📥 세이브 불러오기</b>에 붙여넣으세요. (복사 버튼이 안 먹으면 길게 눌러 복사)</div>
     <textarea id="opExport" readonly style="width:100%;height:132px;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.4;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;word-break:break-all">${esc(raw)}</textarea>
     <button class="btn pri wide" style="margin-top:8px" data-act="opcopy">전체 복사</button>`};
 }
@@ -2134,15 +2134,10 @@ function opImportSheet(){
 }
 function opCopySave(){
   const el=document.getElementById('opExport'); if(!el) return;
-  const txt=el.value||'';
   el.focus(); el.select();
   let done=false;
   try{ done=document.execCommand&&document.execCommand('copy'); }catch(e){}
-  if(!done && navigator.clipboard){
-    navigator.clipboard.writeText(txt).then(()=>toast('📋 세이브를 복사했어요'),()=>toast('길게 눌러 직접 복사해 주세요'));
-    return;
-  }
-  toast(done?'📋 세이브를 복사했어요':'길게 눌러 직접 복사해 주세요');
+  toast(done?'📋 세이브를 복사했어요':'글자를 길게 눌러 전체 복사해 주세요');
 }
 function opDoLoad(){
   const el=document.getElementById('opImport');
