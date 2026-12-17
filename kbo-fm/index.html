@@ -359,7 +359,8 @@
   #packres{scroll-margin-top:calc(var(--hdh,0px) + 54px);}
   /* 🃏 개봉 결과 모달 — 390×844에서 스크롤 없이 카드·요약·버튼까지 한 화면 */
   .ovl.packovl{align-items:center; padding:12px 10px calc(12px + env(safe-area-inset-bottom));}
-  .packdlg{width:100%; max-width:430px; max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));
+  .packdlg{width:100%; max-width:430px; max-height:calc(100vh - 24px);
+    max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));
     background:var(--panel); border:1px solid var(--line2); border-radius:18px; padding:10px 12px 12px;
     box-shadow:0 26px 60px -24px #000; display:flex; flex-direction:column; overflow:hidden;
     animation:up .22s cubic-bezier(.2,.9,.3,1);}
