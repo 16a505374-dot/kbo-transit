@@ -5648,6 +5648,23 @@ function ensureNews(){
     old.slice().reverse().forEach(n=>{
       try{ save.news.push(newsFromLegacyFA(n)); }catch(e){}
     });
+    /* 이미 시즌을 진행 중인 세이브라면 첫 화면이 비어 보이지 않게 현재 상황 기사 1건 */
+    const day=(save.season&&save.season.day)||0;
+    if(!save.news.length && save.season && day>0){
+      try{
+        const st=save.season.std[save.team]||{w:0,l:0,d:0};
+        const s=standings(), rank=s.findIndex(x=>x.t===save.team)+1;
+        const T=TEAMS[save.team];
+        newsAdd({
+          kind:'breaking', tag:'속보', ic:'📰', mine:true, year:save.season.year, day:day,
+          head:`${T.k} 클럽하우스 소식 — ${save.season.year} 시즌 ${day}경기째 ${rank}위`,
+          deck:`${st.w}승 ${st.l}패 ${st.d}무 · 리그 1위 ${teamShortK(s[0]?s[0].t:'')}`,
+          body:[`${T.n}이(가) ${save.season.year} 시즌 ${day}경기를 치렀습니다. 현재 ${st.w}승 ${st.l}패 ${st.d}무로 ${rank}위입니다.`,
+                `이제 경기·계약·기록 소식이 이 뉴스 탭에 오피셜과 속보로 쌓입니다.`,
+                `기사를 누르면 상세와 팬 베스트 댓글까지 볼 수 있습니다.`],
+          comments:newsFan('opening', String(save.team)+String(day), 3, {})});
+      }catch(e){ console.warn('news seed',e); }
+    }
   }
   return save.news;
 }
@@ -8872,6 +8889,7 @@ function migrateSave(){
     if(save.autoSell===undefined){ save.autoSell='off'; try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }   /* 기존 세이브 호환 — 기본은 끄기 */
     registerStarters();
     ensureClub();
+    try{ ensureNews(); }catch(e){ console.warn('news',e); }   /* 📰 뉴스 피드 초기화(기존 세이브 1회) */
     try{ migrateSave(); }catch(e){ console.warn(e); }
     syncMyPlayer();
     try{ sanitize(); }catch(e){ console.warn(e); }
