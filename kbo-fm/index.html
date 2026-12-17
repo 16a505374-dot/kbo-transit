@@ -5,14 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0e2318">
 <meta name="theme-color" content="#f2ece0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a100e" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="K-베이스볼 감독">
-<link rel="icon" href="icon-180.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="application-name" content="K-베이스볼 감독">
+<meta name="description" content="K-베이스볼 카드로 구단을 꾸리고 144경기 우승에 도전하는 감독 키우기. 카드 뽑기, 라인업, 구장 경영, 스토브리그 FA 영입까지.">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="icon" href="icon-512.png" sizes="512x512" type="image/png">
+<link rel="apple-touch-icon" href="icon-180.png" sizes="180x180">
+<link rel="apple-touch-icon" href="icon-192.png" sizes="192x192">
 <link rel="manifest" href="manifest.json">
 <title>⚾ K-베이스볼 카드 감독 키우기</title>
 <style>
@@ -277,6 +282,28 @@
   .newsline .nhead b{color:var(--accent);}
   .newsline.mine .nhead b{color:var(--gold);}
   .newsline .nmeta{font-size:10px; font-weight:700; color:var(--ink2); margin-top:2px; overflow-wrap:anywhere;}
+  /* ── 📰 뉴스 서브탭 ── */
+  .clubsub .nbadge{margin-left:4px; min-width:16px; height:16px; padding:0 4px; border-radius:9px; background:var(--accent); color:var(--accent-ink); font-size:9.5px; font-weight:900; display:inline-flex; align-items:center; justify-content:center; line-height:1;}
+  .clubsub.on .nbadge{background:var(--accent-ink); color:var(--accent);}
+  .newsbar{display:flex; gap:5px; flex-wrap:wrap; margin:0 0 8px;}
+  .newsbar .chip{appearance:none; font-family:inherit; font-size:11px; font-weight:800; padding:5px 9px; border-radius:9px; border:1px solid var(--line); background:var(--panel); color:var(--ink2);}
+  .newsbar .chip.on{background:var(--accent); border-color:transparent; color:var(--accent-ink);}
+  .newslist{display:flex; flex-direction:column; gap:8px;}
+  .newsitem{appearance:none; font-family:inherit; color:var(--ink); text-align:left; width:100%; display:block; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--line2); border-radius:12px; padding:10px 11px; box-shadow:var(--shadow);}
+  .newsitem:active{transform:translateY(1px);}
+  .newsitem.mine{border-left-color:var(--gold);}
+  .newsitem.unread{border-left-color:var(--accent);}
+  .newsitem .ntop{display:flex; align-items:center; gap:5px;}
+  .newsitem .nflag{font-size:9.5px; font-weight:900; padding:2px 6px; border-radius:5px; background:var(--panel2); color:var(--ink2); border:1px solid var(--line2); flex:none; white-space:nowrap;}
+  .newsitem.mine .nflag{background:color-mix(in srgb,var(--gold) 16%,transparent); color:var(--gold); border-color:transparent;}
+  .newsitem .ndate{font-size:10px; font-weight:800; color:var(--ink2); margin-left:auto; font-family:'Barlow Condensed','Pretendard',sans-serif; flex:none;}
+  .newsitem .nhl{display:block; font-family:'Do Hyeon',sans-serif; font-size:14.5px; line-height:1.34; margin-top:5px; word-break:keep-all; overflow-wrap:anywhere;}
+  .newsitem .ndeck{display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:11px; font-weight:700; color:var(--ink2); margin-top:4px; line-height:1.5;}
+  .newsitem .nfoot{display:flex; align-items:center; gap:5px; margin-top:7px; font-size:10px; font-weight:800; color:var(--ink2);}
+  .newsitem .ndot{width:6px; height:6px; border-radius:50%; background:var(--accent); flex:none;}
+  .newsbody{font-size:12.5px; line-height:1.68; font-weight:600; color:var(--ink);}
+  .newsbody p{margin:0 0 8px; word-break:keep-all; overflow-wrap:anywhere;}
+  .nblank{padding:24px 12px; text-align:center; color:var(--ink2); font-size:12px; font-weight:700; line-height:1.7;}
   .pos{font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; min-width:25px; text-align:center;
     padding:1px 0; border-radius:5px; background:var(--panel2); border:1px solid var(--line); flex:none;}
 
@@ -971,6 +998,20 @@ const SECTIONS=[
   {id:'out',n:'외야석', base:0.50, cost:[0,600,1500,4000,9000]},
   {id:'vip',n:'특석(VIP)', base:0.05, cost:[0,900,2200,6000,13000]}
 ];
+/* ── 새 좌석 구역 — 원하는 순서로 신설(1단계) → 증축 2회까지 (최대 Lv.3) ── */
+const ZONES=[
+  {id:'royal',  n:'로열 다이아몬드석', ic:'👑', seats:900,  build:6000, up:[9000,16000],  premium:true,
+    d:'하이엔드 프리미엄석 · 객단가 가산'},
+  {id:'skybox', n:'스카이박스',       ic:'🥂', seats:700,  build:5000, up:[8000,14000],  premium:true,
+    d:'유리 박스 스위트 · 비즈니스 좌석'},
+  {id:'cheer',  n:'응원 지정석',      ic:'📣', seats:3200, build:2500, up:[5000,9000],
+    d:'응원단과 함께 뜨겁게 · 관중 유입'},
+  {id:'terrace',n:'테라스 바석',      ic:'🍻', seats:1600, build:3000, up:[6000,11000],
+    d:'외야 스탠드 뒤 바 카운터'},
+  {id:'picnic', n:'외야 피크닉존',    ic:'🌿', seats:2400, build:2000, up:[4000,7500],
+    d:'잔디·돗자리 가족석'}
+];
+const ZONE_MAX=3;
 const GOODS=[
   {id:'jersey',n:'유니폼',ic:'👕',cost:2500,per:500},
   {id:'cap',   n:'모자',ic:'🧢',cost:1800,per:350},
@@ -1046,7 +1087,7 @@ const OP_KEY='kbo-fm.ui.op';   /* 운영자 잠금 해제(세션 동안 유지) 
 let save=null;
 const ui={mode:'mgr',tab:{mgr:'game',ply:'ptrain'},clubSub:'std',clubAnim:false,scoutSub:'draw',scoutAnim:false,scoutFilter:'all',sheet:null,live:null,pack:null,
   onb:{pick:null,team:null,name:'김유진',style:'atk'},cre:{name:'김유진',kind:'bat',pos:'SS',hand:'우투우타',pot:'sense',team:'GWH'},
-  lb:'타율',pg:null,confirm:0,pgResult:null,uni:null,gd:null,delId:null,pop:0,
+  lb:'타율',pg:null,confirm:0,pgResult:null,uni:null,gd:null,delId:null,pop:0,leagueSub:'rank',newsFilter:'all',newsLimit:30,
   op:{unlocked:false,pin:'',goldIn:'',del:0}};
 
 function persist(){ try{ syncSalaryBook(); localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }
@@ -1373,6 +1414,13 @@ function startCareer(tid,name,style){
   registerStarters();
   save.starters.forEach(s=>{ save.cards[s.id]={star:1,tr:[0,0,0,0,0]}; });
   autoLineup(); autoRotation(); newSeason(); refreshMarket();
+  try{ newsAdd({kind:'opening', tag:'개막', ic:'🎉', mine:true,
+    head:`${TEAMS[tid].k}, ${save.season.year} 시즌 감독 취임 — “${name||'김유진'} 감독 체제 출발”`,
+    deck:`${TEAMS[tid].n} · 전술 ${style==='small'?'🏃 스몰볼':style==='pit'?'🛡️ 투수 왕국':'🔥 공격 야구'}`,
+    body:[`${TEAMS[tid].n}이(가) ${name||'김유진'} 감독을 선임했습니다.`,
+          `구단은 “젊은 선수들을 키우면서도 당장의 성적을 함께 노리는 방향”이라고 밝혔습니다.`,
+          `계약 기간 동안 144경기 우승에 도전합니다.`],
+    comments:newsFan('opening', String(tid)+'hire', 2, {})}); }catch(e){ console.warn('news',e); }   /* 📰 첫 기사 */
   persist();
 }
 /* 기본 스타터 카드 — OVR 55~62 · 특기 없음 */
@@ -1857,6 +1905,7 @@ function finishGame(g, silent){
     if(g.sideOf.home===save.team) applyGate(g);
     chargePayroll(g);   /* 경기마다 선수단 연봉 1/144 정산 */
     checkGameEvents(g);
+    try{ newsFromGame(g); }catch(e){ console.warn('news',e); }   /* 📰 뉴스 — 연승·연패·대승 속보 */
   }
 }
 /* 투수 승패/세이브 */
@@ -2169,7 +2218,9 @@ function signPlayer(id,cost,needDup){
   if(!dup) save.cards[id]={star:1,tr:[0,0,0,0,0]};
   else if((save.cards[id].star||1)<5) save.cards[id].star=(save.cards[id].star||1)+1;
   save.join[id]=true;
+  const fromTid=tp.tid;
   if(tp.tid!==save.team) tp.tid=save.team;
+  if(needDup){ try{ newsFromTrade(tp, fromTid); }catch(e){ console.warn('news',e); } }   /* 📰 뉴스 — 트레이드 */
   toast(needDup?`🤝 트레이드 완료! ${P[id].name}${dup?' ★한계돌파':''}`:`${P[id].name} 영입 완료!`);
   sanitize(); persist(); render();
 }
@@ -2219,6 +2270,7 @@ function endRegular(){
     pushEvent({ic:'⭐',t:`${top.p.name} 시즌 MVP`,d:`${top.p.name} 시즌 MVP 기념 유니폼 특수`,mult:2.6,gates:4,
       sugg:{k:'uni',name:`${top.p.name} 시즌 MVP 유니폼`}});
   try{ archiveSeason(); }catch(e){ console.warn('archive',e); }   /* 시즌 기록 보관 → 리더보드는 초기화 */
+  try{ newsSeasonEnd(); newsTitles(save.season.year); }catch(e){ console.warn('news',e); }   /* 📰 뉴스 — 정규시즌 마감·시즌 타이틀 */
   toast('정규시즌 종료! 코인 +800 · 스카우트권 +1');
   persist();
 }
@@ -2267,17 +2319,23 @@ function runPS(){
     else addXp(120);
     save.history.push({year:save.season.year, team:save.team, champ:s.win, rank:standings().findIndex(x=>x.t===save.team)+1});
   }
+  try{ newsFromPS(); }catch(e){ console.warn('news',e); }   /* 📰 포스트시즌·우승 기사 */
   persist(); render();
 }
 function nextSeason(){
   try{ archiveSeason(); }catch(e){ console.warn('archive',e); }   /* 개막 전에 지난 시즌 기록 보관 */
   const wasOff=faSeasonOpen();
+  const prevYear=(save.season&&save.season.year)||0;
+  const prevChamp=(save.season&&save.season.ps&&save.season.ps.champ)||null;
+  const prevRank=(()=>{ try{ return standings().findIndex(x=>x.t===save.team)+1; }catch(e){ return 0; } })();
+  const prevFA=(()=>{ try{ return faSignedCount(); }catch(e){ return 0; } })();
   save.mgr.seasons=(save.mgr.seasons||0)+1;
   ui.live=null; ui.pack=null; ui.sheet=null; ui.confirm=0;
   save.off=null;                     /* 개막과 동시에 FA 시장 마감 */
   newSeason(); refreshMarket(); sanitize();
   /* 새 시즌에는 스폰서 제안도 새로 뽑는다 */
   try{ const st=sponsorState(); st.offerDay=-999; st.manualDay=-999; sponsorRefresh(true); }catch(e){ console.warn('sponsor',e); }
+  try{ newsOpening(prevYear, prevChamp, prevRank, prevFA); }catch(e){ console.warn('news',e); }   /* 📰 새 시즌 개막 기사 */
   persist(); render();
   toast(`${save.season.year} 시즌 개막!${wasOff?' · FA 시장 마감':''}`);
 }
@@ -3523,6 +3581,7 @@ function openOffseason(){
   const other=makeOtherFANews();
   save.off.news=other;
   if(other.length){ const moved={}; other.forEach(n=>{ moved[n.pid]=1; }); save.off.fa=save.off.fa.filter(x=>!moved[x.id]); }
+  try{ newsFromOtherFA(other); }catch(e){ console.warn('news',e); }   /* 📰 뉴스 — 다른 구단 FA 속보 */
   save.market={fa:[], tr:(save.market&&save.market.tr)||[], day:-1};
   try{ sanitize(); }catch(e){}
   persist(); render();
@@ -3867,6 +3926,7 @@ function faSignDeal(f, sal, bonus, years, p, tr, ratio){
   newsItem.fanPct=fanPct; newsItem.fansBefore=fansBefore; newsItem.fansAfter=fansAfter; newsItem.comments=fanCmt;
   newsItem.fitDelta=(dealFit&&dealFit.hasBase)?dealFit.delta:0; newsItem.fitHasBase=!!(dealFit&&dealFit.hasBase);
   save.off.news=[newsItem, ...(save.off.news||[])];
+  try{ newsFromFA(newsItem); }catch(e){ console.warn('news',e); }   /* 📰 뉴스 — FA 오피셜 */
   ui.fa=null;
   toast(dup?`${p.name} ★한계돌파! (연봉 🪙${fmt(salNow)} 합산)`:`🤝 ${p.name} FA 영입 완료! 연봉 🪙${fmt(salNow)} · ${years}년`);
   sanitize(); persist();
@@ -3941,6 +4001,7 @@ function faSubmit(){
     f.last={mood:'angry', line:fl};
     save.off.fail=(save.off.fail||[]);
     if(save.off.fail.indexOf(f.id)<0) save.off.fail.push(f.id);
+    try{ newsFromFAFail(f, p); }catch(e){ console.warn('news',e); }   /* 📰 뉴스 — 협상 결렬 속보 */
     persist();
   }
   render();
@@ -4226,6 +4287,12 @@ function ensureClub(){
     fans:12000, last:null, total:0, gates:0, best:0};
   const c=save.club;
   ['in','out','vip'].forEach(k=>{ if(!c.sec[k]) c.sec[k]=1; if(!c.names[k]) c.names[k]=SECTIONS.find(s=>s.id===k).n; });
+  /* 새 좌석 구역(로열·스카이박스·응원·테라스·피크닉) — 기존 세이브는 전부 미신설(0)로 시작 */
+  if(!c.zn || typeof c.zn!=='object') c.zn={};
+  ZONES.forEach(z=>{
+    c.zn[z.id]=clamp(Math.round(c.zn[z.id]||0),0,ZONE_MAX);
+    if(!c.names[z.id]) c.names[z.id]=z.n;
+  });
   if(!Array.isArray(c.goods)) c.goods=[];
   if(!Array.isArray(c.uniforms)) c.uniforms=[];
   if(!Array.isArray(c.cgoods)) c.cgoods=[];
@@ -4292,7 +4359,7 @@ function cheerRelease(id){
   persist(); render();
   toast(x?`${x.n} 계약 정리 — 자리가 비었어요`:'계약을 정리했어요');
 }
-/* 뽑기·영입 후보 → 계약 확인 (계약하지 않으면 사라짐) */
+/* 뽑은 후보 → 계약 확인 (계약하지 않으면 사라짐) */
 function cheerOfferSet(x, price){ ui.cheerOffer=x||null; ui.cheerPay=price||0; }
 function cheerOfferClear(){ ui.cheerOffer=null; ui.cheerPay=0; }
 function cheerOfferSheet(x){
@@ -4510,18 +4577,19 @@ function checkMilestones(){
     if(k==='sv') return {k:'goods',kind:'keyring',name:`${name} ${n}세이브 기념 키링`};
     return {k:'goods',kind:'tumbler',name:`${name} ${n}타점 기념 텀블러`};
   };
-  const scan=(name,s)=>{
+  const scan=(p, s)=>{ if(!p) return; const name=p.name;
     if(!name||!s) return;
     marks.forEach(([k,n,mult])=>{
       if((s[k]||0)<n) return;
       const key=name+'|'+k+'|'+n; if(fired[key]) return; fired[key]=1;
       pushEvent({ic:'💥',t:`${name} ${n}${unitOf(k)} 달성`,d:`${name}의 대기록! 기념 상품을 내보내면 대박`,
         mult, gates:3, sugg:suggOf(name,k,n)});
+      try{ newsMilestone(p, k, n); }catch(e){ console.warn('news',e); }   /* 📰 뉴스 — 개인 기록 */
     });
   };
-  myRoster().forEach(p=>scan(p.name, save.season.stats[p.id]));
+  myRoster().forEach(p=>scan(p, save.season.stats[p.id]));
   const mp=save.mp;
-  if(mp&&mp.created&&mp.season) scan(mp.name, mp.season);
+  if(mp&&mp.created&&mp.season) scan({name:mp.name, pos:mp.pos, age:'', grade:myGrade(), id:'MY'}, mp.season);
 }
 function checkGameEvents(g){
   ensureClub();
@@ -4554,17 +4622,39 @@ function checkRankEvent(){
     const T=TEAMS[save.team];
     pushEvent({ic:'👑',t:`${T.k} 선두 등극`,d:'1위 기념 유니폼이 대박 상품이 됩니다',mult:2.0,gates:3,
       sugg:{k:'uni',name:`${T.k} 1위 기념 유니폼`}});
+    try{ newsRank1(); }catch(e){ console.warn('news',e); }   /* 📰 뉴스 — 선두 등극 */
   }
 }
 function capacity(){ ensureClub(); const c=save.club;
   const bonus=0.15*((c.sec.in-1)+(c.sec.out-1)+(c.sec.vip-1));
-  return Math.round(STADIUMS[c.st-1].cap*(1+bonus));
+  return Math.round(STADIUMS[c.st-1].cap*(1+bonus))+zoneSeats();
+}
+/* ── 새 좌석 구역 계산 ── */
+function zoneState(){ ensureClub(); return save.club.zn; }
+function zoneLv(id){ const z=zoneState(); return clamp(Math.round(z[id]||0),0,ZONE_MAX); }
+function zoneLevels(){ const o={}; ZONES.forEach(z=>{ o[z.id]=zoneLv(z.id); }); return o; }
+function zoneSeats(){ let s=0; ZONES.forEach(z=>{ s+=z.seats*zoneLv(z.id); }); return s; }
+function zonePremium(){ let m=0; ZONES.forEach(z=>{ if(z.premium) m+=zoneLv(z.id); }); return m; }
+function zoneCost(id){ const z=ZONES.find(x=>x.id===id); if(!z) return null;
+  const lv=zoneLv(id); if(lv>=ZONE_MAX) return null; return lv===0?z.build:z.up[lv-1]; }
+function zoneName(id){ const z=ZONES.find(x=>x.id===id); const c=save.club;
+  return (c.names&&c.names[id])||(z?z.n:id); }
+function zoneSpend(id){
+  ensureClub();
+  const z=ZONES.find(x=>x.id===id); if(!z) return;
+  const lv=zoneLv(id), cost=zoneCost(id);
+  if(cost==null) return toast('이미 최대 단계예요');
+  if(save.gold<cost) return toast(`코인이 부족해요 (🪙${fmt(cost)} 필요)`);
+  save.gold-=cost; save.club.zn[id]=lv+1; ui.pop=1; ui.popLv=0; persist(); render();
+  toast(lv===0?`${zoneName(id)} 신설 완료 · Lv.1 (수용 +${fmt(z.seats)}석)`
+              :`${zoneName(id)} 증축 완료 · Lv.${lv+1} (수용 +${fmt(z.seats)}석)`);
 }
 function fillRate(){
   ensureClub(); const c=save.club;
   const s=save.season?save.season.std[save.team]:{w:0,l:0,d:0};
   const wp=(s.w+10)/(s.w+s.l+20);
   let f=0.42+0.025*c.st+(c.fans/60000)*0.4+(wp-0.5)*0.9+(c.sec.vip-1)*0.012;
+  f+=0.008*zoneLv('cheer')+0.004*zoneLv('picnic')+0.003*zoneLv('terrace');
   f-=clamp((c.ticket-10000)/25000*0.85,-0.15,0.95);
   if(wornUniform()) f*=1.08;
   f*=1+facBonus('att');
@@ -4575,7 +4665,7 @@ function gateIncome(att){
   ensureClub(); const c=save.club;
   const basePer=GOODS.filter(x=>c.goods.includes(x.id)).reduce((a,x)=>a+x.per,0);
   const custPer=(c.cgoods||[]).reduce((a,g)=>a+cgRevenue(g).per,0);
-  const vipMul=1+0.03*(c.sec.vip-1);
+  const vipMul=1+0.03*(c.sec.vip-1)+0.02*zonePremium();
   const gm=goodsMult()*(1+facBonus('goods'));
   const ticket=Math.round(att*c.ticket*vipMul/500000);
   const basic=Math.round(att*basePer/150000);
@@ -4606,6 +4696,28 @@ function upStadium(){
   if(save.gold<nx.cost) return toast(`코인이 부족해요 (🪙${fmt(nx.cost)} 필요)`);
   save.gold-=nx.cost; c.st++; ui.pop=1; ui.popLv=c.st; persist(); render();
   toast(`🎉 ${nx.n} 완공! + ${f3lvPerk(c.st)}`);
+}
+function zoneRowsHTML(){
+  ensureClub();
+  return ZONES.map(z=>{
+    const lv=zoneLv(z.id), cost=zoneCost(z.id);
+    return `<div style="padding:8px 10px;border-bottom:1px solid var(--line)">
+      <div class="row" style="align-items:center;gap:6px">
+        <span style="font-size:15px;line-height:1;flex:none">${z.ic}</span>
+        ${lv
+          ? `<input value="${esc(zoneName(z.id))}" data-secname="${z.id}" maxlength="12" style="flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-family:inherit;font-size:12.5px;font-weight:800;color:var(--ink)">`
+          : `<span class="grow" style="min-width:0;font-size:12.5px;font-weight:800">${z.n}</span>`}
+        <span class="tag" style="flex:none;${lv?'color:var(--gold)':''}">${lv?`Lv.${lv}/${ZONE_MAX}`:'미신설'}</span>
+      </div>
+      <div class="row" style="align-items:center;margin-top:5px;gap:5px">
+        <span class="tiny muted" style="font-weight:700">+${fmt(lv?z.seats*lv:z.seats)}석</span>
+        ${cost
+          ? `<button class="btn" style="margin-left:auto;min-height:27px;padding:3px 9px;font-size:11px" data-act="zoneup" data-z="${z.id}">${lv?'증축':'신설'} 🪙${fmt(cost)}</button>`
+          : '<span class="tag" style="margin-left:auto;color:var(--gold)">최대</span>'}
+      </div>
+      <div class="tiny muted" style="font-weight:700;margin-top:3px;font-size:10.5px">${z.d}</div>
+    </div>`;
+  }).join('');
 }
 function upSection(id){
   ensureClub(); const c=save.club; const S=SECTIONS.find(s=>s.id===id);
@@ -5088,6 +5200,10 @@ function renderClub(){
       })()}
     </div>
     <div class="tiny muted" style="margin:9px 2px;line-height:1.5">티켓 가격·정산은 <b>🎟️ 티켓</b>, 자금·샐러리캡은 <b>💰 재정·정산</b> 서브탭에 모아 두었어요.</div>
+
+    <div class="sec-h" style="margin-top:13px"><h2>새 좌석 구역</h2><span class="sub">원하는 순서로 신설·증축</span></div>
+    <div class="card" style="padding:0;overflow:hidden">${zoneRowsHTML()}</div>
+    <div class="tiny muted" style="margin:8px 2px 0;line-height:1.5;font-weight:700">신설·증축한 구역은 <b>3D 구장에 구조물로 실제로 올라가고</b>, 총 수용 인원·티켓 수익에 바로 반영돼요.</div>
   </div>`;
 
   /* ══════ 🎟️ 티켓 ══════ */
@@ -5236,7 +5352,7 @@ function renderClub(){
         <button class="btn ghost" style="min-height:26px;padding:2px 8px;font-size:10.5px;color:var(--red)" data-act="cherout" data-id="${x.id}">해지</button></div>`
         :`<div class="skill"><span class="ic" style="opacity:.5">📣</span>
         <div class="grow" style="min-width:0"><div class="sn">응원단장 비어 있음</div>
-          <div class="sd">아래에서 뽑거나 후보와 계약해 채워 주세요</div></div></div>`;
+          <div class="sd">아래 🎲 뽑기로 채워 주세요</div></div></div>`;
     }
     return '';
   };
@@ -5245,17 +5361,7 @@ function renderClub(){
         <div class="sd">${esc(m.tag)} · ${cheerDesc(m)}</div></div>
       <button class="btn ghost" style="min-height:26px;padding:2px 8px;font-size:10.5px;color:var(--red)" data-act="cherout" data-id="${m.id}">해지</button></div>`).join('');
   const emptyMem=Array.from({length:Math.max(0,CHEER_MAX_MEM-chMem.length)}).map(()=>`<div class="skill"><span class="ic" style="opacity:.5">💫</span>
-      <div class="grow" style="min-width:0"><div class="sn">치어리더 빈자리</div><div class="sd">뽑기·후보 계약으로 채울 수 있어요</div></div></div>`).join('');
-  const candRow=x=>{
-    const placed=(ch.leader===x.id)||ch.mem.includes(x.id);
-    const full=x.role==='C'&&ch.mem.length>=CHEER_MAX_MEM;
-    return `<div class="skill ${placed?'own':''}">
-      <span class="ic">${x.ic}</span>
-      <div class="grow" style="min-width:0"><div class="sn">${esc(x.n)} <span class="grade" style="background:${cheerGradeColor(x.g)}">${x.g}</span></div>
-        <div class="sd">${esc(x.tag)} · ${cheerDesc(x)}</div></div>
-      ${placed?'<span class="tag" style="color:var(--gold)">계약 중</span>'
-        :`<button class="btn" style="min-height:27px;padding:3px 9px;font-size:11px" data-act="cherbuy" data-id="${x.id}">${full?'교체 계약':'계약'} 🪙${fmt(x.cost)}</button>`}</div>`;
-  };
+      <div class="grow" style="min-width:0"><div class="sn">치어리더 빈자리</div><div class="sd">🎲 뽑기로 채울 수 있어요</div></div></div>`).join('');
   const cheerHTML=`<div class="sec" style="margin-top:8px">
     <div class="card" style="padding:0;overflow:hidden">
       ${cheerStageSVG()}
@@ -5281,7 +5387,7 @@ function renderClub(){
     <div class="card" style="padding:0;overflow:hidden">${slotLine('L')}</div>
     <div class="tiny muted" style="font-weight:800;margin:9px 2px 4px">치어리더 (${chMem.length}/${CHEER_MAX_MEM}명)</div>
     <div class="card" style="padding:0;overflow:hidden">${memRows}${emptyMem}</div>
-    <div class="tiny muted" style="margin:6px 2px 0;font-weight:700;line-height:1.5">계약한 사람만 명단에 남아요. 계약을 미루면 후보는 그대로 사라지고, 자리가 빈 채로 경기가 열려요.</div>
+    <div class="tiny muted" style="margin:6px 2px 0;font-weight:700;line-height:1.5">계약한 사람만 명단에 남아요. 뽑은 뒤 계약하지 않으면 후보는 사라지고, 자리가 빈 채로 경기가 열려요.</div>
 
     <div class="sec-h" style="margin-top:13px"><h2>🎲 랜덤 뽑기</h2><span class="sub">뽑고 → 계약 또는 패스</span></div>
     <div class="card" style="padding:10px 11px">
@@ -5296,11 +5402,6 @@ function renderClub(){
       <div class="tiny muted" style="margin-top:6px;font-weight:700;line-height:1.5">뽑은 후보는 <b>계약하기</b>를 눌러야 명단에 들어가요. 계약하지 않으면 그대로 사라집니다.</div>
     </div>
 
-    <div class="sec-h" style="margin-top:13px"><h2>영입 후보</h2><span class="sub">바로 계약</span></div>
-    <div class="tiny muted" style="font-weight:800;margin:2px 2px 4px">응원단장</div>
-    <div class="card" style="padding:0;overflow:hidden">${CHEER.filter(x=>x.role==='L').map(candRow).join('')}</div>
-    <div class="tiny muted" style="font-weight:800;margin:9px 2px 4px">치어리더</div>
-    <div class="card" style="padding:0;overflow:hidden">${CHEER.filter(x=>x.role==='C').map(candRow).join('')}</div>
   </div>`;
 
   /* ══════ 🎨 굿즈·유니폼 ══════ */
@@ -5511,13 +5612,329 @@ function archiveSeason(){
   persist();
 }
 
+/* ══════════════ 📰 뉴스 — 리그 탭 뉴스 서브탭 ══════════════ */
+const NEWS_KIND={
+  official:{n:'오피셜', ic:'📝'},
+  breaking:{n:'속보', ic:'⚡'},
+  record:{n:'기록', ic:'📈'},
+  trade:{n:'트레이드', ic:'🔄'},
+  ps:{n:'포스트시즌', ic:'🍂'},
+  champ:{n:'우승', ic:'🏆'},
+  opening:{n:'개막', ic:'🎉'}
+};
+const NEWS_MAX=160;
+const NEWS_FILTERS=[['all','전체'],['mine','내 구단'],['official','오피셜'],['breaking','속보'],['record','기록'],['ps','포스트시즌']];
+const NEWS_TALK={
+  streakWin:['이 흐름이면 위까지 간다 진짜','선발·불펜이 다 살아난 게 크다','지금 분위기 무섭게 좋네','직관 갈 걸 그랬다 ㅠㅠ','이번 주 내내 기분 좋다'],
+  streakLose:['타선이 침묵하니 답이 없다','불펜 좀 살려 주세요 제발','이러다 순위 다 내려가겠다','감독님 뭔가 바꿔야 할 때','그래도 다음 경기 믿는다'],
+  blowout:['이 정도면 상대 팀이 불쌍할 정도 ㅋㅋ','홈런 파티 열렸네','관중들 표값 뽕 뽑았다','이런 경기 한 번 나오면 한 달은 간다'],
+  record:['이 기록은 진짜 역대급이다','나이 먹고 이걸 한다고?','올해 타이틀 각','기록실에 박제해 주세요'],
+  title:['이 정도면 MVP 논쟁 끝','올 시즌 최고의 선택이었다','다음 시즌도 기대된다','구단이 재계약부터 해라'],
+  trade:['이 트레이드 꽤 괜찮은데?','덱스가 확 두꺼워졌다','내준 카드가 좀 아깝긴 하다','바로 1군에 올려야지'],
+  fa:['드디어 영입 떴다','스토브리그 재밌어지네 ㅋㅋ','연봉은 좀 쎈데 그래도 환영','가을야구 가자'],
+  ps:['가을야구는 진짜 다르다','심장 터질 뻔했다','이 시리즈는 명경기로 남겠다','한 경기 한 경기가 결승전'],
+  champ:['우승이다!!! 🏆','올해 고생한 선수들 다 고맙다','다음 시즌 백투백 가자','이 순간 오래 기다렸다'],
+  opening:['개막전부터 심장이 벌렁거린다','올해는 다를 거야','시즌권 끊길 잘했다','첫 경기부터 집중력 좋다'],
+  rank1:['1위라니 아직 실감 안 난다','이 자리 지켜야지','선두 사수 가자','올해는 진짜 느김 좋다']
+};
+function newsKindOf(k){ return NEWS_KIND[k]||NEWS_KIND.breaking; }
+function ensureNews(){
+  if(!save) return [];
+  if(!Array.isArray(save.news)) save.news=[];
+  if(!save.newsInit){
+    save.newsInit=1;
+    /* 예전 스토브리그 속보(save.off.news)를 뉴스 피드로 1회 옮겨 온다 */
+    const old=(save.off&&Array.isArray(save.off.news))?save.off.news:[];
+    old.slice().reverse().forEach(n=>{
+      try{ save.news.push(newsFromLegacyFA(n)); }catch(e){}
+    });
+  }
+  return save.news;
+}
+function newsFromLegacyFA(n){
+  const mine=n.kind==='mine';
+  return {id:'nw'+n.id, kind:mine?'official':'breaking', tag:mine?'오피셜':'속보', ic:mine?'📝':'⚡',
+    year:n.year||((save.season&&save.season.year)||0), day:n.day||0, head:n.headline||'', deck:n.note||'',
+    body:[], mine:mine, read:true, comments:(n.comments||[]).map(c=>({n:c.n,t:c.t,l:c.l})),
+    fanPct:n.fanPct||0, fansBefore:n.fansBefore||0, fansAfter:n.fansAfter||0};
+}
+function newsAdd(o){
+  const list=ensureNews();
+  const k=newsKindOf(o.kind);
+  const it=Object.assign({id:'nw'+Date.now().toString(36)+ri(0,999), kind:'breaking',
+    year:(save.season&&save.season.year)||0, day:gamesPlayed(), head:'', deck:'', body:[],
+    mine:false, read:false, comments:[]}, o);
+  if(!it.tag) it.tag=k.n;
+  if(!it.ic) it.ic=k.ic;
+  list.unshift(it);
+  if(list.length>NEWS_MAX) list.length=NEWS_MAX;
+  return it;
+}
+function newsUnread(){ return (save&&Array.isArray(save.news))?save.news.filter(n=>!n.read).length:0; }
+function newsFan(kind, seed, cnt, ph){
+  const pool=NEWS_TALK[kind]||NEWS_TALK.record;
+  const out=[], used={}, p=ph||{}, n=Math.min(cnt||3, pool.length);
+  for(let i=0;i<n;i++){
+    let idx=faHash(String(seed)+'|'+kind+'|'+i)%pool.length, guard=0;
+    while(used[idx]&&guard++<40) idx=(idx+1)%pool.length;
+    used[idx]=1;
+    let t=pool[idx];
+    Object.keys(p).forEach(k=>{ t=t.split('{'+k+'}').join(p[k]); });
+    const ni=faHash(String(seed)+'|'+kind+'|nick'+i)%FA_FAN_NICKS.length;
+    out.push({n:FA_FAN_NICKS[ni], t:t, l:12+faHash(kind+'|'+String(seed)+'|'+i)%360});
+  }
+  return out;
+}
+/* ── 기사 생성기 ── */
+function newsFromGame(g){
+  if(!g||!g.mySide||!save.season) return;
+  const T=TEAMS[save.team], r=myResult(g); if(!r) return;
+  const std=save.season.std[save.team]||{};
+  const form=Array.isArray(std.form)?std.form:[];
+  let winStreak=0, loseStreak=0;
+  for(let i=form.length-1;i>=0;i--){ if(form[i]===1) winStreak++; else break; }
+  for(let i=form.length-1;i>=0;i--){ if(form[i]===0) loseStreak++; else break; }
+  const oppTid=(g.sideOf.home===save.team)?g.sideOf.away:g.sideOf.home;
+  const opp=TEAMS[oppTid]||{k:'상대', n:'상대팀'};
+  const diff=Math.abs(r.my-r.op);
+  const score=`${teamShortK(save.team)} ${r.my} : ${r.op} ${opp.k}`;
+  const day=gamesPlayed();
+  const w10=form.filter(v=>v===1).length, l10=form.filter(v=>v===0).length;
+  const base={mine:true, year:save.season.year, day:day};
+  if(r.win && [3,5,7,10,15,20].indexOf(winStreak)>=0){
+    newsAdd(Object.assign({}, base, {kind:'breaking', tag:'속보', ic:'🔥',
+      head:`${T.k} ${winStreak}연승 질주! “지금 우리가 제일 무서워”`,
+      deck:`${score} · 최근 10경기 ${w10}승 ${l10}패`,
+      body:[`${T.n}이(가) ${opp.n}을(를) 꺾고 ${winStreak}연승을 달렸습니다.`,
+            `최근 10경기에서 ${w10}승 ${l10}패. 선발진과 불펜이 동시에 올라오며 경기 후반 집중력이 살아났습니다.`,
+            `감독은 경기 후 “연승 숫자보다 경기 내용이 좋다. 선수들이 스스로 흐름을 만들고 있다”고 말했습니다.`],
+      comments:newsFan('streakWin', save.team+day+winStreak, 3, {})}));
+  }else if(!r.win && !r.draw && [3,5,8].indexOf(loseStreak)>=0){
+    newsAdd(Object.assign({}, base, {kind:'breaking', tag:'속보', ic:'🧊',
+      head:`${T.k} ${loseStreak}연패 수렁… “타선이 답을 못 찾는다”`,
+      deck:`${score} · 최근 10경기 ${w10}승 ${l10}패`,
+      body:[`${T.n}이(가) ${opp.n}에 ${r.op}:${r.my}로 지며 ${loseStreak}연패에 빠졌습니다.`,
+            `최근 10경기 ${w10}승 ${l10}패. 득점권 침묵이 이어지며 흐름을 끊지 못하고 있습니다.`,
+            `구단은 선발 로테이션과 타순 조정을 검토하고 있습니다.`],
+      comments:newsFan('streakLose', save.team+day+loseStreak, 3, {})}));
+  }else if(r.win && diff>=8){
+    newsAdd(Object.assign({}, base, {kind:'breaking', tag:'속보', ic:'💥',
+      head:`${T.k} ${diff}점차 대승! ${score}`,
+      deck:`${opp.n} 완파 · 최근 10경기 ${w10}승 ${l10}패`,
+      body:[`${T.n}이(가) ${opp.n}을(를) ${r.my}:${r.op}로 크게 눌렀습니다.`,
+            `${diff}점차 승리는 이번 시즌 손꼽히는 완승입니다.`,
+            `타선이 초반부터 터지며 경기 주도권을 내주지 않았습니다.`],
+      comments:newsFan('blowout', save.team+day+'b'+diff, 3, {})}));
+  }
+}
+function newsFromFA(n){
+  if(!n) return;
+  const T=TEAMS[save.team];
+  const body=[`${T.n}이(가) ${n.name} 선수 영입을 공식 발표했습니다.`,
+    `계약 조건은 연봉 🪙${fmt(n.sal||0)} · ${n.years||3}년, 총액 🪙${fmt(n.total||0)}입니다.`,
+    `감독은 “중심 전력을 단단하게 만드는 영입이다. 팬들께 좋은 야구로 보답하겠다”고 밝혔습니다.`];
+  if(n.fanPct>0) body.push(`이번 영입으로 구단 인기는 ${fmt(n.fansBefore||0)}에서 ${fmt(n.fansAfter||0)}으로 올랐습니다.`);
+  newsAdd({kind:'official', tag:'오피셜', ic:'📝', mine:true, year:n.year||save.season.year, day:gamesPlayed(),
+    head:n.headline, deck:n.note||'', body:body,
+    comments:(n.comments||[]).map(c=>({n:c.n,t:c.t,l:c.l})),
+    fanPct:n.fanPct||0, fansBefore:n.fansBefore||0, fansAfter:n.fansAfter||0});
+}
+function newsFromFAFail(f,p){
+  if(!f||!p) return;
+  const T=TEAMS[save.team];
+  newsAdd({kind:'breaking', tag:'속보', ic:'💔', mine:true,
+    head:`${T.k} ${p.name} 영입 협상 최종 결렬… “조건 차이 못 넘었다”`,
+    deck:`${POS_KR[p.pos]||p.pos} · ${p.age}세 · 희망 ${f.askYears||3}년 · 연봉 🪙${fmt(f.askSal||0)}`,
+    body:[`${T.n}이(가) ${p.name} 선수 측과의 FA 협상을 마무리 짓지 못했습니다.`,
+          `막판까지 ${f.askYears||3}년 계약과 금액 조건에서 간극이 좁혀지지 않았고, 선수 측은 “이 이상은 어렵다”며 테이블을 떠났습니다.`,
+          `구단은 다음 타깃으로 방향을 돌릴 전망입니다.`],
+    comments:newsFan('fa', String(f.id)+'fail', 3, {})});
+}
+function newsFromOtherFA(list){
+  (list||[]).forEach(n=>{
+    if(!n||!n.headline) return;
+    newsAdd({kind:'breaking', tag:'속보', ic:'⚡', mine:false, year:n.year, day:n.day,
+      head:n.headline, deck:n.note||'',
+      body:[`${teamNameK(n.team)}이(가) ${n.name} 영입을 확정했습니다.`,
+            `계약 규모는 총액 🪙${fmt(n.total||0)} · ${n.years||3}년입니다.`],
+      comments:newsFan('fa', String(n.id)+'other', 2, {})});
+  });
+}
+function newsFromTrade(p, fromTid){
+  if(!p) return;
+  const T=TEAMS[save.team];
+  newsAdd({kind:'trade', tag:'트레이드', ic:'🔄', mine:true,
+    head:`[트레이드] ${T.k}, ${p.name} 영입 — “덱스 보강”`,
+    deck:`${teamNameK(fromTid)}에서 합류 · ${POS_KR[p.pos]||p.pos} · ${p.age}세 · OVR ${ovOf(p)}`,
+    body:[`${T.n}이(가) ${teamNameK(fromTid)}와 트레이드로 ${p.name}을(를) 데려왔습니다.`,
+          `중복 카드 1장을 내주고 현금을 보탠 조건입니다. 선수는 곧 1군 등록이 가능합니다.`,
+          `감독은 “바로 전력에 도움이 되는 선수”라며 기대감을 드러냈습니다.`],
+    comments:newsFan('trade', p.id+String(fromTid), 3, {})});
+}
+function newsSeasonEnd(){
+  const s=standings();
+  const rank=s.findIndex(x=>x.t===save.team)+1;
+  const st=save.season.std[save.team]||{w:0,l:0,d:0};
+  const T=TEAMS[save.team];
+  newsAdd({kind:'record', tag:'기록', ic:'📈', mine:true,
+    head:`${save.season.year} 정규시즌 마감 — ${T.k} ${rank}위 (${st.w}승 ${st.l}패 ${st.d}무)`,
+    deck:`리그 1위 ${teamShortK(s[0]?s[0].t:'')} · 포스트시즌 대진 확정`,
+    body:[`144경기 정규시즌이 끝났습니다. ${T.n}은(는) ${rank}위로 시즌을 마쳤습니다.`,
+          rank<=5?`가을야구 진출이 확정됐습니다. 이제 포스트시즌이 시작됩니다.`:`아쉽게 가을야구 문턱을 넘지 못했습니다. 다음 시즌을 준비합니다.`,
+          `리그 1위는 ${teamNameK(s[0]?s[0].t:'')}입니다.`],
+    comments:newsFan(rank<=5?'ps':'record', save.team+String(save.season.year), 3, {})});
+}
+function newsTitles(yr){
+  const R=recordsState();
+  const ts=(R.titles||[]).filter(t=>t&&t.year===yr);
+  if(!ts.length) return;
+  const mine=ts.filter(t=>{ const p=P[t.pid]; return p&&isMine(p); });
+  const body=ts.map(t=>`${t.cat} 1위 — ${t.name} (${t.team}) ${t.val||''}`);
+  if(mine.length) body.push(`내 구단에서는 ${mine.map(t=>`${t.name}(${t.cat})`).join(', ')} 선수가 타이틀을 가져갔습니다.`);
+  newsAdd({kind:'record', tag:'기록', ic:'🏅', mine:mine.length>0,
+    head:`${yr} 시즌 타이틀 확정 — ${ts.slice(0,3).map(t=>`${t.cat} ${t.name}`).join(' · ')}${ts.length>3?' 외':''}`,
+    deck:mine.length?`내 구단 수상 ${mine.length}개 부문`:'6개 부문 타이틀 발표',
+    body:body, comments:newsFan('title', String(yr)+'titles', 3, {})});
+}
+function newsFromPS(){
+  const ps=save.season&&save.season.ps; if(!ps||!Array.isArray(ps.series)) return;
+  const reported=ps.newsN||0;
+  ps.series.slice(reported).forEach(s=>{
+    const mine=!!(s.a===save.team||s.b===save.team);
+    newsAdd({kind:'ps', tag:'포스트시즌', ic:'🍂', mine:mine,
+      head:`[${s.name}] ${teamShortK(s.win)} 시리즈 승리 — ${s.aw}승 ${s.bw}패`,
+      deck:`${teamShortK(s.a)} vs ${teamShortK(s.b)} · 최종 ${s.aw}:${s.bw}`,
+      body:[`${s.name}에서 ${teamNameK(s.win)}이(가) ${s.aw}승 ${s.bw}패로 시리즈를 가져갔습니다.`]
+        .concat((s.log||[]).slice(-3).map(x=>`경기 결과 — ${x}`)),
+      comments:newsFan('ps', String(s.name)+String(save.season.year), 3, {})});
+  });
+  ps.newsN=ps.series.length;
+  if(ps.done && ps.champ && !ps.newsChamp){
+    ps.newsChamp=1;
+    const mine=ps.champ===save.team;
+    const body=[`${teamNameK(ps.champ)}이(가) ${save.season.year} 시즌 챔피언십 시리즈 정상에 올랐습니다.`];
+    if(mine) body.push(`감독 ${save.mgr.name}의 통산 ${save.mgr.titles||1}번째 우승입니다.`);
+    else body.push(`내 구단은 다음 시즌을 준비합니다.`);
+    newsAdd({kind:'champ', tag:'우승', ic:'🏆', mine:mine,
+      head:`🏆 ${teamNameK(ps.champ)} ${save.season.year} 챔피언십 시리즈 우승!`,
+      deck:mine?'감독 커리어에 우승 트로피 추가':'시즌 최종 우승 확정',
+      body:body, comments:newsFan('champ', String(save.season.year)+'champ', 3, {})});
+  }
+}
+function newsOpening(prevYear, prevChamp, prevRank, faCount){
+  const T=TEAMS[save.team], yr=save.season.year;
+  newsAdd({kind:'opening', tag:'개막', ic:'🎉', mine:true,
+    head:`${yr} 시즌 개막! ${T.k} “올해는 다르다”`,
+    deck:`지난 시즌 ${prevRank}위${prevChamp?` · 우승 ${teamShortK(prevChamp)}`:''} · FA ${faCount}명 영입`,
+    body:[`${yr} 시즌이 막을 올렸습니다. ${T.n}은(는) 지난 시즌 ${prevYear} ${prevRank}위의 성적을 뒤로하고 새 시즌 첫 경기에 나섭니다.`,
+          prevChamp?`지난 시즌 챔피언은 ${teamNameK(prevChamp)}입니다.`:'지난 시즌 우승 팀은 없습니다.',
+          faCount?`스토브리그에서 FA ${faCount}명을 영입해 전력을 보강했습니다.`:'스토브리그 영입 없이 기존 전력으로 시즌을 시작합니다.',
+          `144경기 긴 여정이 시작됩니다.`],
+    comments:newsFan('opening', String(yr)+'open', 3, {})});
+}
+function newsMilestone(p, k, n){
+  if(!p) return;
+  const unit={hr:'홈런', rbi:'타점', w:'승', sv:'세이브', k:'탈삼진'}[k]||'';
+  const T=TEAMS[save.team];
+  newsAdd({kind:'record', tag:'기록', ic:'🎯', mine:true,
+    head:`${p.name} 시즌 ${n}${unit} 달성 — ${T.k} 대기록`,
+    deck:`${POS_KR[p.pos]||p.pos} · ${p.age}세 · ${GRADE_NAME[p.grade]||'선수'} 카드`,
+    body:[`${T.n}의 ${p.name}이(가) 시즌 ${n}${unit}을(를) 기록했습니다.`,
+          `${n}${unit}은(는) 리그 타이틀 경쟁에서도 의미 있는 숫자입니다.`,
+          `기념 상품과 유니폼으로 팬들의 성원에 보답할 수 있습니다.`],
+    comments:newsFan('record', p.id+k+String(n), 3, {})});
+}
+function newsRank1(){
+  const T=TEAMS[save.team], s=standings();
+  const st=save.season.std[save.team]||{w:0,l:0,d:0};
+  newsAdd({kind:'breaking', tag:'속보', ic:'👑', mine:true,
+    head:`${T.k} 리그 선두 등극! ${st.w}승 ${st.l}패`,
+    deck:`2위 ${s[1]?teamShortK(s[1].t):'-'} · 1위 경쟁 본격화`,
+    body:[`${T.n}이(가) 리그 1위로 올라섰습니다.`,
+          `현재 성적은 ${st.w}승 ${st.l}패 ${st.d}무.`,
+          `감독은 “순위보다 경기 내용에 집중하겠다”고 밝혔습니다.`],
+    comments:newsFan('rank1', String(save.season.year)+'r1'+String(save.season.day), 3, {})});
+}
+/* ── 뉴스 화면 ── */
+function leagueSubBar(cur){
+  const un=newsUnread();
+  return `<div class="clubsubs" role="tablist" aria-label="리그 서브탭">
+    <button class="clubsub ${cur==='rank'?'on':''}" role="tab" aria-selected="${cur==='rank'}" data-act="leaguesub" data-v="rank"><span class="ci">🏆</span>순위·기록</button>
+    <button class="clubsub ${cur==='news'?'on':''}" role="tab" aria-selected="${cur==='news'}" data-act="leaguesub" data-v="news"><span class="ci">📰</span>뉴스${un?`<span class="nbadge">${un>99?'99+':un}</span>`:''}</button>
+  </div>`;
+}
+function renderNewsTab(){
+  const list=ensureNews();
+  const f=ui.newsFilter||'all';
+  const match=n=>{
+    if(f==='all') return true;
+    if(f==='mine') return !!n.mine;
+    if(f==='official') return n.kind==='official'||n.kind==='trade';
+    if(f==='breaking') return n.kind==='breaking';
+    if(f==='record') return n.kind==='record';
+    if(f==='ps') return n.kind==='ps'||n.kind==='champ'||n.kind==='opening';
+    return true;
+  };
+  const rows=list.filter(match);
+  const lim=ui.newsLimit||30;
+  const un=newsUnread();
+  const dateOf=n=>`${n.year} 시즌 · ${n.day?n.day+'경기째':'개막 전'}`;
+  return `<div class="card" style="padding:11px 12px">
+      <div class="row" style="align-items:center;gap:5px">
+        <span class="tag" style="color:var(--gold)">📰 기사 ${list.length}건</span>
+        <span class="tag">${un?'안 읽음 '+un:'모두 읽음'}</span>
+        ${un?`<button class="btn ghost" style="margin-left:auto;min-height:26px;padding:2px 9px;font-size:10.5px" data-act="newsallread">모두 읽음</button>`:''}
+      </div>
+      <div class="tiny muted" style="margin-top:6px;font-weight:700;line-height:1.55">경기·계약·기록 소식이 <b>오피셜·속보</b>로 쌓여요. 기사를 누르면 상세와 팬 베스트 댓글까지 볼 수 있어요.</div>
+    </div>
+    <div class="newsbar" style="margin-top:9px">${NEWS_FILTERS.map(([k,nm])=>`<button class="chip ${f===k?'on':''}" data-act="newsfilter" data-v="${k}">${nm}</button>`).join('')}</div>
+    ${rows.length?`<div class="newslist">${rows.slice(0,lim).map(n=>`
+      <button class="newsitem ${n.mine?'mine':''} ${n.read?'':'unread'}" data-act="newsopen" data-id="${n.id}">
+        <span class="ntop"><span class="nflag">${n.ic||'📰'} ${esc(n.tag||'속보')}</span>${n.mine?'<span class="nflag">내 구단</span>':''}<span class="ndate">${dateOf(n)}</span></span>
+        <span class="nhl">${esc(n.head)}</span>
+        ${n.deck?`<span class="ndeck">${esc(n.deck)}</span>`:''}
+        <span class="nfoot">${n.read?'':'<span class="ndot"></span>'}${(n.comments&&n.comments.length)?`💬 베스트 댓글 ${n.comments.length}`:'📄 기사 보기'}</span>
+      </button>`).join('')}</div>
+      ${rows.length>lim?`<button class="btn ghost wide" style="margin-top:9px" data-act="newsmore">더 보기 (${rows.length-lim}건)</button>`:''}`
+      :`<div class="card"><div class="nblank">아직 쌓인 기사가 없어요.<br>경기를 진행하거나 FA 계약·기록 달성이 나오면<br>여기에 속보가 쌓입니다.</div></div>`}`;
+}
+function newsSheetHTML(n){
+  if(!n) return '';
+  const dateOf=`${n.year} 시즌 · ${n.day?n.day+'경기째':'개막 전'}`;
+  const body=(Array.isArray(n.body)?n.body:[]).filter(Boolean);
+  return `<div class="newscard${n.mine?' mine':''}">
+      <div class="news-top"><span class="news-flag">${n.mine?'🔥 내 구단':'⚡ 속보'}</span><span class="news-date">${dateOf}</span></div>
+      <div class="news-kicker">📰 K-BASEBALL NEWS · ${esc(n.tag||'속보')}</div>
+      <div class="news-head"><span class="ntagb">[${esc(n.tag||'속보')}]</span> ${esc(n.head)}</div>
+      <div class="news-rule"></div>
+      <div class="news-sub">${esc(n.deck||'')}</div>
+    </div>
+    ${body.length?`<div class="newsbody" style="margin-top:10px">${body.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`:''}
+    ${n.comments&&n.comments.length?faFanBoxHTML(n.comments, n.fanPct||0, n.fansBefore||0, n.fansAfter||0):''}
+    <button class="btn pri wide" style="margin-top:10px" data-act="sheetclose">닫기</button>`;
+}
+function openNews(id){
+  const list=ensureNews();
+  const n=list.find(x=>x.id===id); if(!n) return;
+  if(!n.read){ n.read=true; try{ persist(); }catch(e){} }
+  ui.sheet={title:`${n.ic||'📰'} ${n.tag||'뉴스'}`, body:newsSheetHTML(n)};
+  render();
+}
+
 function renderLeague(){
+  const sub=ui.leagueSub==='news'?'news':'rank';
+  return `<div class="sec" style="margin-top:8px">
+    ${leagueSubBar(sub)}
+    ${sub==='news'?renderNewsTab():renderLeagueRank()}
+  </div>`;
+}
+function renderLeagueRank(){
   const s=standings();
   const cat=ui.lb;
   const rows=lbRows(cat);
   const cats=LB_CATS;
   const myP=p=>isMine(p)||p.id==='MY';
-  return `<div class="sec" style="margin-top:8px">
+  return `
     <div class="sec-h"><h2>${save.season.year} 팀 순위</h2><span class="sub">${save.season.day}/144 경기</span></div>
     <div class="card" style="padding:4px 8px">
       <table class="tbl"><thead><tr><th></th><th>팀</th><th>승</th><th>패</th><th>무</th><th>승률</th><th>차</th></tr></thead><tbody>
@@ -5547,7 +5964,7 @@ function renderLeague(){
     <div class="sec-h" style="margin-top:12px"><h2>🏛️ 역대 기록</h2><span class="sub">시즌이 바뀌어도 남아요</span></div>
     ${recordsHTML()}
     <button class="btn ghost wide" style="margin-top:8px;font-size:11.5px;opacity:.82" data-act="opopen">🔧 운영자 테스트</button>
-  </div>`;
+  `;
 }
 
 /* ── 나만의 선수: 생성 ── */
@@ -5949,6 +6366,7 @@ document.addEventListener('click',e=>{
     case 'offopen': openOffseason(); window.scrollTo(0,0); break;
     case 'upstadium': upStadium(); break;
     case 'upsec': upSection(d.s); break;
+    case 'zoneup': zoneSpend(d.z); break;
     case 'buygoods': buyGoods(d.g); break;
     /* 유니폼 · 굿즈 커스텀 */
     case 'uniwear': {
@@ -5971,14 +6389,6 @@ document.addEventListener('click',e=>{
     case 'facbuy': buyFacility(d.id); break;
     case 'factoggle': toggleFacility(d.id); break;
     /* 📣 응원단 */
-    case 'cherbuy': {
-      const x=cheerById(d.id); if(!x) break;
-      const ch=cheerOf();
-      if(ch.leader===x.id||ch.mem.includes(x.id)){ toast('이미 계약 중이에요'); break; }
-      if(save.gold<x.cost){ toast(`코인이 부족해요 (🪙${fmt(x.cost)} 필요)`); break; }
-      cheerOfferSet(x, x.cost);
-      cheerAcceptOffer(null);
-      break; }
     case 'cherdraw': drawCheer(d.role==='C'?'C':'L'); break;
     case 'cheeraccept': cheerAcceptOffer(null); break;
     case 'cheerpick': cheerAcceptOffer(d['outId']); break;
@@ -6004,6 +6414,12 @@ document.addEventListener('click',e=>{
     case 'fa': signPlayer(d.id,+d.price,false); break;
     case 'trade': signPlayer(d.id,+d.price,true); break;
     case 'lb': ui.lb=d.v; render(); break;
+    /* 📰 뉴스 */
+    case 'leaguesub': ui.leagueSub=d.v==='news'?'news':'rank'; ui.sheet=null; render(); window.scrollTo(0,0); break;
+    case 'newsfilter': ui.newsFilter=d.v; ui.newsLimit=30; render(); break;
+    case 'newsmore': ui.newsLimit=(ui.newsLimit||30)+30; render(); break;
+    case 'newsopen': openNews(d.id); break;
+    case 'newsallread': { ensureNews().forEach(n=>{ n.read=true; }); persist(); render(); toast('뉴스 모두 읽음 처리'); break; }
     case 'reset': { if(!ui.confirm){ ui.confirm=1; render(); break; } ui.confirm=0; save=null; try{localStorage.removeItem(KEY);}catch(e){}
       ui.live=null; ui.onb.pick=null; ui.onb.team=null;
       try{ sessionStorage.removeItem(MODE_KEY); }catch(e){}
@@ -6305,7 +6721,7 @@ function f3theme(){
   const mine=!!(save&&homeTid===save.team);
   let th=GTHEMES[0], fill=0.62, cap=15000, lv=3, nm='', slogan='';
   let hasScreen=false, skyroof=false, cheer=false, fireworks=false, food=false;
-  let sec={in:3,out:3,vip:3}, spon='';
+  let sec={in:3,out:3,vip:3}, spon='', zn={};
   if(mine && save && save.club){
     try{ th=groundTheme(); }catch(e){}
     try{
@@ -6316,6 +6732,7 @@ function f3theme(){
       cheer=fac.indexOf('cheer')>=0; fireworks=fac.indexOf('fireworks')>=0; food=fac.indexOf('foodtruck')>=0;
       const cs=save.club.sec||{};
       sec={in:clamp(cs.in||1,1,5), out:clamp(cs.out||1,1,5), vip:clamp(cs.vip||1,1,5)};
+      try{ zn=zoneLevels(); }catch(e){ zn={}; }
       try{ const sp=sponsorCur(); spon=(sp&&(sp.short||sp.n))||''; }catch(e){}
     }catch(e){ lv=clamp((save.club&&save.club.st)||1,1,5); }
   } else {
@@ -6332,8 +6749,8 @@ function f3theme(){
   const grass=lv>=2?th.grass:'#8a6440';
   const dirt=lv>=2?th.dirt:'#c09a6b';
   const key=[F3D.mode||'live',homeTid,lv,th.id,wall,Math.round(fill*6),nm,slogan,hasScreen?1:0,skyroof?1:0,cheer?1:0,fireworks?1:0,food?1:0,
-    sec.in,sec.out,sec.vip,spon].join('|');
-  return {wall,grass,dirt,ht,mine,fill,cap,lv,nm,slogan,th,hasScreen,skyroof,cheer,fireworks,food,sec,spon,key};
+    sec.in,sec.out,sec.vip,spon,ZONES.map(z=>((zn&&zn[z.id])||0)).join('')].join('|');
+  return {wall,grass,dirt,ht,mine,fill,cap,lv,nm,slogan,th,hasScreen,skyroof,cheer,fireworks,food,sec,spon,zn,key};
 }
 
 /* ═══════════ 정적 배경(테마·크기 바뀔 때만 빌드) ═══════════ */
@@ -6369,6 +6786,7 @@ function f3build(){
   if(T.lv>=3) f3roofs(x,T);
   f3inRoof(x,T);
   f3skyroof(x,T);
+  f3newZones(x,T);
   f3lights(x,T);
   f3boardFrame(x,T);
   F3D.bg=bg; F3D.bgKey=key; F3D.built=1; F3D.perf=Date.now()-t0;
@@ -6678,6 +7096,167 @@ function f3secStands(x,T){
     });
   });
   f3crowdFlush(x);
+}
+
+/* ═══ 🆕 새 좌석 구역 3D — 신설·증축한 구역만큼 구조물이 올라간다 ═══ */
+function f3zoneTop(T,z){
+  const cfg=F3D.cfg; if(!cfg||!T) return null;
+  const lv=T.lv, sl=f3secLv(T,z);
+  const topT=cfg.tiers[cfg.tiers.length-1];
+  const bR=topT.rOff+topT.rows*topT.depth, bH=topT.h0+topT.rows*topT.rise;
+  const par=lv<=1?2.4:(lv===2?3.8:4.6), rows=f3secRows(sl);
+  return {bR:bR, bH:bH, par:par, rows:rows,
+    topR:bR+2.2+Math.max(0,rows)*3.4, topZ:bH+par+1.6+Math.max(0,rows)*2.7};
+}
+function f3newZones(x,T){
+  if(!T||!T.mine||!T.zn) return;
+  const cfg=F3D.cfg; if(!cfg) return;
+  const lv=T.lv, base=a=>f3standBase(a,lv), A=cfg.A;
+  const zl=id=>clamp((T.zn&&T.zn[id])||0,0,ZONE_MAX);
+  const P=(a,r,z)=>f3proj(Math.sin(a)*r,Math.cos(a)*r,z);
+  const quad=(a0,a1,r0,r1,z0,z1,fill,stroke,lw)=>{
+    const q=[P(a0,r0,z0),P(a1,r1,z0),P(a1,r1,z1),P(a0,r0,z1)];
+    if(!q.every(p=>p)) return null;
+    f3poly(x,q,fill,stroke,lw); return q;
+  };
+  const glow=(p,rad,ph)=>{ if(!p) return; if(F3D.vips.length<210) F3D.vips.push({x:p.x,y:p.y,ph:ph||0,r:rad||2.2}); };
+  const inT=f3zoneTop(T,'in'), outT=f3zoneTop(T,'out'), vipT=f3zoneTop(T,'vip');
+
+  /* 🥂 스카이박스 — 내야 스탠드 위 유리 스위트 박스 */
+  const sb=zl('skybox');
+  if(sb>0&&inT){
+    const n=1+sb, h=7.5+2.4*sb, d=8.5+2.0*sb;
+    for(const sg of [-1,1]){
+      for(let i=0;i<n;i++){
+        const a=0.93+(1.14-0.93)*(i+0.5)/n, aa=a*sg;
+        const r=base(a)+inT.topR+2.2+d*0.5, z0=inT.topZ+0.3;
+        f3box(x, Math.sin(a)*r*sg, Math.cos(a)*r, z0, d, d*0.78, h, '#1b2a38', .97);
+        quad(aa-0.014,aa+0.014, r-d*0.39, r-d*0.39, z0+h*0.26, z0+h*0.80, 'rgba(255,214,140,.70)');
+        quad(aa-0.022,aa+0.022, r-d*0.39-0.5, r+d*0.39+0.5, z0+h, z0+h+0.7, '#2c4055');
+        glow(P(aa, r-d*0.39, z0+h*0.55), 2.4, i*1.3+sg);
+      }
+    }
+  }
+  /* 👑 로열 다이아몬드석 — 특석 위 골드 스위트 */
+  const rl=zl('royal');
+  if(rl>0&&vipT){
+    const A1=Math.max(1.12, Math.min(A-0.01, 1.20+0.09*rl)), A0=Math.max(1.05, Math.min(A1-0.03, 1.13));
+    const n=2+rl, h=6.2+1.8*rl, d=6.5+1.2*rl;
+    for(const sg of [-1,1]){
+      for(let i=0;i<n;i++){
+        const a=A0+(A1-A0)*(i+0.5)/n, aa=a*sg;
+        const r=base(a)+vipT.topR+1.8+d*0.5, z0=vipT.topZ+0.3;
+        f3box(x, Math.sin(a)*r*sg, Math.cos(a)*r, z0, d, d*0.7, h, '#5a4212', .97);
+        quad(aa-0.016,aa+0.016, r-d*0.35, r-d*0.35, z0+h*0.30, z0+h*0.86, 'rgba(255,226,150,.80)');
+        quad(aa-0.03,aa+0.03, r-d*0.40-0.8, r+d*0.40+0.8, z0+h, z0+h+0.9, '#8a6a1c');
+        glow(P(aa, r-d*0.35, z0+h*0.6), 2.6, i*0.9+sg*3);
+      }
+    }
+  }
+  /* 📣 응원 지정석 — 외야 스탠드 한 구간을 구단색으로 물들인다 */
+  const cz=zl('cheer');
+  if(cz>0&&outT){
+    const a1=-0.56, a0=-0.56-0.08*cz, col=T.ht.c, rows=outT.rows;
+    for(let r=0;r<rows;r++){
+      const r0=outT.bR+2.2+r*3.4, h0=outT.bH+outT.par+1.6+r*2.7;
+      for(let i=0;i<6;i++){
+        const b0=a0+(a1-a0)*i/6, b1=a0+(a1-a0)*(i+1)/6;
+        quad(b0,b1, base(b0)+r0, base(b1)+r0, h0, h0+2.7, f3rgba(col,.58));
+      }
+    }
+    const am=(a0+a1)/2, rb=base(am)+outT.topR+2;
+    const pb=P(am,rb,outT.topZ), pt=P(am,rb,outT.topZ+9);
+    if(pb&&pt){
+      x.strokeStyle='rgba(220,230,240,.7)'; x.lineWidth=Math.max(1,F3D.H*0.004);
+      x.beginPath(); x.moveTo(pb.x,pb.y); x.lineTo(pt.x,pt.y); x.stroke();
+      const bw=Math.max(6,F3D.H*0.03);
+      x.fillStyle=col; x.beginPath(); x.ellipse(pt.x,pt.y,bw,bw*0.55,0,0,Math.PI*2); x.fill();
+      x.strokeStyle='rgba(255,255,255,.55)'; x.beginPath(); x.ellipse(pt.x,pt.y,bw,bw*0.55,0,0,Math.PI*2); x.stroke();
+    }
+    for(let i=0;i<3;i++){
+      const a=a0+(a1-a0)*(i+0.5)/3, r=base(a)+outT.topR+1;
+      const b0=P(a,r,outT.topZ), t0=P(a,r,outT.topZ+11);
+      if(!b0||!t0) continue;
+      x.strokeStyle='rgba(200,215,235,.8)'; x.lineWidth=Math.max(1,F3D.H*0.004);
+      x.beginPath(); x.moveTo(b0.x,b0.y); x.lineTo(t0.x,t0.y); x.stroke();
+      x.fillStyle=col; x.globalAlpha=.9;
+      x.beginPath(); x.moveTo(t0.x,t0.y); x.lineTo(t0.x+9,t0.y+4); x.lineTo(t0.x,t0.y+8); x.closePath(); x.fill();
+      x.globalAlpha=1;
+    }
+  }
+  /* 🌿 외야 피크닉존 — 외야 펜스 위 잔디 데크 + 파라솔 + 전구 */
+  const pc=zl('picnic');
+  if(pc>0&&outT){
+    const t1=cfg.tiers[0], a0=0.50, a1=0.50+0.06+0.02*pc;
+    const rd=a=>base(a)+t1.rOff+0.6, zt=t1.h0;
+    for(let i=0;i<7;i++){
+      const b0=a0+(a1-a0)*i/7, b1=a0+(a1-a0)*(i+1)/7;
+      quad(b0,b1, rd(b0), rd(b1), zt, zt+0.3, '#1f6b3a');
+      quad(b0,b1, rd(b0)+9, rd(b1)+9, zt, zt+0.3, '#2a7d45');
+      quad(b0,b1, rd(b0)+18, rd(b1)+18, zt, zt+0.3, '#185230');
+      quad(b0,b1, rd(b0)+18, rd(b1)+18, zt+0.3, zt+2.2, '#123f24');
+    }
+    const n=3+3*pc;
+    for(let i=0;i<n;i++){
+      const a=a0+(a1-a0)*(i+0.5)/n, r=rd(a)+3+((i%2)*7);
+      const pb=P(a,r,zt), pt=P(a,r,zt+6.5);
+      if(!pb||!pt) continue;
+      x.strokeStyle='rgba(235,245,235,.7)'; x.lineWidth=Math.max(1,F3D.H*0.0035);
+      x.beginPath(); x.moveTo(pb.x,pb.y); x.lineTo(pt.x,pt.y); x.stroke();
+      const rr=Math.max(4,F3D.H*0.02);
+      x.fillStyle=['#e8564a','#f0c04a','#5fa8e6','#7dc27a'][i%4];
+      x.beginPath(); x.ellipse(pt.x,pt.y,rr,rr*0.5,0,0,Math.PI*2); x.fill();
+    }
+    for(let i=0;i<=7;i++){
+      const a=a0+(a1-a0)*i/7;
+      glow(P(a, rd(a)+1.2, zt+6),1.7,i*0.7);
+      glow(P(a, rd(a)+17, zt+5),1.5,i*0.5+1);
+    }
+  }
+  /* 🍻 테라스 바석 — 반대쪽 외야 펜스 위 우드 데크 + 바 카운터 + 캐노피 */
+  const tc=zl('terrace');
+  if(tc>0&&outT){
+    const t1=cfg.tiers[0], a1=-0.75, a0=-0.75-(0.06+0.02*tc);
+    const rd=a=>base(a)+t1.rOff+0.6, zt=t1.h0;
+    for(let i=0;i<7;i++){
+      const b0=a0+(a1-a0)*i/7, b1=a0+(a1-a0)*(i+1)/7;
+      quad(b0,b1, rd(b0), rd(b1), zt, zt+0.3, '#6b4a2f');
+      quad(b0,b1, rd(b0)+9, rd(b1)+9, zt, zt+0.3, '#7d5836');
+      quad(b0,b1, rd(b0)+18, rd(b1)+18, zt, zt+0.3, '#573c23');
+      /* 바 카운터 */
+      quad(b0,b1, rd(b0)+5.5, rd(b1)+5.5, zt, zt+3.2, '#3a2a1c');
+      quad(b0,b1, rd(b0)+4.9, rd(b1)+4.9, zt+3.2, zt+3.7, '#c9a06a');
+      /* 뒤 난간 */
+      quad(b0,b1, rd(b0)+18, rd(b1)+18, zt+0.3, zt+2.4, '#3b2817');
+    }
+    /* 캐노피 지붕 + 기둥 */
+    for(let i=0;i<7;i++){
+      const b0=a0+(a1-a0)*i/7, b1=a0+(a1-a0)*(i+1)/7;
+      quad(b0,b1, rd(b0)+1, rd(b1)+1, zt+10.5, zt+11.1, f3rgba(f3toward(T.ht.c,'#000000',0.5),.95));
+    }
+    for(let i=0;i<=4;i++){
+      const a=a0+(a1-a0)*i/4, r=rd(a)+17.5;
+      const pb=P(a,r,zt), pt=P(a,r,zt+10.5);
+      if(!pb||!pt) continue;
+      x.strokeStyle='rgba(190,205,225,.6)'; x.lineWidth=Math.max(1,F3D.H*0.004);
+      x.beginPath(); x.moveTo(pb.x,pb.y); x.lineTo(pt.x,pt.y); x.stroke();
+    }
+    /* 매단 전구 + 스툴 */
+    for(let i=0;i<=9;i++){
+      const a=a0+(a1-a0)*i/9, r=rd(a)+4.4;
+      glow(P(a,r,zt+9.6),1.8,i*0.55+2);
+    }
+    for(let i=0;i<=5;i++){
+      const a=a0+(a1-a0)*i/5, r=rd(a)+3.4;
+      const pb=P(a,r,zt), pt=P(a,r,zt+2.4);
+      if(!pb||!pt) continue;
+      x.strokeStyle='rgba(210,190,160,.75)'; x.lineWidth=Math.max(1,F3D.H*0.0035);
+      x.beginPath(); x.moveTo(pb.x,pb.y); x.lineTo(pt.x,pt.y); x.stroke();
+      const pr=Math.max(2,F3D.H*0.009), pc_=P(a,r,zt+2.4);
+      if(pc_){ x.fillStyle='#2b1c10'; x.beginPath(); x.ellipse(pc_.x,pc_.y,pr,pr*0.6,0,0,Math.PI*2); x.fill(); }
+    }
+  }
+
 }
 
 /* ── 외야석: 응원 페넌트 + 구단 깃발 (동적 흔들림) ── */
@@ -8306,6 +8885,14 @@ function migrateSave(){
     save=null;
     renderOnboard();
   }
+})();
+/* 홈 화면 앱(PWA) — 오프라인 껍데기 캐시용 서비스 워커. 미니앱 화면·file:// 에서는 조용히 건너뛴다 */
+(function pwaSW(){
+  try{
+    if(!('serviceWorker' in navigator)) return;
+    if(location.protocol!=='https:') return;
+    window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  }catch(e){}
 })();
 </script>
 </body>
