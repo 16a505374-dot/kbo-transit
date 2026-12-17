@@ -1501,6 +1501,40 @@
   .bm-wal.on{border-color:#ffd282; background:rgba(255,210,130,.16);}
   .bm-wal b{display:block; font-size:8.5px; color:#c8d6e2; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .bm-wal span{display:block; font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:11.5px; font-weight:700; color:#ffe4b0;}
+  /* ── 🏦 은행 대출 — 플레이어 정보란의 대출 잔액과 은행 단추 ── */
+  .bm-wal em.debt{display:block; font-family:'Barlow Condensed','Pretendard',sans-serif; font-style:normal; font-size:8.6px; font-weight:700; line-height:1.15; color:#ff9c8a; white-space:nowrap;}
+  .bm-bankrow{display:flex; width:100%; justify-content:center;}
+  .bm-bank{display:inline-flex; align-items:center; justify-content:center; gap:4px; max-width:100%;
+    padding:3px 9px; border-radius:999px; border:1px solid rgba(126,226,168,.5); background:rgba(126,226,168,.13);
+    color:#d6ffe6; font-family:'Pretendard',sans-serif; font-size:9.5px; font-weight:800; line-height:1.25;
+    cursor:pointer; touch-action:manipulation; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .bm-bank .ic{font-size:10.5px; line-height:1;}
+  .bm-bank .lb b{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:10.5px; color:#ffe4b0;}
+  .bm-bank.has{border-color:rgba(255,156,138,.55); background:rgba(255,140,120,.14); color:#ffd8d0;}
+  .bm-bank:active{background:rgba(126,226,168,.24);}
+  .bm-bank[disabled]{opacity:.42; box-shadow:none;}
+  .bm-bankcard{display:block; margin:0 0 10px; padding:8px 11px; border-radius:10px; background:rgba(0,0,0,.26); border:1px solid rgba(255,255,255,.1);}
+  .bm-bankcard .r{display:flex; align-items:baseline; gap:8px; font-size:11.5px; line-height:1.75; color:#b9c8d6;}
+  .bm-bankcard .r b{margin-left:auto; font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:14px; font-weight:700; color:#ffe4b0;}
+  .bm-bankcard .r b.dbt{color:#ff9c8a;}
+  .bm-bankcard .r.sub{font-size:10.5px; color:#8aa1b4;}
+  .bm-loanchips{display:grid; grid-template-columns:repeat(auto-fit,minmax(86px,1fr)); gap:6px; margin:0 0 10px;}
+  .bm-loanchips .chip{display:flex; flex-direction:column; align-items:center; gap:1px; padding:8px 4px;
+    border-radius:10px; border:1px dashed rgba(126,226,168,.6); background:rgba(126,226,168,.08);
+    color:#c3eed2; font-family:'Pretendard',sans-serif; cursor:pointer; touch-action:manipulation;}
+  .bm-loanchips .chip b{font-size:11.5px; font-weight:800; color:#eafff2;}
+  .bm-loanchips .chip em{font-style:normal; font-size:9px; color:#7ea98f; letter-spacing:-.02em;}
+  .bm-loanchips .chip.on{border-style:solid; border-color:#7ee2a8; background:rgba(126,226,168,.22); box-shadow:inset 0 0 0 1px rgba(126,226,168,.45);}
+  .bm-loanchips .chip.on em{color:#a9f5c6;}
+  .bm-card p.bm-loannote{font-size:10.5px; line-height:1.55; color:#8ea3b6;}
+  .bm-card p.bm-loannote b{color:#c6d5e1;}
+  .bm-card p.bm-nwcap{margin:0 0 5px !important; font-size:10.5px !important; color:#8ea3b6 !important;}
+  .bm-nwrow{display:flex; align-items:baseline; gap:6px; margin-bottom:4px; padding:5px 9px; border-radius:9px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08);}
+  .bm-nwrow b{min-width:48px; font-size:12px; color:#e6eff7;}
+  .bm-nwrow em{font-style:normal; font-size:10px; color:#ff9c8a;}
+  .bm-nwrow span{margin-left:auto; font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:13.5px; font-weight:700; color:#ffe4b0;}
+  .bm-nwrow.win{background:rgba(255,210,130,.16); border-color:rgba(255,210,130,.42);}
+  .bm-nwrow.win span{color:#fff3d0;}
   .bm-logbox{width:100%; max-height:38px; overflow:hidden; text-align:center;}
   .bm-logbox p{margin:0; font-size:9.5px; line-height:1.35; color:#a8bccd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .bm-logbox p:first-child{color:#e6eff7;}
@@ -8835,6 +8869,74 @@ const BM_SALARY = [
   {t:'옵션 달성', d:'옵션 달성 보너스 <b>+44만원</b>.', amt:440000},
   {t:'구단 구조 조정', d:'구단 구조 조정 분담금 <b>-30만원</b>.', amt:-300000}
 ];
+/* ────────── 🏦 은행 대출 — 시즌 예산이 모자랄 때 빌려서 버틴다 ──────────
+   · 원금 한도 500만원, 빌릴 때 이자 15% 가 붙어 '갚을 돈 = 원금 + 이자'.
+   · 내 차례에 [🏦 은행 대출] 로 언제든 한도 안에서 빌리고, 보유 예산에서 갚는다.
+   · 통행료·특수칸 벌금으로 현금이 모자라면, 한도가 남아 있는 한 바로 파산시키지 않고
+     [🏦 긴급 대출로 버티기] 를 물어본다(한도까지 써도 못 내면 파산).
+   · 개막전(출발)을 지날 때마다 지원금에서 일정액을 자동 상환한다.
+   · 이기고 지는 판정은 그대로 현금 기준이고, 우승 화면의 순자산에서 남은 대출을 뺀다.
+   · 온라인 대전 상태(kbo_bm_rooms)에는 ln(원금)·it(이자) 두 칸으로만 실어,
+     이 칸이 없는 예전 방도 0으로 읽어 그대로 호환된다. */
+const BM_LOAN_RATE = 0.15;
+const BM_LOAN_MAX = 5000000;
+const BM_LOAN_STEPS = [500000, 1000000, 2000000];
+const BM_LOAN_AUTO = Math.round(BM_PASS * 0.3);
+function bmDebt(pl){
+  return pl ? Math.max(0, Math.round((Number(pl.loan) || 0) + (Number(pl.intr) || 0))) : 0;
+}
+function bmLoanLeft(pl){
+  return pl ? Math.max(0, BM_LOAN_MAX - Math.round(Number(pl.loan) || 0)) : 0;
+}
+/* 원금 want 만큼 빌린다 — 10만원 단위로 올림하고 한도에서 자른다. 실제로 빌린 원금을 돌려준다. */
+function bmLoanAdd(p, want){
+  var pl = bm.players[p];
+  if (!pl) return 0;
+  var left = bmLoanLeft(pl);
+  if (left <= 0) return 0;
+  var amt = Math.ceil(Math.max(0, Number(want) || 0) / 100000) * 100000;
+  amt = Math.min(left, amt);
+  if (amt <= 0) return 0;
+  var it = Math.round(amt * BM_LOAN_RATE);
+  pl.loan = (Number(pl.loan) || 0) + amt;
+  pl.intr = (Number(pl.intr) || 0) + it;
+  pl.cash = (Number(pl.cash) || 0) + amt;
+  bmLog('🏦 ' + pl.name + ' 은행 대출 +' + bmWon(amt) + '원 (이자 ' + bmWon(it) + '원 · 갚을 돈 ' + bmWon(amt + it) + '원)');
+  bmSfx('salary');
+  return amt;
+}
+/* want 만큼 갚는다 — 이자를 먼저, 남은 만큼 원금. 실제로 갚은 금액을 돌려준다. */
+function bmRepay(p, want){
+  var pl = bm.players[p];
+  if (!pl) return 0;
+  var owed = bmDebt(pl);
+  if (owed <= 0) return 0;
+  var amt = Math.min(Math.max(0, Math.round(Number(want) || 0)), owed, Math.floor(Number(pl.cash) || 0));
+  if (amt <= 0) return 0;
+  pl.cash -= amt;
+  var it = Math.min(Number(pl.intr) || 0, amt);
+  pl.intr = (Number(pl.intr) || 0) - it;
+  pl.loan = Math.max(0, (Number(pl.loan) || 0) - (amt - it));
+  var rest = bmDebt(pl);
+  if (rest <= 0){ pl.loan = 0; pl.intr = 0; }
+  bmLog('🏦 ' + pl.name + ' 대출 상환 -' + bmWon(amt) + '원' + (rest > 0 ? ' (남은 대출 ' + bmWon(rest) + '원)' : ' · 완납!'));
+  bmSfx('pay');
+  return amt;
+}
+/* 순자산 — 현금 + 보유 구장(매입가 + 건설비) − 남은 대출 */
+function bmNetWorth(p){
+  var pl = bm.players[p];
+  if (!pl) return 0;
+  var v = Math.max(0, Number(pl.cash) || 0);
+  for (var i = 0; i < BM_N; i++){
+    var own = bm.owners[i];
+    if (!own || own.p !== p) continue;
+    var info = bmInfo(i);
+    if (info.kind === 'gold') v += info.price;
+    else if (info.kind === 'st') v += info.price + bmUpgCum(info, 0, Math.max(0, Math.min(BM_MAX_LV, own.lv || 0)));
+  }
+  return v - bmDebt(pl);
+}
 
 /* ── 칸 그림 — 구단 색을 입힌 미니 야구장 일러스트 ─────────────────
    1군 = 관중석·조명탑 파노라마, 2군 = 훈련 구장(펜스·나무),
@@ -9593,9 +9695,206 @@ function bmSetupHtml(){
     +   '<li>도착한 구장이 <b>주인 없는</b> 곳이면 사고, <b>남의 구장</b>이면 통행료, <b>내 구장</b>이면 <b>🍗 먹거리 입점 → 🪑 좌석 증설 → 🏟️ 구장 리모델링</b> 3단계로 업그레이드해요. 황금 구단은 이미 완성된 구장이라 업그레이드가 없어요.</li>'
     +   '<li>업그레이드할수록 통행료가 <b>1.5배 → 2.1배 → 3.0배</b>로 올라요(건설비는 매입가의 45%·70%·100%). 땅을 살 때도, 내 구장에 다시 왔을 때도 <b>원하는 단계까지 한 번에</b> 골라 지을 수 있어요.</li>'
     +   '<li>☔ 우천 취소는 2턴 결장, ✈️ 원정 전세기는 원하는 칸으로 이동, 💸 연봉 협상 · 🃏 황금열쇠는 즉시 정산이에요.</li>'
-    +   '<li>시작 예산 <b>' + bmNum(BM_START_CASH) + '원</b>. 돈이 바닥나면 파산! 이기면 야구 코인도 받아요.</li>'
+    +   '<li>🏦 <b>은행 대출</b>로 예산을 당겨 쓸 수 있어요(한도 <b>' + bmWon(BM_LOAN_MAX) + '원</b> · 이자 <b>' + Math.round(BM_LOAN_RATE * 100) + '%</b>). 통행료를 못 내면 <b>긴급 대출</b>로 버티고, 개막전을 지날 때마다 지원금에서 <b>' + bmWon(BM_LOAN_AUTO) + '원</b>씩 자동으로 갚아요.</li>'
+    +   '<li>시작 예산 <b>' + bmNum(BM_START_CASH) + '원</b>. 돈이 바닥나고 대출 한도까지 쓰면 파산! 이기면 야구 코인도 받아요.</li>'
     + '</ul></div>'
     + '<p class="bm-note">게임 속 돈은 시즌 예산일 뿐, 실제 현금이나 상품과는 무관해요.</p>';
+}
+
+/* ── 🏦 결제 앞 긴급 대출 — 현금이 모자라 파산하기 직전에 한 번 물어본다 ──
+   빌려서 낼 수 있으면 true, 한도까지 써도 모자라면 false(→ 파산). */
+function bmCover(p, need, why){
+  var pl = bm.players[p];
+  if (!pl) return Promise.resolve(false);
+  need = Math.max(0, Math.round(Number(need) || 0));
+  if (pl.cash >= need) return Promise.resolve(true);
+  if (bmLoanLeft(pl) <= 0){
+    bmLog('🏦 ' + pl.name + ' 대출 한도 소진 — 더 빌릴 곳이 없어요');
+    return Promise.resolve(false);
+  }
+  /* 뚜비 AI — 모자란 만큼(10만원 올림)만 빌리고, 그래도 모자라면 한도까지 */
+  if (pl.ai){
+    bmLoanAdd(p, need - pl.cash);
+    bmSync({silent:true});
+    return bmSleep(320).then(function(){ return Promise.resolve(bm.players[p].cash >= need); });
+  }
+  return bmEmergencyDeal(p, need, why);
+}
+/* 긴급 대출 선택 창 — 금액을 고르고 [🏦 긴급 대출로 버티기] */
+function bmEmergencyDeal(p, need, why){
+  var el = bmModalEl(), sel = 0;
+  function list(){
+    var pl = bm.players[p], left = bmLoanLeft(pl), gap = Math.max(0, need - pl.cash), out = [];
+    var first = Math.min(left, Math.ceil(gap / 100000) * 100000);
+    if (first > 0) out.push(first);
+    var more = Math.min(left, first + 500000);
+    if (more > first) out.push(more);
+    if (left > more) out.push(left);
+    return out;
+  }
+  function render(){
+    var pl = bm.players[p], left = bmLoanLeft(pl), gap = Math.max(0, need - pl.cash), L = list();
+    if (sel >= L.length) sel = Math.max(0, L.length - 1);
+    var amt = L[sel] || 0, it = Math.round(amt * BM_LOAN_RATE);
+    var body = '<p><b>' + escHtml(why || '통행료') + '</b>로 <b>' + bmWon(need) + '원</b>을 내야 하는데 잔액이 <b>'
+      + bmWon(pl.cash) + '원</b>이라 <b>' + bmWon(gap) + '원</b>이 모자라요.</p>'
+      + '<p class="bm-multihint">🏦 은행 한도가 <b>' + bmWon(left) + '원</b> 남아 있어요. 빌려서 버틸 수 있어요!</p>'
+      + '<div class="bm-loanchips">' + L.map(function(a, k){
+          return '<button type="button" data-bm-lamt="' + a + '" aria-pressed="' + (k === sel) + '" class="chip' + (k === sel ? ' on' : '') + '">'
+            + '<b>' + bmWon(a) + '원</b><em>갚을 돈 ' + bmWon(a + Math.round(a * BM_LOAN_RATE)) + '</em></button>';
+        }).join('') + '</div>'
+      + '<div class="bm-buysum">빌리면 잔액 <b class="tot">' + bmWon(pl.cash + amt) + '원</b> · 이자 <b>' + bmWon(it) + '원</b> 붙어 갚을 돈 <b>' + bmWon(amt + it) + '원</b></div>';
+    bmModalOpen('🏦 긴급 대출', body,
+      [{label:'🏦 긴급 대출로 버티기', cls:'main'}, {label:'파산 받아들이기', cls:'ghost'}], 'pick');
+  }
+  return new Promise(function(resolve){
+    el.onclick = function(ev){
+      var la = bmUpAttr(ev.target, el, 'data-bm-lamt');
+      if (la !== null){ sel = Math.max(0, list().indexOf(Number(la))); render(); return; }
+      var pick = bmUpAttr(ev.target, el, 'data-bm-pick');
+      if (pick === null) return;
+      var idx = Number(pick);
+      el.onclick = null;
+      if (idx === 0){
+        var amt = list()[sel] || 0;
+        bmModalClose();
+        bmLoanAdd(p, amt);
+        bmSync({silent:true});
+        resolve(!!bm.players[p] && bm.players[p].cash >= need);
+        return;
+      }
+      bmModalClose();
+      resolve(false);
+    };
+    render();
+  });
+}
+/* ── 🏦 은행 창 — 대출하기 · 상환하기 ── */
+function bmBankUi(p){
+  var el = bmModalEl(), view = 'main', sel = 0;
+  var acts = [];
+  function sum(){
+    var pl = bm.players[p], debt = bmDebt(pl), left = bmLoanLeft(pl);
+    var h = '<div class="bm-bankcard">'
+      + '<div class="r"><span>보유 예산</span><b>' + bmWon(pl.cash) + '원</b></div>'
+      + '<div class="r"><span>🏦 대출 잔액</span><b' + (debt ? ' class="dbt"' : '') + '>' + bmWon(debt) + '원</b></div>';
+    if (debt > 0) h += '<div class="r sub"><span>원금 ' + bmWon(pl.loan) + '원 · 이자 ' + bmWon(pl.intr) + '원</span></div>';
+    h += '<div class="r"><span>대출 한도</span><b>' + bmWon(left) + '원 남음</b></div>'
+      + '<div class="r sub"><span>한도 ' + bmWon(BM_LOAN_MAX) + '원 · 이자 ' + Math.round(BM_LOAN_RATE * 100) + '%</span></div>'
+      + '</div>';
+    return h;
+  }
+  function borrowList(){
+    var left = bmLoanLeft(bm.players[p]), out = [];
+    for (var k = 0; k < BM_LOAN_STEPS.length; k++){
+      var a = Math.min(BM_LOAN_STEPS[k], left);
+      if (a >= 100000 && out.indexOf(a) < 0) out.push(a);
+    }
+    return out;
+  }
+  function repayList(){
+    var pl = bm.players[p], debt = bmDebt(pl), av = Math.min(debt, Math.floor(pl.cash));
+    var out = [];
+    if (av <= 0) return out;
+    out.push(av);
+    var parts = [1000000, 500000];
+    for (var k = 0; k < parts.length; k++) if (parts[k] < av) out.push(parts[k]);
+    return out;
+  }
+  function chips(list, attr, isRepay, debt){
+    return '<div class="bm-loanchips">' + list.map(function(a, k){
+      var sub = isRepay ? ('남은 대출 ' + bmWon(Math.max(0, debt - a))) : ('갚을 돈 ' + bmWon(a + Math.round(a * BM_LOAN_RATE)));
+      var lab = (isRepay && a >= debt ? '전액 ' : '') + bmWon(a) + '원';
+      return '<button type="button" ' + attr + '="' + a + '" aria-pressed="' + (k === sel) + '" class="chip' + (k === sel ? ' on' : '') + '">'
+        + '<b>' + lab + '</b><em>' + sub + '</em></button>';
+    }).join('') + '</div>';
+  }
+  function render(){
+    var pl = bm.players[p], debt = bmDebt(pl), left = bmLoanLeft(pl), body = '';
+    if (view === 'borrow'){
+      var bl = borrowList();
+      if (sel >= bl.length) sel = 0;
+      var a0 = bl[sel] || 0, it0 = Math.round(a0 * BM_LOAN_RATE);
+      body = sum()
+        + '<p>' + escHtml(pl.name) + '에게 <b>' + bmWon(a0) + '원</b>을 빌리면 이자 <b>' + bmWon(it0)
+        + '원</b>이 붙어 갚을 돈은 <b>' + bmWon(a0 + it0) + '원</b>이에요.</p>'
+        + chips(bl, 'data-bm-lamt', false, debt)
+        + '<p class="bm-loannote">개막전을 지날 때마다 지원금에서 <b>' + bmWon(BM_LOAN_AUTO) + '원</b>씩 자동으로 갚아요.</p>';
+      acts = [{k:'take', cls:'main'}, {k:'main', cls:'ghost'}];
+      bmModalOpen('🏦 은행 · 대출', body,
+        [{label:'🏦 ' + bmWon(a0) + '원 대출받기', cls:'main'}, {label:'뒤로', cls:'ghost'}], 'pick');
+    } else if (view === 'repay'){
+      var rl = repayList();
+      if (sel >= rl.length) sel = 0;
+      body = sum()
+        + (rl.length
+            ? '<p>보유 예산 <b>' + bmWon(pl.cash) + '원</b>에서 갚을 수 있어요.</p>' + chips(rl, 'data-bm-ramt', true, debt)
+            : '<p>지금은 갚을 예산이 없어요.<br>개막전을 지나면 지원금에서 자동으로 갚고, 예산이 생기면 언제든 갚을 수 있어요.</p>');
+      acts = [{k:'pay', cls:'main'}, {k:'main', cls:'ghost'}];
+      bmModalOpen('🏦 은행 · 상환', body,
+        [{label: rl.length ? ('💵 ' + bmWon(rl[sel]) + '원 상환하기') : '돌아가기', cls:'main'}, {label:'뒤로', cls:'ghost'}], 'pick');
+    } else {
+      body = sum()
+        + '<p>🏦 은행에서 시즌 예산을 빌려 구장을 사거나 통행료를 버틸 수 있어요. 빌릴 때 이자 <b>'
+        + Math.round(BM_LOAN_RATE * 100) + '%</b>가 붙고, 갚을 돈은 <b>원금 + 이자</b>예요.</p>';
+      acts = [];
+      if (left >= 100000) acts.push({k:'borrow'});
+      if (debt > 0) acts.push({k:'repay'});
+      acts.push({k:'close'});
+      bmModalOpen('🏦 은행 대출', body, acts.map(function(a, k){
+        return {label: a.k === 'borrow' ? '🏦 대출하기' : (a.k === 'repay' ? '💵 상환하기' : '닫기'),
+                cls: (k === 0) ? 'main' : 'ghost'};
+      }), 'pick');
+    }
+  }
+  el.onclick = function(ev){
+    var la = bmUpAttr(ev.target, el, 'data-bm-lamt');
+    if (la !== null){ sel = Math.max(0, borrowList().indexOf(Number(la))); render(); return; }
+    var ra = bmUpAttr(ev.target, el, 'data-bm-ramt');
+    if (ra !== null){ sel = Math.max(0, repayList().indexOf(Number(ra))); render(); return; }
+    var pick = bmUpAttr(ev.target, el, 'data-bm-pick');
+    if (pick === null) return;
+    var act = acts[Number(pick)];
+    if (!act) return;
+    if (act.k === 'borrow'){ view = 'borrow'; sel = 0; render(); return; }
+    if (act.k === 'repay'){ view = 'repay'; sel = 0; render(); return; }
+    if (act.k === 'main'){ view = 'main'; sel = 0; render(); return; }
+    if (act.k === 'take'){
+      var got = bmLoanAdd(p, borrowList()[sel] || 0);
+      if (got > 0) bmSync();
+      render();
+      return;
+    }
+    if (act.k === 'pay'){
+      var paid = bmRepay(p, repayList()[sel] || 0);
+      if (paid > 0) bmSync();
+      render();
+      return;
+    }
+    el.onclick = null;
+    bmModalClose();
+  };
+  render();
+}
+/* 🏦 단추도 화면을 다시 그리면 새로 생기므로 문서에 한 번만 위임한다(🔊 소리 단추와 같은 방식) */
+function bmBankBtn(node){
+  var t = node;
+  while (t && t !== document){
+    if (t.getAttribute && t.getAttribute('data-bmbank')) return t;
+    t = t.parentNode;
+  }
+  return null;
+}
+if (!window.__bmBankDelegated){
+  window.__bmBankDelegated = true;
+  document.addEventListener('click', function(ev){
+    var b = bmBankBtn(ev.target);
+    if (!b || b.hasAttribute('disabled')) return;
+    if (typeof bm === 'undefined' || !bm || bm.phase !== 'play' || bm.over || bm.busy) return;
+    if (bm.mode === 'online' && bm.turn !== bmSeat()) return;
+    ev.preventDefault();
+    bmBankUi(bm.turn);
+  }, false);
 }
 
 function bmPlayHtml(){
@@ -9604,11 +9903,18 @@ function bmPlayHtml(){
   var mine = (bm.mode !== 'online') || (bm.turn === bmSeat());
   var overTxt = bm.over ? ('🏆 ' + escHtml(p[bm.winner] ? p[bm.winner].name : '') + ' 우승!') : (escHtml(p[me] ? p[me].name : '') + ' 차례');
   var wallets = p.map(function(pl, idx){
-    return '<div class="bm-wal' + (idx === me ? ' on' : '') + '"><b>' + escHtml(pl.name) + '</b><span>' + bmWon(pl.cash) + '</span></div>';
+    var d = bmDebt(pl);
+    return '<div class="bm-wal' + (idx === me ? ' on' : '') + '"><b>' + escHtml(pl.name) + '</b><span>' + bmWon(pl.cash) + '</span>'
+      + (d > 0 ? '<em class="debt" title="은행 대출 잔액">🏦 ' + bmWon(d) + '</em>' : '') + '</div>';
   }).join('');
   var logs = bm.log.slice(0, 3).map(function(t){ return '<p>' + escHtml(t) + '</p>'; }).join('');
   var btnTxt = bm.over ? '게임 끝' : (mine ? '🎲 주사위 굴리기' : '⏳ 상대 차례');
   var dis = (bm.busy || bm.over || !mine) ? ' disabled' : '';
+  var myDebt = bmDebt(p[me]);
+  var myAi = !!(p[me] && p[me].ai);
+  var bankBtn = '<div class="bm-bankrow"><button type="button" class="bm-bank' + (myDebt > 0 ? ' has' : '') + '" id="bmBank" data-bmbank="1"'
+    + ((bm.busy || bm.over || !mine || myAi) ? ' disabled' : '') + ' aria-label="은행 대출·상환 창 열기"><span class="ic" aria-hidden="true">🏦</span>'
+    + '<span class="lb">' + (myDebt > 0 ? ('대출 <b>' + bmWon(myDebt) + '</b>원 · 상환') : '은행 대출') + '</span></button></div>';
   var foot = '<div class="bm-foot"><button type="button" id="bmRestart">🔄 새 게임</button><button type="button" class="danger" id="bmQuit">그만두기</button></div>';
   var note = (bm.mode === 'online')
     ? '<p class="bm-note">🌐 온라인 방 <b>' + escHtml(bm.rid) + '</b> · ' + (bm.turn === bmSeat() ? '내 차례예요' : '상대가 두는 중이에요') + '</p>'
@@ -9619,6 +9925,7 @@ function bmPlayHtml(){
     + '<div class="bm-dices" id="bmDices"><span class="bm-die" id="bmDie0" role="img" aria-label="주사위 ' + bm.dice[0] + '">' + bmDieCube(bm.dice[0]) + '</span><span class="bm-die" id="bmDie1" role="img" aria-label="주사위 ' + bm.dice[1] + '">' + bmDieCube(bm.dice[1]) + '</span></div>'
     + '<button type="button" class="bm-roll" id="bmRoll"' + dis + '>' + btnTxt + '</button>'
     + '<div class="bm-wallets">' + wallets + '</div>'
+    + bankBtn
     + '<div class="bm-logbox" id="bmLogBox">' + logs + '</div>'
     + '</div>';
   return '<div class="bm-side">'
@@ -9753,11 +10060,11 @@ function bmStart(mode, again){
   bm.phase = 'play';
   var n = (typeof nickSaved === 'function' ? nickSaved() : '') || '나';
   if (mode === 'ai'){
-    bm.players = [{name:n, cash:BM_START_CASH, pos:0, skip:0, ai:false},
-                  {name:'뚜비', cash:BM_START_CASH, pos:0, skip:0, ai:true}];
+    bm.players = [{name:n, cash:BM_START_CASH, pos:0, skip:0, ai:false, loan:0, intr:0},
+                  {name:'뚜비', cash:BM_START_CASH, pos:0, skip:0, ai:true, loan:0, intr:0}];
   } else if (mode === 'local'){
-    bm.players = [{name:'플레이어 1', cash:BM_START_CASH, pos:0, skip:0, ai:false},
-                  {name:'플레이어 2', cash:BM_START_CASH, pos:0, skip:0, ai:false}];
+    bm.players = [{name:'플레이어 1', cash:BM_START_CASH, pos:0, skip:0, ai:false, loan:0, intr:0},
+                  {name:'플레이어 2', cash:BM_START_CASH, pos:0, skip:0, ai:false, loan:0, intr:0}];
   }
   bmLog('🎲 부루마불 시작! 시작 예산 ' + bmNum(BM_START_CASH) + '원');
   if (again) bmLog('🔄 새 게임! 판을 처음부터 시작해요');
@@ -9953,6 +10260,8 @@ function bmWalk(p, steps){
       if (pl.pos === 0){
         pl.cash += BM_PASS;
         bmLog('⚾ ' + pl.name + ' 개막전 통과 · 지원금 ' + bmWon(BM_PASS) + '원');
+        /* 월급에서 대출을 자동으로 조금씩 갚는다 — 빚을 안고도 턴이 도는 대신 이자는 계속 붙는다 */
+        if (bmDebt(pl) > 0) bmRepay(p, Math.min(BM_LOAN_AUTO, bmDebt(pl)));
       }
       bmPlaceTokens();
       bmPaintLog();
@@ -9966,6 +10275,18 @@ function bmWalk(p, steps){
   return chain;
 }
 
+/* 결제 한 번 — 현금이 모자라면 먼저 🏦 긴급 대출을 물어보고, 그래도 못 내면 bmPay 가 파산시킨다. */
+function bmCharge(from, to, amount, why){
+  var a = bm.players[from];
+  amount = Math.max(0, Math.round(amount));
+  if (!a) return Promise.resolve();
+  if (amount <= 0){ bmPay(from, to, 0, why); return Promise.resolve(); }
+  var gate = (a.cash >= amount) ? Promise.resolve(true) : bmCover(from, amount, why);
+  return gate.then(function(){
+    bmPay(from, to, amount, why);
+    return Promise.resolve();
+  });
+}
 function bmPay(from, to, amount, why){
   var a = bm.players[from], b = bm.players[to];
   amount = Math.max(0, Math.round(amount));
@@ -9988,9 +10309,17 @@ function bmBankrupt(idx){
   bmSfx('win');
   bm.busy = false;
   bmSync({silent:true});
+  /* 승부는 현금으로 갈렸지만, 마지막 성적표는 구장까지 더한 순자산에서 대출을 빼서 보여 준다 */
+  var nw = bm.players.map(function(pl, k){
+    var d = bmDebt(pl), val = bmNetWorth(k);
+    return '<div class="bm-nwrow' + (k === bm.winner ? ' win' : '') + '"><b>' + escHtml(pl.name) + '</b>'
+      + (d > 0 ? '<em>🏦 -' + bmWon(d) + '</em>' : '<em>🏦 0</em>')
+      + '<span>' + (val < 0 ? '-' : '') + bmWon(val) + '원</span></div>';
+  }).join('');
   setTimeout(function(){
     bmAsk('🏆 ' + escHtml(bm.players[bm.winner].name) + ' 우승!',
-      '<p>' + escHtml(bm.players[bm.winner].name) + '이(가) 시즌 예산 싸움에서 이겼어요.<br>🪙 야구 코인 <b>' + bonus + '개</b>를 받았습니다.</p>',
+      '<p>' + escHtml(bm.players[bm.winner].name) + '이(가) 시즌 예산 싸움에서 이겼어요.<br>🪙 야구 코인 <b>' + bonus + '개</b>를 받았습니다.</p>'
+      + '<p class="bm-nwcap">순자산 (현금 + 구장 가치 − 남은 대출)</p>' + nw,
       [{label:'한 번 더', cls:'main'}, {label:'그만두기', cls:'ghost'}]).then(function(i){
         if (i === 0) bmStart(bm.mode); else bmQuit();
       });
@@ -10045,7 +10374,7 @@ function bmLand(p){
       });
     }
     if (!canBuy){
-      bmLog(pl.name + ' 잔액 부족으로 ' + info.name + ' 매입 불가');
+      bmLog(pl.name + ' 잔액 부족으로 ' + info.name + ' 매입 불가 (🏦 대출로 예산을 만들 수 있어요)');
       return Promise.resolve();
     }
     var body = '<p><b>' + escHtml(info.full) + '</b><br>' + (info.team ? escHtml(info.team) + ' · ' : '')
@@ -10106,8 +10435,7 @@ function bmLand(p){
   return bmAsk('💸 통행료', '<p><b>' + escHtml(info.name) + '</b>은(는) <b>' + escHtml(bm.players[own.p].name) + '</b>의 구장이에요.'
     + stageTxt + '<br>통행료 <b>' + bmWon(toll) + '원</b>을 냅니다.</p>',
     [{label:'통행료 내기', cls:'main'}]).then(function(){
-    bmPay(p, own.p, toll, info.name + ' 통행료');
-    return Promise.resolve();
+    return bmCharge(p, own.p, toll, info.name + ' 통행료');
   });
 }
 
@@ -10121,9 +10449,8 @@ function bmCardModal(p, title, card){
 }
 
 function bmSettle(p, amt, why){
-  if (amt >= 0){ bm.players[p].cash += amt; bmLog('💰 ' + bm.players[p].name + ' +' + bmWon(amt) + ' (' + why + ')'); }
-  else { bmPay(p, -1, -amt, why); }
-  return Promise.resolve();
+  if (amt >= 0){ bm.players[p].cash += amt; bmLog('💰 ' + bm.players[p].name + ' +' + bmWon(amt) + ' (' + why + ')'); return Promise.resolve(); }
+  return bmCharge(p, -1, -amt, why);
 }
 
 function bmBuy(p, i, toLv){
@@ -10341,12 +10668,12 @@ function bmOlNick(){
 function bmOlNewRoom(hostName){
   return {
     st: 'waiting',
-    p: [{n: hostName, c: BM_START_CASH, pos: 0, s: 0}, {n: '기다리는 중', c: BM_START_CASH, pos: 0, s: 0, wait: true}],
+    p: [{n: hostName, c: BM_START_CASH, pos: 0, s: 0, ln: 0, it: 0}, {n: '기다리는 중', c: BM_START_CASH, pos: 0, s: 0, ln: 0, it: 0, wait: true}],
     t: 0, o: {}, d: [1, 1], ov: false, wn: -1, lg: ['🎲 방이 열렸어요. 친구를 기다리는 중…']
   };
 }
 function bmOlSnapshot(){
-  var p = (bm.players || []).map(function(pl){ return {n: pl.name, c: pl.cash, pos: pl.pos, s: pl.skip || 0, wait: !!pl.wait}; });
+  var p = (bm.players || []).map(function(pl){ return {n: pl.name, c: pl.cash, pos: pl.pos, s: pl.skip || 0, ln: pl.loan || 0, it: pl.intr || 0, wait: !!pl.wait}; });
   return {
     st: bm.over ? 'done' : 'playing',
     p: p, t: bm.turn, o: bm.owners || {}, d: bm.dice, ov: !!bm.over, wn: bm.winner,
@@ -10363,7 +10690,8 @@ function bmOlApply(st){
   bm.phase = 'play';
   bm.mode = 'online';
   bm.rid = bmNet.rid;
-  bm.players = st.p.map(function(x){ return {name: x.n, cash: x.c, pos: x.pos, skip: x.s || 0, ai: false, wait: !!x.wait}; });
+  bm.players = st.p.map(function(x){ return {name: x.n, cash: x.c, pos: x.pos, skip: x.s || 0, ai: false, wait: !!x.wait,
+    loan: Number(x.ln) || 0, intr: Number(x.it) || 0}; });
   bm.turn = st.t || 0;
   bm.owners = st.o || {};
   bm.dice = st.d || [1, 1];
@@ -10525,7 +10853,7 @@ function bmOnlineJoin(code){
     var p = st.p || [];
     if (p[1] && !p[1].wait){ return bmOlFail('이 방은 이미 두 명이 가득 찼어요.'); }
     var me = bmOlNick();
-    p[1] = {n: me, c: BM_START_CASH, pos: 0, s: 0};
+    p[1] = {n: me, c: BM_START_CASH, pos: 0, s: 0, ln: 0, it: 0};
     st.p = p;
     st.st = 'playing';
     st.lg = ['🎲 ' + me + ' 입장! 게임을 시작합니다'].concat(st.lg || []);
