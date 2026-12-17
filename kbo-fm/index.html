@@ -4563,11 +4563,7 @@ function renderClub(){
         <div class="f3d-lvt">Lv.${c.st} · ${fmt(capv)}석</div>
       </div>
       <div style="padding:10px 12px">
-        <div class="row" style="align-items:center;gap:6px">
-          <span class="tag">Lv.${c.st}</span><b id="stdNameLive" style="font-family:'Do Hyeon';font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stadiumName())}</b>
-          <span class="tag" style="margin-left:auto">${fmt(capv)}석</span>
-        </div>
-        <div class="row" style="align-items:center;margin-top:7px">
+        <div class="row" style="align-items:center;gap:6px;margin-top:1px">
           <span class="tiny muted" style="font-weight:800;flex:none">구장 이름</span>
           <input id="stdName" class="stdname" value="${esc(stadiumName())}" maxlength="16" data-stdname="1" placeholder="예: 버터 챔피언스 필드">
         </div>
@@ -5468,9 +5464,15 @@ function pitchSheet(){
    카메라: 포수 뒤 중계 앵글 / 좌표: x=좌우(ft), y=홈에서 외야 방향(ft), z=높이(ft)
    ═══════════════════════════════════════════════════════════ */
 const F3D={cv:null,ctx:null,W:0,H:0,dpr:1,bg:null,bgKey:'',raf:0,act:null,fx:[],crowd:[],zoom:1,zTarget:1,
+  flags:[],cheer:[],vips:[],ads:[],fwAcc:0,
   shx:0,shy:0,shake:0,wave:-1,waveT:0,flash:0,boardFlash:0,lastTs:0,built:0,reduced:false,
   idle:0,count:{b:0,s:0},banner:null,bannerT:0,perf:0,mode:'live',T:null,cfg:null,lamps:[],ringL:[],ribbon:null};
 const F3C={camY:-55,camZ:32,pitch:0.135,cy:0.42,fk:1.0};
+/* 구장 건설 프리뷰는 관중석 전체가 보이도록 한 단계 물러선 드론 앵글 */
+const F3C_VIEW={live:{camY:-55,camZ:32,pitch:0.135,cy:0.42,fk:1.0},
+                std:{camY:-94,camZ:82,pitch:0.285,cy:0.53,fk:0.60}};
+function f3setcam(mode){ const c=F3C_VIEW[mode==='std'?'std':'live'];
+  F3C.camY=c.camY; F3C.camZ=c.camZ; F3C.pitch=c.pitch; F3C.cy=c.cy; F3C.fk=c.fk; }
 const F3F=Math.PI/4;
 const F3P={WIND:0.26,FLY:0.40,GAP:0.15};
 const F3_BX=63.64, F3_MOUND=60.5;
@@ -5482,6 +5484,40 @@ function f3rgb(a,alpha){ return alpha==null?`rgb(${a[0]|0},${a[1]|0},${a[2]|0})`
 function f3rgba(h,a){ const c=f3hex(h); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
 function f3shade(h,d){ const c=f3hex(h); return f3rgb(c.map(v=>clamp(v+d,0,255))); }
 function f3toward(h,to,t){ const a=f3hex(h), b=f3hex(to); return f3rgb(a.map((v,i)=>v+(b[i]-v)*t)); }
+
+/* ── 관중 실루엣 버퍼 (색·불투명도별로 모아 한 번에 그린다) ── */
+const F3CB={};
+function f3crowdAdd(px,py,r,col,alpha){
+  if(r<0.55) return;
+  const key=col+(alpha>0.5?'1':'0');
+  (F3CB[key]||(F3CB[key]=[])).push(px,py,r);
+}
+function f3crowdFlush(x){
+  for(const key in F3CB){
+    const arr=F3CB[key];
+    if(!arr.length) continue;
+    const a=key.slice(-1)==='1'?0.88:0.52;
+    x.globalAlpha=a; x.fillStyle=key.slice(0,-1);
+    x.beginPath();
+    for(let i=0;i<arr.length;i+=3){
+      const px=arr[i],py=arr[i+1],r=arr[i+2];
+      x.moveTo(px-r*0.88,py+r*0.88); x.lineTo(px+r*0.88,py+r*0.88);
+      x.lineTo(px+r*0.52,py-r*0.18); x.lineTo(px-r*0.52,py-r*0.18);
+      x.closePath();
+    }
+    x.fill();
+    x.globalAlpha=Math.min(1,a+0.12); x.fillStyle='#f2d2b2';
+    x.beginPath();
+    for(let i=0;i<arr.length;i+=3){
+      const px=arr[i],py=arr[i+1],r=arr[i+2];
+      x.moveTo(px+r*0.44,py-r*0.52);
+      x.arc(px,py-r*0.52,r*0.44,0,Math.PI*2);
+    }
+    x.fill();
+    arr.length=0;
+  }
+  x.globalAlpha=1;
+}
 
 /* ── 원근 투영 ── */
 function f3proj(x,y,z){
@@ -5531,6 +5567,7 @@ function f3theme(){
   const mine=!!(save&&homeTid===save.team);
   let th=GTHEMES[0], fill=0.62, cap=15000, lv=3, nm='', slogan='';
   let hasScreen=false, skyroof=false, cheer=false, fireworks=false, food=false;
+  let sec={in:3,out:3,vip:3}, spon='';
   if(mine && save && save.club){
     try{ th=groundTheme(); }catch(e){}
     try{
@@ -5539,6 +5576,9 @@ function f3theme(){
       const fac=save.club.fac||[];
       hasScreen=fac.indexOf('screen')>=0; skyroof=fac.indexOf('skyroof')>=0;
       cheer=fac.indexOf('cheer')>=0; fireworks=fac.indexOf('fireworks')>=0; food=fac.indexOf('foodtruck')>=0;
+      const cs=save.club.sec||{};
+      sec={in:clamp(cs.in||1,1,5), out:clamp(cs.out||1,1,5), vip:clamp(cs.vip||1,1,5)};
+      try{ const sp=sponsorCur(); spon=(sp&&(sp.short||sp.n))||''; }catch(e){}
     }catch(e){ lv=clamp((save.club&&save.club.st)||1,1,5); }
   } else {
     lv=AI_STD_LV[homeTid]||3;
@@ -5553,8 +5593,9 @@ function f3theme(){
   fill=clamp(fill,0.2,1);
   const grass=lv>=2?th.grass:'#8a6440';
   const dirt=lv>=2?th.dirt:'#c09a6b';
-  const key=[F3D.mode||'live',homeTid,lv,th.id,wall,Math.round(fill*6),nm,slogan,hasScreen?1:0,skyroof?1:0,cheer?1:0,fireworks?1:0,food?1:0].join('|');
-  return {wall,grass,dirt,ht,mine,fill,cap,lv,nm,slogan,th,hasScreen,skyroof,cheer,fireworks,food,key};
+  const key=[F3D.mode||'live',homeTid,lv,th.id,wall,Math.round(fill*6),nm,slogan,hasScreen?1:0,skyroof?1:0,cheer?1:0,fireworks?1:0,food?1:0,
+    sec.in,sec.out,sec.vip,spon].join('|');
+  return {wall,grass,dirt,ht,mine,fill,cap,lv,nm,slogan,th,hasScreen,skyroof,cheer,fireworks,food,sec,spon,key};
 }
 
 /* ═══════════ 정적 배경(테마·크기 바뀔 때만 빌드) ═══════════ */
@@ -5569,18 +5610,27 @@ function f3build(){
   bg.width=Math.max(1,Math.round(W*dpr)); bg.height=Math.max(1,Math.round(H*dpr));
   const x=bg.getContext('2d');
   x.setTransform(dpr,0,0,dpr,0,0);
-  F3D.crowd=[]; F3D.lamps=[]; F3D.ribbon=null; F3D.ringL=[];
+  F3D.crowd=[]; F3D.lamps=[]; F3D.ribbon=null; F3D.ringL=[]; F3D.flags=[]; F3D.cheer=[]; F3D.vips=[]; F3D.ads=[];
   const t0=Date.now();
   f3sky(x,W,H,T);
   if(T.lv>=5) f3domeBack(x,T);
   f3groundPlane(x,T);
   f3stands(x,T);
+  f3secStands(x,T);
+  f3outFlags(x,T);
+  f3vipSuites(x,T);
   f3wall(x,T);
+  f3fenceAds(x,T);
   f3field(x,T);
   f3dirt(x,T);
   f3poles(x,T);
   if(T.lv>=2) f3bullpen(x,T);
+  f3cheerStage(x,T);
+  f3foodZone(x,T);
+  f3fwRacks(x,T);
   if(T.lv>=3) f3roofs(x,T);
+  f3inRoof(x,T);
+  f3skyroof(x,T);
   f3lights(x,T);
   f3boardFrame(x,T);
   F3D.bg=bg; F3D.bgKey=key; F3D.built=1; F3D.perf=Date.now()-t0;
@@ -5670,7 +5720,10 @@ function f3tierCfg(lv){
 function f3stands(x,T){
   const lv=T.lv, cfg=F3D.cfg||f3tierCfg(lv), A=cfg.A, segs=54;
   const seatA=f3toward(T.wall,'#060a11',.66), seatB=f3toward(T.wall,'#04070c',.82);
-  const crowdCol=['#dbe8f5','#f0d9b8','#c9dcf0','#f4c7c0','#bfe6cf','#e8e2f2','#ffe7a8'];
+  /* 관중 유니폼 — 구단색이 다수, 나머지는 파스텔 (응원석 느낌) */
+  const crowdCol=[f3shade(T.wall,28),f3shade(T.wall,-16),f3toward(T.wall,'#ffffff',0.52),
+    '#dbe8f5','#f4c7c0','#bfe6cf','#ffe7a8','#e8e2f2'];
+  const pickCol=()=>Math.random()<0.62?crowdCol[(Math.random()*3)|0]:crowdCol[3+((Math.random()*5)|0)];
   const fillEff=lv>=5?Math.max(T.fill,0.92):T.fill;
   let prevTop=0;
   cfg.tiers.forEach((tier,ti)=>{
@@ -5736,29 +5789,34 @@ function f3stands(x,T){
                  f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),h1)];
         if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
         if(Math.abs(q[0].x-q[1].x)>F3D.W*4||Math.abs(q[0].y-q[2].y)>F3D.H*4) continue;
-        f3poly(x,q,f3toward(r%2?seatA:seatB,'#000006',(r/Math.max(1,tier.rows))*0.40));
+        /* 구역 증축 레벨 → 좌석 색·관중 밀도 */
+        const zn=f3zoneOf(a0), zl=f3secLv(T,zn), zdens=T.mine?f3secFill(zl):1;
+        let scol=f3toward(r%2?seatA:seatB,'#000006',(r/Math.max(1,tier.rows))*0.40);
+        if(T.mine&&zl>1){
+          scol = zn==='vip' ? f3toward(scol,'#e9c26c',0.10+0.07*zl)
+               : zn==='in'  ? f3toward(scol,T.wall,0.05+0.035*(zl-1))
+                            : f3toward(scol,f3toward(T.wall,'#ffffff',0.10),0.04+0.03*(zl-1));
+        }
+        f3poly(x,q,scol);
         if(q[0]&&q[1]){ x.strokeStyle='rgba(0,0,0,.35)'; x.lineWidth=1; x.beginPath(); x.moveTo(q[0].x,q[0].y); x.lineTo(q[1].x,q[1].y); x.stroke(); }
         const t2=[f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),h1),
                  f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),h1),
                  f3proj(Math.sin(a1)*R1(a1),Math.cos(a1)*R1(a1),h1),
                  f3proj(Math.sin(a0)*R1(a0),Math.cos(a0)*R1(a0),h1)];
         f3poly(x,t2,f3toward(seatA,'#9fb4cc',.10));
-        /* 관중 */
-        const n=Math.round(3+fillEff*3);
+        /* 관중 — 좌석에 앉은 사람 실루엣(어깨+머리+그림자) */
+        const n=Math.round((3+fillEff*3)*zdens);
         for(let k=0;k<n;k++){
           const u=(k+0.5)/n+(Math.random()-0.5)*0.05;
           const a=a0+(a1-a0)*u;
-          let rr=f3standBase(a,lv)+r0+0.9+Math.random()*1.7;
-          let zz=h0+0.9+Math.random()*1.4;
-          let p=f3proj(Math.sin(a)*rr,Math.cos(a)*rr,zz);
+          const rr=f3standBase(a,lv)+r0+0.9+Math.random()*1.7;
+          const zz=h0+0.9+Math.random()*1.4;
+          const p=f3proj(Math.sin(a)*rr,Math.cos(a)*rr,zz);
           if(!p||p.x<-30||p.x>F3D.W+30||p.y<-20||p.y>F3D.H+20) continue;
           const radp=clamp(150/p.d,0.7,3.0);
-          x.globalAlpha=0.22+Math.random()*0.55;
-          x.fillStyle=crowdCol[(Math.random()*crowdCol.length)|0];
-          x.beginPath(); x.arc(p.x,p.y,radp,0,7); x.fill();
-          if(F3D.crowd.length<5200) F3D.crowd.push({x:p.x,y:p.y,r:radp,row:r,tier:ti});
+          f3crowdAdd(p.x,p.y,radp,pickCol(),0.30+Math.random()*0.45);
+          if(F3D.crowd.length<4200) F3D.crowd.push({x:p.x,y:p.y,r:radp,row:r,tier:ti});
         }
-        x.globalAlpha=1;
       }
     }
     prevTop=tier.h0+tier.rows*tier.rise;
@@ -5775,6 +5833,525 @@ function f3stands(x,T){
     f3poly(x,[p0,p1,p2,p3],'#0b1420');
     x.strokeStyle='rgba(150,180,215,.22)'; x.lineWidth=1;
     x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
+  }
+  f3crowdFlush(x);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   구역별 관중석 증축(외야석·내야석·특석) + 구장 시설 3D 반영
+   ═══════════════════════════════════════════════════════════ */
+const F3Z_IN=1.26;                     /* 내야석 ↔ 특석(VIP) 경계 방위각 */
+function f3zoneOf(a){ const t=Math.abs(a); return t<=F3F+0.0001?'out':(t<=F3Z_IN?'in':'vip'); }
+function f3secLv(T,z){ try{ return clamp((T&&T.sec&&T.sec[z])||1,1,5); }catch(e){ return 1; } }
+function f3secRows(lv){ return [0,2,3,5,6][clamp(lv,1,5)-1]; }
+function f3secFill(lv){ return 0.42+0.115*clamp(lv,1,5); }
+/* 원근 사각형 (a=방위각, r=반지름, z=높이) */
+function f3q4(a0,a1,r0,r1,z0,z1){
+  const p0=f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,z0), p1=f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,z0),
+        p2=f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,z1), p3=f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,z1);
+  if(!p0||!p1||!p2||!p3) return null;
+  if(Math.abs(p0.x-p1.x)>F3D.W*8) return null;
+  return [p0,p1,p2,p3];
+}
+/* 월드 좌표 박스(근면·측면·윗면) */
+function f3box(ctx,cx,cy,cz,w,d,h,col,alpha){
+  const x0=cx-w/2,x1=cx+w/2,y0=cy-d/2,y1=cy+d/2,z1=cz+h;
+  const P=(x,y,z)=>f3proj(x,y,z);
+  const tp=[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)];
+  const nf=[P(x0,y0,cz),P(x1,y0,cz),P(x1,y0,z1),P(x0,y0,z1)];
+  const sf=cx>=0?[P(x0,y0,cz),P(x0,y1,cz),P(x0,y1,z1),P(x0,y0,z1)]
+                :[P(x1,y1,cz),P(x1,y0,cz),P(x1,y0,z1),P(x1,y1,z1)];
+  const ok=a=>a.every(p=>p);
+  if(alpha!=null) ctx.globalAlpha=alpha;
+  if(ok(tp)) f3poly(ctx,tp,f3shade(col,34));
+  if(ok(sf)) f3poly(ctx,sf,f3shade(col,-26));
+  if(ok(nf)) f3poly(ctx,nf,col);
+  if(alpha!=null) ctx.globalAlpha=1;
+}
+
+/* ── 증축 데크: 구역 레벨만큼 위층이 올라간다 ── */
+function f3secStands(x,T){
+  F3D.flags=[]; F3D.vips=[];
+  const cfg=F3D.cfg; if(!cfg||!T.mine) return;
+  const lv=T.lv, topT=cfg.tiers[cfg.tiers.length-1];
+  const bR=topT.rOff+topT.rows*topT.depth, bH=topT.h0+topT.rows*topT.rise;
+  const par=lv<=1?2.4:(lv===2?3.8:4.6);
+  const segs=16, base=a=>f3standBase(a,lv);
+  const zones=[['out',0,F3F],['in',F3F,F3Z_IN],['vip',F3Z_IN,cfg.A]];
+  zones.forEach(([z,za0,za1])=>{
+    const sl=f3secLv(T,z), rows=f3secRows(sl);
+    const isVip=(z==='vip');
+    const seatA=isVip?f3toward('#3d2a0c','#e8c469',0.10+0.05*sl):f3toward(T.wall,'#070d16',0.60);
+    const seatB=isVip?f3toward('#2a1c06','#c69b3c',0.08+0.04*sl):f3toward(T.wall,'#04080e',0.78);
+    const edgeC=isVip?'#f2cf72':f3rgb(f3hex(T.wall).map(v=>clamp(v+40,0,255)));
+    [-1,1].forEach(sg=>{
+      const A0=sg*za0, A1=sg*za1;
+      /* 1) 앞면 파사드 */
+      for(let i=0;i<segs;i++){
+        const a0=A0+(A1-A0)*i/segs, a1=A0+(A1-A0)*(i+1)/segs;
+        const q=f3q4(a0,a1,base(a0)+bR+0.3,base(a1)+bR+0.3,bH+par-0.8,bH+par+1.6);
+        if(q) f3poly(x,q,isVip?f3toward('#3a2609','#d3a94c',0.30):f3toward(T.wall,'#0a121c',0.72));
+      }
+      /* 2) 증축 좌석 열 */
+      for(let r=0;r<rows;r++){
+        const r0=bR+2.2+r*3.4, h0=bH+par+1.6+r*2.7;
+        for(let i=0;i<segs;i++){
+          const a0=A0+(A1-A0)*i/segs, a1=A0+(A1-A0)*(i+1)/segs;
+          const q=f3q4(a0,a1,base(a0)+r0,base(a1)+r0,h0,h0+2.7);
+          if(q) f3poly(x,q, r%2?seatA:seatB);
+          const tp=f3q4(a0,a1,base(a0)+r0,base(a1)+r0+3.4,h0+2.7,h0+2.7);
+          if(tp) f3poly(x,tp,f3toward(seatA,'#a8bcd4',0.10));
+          /* 관중 */
+          const n=Math.round(2+3*f3secFill(sl));
+          for(let k=0;k<n;k++){
+            const u=(k+0.5)/n+(Math.random()-0.5)*0.06, a=a0+(a1-a0)*u;
+            const rr=base(a)+r0+0.8+Math.random()*2.0, zz=h0+0.8+Math.random()*1.5;
+            const p=f3proj(Math.sin(a)*rr,Math.cos(a)*rr,zz);
+            if(!p||p.x<-30||p.x>F3D.W+30||p.y<-20||p.y>F3D.H+20) continue;
+            const rad=clamp(140/p.d,0.6,2.6);
+            f3crowdAdd(p.x,p.y,rad,isVip?'#ffe0a0':['#dbe8f5','#f0d9b8','#c9dcf0','#f4c7c0','#bfe6cf'][(Math.random()*5)|0],0.3+Math.random()*0.5);
+            if(F3D.crowd.length<5200) F3D.crowd.push({x:p.x,y:p.y,r:rad,row:r,tier:9});
+          }
+        }
+      }
+      /* 3) 구역 끝 방화벽 */
+      if(rows>0){
+        [A0,A1].forEach(a=>{
+          const rb=base(a), r0=bR+2.2, r1=bR+2.2+rows*3.4;
+          const h0=bH+par+1.2, h1=bH+par+1.6+rows*2.7;
+          const q=[f3proj(Math.sin(a)*(rb+r0),Math.cos(a)*(rb+r0),h0),
+                   f3proj(Math.sin(a)*(rb+r1),Math.cos(a)*(rb+r1),h0),
+                   f3proj(Math.sin(a)*(rb+r1),Math.cos(a)*(rb+r1),h1),
+                   f3proj(Math.sin(a)*(rb+r0),Math.cos(a)*(rb+r0),h1)];
+          if(q.every(p=>p)) f3poly(x,q,f3toward(T.wall,'#04070c',0.62));
+        });
+      }
+      /* 4) 구역 상단 라인 (구단색 · VIP는 황금 난간) */
+      const topR=bR+2.2+Math.max(0,rows)*3.4, topZ=bH+par+1.6+Math.max(0,rows)*2.7;
+      for(let i=0;i<segs;i++){
+        const a0=A0+(A1-A0)*i/segs, a1=A0+(A1-A0)*(i+1)/segs;
+        const p0=f3proj(Math.sin(a0)*(base(a0)+topR),Math.cos(a0)*(base(a0)+topR),topZ);
+        const p1=f3proj(Math.sin(a1)*(base(a1)+topR),Math.cos(a1)*(base(a1)+topR),topZ);
+        if(!p0||!p1) continue;
+        x.strokeStyle=isVip?'rgba(255,214,120,'+(0.45+0.11*sl).toFixed(2)+')':f3rgba(edgeC,0.55);
+        x.lineWidth=Math.max(1,F3D.H*(isVip?0.008:0.005));
+        x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
+      }
+    });
+  });
+  f3crowdFlush(x);
+}
+
+/* ── 외야석: 응원 페넌트 + 구단 깃발 (동적 흔들림) ── */
+function f3outFlags(x,T){
+  const cfg=F3D.cfg; if(!cfg||!T.mine) return;
+  const lv=T.lv, sl=f3secLv(T,'out'); if(sl<2) return;
+  const topT=cfg.tiers[cfg.tiers.length-1];
+  const bR=topT.rOff+topT.rows*topT.depth, bH=topT.h0+topT.rows*topT.rise;
+  const par=lv<=1?2.4:(lv===2?3.8:4.6), rows=f3secRows(sl);
+  const z0=bH+par+1.6+rows*2.7, r0=bR+2.2+rows*3.4+1;
+  const col=T.ht.c, col2=f3toward(T.ht.c,'#ffffff',0.45);
+  /* 페넌트 줄 */
+  const n=18;
+  for(let i=0;i<=n;i++){
+    const a=-F3F+2*F3F*i/n, r=f3standBase(a,lv)+r0;
+    const p=f3proj(Math.sin(a)*r,Math.cos(a)*r,z0);
+    if(!p) continue;
+    x.fillStyle=i%2?col:col2;
+    x.globalAlpha=0.85;
+    x.beginPath(); x.moveTo(p.x,p.y); x.lineTo(p.x-2.6,p.y+4.4); x.lineTo(p.x+2.6,p.y+4.4); x.closePath(); x.fill();
+    x.globalAlpha=1;
+  }
+  /* 큰 깃발 2기 */
+  [-0.42,0.42].forEach((fa,i)=>{
+    const a=fa, r=f3standBase(a,lv)+r0;
+    const pb=f3proj(Math.sin(a)*r,Math.cos(a)*r,z0), pt=f3proj(Math.sin(a)*r,Math.cos(a)*r,z0+26);
+    if(!pb||!pt) return;
+    x.strokeStyle='rgba(190,205,225,.75)'; x.lineWidth=Math.max(1,F3D.H*0.005);
+    x.beginPath(); x.moveTo(pb.x,pb.y); x.lineTo(pt.x,pt.y); x.stroke();
+    F3D.flags.push({x:pt.x,y:pt.y,len:Math.max(10,26*(pt.y-pb.y)/30+14),col,ph:i*1.7});
+  });
+}
+
+/* ── 특석(VIP): 황금 난간 · 글라스 스위트 · 조명 ── */
+function f3vipSuites(x,T){
+  if(!T.mine) return;
+  const cfg=F3D.cfg; if(!cfg) return;
+  const lv=T.lv, sl=f3secLv(T,'vip');
+  const topT=cfg.tiers[cfg.tiers.length-1], t1=cfg.tiers[0];
+  const bR=topT.rOff+topT.rows*topT.depth, bH=topT.h0+topT.rows*topT.rise;
+  const par=lv<=1?2.4:(lv===2?3.8:4.6);
+  const rows=f3secRows(sl);
+  const zTop=bH+par+1.6+rows*2.7;
+  const segs=12, base=a=>f3standBase(a,lv);
+  const goldA=0.7+0.05*sl;
+  for(const sg of [-1,1]){
+    const A0=sg*F3Z_IN, A1=sg*cfg.A;
+    /* 골드 워시 — 특석 좌석면 전체가 금빛으로 물든다 */
+    for(let i=0;i<segs;i++){
+      const a0=A0+(A1-A0)*i/segs, a1=A0+(A1-A0)*(i+1)/segs;
+      const q=[f3proj(Math.sin(a0)*(base(a0)+t1.rOff),Math.cos(a0)*(base(a0)+t1.rOff),t1.h0),
+               f3proj(Math.sin(a1)*(base(a1)+t1.rOff),Math.cos(a1)*(base(a1)+t1.rOff),t1.h0),
+               f3proj(Math.sin(a1)*(base(a1)+bR+topT.rows*0),Math.cos(a1)*(base(a1)+bR),bH),
+               f3proj(Math.sin(a0)*(base(a0)+bR),Math.cos(a0)*(base(a0)+bR),bH)];
+      if(q.every(p=>p)) f3poly(x,q,'rgba(255,196,96,'+(0.04+0.022*sl).toFixed(3)+')');
+    }
+    /* 최상단 스위트 밴드 — 황금 난간 + 유리 + 조명 (Lv.3+ 구장) */
+    for(let i=0;i<segs;i++){
+      const a0=A0+(A1-A0)*i/segs, a1=A0+(A1-A0)*(i+1)/segs;
+      const r0=base(a0)+bR+0.4, r1=base(a1)+bR+0.4;
+      if(lv>=3){
+        const gq=f3q4(a0,a1,r0,r1,zTop+1.0,zTop+3.6+0.6*sl);
+        if(gq){
+          const g=x.createLinearGradient(0,gq[3].y,0,gq[0].y);
+          if(i%3!==1){ g.addColorStop(0,'#ffeec0'); g.addColorStop(0.5,'#e8b159'); g.addColorStop(1,'#6f4610'); }
+          else { g.addColorStop(0,'#5a4118'); g.addColorStop(1,'#2a1d0a'); }
+          f3poly(x,gq,g,'rgba(255,214,120,'+goldA.toFixed(2)+')',Math.max(0.9,F3D.H*0.005));
+        }
+        const a=(a0+a1)/2, r=base(a)+bR+0.5;
+        const pA=f3proj(Math.sin(a)*r,Math.cos(a)*r,zTop+0.9), pB=f3proj(Math.sin(a)*r,Math.cos(a)*r,zTop+3.8+0.6*sl);
+        if(pA&&pB){ x.strokeStyle='rgba(255,226,150,.85)'; x.lineWidth=Math.max(0.8,F3D.H*0.0035);
+          x.beginPath(); x.moveTo(pA.x,pA.y); x.lineTo(pB.x,pB.y); x.stroke(); }
+      }
+      /* 황금 난간 */
+      const rq=f3q4(a0,a1,r0-0.6,r1-0.6,zTop-0.6,zTop+1.0);
+      if(rq) f3poly(x,rq,'#f7d98d');
+      /* 조명 점 */
+      if(i%2===0){
+        const a=(a0+a1)/2, c=f3proj(Math.sin(a)*(base(a)+bR+1.4),Math.cos(a)*(base(a)+bR+1.4),zTop+2.4);
+        if(c&&F3D.vips.length<90) F3D.vips.push({x:c.x,y:c.y,ph:i*0.7+sg*2,r:clamp(160/c.d,1.2,4.2)});
+      }
+    }
+  }
+}
+
+/* ── 내야석 캐노피 지붕 (Lv.3+) ── */
+function f3inRoof(x,T){
+  const cfg=F3D.cfg; if(!cfg||!T.mine) return;
+  const lv=T.lv, sl=f3secLv(T,'in'); if(sl<3) return;
+  const topT=cfg.tiers[cfg.tiers.length-1];
+  const bR=topT.rOff+topT.rows*topT.depth, bH=topT.h0+topT.rows*topT.rise;
+  const par=lv<=1?2.4:(lv===2?3.8:4.6), rows=f3secRows(sl);
+  const z1=bH+par+3.2+rows*2.7+2, base=a=>f3standBase(a,lv);
+  const segs=14;
+  for(const sg of [-1,1]){
+    const A0=sg*(F3F+0.02), A1=sg*(F3Z_IN-0.02);
+    for(let i=0;i<segs;i++){
+      const a0=A0+(A1-A0)*i/segs, a1=A0+(A1-A0)*(i+1)/segs;
+      const r0=bR+1.5, r1=bR+20;
+      const q=[f3proj(Math.sin(a0)*(base(a0)+r0),Math.cos(a0)*(base(a0)+r0),z1+3.4),
+               f3proj(Math.sin(a1)*(base(a1)+r0),Math.cos(a1)*(base(a1)+r0),z1+3.4),
+               f3proj(Math.sin(a1)*(base(a1)+r1),Math.cos(a1)*(base(a1)+r1),z1),
+               f3proj(Math.sin(a0)*(base(a0)+r1),Math.cos(a0)*(base(a0)+r1),z1)];
+      if(!q.every(p=>p)) continue;
+      const g=x.createLinearGradient(0,q[0].y,0,q[2].y);
+      g.addColorStop(0,f3rgba(f3toward(T.ht.c,'#ffffff',0.10),0.94)); g.addColorStop(1,f3rgba(f3toward(T.ht.c,'#000000',0.62),0.94));
+      f3poly(x,q,g,'rgba(225,238,255,.42)',Math.max(0.9,F3D.H*0.005));
+      /* 지붕 앞 파사드 */
+      const fq=f3q4(a0,a1,base(a0)+r0,base(a1)+r0,z1+3.4,z1+5.0);
+      if(fq) f3poly(x,fq,f3toward(T.ht.c,'#000000',0.45));
+      /* 서포트 기둥 */
+      if(i%4===0){
+        const a=a0, r=base(a)+r1-1.5;
+        const pb=f3proj(Math.sin(a)*r,Math.cos(a)*r,z1-11), pt=f3proj(Math.sin(a)*r,Math.cos(a)*r,z1);
+        if(pb&&pt){ x.strokeStyle='rgba(170,190,215,.55)'; x.lineWidth=Math.max(1,F3D.H*0.006);
+          x.beginPath(); x.moveTo(pb.x,pb.y); x.lineTo(pt.x,pt.y); x.stroke(); }
+      }
+    }
+  }
+}
+
+/* ── 외야 펜스 광고판 (스폰서·슬로건) ── */
+function f3fenceAds(x,T){
+  const lv=T.lv; if(!T.mine) return;
+  const WH = lv<=1?8:(lv===2?10:(lv<=4?13:14));
+  const on=!!T.hasScreen;                  /* 대형 전광판 장착 = LED 광고판 */
+  const k=(T.ht&&T.ht.k)||'', sn=(T.ht&&T.ht.s)||'';
+  const sl=(T.slogan||'').trim(), sp=(T.sponsor||'').trim();
+  const pool=[];
+  if(sp) pool.push({t:sp,c:'#9fe8ff'});
+  pool.push({t:k+' '+(T.ht&&T.ht.k2||''),c:'#ffffff'});
+  pool.push({t:'Lv.'+lv,c:'#ffe08a'});
+  pool.push({t:sn,c:'#ffffff'});
+  F3D.ads=[];
+  const n=lv<=1?6:(lv===2?8:10);
+  const z0=1.4, z1=WH-1.0;
+  const midA=[-0.26,0.26];                 /* 가운데 = 슬로건 자리 */
+  for(let i=0;i<n;i++){
+    const a0=-F3F+(2*F3F)*i/n, a1=-F3F+(2*F3F)*(i+1)/n, am=(a0+a1)/2;
+    if(!on && sl && am>midA[0] && am<midA[1]) continue;   /* 슬로건 페인트 자리 비움 */
+    const q=[f3proj(Math.sin(a0)*(f3fenceR(a0)-0.7),Math.cos(a0)*(f3fenceR(a0)-0.7),z0),
+             f3proj(Math.sin(a1)*(f3fenceR(a1)-0.7),Math.cos(a1)*(f3fenceR(a1)-0.7),z0),
+             f3proj(Math.sin(a1)*(f3fenceR(a1)-0.7),Math.cos(a1)*(f3fenceR(a1)-0.7),z1),
+             f3proj(Math.sin(a0)*(f3fenceR(a0)-0.7),Math.cos(a0)*(f3fenceR(a0)-0.7),z1)];
+    if(!q.every(p=>p)) continue;
+    const it=pool[i%pool.length];
+    let bg;
+    if(on) bg = (i%3===0)?'#0a2a3c':(i%3===1?'#120a2c':'#04222c');
+    else bg = (i%2===0)?f3rgba(f3toward(T.ht.c,'#000000',0.30),0.90):'#101720';
+    f3poly(x,q,bg);
+    if(on) f3poly(x,q,null,'rgba(120,225,255,.5)',Math.max(0.8,F3D.H*0.004));
+    const rm=f3fenceR(am)-0.8, cxp=f3proj(Math.sin(am)*rm,Math.cos(am)*rm,(z0+z1)/2);
+    if(cxp){
+      const hgt=Math.max(3,(q[0].y-q[3].y)), wdt=Math.max(6,Math.abs(q[1].x-q[0].x));
+      let size=Math.max(3.2,hgt*0.54);
+      const fit=()=>{ x.font='800 '+size.toFixed(1)+'px "Barlow Condensed","Pretendard",sans-serif'; };
+      fit(); const tw=x.measureText(it.t).width||1;
+      if(tw>wdt*0.84){ size=Math.max(2.4,size*(wdt*0.84)/tw); fit(); }
+      x.textAlign='center'; x.textBaseline='middle';
+      x.globalAlpha=on?0.95:0.72;
+      if(on){ x.shadowColor='rgba(120,225,255,.85)'; x.shadowBlur=Math.max(2,size*0.6); }
+      x.fillStyle=it.c; x.fillText(it.t,cxp.x,cxp.y);
+      x.shadowBlur=0; x.globalAlpha=1;
+    }
+    if(on) F3D.ads.push({a0:a0,a1:a1,z0:z0,z1:z1,ph:i*0.9});
+  }
+  /* 전광판 미장착: 슬로건은 펜스 페인트로 */
+  if(!on && sl){
+    const r=f3fenceR(0)-0.8;
+    const q=[f3proj(Math.sin(midA[0])*r,Math.cos(midA[0])*r,z0),f3proj(Math.sin(midA[1])*r,Math.cos(midA[1])*r,z0),
+             f3proj(Math.sin(midA[1])*r,Math.cos(midA[1])*r,z1),f3proj(Math.sin(midA[0])*r,Math.cos(midA[0])*r,z1)];
+    if(q.every(p=>p)){
+      f3poly(x,q,'rgba(12,18,24,.88)');
+      const cxp=f3proj(0,r,(z0+z1)/2);
+      if(cxp){
+        const wdt=Math.abs(q[1].x-q[0].x), hgt=Math.max(3,(q[0].y-q[3].y));
+        let size=Math.max(3.4,hgt*0.5);
+        const fit=()=>{ x.font='800 '+size.toFixed(1)+'px "Do Hyeon","Pretendard",sans-serif'; };
+        fit(); const tw=x.measureText(sl).width||1;
+        if(tw>wdt*0.92){ size=Math.max(2.8,size*(wdt*0.92)/tw); fit(); }
+        x.textAlign='center'; x.textBaseline='middle';
+        x.fillStyle='#f2e2bc'; x.globalAlpha=0.9; x.fillText(sl,cxp.x,cxp.y); x.globalAlpha=1;
+      }
+    }
+  }
+}
+
+/* ── 응원단상 (1·3루 파울라인 옆) ── */
+function f3cheerStage(x,T){
+  F3D.cheer=[];
+  if(!T.mine||!T.cheer) return;
+  const col=T.ht.c;
+  [-1,1].forEach(sg=>{
+    const cx=sg*86, cy=44;
+    f3box(x,cx,cy,0,27,16,1.8,f3toward(col,'#000000',0.42));
+    f3box(x,cx,cy,1.8,23,12,1.5,f3toward(col,'#ffffff',0.10));
+    /* 단상 지붕 */
+    const rq=[f3proj(cx-13,cy+7,16),f3proj(cx+13,cy+7,16),f3proj(cx+13,cy-7,18),f3proj(cx-13,cy-7,18)];
+    if(rq.every(p=>p)) f3poly(x,rq,f3toward(col,'#ffffff',0.22),'rgba(255,255,255,.35)',0.8);
+    [[-12,6],[12,6]].forEach(([px,py])=>{
+      const a=f3proj(cx+px,cy+py,1.8), b=f3proj(cx+px,cy+py,16.4);
+      if(a&&b){ x.strokeStyle='rgba(190,205,225,.7)'; x.lineWidth=Math.max(0.9,F3D.H*0.004);
+        x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke(); }
+    });
+    /* 난간 */
+    const r0=f3proj(cx-11,cy+5.5,3.0), r1=f3proj(cx+11,cy+5.5,3.0);
+    if(r0&&r1){ x.strokeStyle='rgba(255,255,255,.75)'; x.lineWidth=Math.max(1,F3D.H*0.005);
+      x.beginPath(); x.moveTo(r0.x,r0.y); x.lineTo(r1.x,r1.y); x.stroke(); }
+    /* 깃발 2기 */
+    [[-11.5,5.5],[11.5,5.5]].forEach(([fx,fy],i)=>{
+      const pb=f3proj(cx+fx,cy+fy,1.8), pt=f3proj(cx+fx,cy+fy,19);
+      if(!pb||!pt) return;
+      x.strokeStyle='rgba(200,215,235,.8)'; x.lineWidth=Math.max(0.9,F3D.H*0.004);
+      x.beginPath(); x.moveTo(pb.x,pb.y); x.lineTo(pt.x,pt.y); x.stroke();
+      F3D.cheer.push({x:pt.x,y:pt.y,len:Math.max(8,Math.abs(pt.y-pb.y)*0.55),col:i?f3toward(col,'#ffffff',0.4):col,ph:i*2.1+sg});
+    });
+    /* 응원단 3명 + 응원봉 불빛 */
+    [[-7,0],[0,-2],[7,1]].forEach(([fx,fy],i)=>{
+      f3person(x,cx+fx,cy+fy,3.0,5.6,{jersey:'#f2f6ff',pants:f3toward(col,'#ffffff',0.25),hat:f3toward(col,'#ffffff',0.15)},'idle',0,{alpha:0.95});
+      const p=f3proj(cx+fx,cy+fy,9.4);
+      if(p) F3D.cheer.push({x:p.x,y:p.y,len:0,glow:true,col:i%2?'#ffd76a':f3rgb(f3hex(col)),ph:i*1.3+sg});
+    });
+  });
+}
+
+/* ── 푸드트럭 존 (외곽 광장) ── */
+function f3foodZone(x,T){
+  if(!T.mine||!T.food) return;
+  const teamC=T.ht.c;
+  const spots=[[-62,-4,1],[-108,34,1],[62,-4,-1],[108,34,-1]];
+  spots.forEach(([cx,cy,sd],idx)=>{
+    const w=22, d=9, h=7.4, yf=cy-d/2;
+    /* 바닥 그림자 */
+    const sh=f3proj(cx,cy,0.05);
+    if(sh){
+      const g=x.createRadialGradient(sh.x,sh.y,1,sh.x,sh.y,Math.max(9,F3D.H*0.1));
+      g.addColorStop(0,'rgba(255,190,110,.34)'); g.addColorStop(1,'rgba(255,190,110,0)');
+      x.fillStyle=g; x.beginPath(); x.arc(sh.x,sh.y,Math.max(9,F3D.H*0.1),0,7); x.fill();
+      x.globalAlpha=0.35; x.fillStyle='#000';
+      x.beginPath(); x.ellipse(sh.x,sh.y+1,Math.max(6,F3D.H*0.07),Math.max(3,F3D.H*0.028),0,0,7); x.fill();
+      x.globalAlpha=1;
+    }
+    /* 차체 */
+    f3box(x,cx,cy,1.6,w,d,h, idx%2?'#eef2f7':'#ffe3bd');
+    /* 하단 구단색 띠 */
+    const band=[f3proj(cx-w/2,yf-0.1,1.6),f3proj(cx+w/2,yf-0.1,1.6),
+                f3proj(cx+w/2,yf-0.1,3.2),f3proj(cx-w/2,yf-0.1,3.2)];
+    if(band.every(p=>p)) f3poly(x,band,f3toward(teamC,'#000000',0.15));
+    /* 카운터 창 — 따뜻한 불빛 */
+    const wq=[f3proj(cx-8.8,yf-0.15,3.8),f3proj(cx+8.8,yf-0.15,3.8),
+              f3proj(cx+8.8,yf-0.15,7.2),f3proj(cx-8.8,yf-0.15,7.2)];
+    if(wq.every(p=>p)){
+      const g=x.createLinearGradient(0,wq[0].y,0,wq[2].y);
+      g.addColorStop(0,'#fff0c8'); g.addColorStop(1,'#ffb850');
+      f3poly(x,wq,g,'rgba(90,50,10,.5)',Math.max(0.7,F3D.H*0.003));
+    }
+    /* 창 앞 카운터 */
+    const cq=[f3proj(cx-9.4,yf-1.1,3.0),f3proj(cx+9.4,yf-1.1,3.0),
+              f3proj(cx+9.4,yf-1.1,3.8),f3proj(cx-9.4,yf-1.1,3.8)];
+    if(cq.every(p=>p)) f3poly(x,cq,'#f6f0e0');
+    /* 지붕 띠 + 간판 */
+    const sq=[f3proj(cx-10.6,yf,9.0),f3proj(cx+10.6,yf,9.0),
+              f3proj(cx+10.6,yf,12.6),f3proj(cx-10.6,yf,12.6)];
+    if(sq.every(p=>p)){
+      const g=x.createLinearGradient(0,sq[0].y,0,sq[3].y);
+      g.addColorStop(0,'#0e1a24'); g.addColorStop(1,'#1d3040');
+      f3poly(x,sq,g,'rgba(255,206,110,.85)',Math.max(0.8,F3D.H*0.0045));
+      const sc=f3proj(cx,yf-0.2,10.8);
+      if(sc){
+        const size=Math.max(2.6,Math.abs(sq[0].y-sq[3].y)*0.55);
+        x.font='800 '+size.toFixed(1)+'px "Barlow Condensed","Pretendard",sans-serif';
+        x.textAlign='center'; x.textBaseline='middle';
+        x.fillStyle='#ffcf6a'; x.shadowColor='rgba(255,190,90,.95)'; x.shadowBlur=Math.max(2,size*0.6);
+        x.fillText(['BURGER','HOTDOG','CHICKEN','COFFEE'][idx%4],sc.x,sc.y);
+        x.shadowBlur=0;
+      }
+    }
+    /* 바퀴 */
+    [[-7.2],[7.2]].forEach(([wx])=>{
+      const p=f3proj(cx+wx,yf-0.2,2.2);
+      if(p){ x.fillStyle='#0b0f14'; x.beginPath(); x.arc(p.x,p.y,Math.max(1.2,F3D.H*0.011),0,7); x.fill(); }
+    });
+  });
+}
+
+/* ── 지붕 스카이돔: 반 돔 아치 (Lv.5는 돔 안쪽 유리 스카이링) ── */
+function f3skyroof(x,T){
+  if(!T.mine||!T.skyroof) return;
+  const cfg=F3D.cfg; if(!cfg) return;
+  const topH=cfg.topH;
+  if(T.lv>=5){
+    /* 이미 돔이 있는 구장: 유리 글레이징 링 + 조명을 덧씌운다 */
+    const C={cy:250,rx:430,ry:455};
+    const zB=topH-2;
+    const proj=(a,th)=>{ const ct=Math.cos(th), st=Math.sin(th);
+      return f3proj(C.rx*ct*Math.sin(a), C.cy+C.ry*ct*Math.cos(a), zB+40*st); };
+    for(let i=0;i<36;i++){
+      const a0=-Math.PI+2*Math.PI*i/36, a1=-Math.PI+2*Math.PI*(i+1)/36;
+      const q=[proj(a0,0.16),proj(a1,0.16),proj(a1,0.34),proj(a0,0.34)];
+      if(!q.every(p=>p)) continue;
+      f3poly(x,q, i%2?'rgba(150,215,255,.13)':'rgba(255,238,190,.07)','rgba(190,225,255,.28)',Math.max(0.8,F3D.H*0.004));
+    }
+    for(let i=0;i<24;i++){
+      const a=-Math.PI+2*Math.PI*i/24;
+      const p=proj(a,0.25);
+      if(p&&F3D.vips.length<90) F3D.vips.push({x:p.x,y:p.y,ph:i*0.5,r:clamp(150/p.d,1.1,3.4)});
+    }
+    return;
+  }
+  const A=cfg.A;
+  const arcs=[{y0:200,span:240,zb:topH+5,ha:24},{y0:290,span:320,zb:topH+7,ha:33},{y0:388,span:395,zb:topH+5,ha:40}];
+  const rib=[];
+  arcs.forEach((ar,ai)=>{
+    const pts=[], N=22;
+    for(let j=0;j<=N;j++){
+      const u=-1+2*j/N;
+      pts.push(f3proj(u*ar.span, ar.y0+(1-u*u)*ar.span*0.18, ar.zb+(1-u*u)*ar.ha));
+    }
+    rib.push(pts);
+    f3polyline(x,pts,'rgba(120,175,230,.22)',Math.max(2.6,F3D.H*0.02));
+    f3polyline(x,pts, ai===1?'rgba(210,236,255,.62)':'rgba(150,190,230,.42)',Math.max(1,F3D.H*0.009));
+  });
+  for(let k=1;k<rib.length;k++){
+    for(let j=0;j<22;j+=2){
+      const a=rib[k-1][j], b=rib[k-1][j+2], c=rib[k][j+2], d=rib[k][j];
+      if(!a||!b||!c||!d) continue;
+      f3poly(x,[a,b,c,d],'rgba(125,195,255,.07)');
+    }
+    for(let j=2;j<21;j+=3){
+      const a=rib[k-1][j], b=rib[k][j];
+      if(!a||!b) continue;
+      x.strokeStyle='rgba(165,208,245,.3)'; x.lineWidth=Math.max(0.7,F3D.H*0.003);
+      x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke();
+    }
+  }
+  /* 아치 끝 기둥 */
+  [-1,1].forEach(sg=>{
+    const p0=f3proj(sg*395,388,0), p1=f3proj(sg*395,388,topH+45);
+    if(p0&&p1){ x.strokeStyle='rgba(175,205,235,.5)'; x.lineWidth=Math.max(1.2,F3D.H*0.008);
+      x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke(); }
+  });
+}
+
+/* ── 불꽃놀이 발사대 (외야 워닝트랙) ── */
+function f3fwRacks(x,T){
+  if(!T.mine||!T.fireworks) return;
+  [-0.44,0.44].forEach((fa,sg)=>{
+    const a=sg*Math.abs(fa), r=f3fenceR(a)-9;
+    for(let i=0;i<5;i++){
+      const aa=a+(i-2)*0.018, rr=r+(i%2?1.6:0);
+      const p0=f3proj(Math.sin(aa)*rr,Math.cos(aa)*rr,0), p1=f3proj(Math.sin(aa)*rr,Math.cos(aa)*rr,2.4);
+      if(!p0||!p1) continue;
+      x.strokeStyle='rgba(150,165,180,.75)'; x.lineWidth=Math.max(0.9,F3D.H*0.005);
+      x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
+      x.fillStyle='#ffd76a'; x.beginPath(); x.arc(p1.x,p1.y,Math.max(0.7,F3D.H*0.004),0,7); x.fill();
+    }
+    const c=f3proj(Math.sin(a)*(r-1),Math.cos(a)*(r-1),1.2);
+    if(c){
+      const g=x.createRadialGradient(c.x,c.y,1,c.x,c.y,Math.max(8,F3D.H*0.09));
+      g.addColorStop(0,'rgba(255,196,96,.45)'); g.addColorStop(1,'rgba(255,196,96,0)');
+      x.fillStyle=g; x.beginPath(); x.arc(c.x,c.y,Math.max(8,F3D.H*0.09),0,7); x.fill();
+    }
+  });
+}
+
+/* ── 동적: 깃발·스위트 불빛·광고판 LED·불꽃 ── */
+function f3facFx(ctx,now,T){
+  const t=now/1000;
+  /* 깃발 흔들림 */
+  const fl=(F3D.flags||[]).concat(F3D.cheer||[]);
+  for(let i=0;i<fl.length;i++){
+    const f=fl[i];
+    if(f.glow){
+      const a=0.35+0.45*Math.sin(t*3.2+f.ph);
+      ctx.globalAlpha=clamp(a,0,1); ctx.fillStyle=f.col;
+      ctx.beginPath(); ctx.arc(f.x,f.y,Math.max(1,F3D.H*0.008),0,7); ctx.fill(); ctx.globalAlpha=1;
+      continue;
+    }
+    const w=Math.sin(t*4.4+f.ph)*f.len*0.55;
+    ctx.fillStyle=f.col; ctx.globalAlpha=0.9;
+    ctx.beginPath(); ctx.moveTo(f.x,f.y);
+    ctx.quadraticCurveTo(f.x+f.len*0.7,f.y+w*0.35,f.x+f.len,f.y+w);
+    ctx.lineTo(f.x+f.len*0.92,f.y+w+f.len*0.42);
+    ctx.quadraticCurveTo(f.x+f.len*0.5,f.y+w*0.3+f.len*0.4,f.x,f.y+f.len*0.34);
+    ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+  }
+  /* VIP 스위트 조명 반짝임 */
+  const vs=F3D.vips||[];
+  if(vs.length){
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<vs.length;i++){
+      const v=vs[i];
+      const a=0.25+0.35*Math.sin(t*1.6+v.ph);
+      if(a<=0.03) continue;
+      ctx.globalAlpha=a; ctx.fillStyle='#ffd98a';
+      ctx.beginPath(); ctx.arc(v.x,v.y,v.r,0,7); ctx.fill();
+    }
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
+  }
+  /* LED 광고판 스캔 */
+  if(T&&T.hasScreen&&F3D.ads&&F3D.ads.length){
+    ctx.globalCompositeOperation='lighter';
+    for(let i=0;i<F3D.ads.length;i++){
+      const d=F3D.ads[i];
+      const ph=Math.sin(t*3.4+d.ph);
+      if(ph<0.1) continue;
+      const q=f3q4(d.a0,d.a1,f3fenceR(d.a0)-0.5,f3fenceR(d.a1)-0.5,d.z0,d.z1);
+      if(!q) continue;
+      ctx.globalAlpha=0.10*ph;
+      f3poly(ctx,q,'#9fe8ff');
+    }
+    ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
   }
 }
 
@@ -5868,11 +6445,11 @@ function f3field(x,T){
       x.fillStyle=hg; x.fillRect(0,hz,F3D.W,F3D.H*0.25);
     } else {
       /* 흙 운동장 — 흙결·자갈 결 */
-      for(let i=0;i<40;i++){
+      for(let i=0;i<22;i++){
         const yy=Math.random()*430, xx=(Math.random()*2-1)*yy*1.1;
         const p0=f3proj(xx,yy,0), p1=f3proj(xx+rr(-14,14),yy+rr(4,16),0);
         if(!p0||!p1) continue;
-        x.globalAlpha=0.10+Math.random()*0.14;
+        x.globalAlpha=0.05+Math.random()*0.08;
         x.strokeStyle= Math.random()<0.5?'#6b4a24':'#e0c496';
         x.lineWidth=1; x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
       }
@@ -6014,11 +6591,21 @@ function f3lights(x,T){
 
 /* 전광판 — 레벨별 크기: 소형 → 중형 컬러 → 대형 LED → 초대형 와이드 → 파노라마 */
 function f3boardCfg(lv){
-  return lv<=1 ? {hw:42, y:424, z0:12, z1:32}
+  const T=F3D.T||{};
+  const b = lv<=1 ? {hw:42, y:424, z0:12, z1:32}
        : lv===2 ? {hw:62, y:424, z0:13, z1:46}
        : lv===3 ? {hw:88, y:424, z0:14, z1:62}
        : lv===4 ? {hw:118, y:424, z0:15, z1:78}
        :          {hw:145, y:424, z0:16, z1:82};
+  if(!T.mine) return b;
+  const live=(F3D.mode!=='std');
+  if(!T.hasScreen){
+    /* 미장착: 구장 건설 프리뷰는 기본 소형 전광판, 경기 화면은 가독성 위해 기본 크기 유지 */
+    return live ? b : {hw:Math.min(40,b.hw), y:424, z0:11, z1:Math.min(26,b.z1-20)};
+  }
+  /* 대형 전광판 장착 = 초대형 LED */
+  if(live) return {hw:Math.min(160,Math.round(b.hw*1.12)), y:424, z0:b.z0, z1:Math.min(86,Math.round(b.z1*1.05))};
+  return {hw:Math.min(196,Math.round(b.hw*1.36)), y:424, z0:b.z0-1, z1:Math.min(98,Math.round(b.z1*1.16))};
 }
 function f3boardQuad(){
   const lv=(F3D.T&&F3D.T.lv)||3, b=f3boardCfg(lv);
@@ -6191,12 +6778,21 @@ function f3polyline(ctx,pts,col,lw){
   ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.stroke();
 }
 
+/* 전광판 패널 영역 판정 — 뒤쪽 조명이 패널 위로 그려지지 않게 */
+function f3inBoard(px,py){
+  const q=f3boardQuad(); if(!q) return false;
+  const x0=Math.min(q.tl.x,q.bl.x)-2, x1=Math.max(q.tr.x,q.br.x)+2;
+  const y0=Math.min(q.tl.y,q.tr.y)-2, y1=Math.max(q.bl.y,q.br.y)+2;
+  return px>x0&&px<x1&&py>y0&&py<y1;
+}
+
 /* 동적: 조명 빔·돔 천장 링 조명·라이트 쇼 */
 function f3roofFx(ctx,now,T){
   const lv=T.lv, t=now/1000;
   if(lv>=3 && F3D.lamps && F3D.lamps.length){
     ctx.save(); ctx.globalCompositeOperation='lighter';
     F3D.lamps.forEach((L,i)=>{
+      if(f3inBoard(L.x,L.y)) return;
       const ph=t*0.9+i*1.7;
       const pulse = lv>=4 ? (0.55+0.45*Math.sin(ph*2.1)) : (0.78+0.22*Math.sin(ph));
       const tx=L.bx*0.42, ty=Math.max(120,L.by*0.55);
@@ -6223,6 +6819,7 @@ function f3roofFx(ctx,now,T){
     const dots=F3D.ringL;
     for(let i=0;i<dots.length;i++){
       const d=dots[i];
+      if(f3inBoard(d.x,d.y)) continue;
       const a = d.r ? 0.35+0.25*Math.sin(t*1.8+d.ph) : 0.55+0.4*Math.sin(t*2.4+d.ph);
       if(a<=0.05) continue;
       ctx.globalAlpha=Math.min(1,a);
@@ -6306,28 +6903,49 @@ function f3boardShow(ctx,now,T){
   };
   const capTxt=fmt(T.cap)+'석';
   const nmShort=Array.from(T.nm||'').length>16?(Array.from(T.nm).slice(0,15).join('')+'…'):(T.nm||'');
+  const led=!!(T.mine&&T.hasScreen);
   let lines;
   if(bh<11) lines=[[0.5,'Lv.'+lv+' '+T.ht.k,'#8dfbb4',0.55]];
   else if(bh<18) lines=[[0.3,nmShort,'#e9fff2',0.36],[0.72,'Lv.'+lv+' · '+capTxt,'#8dfbb4',0.32,'rgba(90,255,170,.45)']];
   else {
-    lines=[[0.26,nmShort,'#e9fff2',0.28],
-           [0.56,'Lv.'+lv+' · '+capTxt,'#8dfbb4',0.26,'rgba(90,255,170,.5)'],
-           [0.84,(T.slogan||('관중 '+fmt(Math.round(T.cap*T.fill))+'명')),'#ffd76a',0.20,'rgba(255,215,106,.35)']];
+    lines=led
+      ? [[0.30,nmShort,'#e9fff2',0.34]]
+      : [[0.24,nmShort,'#e9fff2',0.28],
+         [0.55,'Lv.'+lv+' · '+capTxt,'#8dfbb4',0.26,'rgba(90,255,170,.5)'],
+         [0.84,(T.slogan||('관중 '+fmt(Math.round(T.cap*T.fill))+'명')),'#ffd76a',0.20,'rgba(255,215,106,.35)']];
   }
-  lines.forEach(l=>draw(l[0],l[1],l[2],l[3],l[4]));
+  if(lines) lines.forEach(l=>draw(l[0],l[1],l[2],l[3],l[4]));
+  /* 대형 전광판: 슬로건이 흐르는 LED 마퀴 */
+  if(led){
+    const txt=(T.slogan||(T.ht.s+' '+T.ht.k)).trim();
+    const L=f3lerp(q.tl,q.bl,0.68), R=f3lerp(q.tr,q.br,0.68);
+    const w=Math.max(10,R.x-L.x), size=Math.max(3.4,bh*0.20);
+    ctx.save();
+    ctx.beginPath(); ctx.moveTo(q.tl.x,q.tl.y); ctx.lineTo(q.tr.x,q.tr.y);
+    ctx.lineTo(q.br.x,q.br.y); ctx.lineTo(q.bl.x,q.bl.y); ctx.closePath(); ctx.clip();
+    ctx.font='800 '+size.toFixed(1)+'px "Do Hyeon","Pretendard",sans-serif';
+    ctx.textAlign='left'; ctx.textBaseline='middle';
+    const tw=Math.max(10,ctx.measureText(txt+'   ●   ').width);
+    const span=tw+Math.max(18,w*0.25);
+    let off=((now*0.045)%span);
+    const y=(L.y+R.y)/2+size*0.1;
+    ctx.fillStyle='#ffd76a'; ctx.shadowColor='rgba(255,185,60,.9)'; ctx.shadowBlur=Math.max(2,size*0.55);
+    for(let k=0;k<3;k++){ ctx.fillText(txt+'   ●   ',L.x-off+k*span,y); }
+    ctx.shadowBlur=0; ctx.restore();
+  }
   const yy=((now/1600)%1.2)-0.1;
   const y0=clamp(yy,0,0.86), y1=Math.min(1,y0+0.10);
   const a=f3lerp(q.tl,q.bl,y0), b=f3lerp(q.tr,q.br,y0), c=f3lerp(q.tr,q.br,y1), d=f3lerp(q.tl,q.bl,y1);
   const fl=(Math.sin(now/420)>-0.92)?0.08:0.03;
   f3poly(ctx,[a,b,c,d],'rgba(255,255,255,'+fl+')');
-  if(lv>=4){
+  if((lv>=4||led)&&F3D.mode==='std'){
     const n=lv>=5?9:5;
     for(let i=0;i<n;i++){
       const u=(i+0.5)/n + Math.sin(now/600+i)*0.01;
-      const px=q.tl.x+(q.tr.x-q.tl.x)*u, py=q.tl.y+(q.tr.y-q.tl.y)*u+1;
-      ctx.globalAlpha=0.35+0.35*Math.sin(now/300+i*1.7);
+      const px=q.bl.x+(q.br.x-q.bl.x)*u, py=q.bl.y+(q.br.y-q.bl.y)*u-1;
+      ctx.globalAlpha=0.30+0.30*Math.sin(now/300+i*1.7);
       ctx.fillStyle= i%2?'#8dfbb4':'#ffd76a';
-      ctx.beginPath(); ctx.arc(px, py-2, Math.max(0.8,bh*0.045),0,7); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py-1.2, Math.max(0.7,bh*0.032),0,7); ctx.fill();
     }
     ctx.globalAlpha=1;
   }
@@ -6405,11 +7023,14 @@ function f3draw(now){
   if(F3D.bg) ctx.drawImage(F3D.bg,0,0,F3D.W,F3D.H);
 
   if(T) f3roofFx(ctx,now,T);
+  if(T) f3facFx(ctx,now,T);
+  if(T&&T.mine&&T.fireworks&&isStd) f3fwShow(ctx,now);
   f3crowdFx(ctx,now);
   if(isStd){
     if(T) f3showFig(ctx,now,T);
     if(T) f3ribbonFx(ctx,now,T);
     if(T) f3boardShow(ctx,now,T);
+    f3fxDraw(ctx);
   } else {
     f3figures(ctx,now,g,S);
     f3ball(ctx,now,S,A);
@@ -6427,10 +7048,13 @@ function f3draw(now){
 /* 관중 웨이브 · 반짝임 */
 function f3crowdFx(ctx,now){
   const dots=F3D.crowd; if(!dots||!dots.length) return;
-  ctx.globalAlpha=0.45;
-  for(let i=0;i<22;i++){
+  /* 전광판 뒤 관중의 반짝임이 전광판 위로 뜨지 않도록 사각형 안쪽은 건너뛴다 */
+  ctx.globalAlpha=0.40;
+  ctx.fillStyle='#ffffff';
+  for(let i=0;i<14;i++){
     const d=dots[(Math.random()*dots.length)|0];
-    ctx.fillStyle='#ffffff'; ctx.fillRect(d.x,d.y-1,1.2,1.2);
+    if(f3inBoard(d.x,d.y)) continue;
+    ctx.fillRect(d.x-0.6,d.y-1.4,1.2,1.2);
   }
   ctx.globalAlpha=1;
   if(F3D.wave>=0){
@@ -6460,13 +7084,20 @@ function f3seg(ctx,x1,y1,x2,y2,w,col){
 function f3person(ctx,wx,wy,wz,hFt,cols,pose,t,opt){
   const feet=f3proj(wx,wy,wz), top=f3proj(wx,wy,wz+hFt);
   if(!feet||!top) return;
-  const h=feet.y-top.y; if(h<2.2) return;
+  const h=feet.y-top.y; if(h<2.0) return;
   const cx=feet.x, fy=feet.y;
   const skin=cols.skin||'#e8b98f', jers=cols.jersey||'#ffffff', pant=cols.pants||'#eae7de', hat=cols.hat||jers;
   const lw=Math.max(0.9,h*0.105);
   const alpha=(opt&&opt.alpha!=null)?opt.alpha:1;
   if(alpha<1) ctx.globalAlpha=alpha;
-  const hip=fy-h*0.46, sho=fy-h*0.79, head=fy-h*0.88, hr=Math.max(1.2,h*0.082);
+  const hip=fy-h*0.46, sho=fy-h*0.765, head=fy-h*0.875, hr=Math.max(1.4,h*0.098);
+  /* 바닥 그림자 — 접지감 */
+  if(h>5&&wz<0.8){
+    ctx.globalAlpha=alpha*0.30;
+    ctx.fillStyle='#000';
+    ctx.beginPath(); ctx.ellipse(cx,fy+h*0.02,h*0.30,Math.max(0.8,h*0.075),0,0,7); ctx.fill();
+    ctx.globalAlpha=alpha;
+  }
   let stride=0, arm=0;
   if(pose==='run'){ stride=Math.sin(t*14)*h*0.17; arm=Math.sin(t*14)*h*0.13; }
   else if(pose==='wind'){ stride=h*0.10; arm=-h*0.15; }
@@ -6474,22 +7105,53 @@ function f3person(ctx,wx,wy,wz,hFt,cols,pose,t,opt){
   else if(pose==='swing'){ stride=h*0.06; arm=h*0.06; }
   if(pose==='crouch'){
     ctx.fillStyle=pant; ctx.fillRect(cx-lw*1.2,fy-h*0.34,lw*2.4,h*0.34);
-    ctx.fillStyle=jers; ctx.fillRect(cx-lw*1.3,hip-h*0.12,lw*2.6,h*0.26);
+    const g0=ctx.createLinearGradient(0,hip-h*0.12,0,fy);
+    g0.addColorStop(0,f3shade?sHex(jers,18):jers); g0.addColorStop(1,jers);
+    ctx.fillStyle=g0; ctx.fillRect(cx-lw*1.3,hip-h*0.12,lw*2.6,h*0.26);
     ctx.fillStyle=skin; ctx.beginPath(); ctx.arc(cx,head+h*0.07,hr,0,7); ctx.fill();
     ctx.fillStyle=hat; ctx.beginPath(); ctx.arc(cx,head+h*0.03,hr*1.05,Math.PI,Math.PI*2); ctx.fill();
     if(alpha<1) ctx.globalAlpha=1;
     return;
   }
-  f3seg(ctx,cx,fy,cx-lw*0.55+stride*0.4,hip,lw,pant);
-  f3seg(ctx,cx,fy,cx+lw*0.55-stride*0.4,hip,lw,pant);
-  ctx.fillStyle=jers;
+  /* 다리 */
+  ctx.lineCap='round';
+  ctx.strokeStyle=pant; ctx.lineWidth=lw;
   ctx.beginPath();
-  ctx.moveTo(cx-lw*1.3,hip); ctx.lineTo(cx+lw*1.3,hip);
-  ctx.lineTo(cx+lw*1.05,sho); ctx.lineTo(cx-lw*1.05,sho); ctx.closePath(); ctx.fill();
-  f3seg(ctx,cx-lw*1.0,sho,cx-lw*1.45+arm*0.25,hip-lw*0.15,lw*0.9,jers);
-  f3seg(ctx,cx+lw*1.0,sho,cx+lw*1.45-arm*0.25,hip-lw*0.15,lw*0.9,jers);
+  ctx.moveTo(cx-lw*0.25,fy); ctx.lineTo(cx-lw*0.55+stride*0.4,hip);
+  ctx.moveTo(cx+lw*0.25,fy); ctx.lineTo(cx+lw*0.55-stride*0.4,hip);
+  ctx.stroke();
+  /* 스파이크 */
+  if(h>6){ ctx.strokeStyle='#e8eef6'; ctx.lineWidth=lw*0.55;
+    ctx.beginPath(); ctx.moveTo(cx-lw*0.25,fy); ctx.lineTo(cx-lw*0.25+lw*0.7,fy);
+    ctx.moveTo(cx+lw*0.25,fy); ctx.lineTo(cx+lw*0.25-lw*0.7,fy); ctx.stroke(); }
+  /* 몸통 (유니폼 그라데이션) */
+  const gj=ctx.createLinearGradient(0,hip,0,sho);
+  gj.addColorStop(0,jers); gj.addColorStop(1,sHex(jers,26));
+  ctx.fillStyle=gj;
+  ctx.beginPath();
+  ctx.moveTo(cx-lw*1.25,hip); ctx.lineTo(cx+lw*1.25,hip);
+  ctx.lineTo(cx+lw*1.05,sho); ctx.quadraticCurveTo(cx,sho-h*0.03,cx-lw*1.05,sho);
+  ctx.closePath(); ctx.fill();
+  /* 벨트 */
+  if(h>6){ ctx.strokeStyle='rgba(20,24,32,.55)'; ctx.lineWidth=Math.max(0.6,lw*0.35);
+    ctx.beginPath(); ctx.moveTo(cx-lw*1.2,hip); ctx.lineTo(cx+lw*1.2,hip); ctx.stroke(); }
+  /* 팔 */
+  ctx.strokeStyle=jers; ctx.lineWidth=lw*0.85;
+  ctx.beginPath();
+  ctx.moveTo(cx-lw*0.95,sho+lw*0.2); ctx.lineTo(cx-lw*1.45+arm*0.25,hip-lw*0.15);
+  ctx.moveTo(cx+lw*0.95,sho+lw*0.2); ctx.lineTo(cx+lw*1.45-arm*0.25,hip-lw*0.15);
+  ctx.stroke();
+  /* 손 */
+  if(h>16){ ctx.fillStyle=skin;
+    ctx.beginPath(); ctx.arc(cx-lw*1.45+arm*0.25,hip-lw*0.15,lw*0.30,0,7); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx+lw*1.45-arm*0.25,hip-lw*0.15,lw*0.30,0,7); ctx.fill(); }
+  /* 머리 · 모자 */
   ctx.fillStyle=skin; ctx.beginPath(); ctx.arc(cx,head,hr,0,7); ctx.fill();
-  ctx.fillStyle=hat; ctx.beginPath(); ctx.arc(cx,head-hr*0.25,hr*1.07,Math.PI,Math.PI*2); ctx.fill();
+  ctx.fillStyle=hat;
+  ctx.beginPath(); ctx.arc(cx,head-hr*0.10,hr*1.02,Math.PI*1.06,Math.PI*1.94); ctx.fill();
+  if(h>10){ /* 챙 — 얼굴 아래쪽 */
+    ctx.beginPath(); ctx.ellipse(cx,head+hr*0.30,hr*1.15,hr*0.22,0,0,Math.PI*2); ctx.fill();
+  }
   /* 배트 */
   if(pose==='swing'||pose==='stance'){
     const ang=pose==='swing'?-1.1:-2.35;
@@ -6499,7 +7161,12 @@ function f3person(ctx,wx,wy,wz,hFt,cols,pose,t,opt){
   }
   if(alpha<1) ctx.globalAlpha=1;
 }
-
+/* 유니폼 색 밝기 보정 */
+function sHex(c,d){
+  try{ const n=String(c).replace('#',''); const f=n.length===3?n.split('').map(k=>k+k).join(''):n;
+    const r=clamp(parseInt(f.slice(0,2),16)+d,0,255), g=clamp(parseInt(f.slice(2,4),16)+d,0,255), b=clamp(parseInt(f.slice(4,6),16)+d,0,255);
+    return 'rgb('+r+','+g+','+b+')'; }catch(e){ return c; }
+}
 function f3figures(ctx,now,g,S){
   if(!g||!save) return;
   const t=now/1000;
@@ -6611,6 +7278,23 @@ function f3burst(x,y,n){
     F3D.fx.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-0.4,life:1,col:col[(Math.random()*col.length)|0],sz:1+Math.random()*1.9});
   }
 }
+/* 불꽃놀이 쇼 — 일정 간격으로 하늘에 파티클 (구장 건설 프리뷰 · 득점 축하) */
+function f3fwShow(ctx,now,bursts){
+  const k=bursts||1;
+  if(!F3D.fwAcc) F3D.fwAcc=now;
+  if(now-F3D.fwAcc<900) return;
+  F3D.fwAcc=now;
+  for(let i=0;i<k;i++){
+    const bx=F3D.W*(0.10+Math.random()*0.80);
+    const by=F3D.H*(0.03+Math.random()*0.24);
+    f3burst(bx,by,22);
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    const g=ctx.createRadialGradient(bx,by,1,bx,by,Math.max(14,F3D.H*0.16));
+    g.addColorStop(0,'rgba(255,235,180,.30)'); g.addColorStop(1,'rgba(255,200,120,0)');
+    ctx.fillStyle=g; ctx.beginPath(); ctx.arc(bx,by,Math.max(14,F3D.H*0.16),0,7); ctx.fill();
+    ctx.restore();
+  }
+}
 function f3fxDraw(ctx){
   if(!F3D.fx.length) return;
   ctx.globalCompositeOperation='lighter';
@@ -6645,6 +7329,9 @@ function f3boardText(ctx,g,S,A){
     ctx.restore();
   };
   if(!g) return;
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(q.tl.x,q.tl.y); ctx.lineTo(q.tr.x,q.tr.y);
+  ctx.lineTo(q.br.x,q.br.y); ctx.lineTo(q.bl.x,q.bl.y); ctx.closePath(); ctx.clip();
   const over=g.over;
   const hs=g.r[g.sideOf.home], as=g.r[g.sideOf.away];
   const ka=TEAMS[g.sideOf.away].k, kh=TEAMS[g.sideOf.home].k;
@@ -6654,15 +7341,16 @@ function f3boardText(ctx,g,S,A){
   const innLine=over?'경기 종료':(Math.min(g.inn,12)+'회 '+(g.half==='T'?'초':'말'));
   const bso='B '+'●'.repeat(clamp(c.b||0,0,3))+'○'.repeat(Math.max(0,3-(c.b||0)))+'  S '+'●'.repeat(clamp(c.s||0,0,2))+'○'.repeat(Math.max(0,2-(c.s||0)))+'  O '+'●'.repeat(clamp(outs,0,3))+'○'.repeat(Math.max(0,3-outs));
   const bh=q.bl.y-q.tl.y;
-  if(bh<11){ draw(0.5,scLine,'#8dfbb4',0.58,'rgba(90,255,170,.5)'); }
-  else if(bh<18){
-    draw(0.3,scLine,'#8dfbb4',0.42,'rgba(90,255,170,.5)');
-    draw(0.72,innLine,'#e9fff2',0.36);
+  /* 스코어·이닝은 아래 스코어 바와 겹치지 않게 전광판에는 두 줄만 (B/S/O는 스코어 바 담당) */
+  if(bh<12){ draw(0.5,scLine,'#8dfbb4',0.50,'rgba(90,255,170,.5)'); }
+  else if(bh<22){
+    draw(0.30,scLine,'#8dfbb4',0.34,'rgba(90,255,170,.5)');
+    draw(0.72,innLine,'#e9fff2',0.30);
   } else {
-    draw(0.24,scLine,'#8dfbb4',0.30,'rgba(90,255,170,.55)');
-    draw(0.56,innLine,'#e9fff2',0.26);
-    draw(0.84,bso,'#ffd76a',0.22,'rgba(255,215,106,.4)');
+    draw(0.32,scLine,'#8dfbb4',0.28,'rgba(90,255,170,.55)');
+    draw(0.70,innLine,'#e9fff2',0.22);
   }
+  ctx.restore();
 }
 
 /* 결과 배너 */
@@ -6700,6 +7388,8 @@ function f3loop(ts){
       const rt=el-arrive;
       if(A.type==='HR'&&rt>0.30&&rt<0.42){ F3D.shake=Math.max(F3D.shake,7); F3D.flash=Math.max(F3D.flash,0.55); }
       if(A.type==='HR'&&rt>0.5&&Math.random()<0.11) f3burst(F3D.W*(0.18+Math.random()*0.64),F3D.H*(0.05+Math.random()*0.20),18);
+      /* 불꽃놀이 쇼 시설: 득점·홈런에 파티클 */
+      if(F3D.T&&F3D.T.fireworks&&A.runs&&rt>0.26&&rt<0.34){ F3D.fwAcc=0; f3fwShow(F3D.ctx,ts,3); }
       if(A.runs&&rt>0.25&&F3D.wave<0) F3D.wave=ts;
     }
   }
@@ -6716,6 +7406,7 @@ function f3mount(){
     F3D.cv=null; F3D.built=0; return;
   }
   const mode=(stdCv&&!liveCv)?'std':'live';
+  f3setcam(mode);
   const rect=cv.getBoundingClientRect();
   const W=Math.round(rect.width)||360, H=Math.round(rect.height)||Math.round(W*9.8/16);
   const dpr=Math.min(2,window.devicePixelRatio||1);
