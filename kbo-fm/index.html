@@ -2275,7 +2275,10 @@ function nextSeason(){
   save.mgr.seasons=(save.mgr.seasons||0)+1;
   ui.live=null; ui.pack=null; ui.sheet=null; ui.confirm=0;
   save.off=null;                     /* 개막과 동시에 FA 시장 마감 */
-  newSeason(); refreshMarket(); sanitize(); persist(); render();
+  newSeason(); refreshMarket(); sanitize();
+  /* 새 시즌에는 스폰서 제안도 새로 뽑는다 */
+  try{ const st=sponsorState(); st.offerDay=-999; st.manualDay=-999; sponsorRefresh(true); }catch(e){ console.warn('sponsor',e); }
+  persist(); render();
   toast(`${save.season.year} 시즌 개막!${wasOff?' · FA 시장 마감':''}`);
 }
 
