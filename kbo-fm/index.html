@@ -304,6 +304,27 @@
   .newsbody{font-size:12.5px; line-height:1.68; font-weight:600; color:var(--ink);}
   .newsbody p{margin:0 0 8px; word-break:keep-all; overflow-wrap:anywhere;}
   .nblank{padding:24px 12px; text-align:center; color:var(--ink2); font-size:12px; font-weight:700; line-height:1.7;}
+  /* ── 📰 경기 화면 뉴스 바로보기 (미니 피드) ── */
+  .newstrip{background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:13px;
+    box-shadow:var(--shadow); padding:8px 11px 4px; margin-top:9px; animation:newsIn .26s ease both;}
+  .newstrip .nstrh{display:flex; align-items:center; gap:5px; padding-bottom:5px; border-bottom:1px dashed var(--line2);}
+  .newstrip .nstri{font-size:13px; line-height:1;}
+  .newstrip .nstrt{font-family:'Do Hyeon',sans-serif; font-size:13px; letter-spacing:.01em;}
+  .newstrip .nstrb{font-size:9.5px; font-weight:900; color:#fff; background:var(--red); border-radius:999px; padding:1px 6px; line-height:1.5;}
+  .newstrip .nstra{margin-left:auto; appearance:none; background:none; border:0; font-family:inherit; font-size:10.5px;
+    font-weight:800; color:var(--ink2); padding:2px 0 2px 6px; white-space:nowrap;}
+  .newstrip .nstra:active{color:var(--accent);}
+  .newstrip .nstr{display:block; width:100%; appearance:none; background:none; border:0; border-bottom:1px solid var(--line);
+    font-family:inherit; color:var(--ink); text-align:left; padding:6px 0 5px;}
+  .newstrip .nstr:last-child{border-bottom:0; padding-bottom:6px;}
+  .newstrip .nstr:active{opacity:.75;}
+  .newstrip .nstrk{display:inline-block; font-size:9.5px; font-weight:900; color:var(--ink2); background:var(--panel2);
+    border:1px solid var(--line2); border-radius:5px; padding:1px 5px; line-height:1.5;}
+  .newstrip .nstrhh{display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:1; overflow:hidden;
+    font-size:12px; font-weight:800; line-height:1.4; margin-top:3px; word-break:keep-all; overflow-wrap:anywhere;}
+  .newstrip .nstrhh.cl2{-webkit-line-clamp:2;}
+  .newstrip .nstrdot{display:inline-block; width:5px; height:5px; border-radius:50%; background:var(--accent); margin-right:4px; vertical-align:1.5px;}
+  .newstrip .nstrm{display:block; font-size:9.8px; font-weight:700; color:var(--ink2); margin-top:2px;}
   .pos{font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; min-width:25px; text-align:center;
     padding:1px 0; border-radius:5px; background:var(--panel2); border:1px solid var(--line); flex:none;}
 
@@ -336,6 +357,35 @@
   .pc.sold{opacity:.5; filter:grayscale(.45);}
   .packsum{display:flex; flex-wrap:wrap; gap:4px; margin-top:8px;}
   #packres{scroll-margin-top:calc(var(--hdh,0px) + 54px);}
+  /* 🃏 개봉 결과 모달 — 390×844에서 스크롤 없이 카드·요약·버튼까지 한 화면 */
+  .ovl.packovl{align-items:center; padding:12px 10px calc(12px + env(safe-area-inset-bottom));}
+  .packdlg{width:100%; max-width:430px; max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));
+    background:var(--panel); border:1px solid var(--line2); border-radius:18px; padding:10px 12px 12px;
+    box-shadow:0 26px 60px -24px #000; display:flex; flex-direction:column; overflow:hidden;
+    animation:up .22s cubic-bezier(.2,.9,.3,1);}
+  .pdh{display:flex; align-items:center; gap:6px; flex:none;}
+  .pdt{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:16px;}
+  .pdn{font-size:10.5px; font-weight:800; color:var(--ink2); min-width:0;}
+  .pdh .x{margin-left:auto; font-size:11.5px; color:var(--ink2); font-weight:800; background:none; border:0;
+    font-family:inherit; padding:4px 2px; flex:none;}
+  .pdmid{flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+  .pdgrid{display:grid; grid-template-columns:repeat(var(--pc,5),minmax(0,1fr)); gap:4px; margin-top:8px;}
+  .pdgrid .pc{padding:6px 2px 5px; border-radius:9px; min-width:0;}
+  .pdgrid .pc .pn{font-size:10px; letter-spacing:-.01em;}
+  .pdgrid .pc .pp{font-size:7.8px; line-height:1.15;}
+  .pdgrid .pc .po{font-size:16px; line-height:1;}
+  .pdgrid .pc .pg{font-size:7.8px; padding:0 3px; border-radius:3px;}
+  .pdgrid .pc .dup{font-size:7.8px; padding:0 3px; top:3px; right:3px; border-radius:4px;}
+  .pdgrid.solo{grid-template-columns:minmax(0,132px); justify-content:center; gap:0;}
+  .pdgrid.solo .pc{padding:12px 8px 11px;}
+  .pdgrid.solo .pc .pn{font-size:15px;}
+  .pdgrid.solo .pc .pp{font-size:10.5px;}
+  .pdgrid.solo .pc .po{font-size:28px;}
+  .pdsum{display:flex; flex-wrap:wrap; gap:4px; margin-top:8px;}
+  .pdnote{font-size:10.5px; font-weight:800; color:var(--gold); margin-top:7px; line-height:1.5;}
+  .pdfoot{display:flex; gap:6px; margin-top:10px; flex:none;}
+  .pdfoot .btn{flex:1; min-width:0; min-height:44px; font-size:13px;}
+  .pdfoot .btn[disabled]{opacity:.5;}
   /* 구단 운영 서브탭 */
   .clubsubs.six{grid-template-columns:repeat(3,minmax(0,1fr));}
   .clubsubs.six .clubsub{font-size:11px; padding:6px 2px; gap:3px;}
@@ -2180,11 +2230,38 @@ function openPack(n,cost,cur){
     if(p.tid!==save.team) p.tid=save.team;
     out.push({p, tag});
   });
-  ui.pack={draws:out,n,soldN,soldCoins,auto:auto||'off'};
+  ui.pack={draws:out,n,soldN,soldCoins,auto:auto||'off',cur:cur,cost:cost};
+  ui.packDlg=true;
   addXp(8*n);
   persist(); render();
-  /* 개봉 결과로 바로 이동 */
-  try{ requestAnimationFrame(()=>{ const el=document.getElementById('packres'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'}); }); }catch(e){}
+}
+/* 🃏 개봉 결과 모달 — 뽑은 카드·자동 판매 요약·확인/다시 뽑기를 한 화면에 */
+function packDlgHTML(){
+  const pack=ui.pack; if(!pack) return '';
+  const n=pack.n||(pack.draws||[]).length||1;
+  const cols=Math.min(n,5);
+  const cur=pack.cur||'tk';
+  const cost=pack.cost!=null?pack.cost:(n>=10?7200:(n>=5?3600:800));
+  const can=cur==='tk' ? save.tickets>=n : save.gold>=cost;
+  const again=cur==='tk' ? `🔄 다시 뽑기 🎟${n}` : `🔄 다시 뽑기 🪙${fmt(cost)}`;
+  return `<div class="ovl packovl" data-act="packovlclose"><div class="packdlg">
+    <div class="pdh"><span class="pdt">🃏 개봉 결과</span><span class="pdn">${n}장${pack.auto&&pack.auto!=='off'?` · 자동 판매 ${GRADE_NAME[pack.auto]} 이하`:''}</span>
+      <button class="x" data-act="packclose">닫기 ✕</button></div>
+    <div class="pdmid">
+      <div class="pdsum">${packSumTags(pack)}</div>
+      <div class="pdgrid${n===1?' solo':''}" style="--pc:${cols}">${(pack.draws||[]).map((d,i)=>{
+        const p=d.p;
+        return `<div class="pc ${p.grade==='시그'?'s':p.grade==='골든'?'g':p.grade==='올스'?'a':p.grade==='레어'?'r':'n'}${d.sold?' sold':''}" style="animation-delay:${i*45}ms">
+          <div class="dup">${d.tag}</div><div class="pg">${GRADE_NAME[p.grade]}</div>
+          <div class="pn">${p.name}</div><div class="pp">${playerTeamK(p)} · ${p.pos}</div>
+          <div class="po">${ovOf(p)}</div></div>`;}).join('')}</div>
+      ${pack.soldCoins?`<div class="pdnote">🧹 자동 판매한 ${pack.soldN}장은 창고에 쌓지 않고 바로 코인으로 입금했어요</div>`:''}
+    </div>
+    <div class="pdfoot">
+      <button class="btn" data-act="packagain" ${can?'':'disabled'}>${again}</button>
+      <button class="btn pri" data-act="packclose">확인</button>
+    </div>
+  </div></div>`;
 }
 function refreshMarket(){
   const others=PLAYERS.filter(p=>p.tid!==save.team && p.id!=='MY');
@@ -2973,7 +3050,7 @@ function render(){
   else if(t==='club') html=renderClub();
   else html=renderLeague();
   const _sh0=s.querySelector('.sheet'); const _shTop=_sh0?_sh0.scrollTop:0;
-  s.innerHTML=html+(ui.sheet?sheetHTML():'');
+  s.innerHTML=html+(ui.sheet?sheetHTML():'')+((ui.pack&&ui.packDlg)?packDlgHTML():'');
   const _sh1=s.querySelector('.sheet'); if(_sh1&&_shTop>0) _sh1.scrollTop=_shTop;
   const li=s.querySelector('.log-in'); if(li) li.scrollTop=li.scrollHeight;
   try{ f3mount(); }catch(e){ console.warn('3D mount',e); }
@@ -3110,6 +3187,7 @@ function renderPregame(){
       <button class="btn" data-act="quick" data-n="5">5경기</button>
       <button class="btn" data-act="quick" data-n="144">시즌 자동</button>
     </div>
+    ${newsStripHTML({title:'최신 속보', rows:2})}
   </div>
   <div class="sec">
     <div class="sec-h"><h2>📣 오늘의 응원단</h2><span class="sub">${placedCheer.length?`${placedCheer.length}명 배치`:'비어 있음'}</span></div>
@@ -3200,7 +3278,8 @@ function renderLive(){
         ${g.mySide==='home'?`<div class="kv" style="margin-top:6px"><span class="k2">관중 예상</span><span class="v2">${fmt(Math.round(capacity()*fillRate()))}명</span><span class="tag" style="margin-left:auto;color:var(--green)">홈 수익 +${gateIncome(Math.round(capacity()*fillRate())).net} 🪙</span></div>`:''}
         ${spDue?`<div class="kv" style="margin-top:4px"><span class="k2">스폰서</span><span class="v2 grow" style="min-width:0">${esc(spC.n)}</span><span class="tag" style="margin-left:auto;color:var(--gold)">지원금 +${fmt(spDue)} 🪙</span></div>`:''}
       </div>
-      <button class="btn pri wide" style="margin-top:9px" data-act="endday">결과 확정 · 다음 경기로</button>`;
+      <button class="btn pri wide" style="margin-top:9px" data-act="endday">결과 확정 · 다음 경기로</button>
+      ${newsStripHTML({title:'경기 후 최신 속보', rows:3, clamp:2})}`;
   }else if(myBat){
     actions=`<div class="acts">
       <button class="btn" data-act="pa" data-t="power"><span class="k">💥</span>강공</button>
@@ -3257,6 +3336,7 @@ function renderPS(){
     </div>
     <button class="btn pri wide" style="margin-top:9px" data-act="runps">${nextName} 진행</button>
     <div class="tiny muted" style="margin-top:7px;text-align:center">와일드카드 → 준PO → PO → 챔피언십 시리즈 순서로 진행돼요</div>
+    ${newsStripHTML({title:'포스트시즌 속보', rows:2})}
   </div>`;
 }
 function renderAfterSeason(){
@@ -3280,6 +3360,7 @@ function renderAfterSeason(){
     </div>
     <button class="btn pri wide" style="margin-top:10px" data-act="offopen">🔥 스토브리그 입장 · FA 시장 열기</button>
     <div class="tiny muted" style="margin-top:6px;text-align:center;font-weight:700">스토브리그에서 FA 영입을 마치고 다음 시즌을 시작해요</div>
+    ${newsStripHTML({title:'시즌 결산 속보', rows:3, clamp:2})}
   </div>`;
 }
 
@@ -3436,16 +3517,6 @@ function scoutDrawHTML(){
         <div class="tiny muted" style="margin-top:8px;font-weight:700">뽑은 카드는 <b>📋 보유 카드</b> 탭에서 방출·정리할 수 있어요.</div>
       </div>
     </div>
-    ${pack?`<div class="sec" id="packres"><div class="sec-h"><h2>개봉 결과</h2><span class="sub">${pack.n}장${pack.auto&&pack.auto!=='off'?` · 자동 판매 ${GRADE_NAME[pack.auto]} 이하`:''}</span></div>
-      <div class="packsum">${packSumTags(pack)}</div>
-      <div class="pack${pack.n>=10?' x10':''}">${pack.draws.map((d,i)=>{
-        const p=d.p;
-        return `<div class="pc ${p.grade==='시그'?'s':p.grade==='골든'?'g':p.grade==='올스'?'a':p.grade==='레어'?'r':'n'}${d.sold?' sold':''}" style="animation-delay:${i*60}ms">
-          <div class="dup">${d.tag}</div><div class="pg">${GRADE_NAME[p.grade]}</div>
-          <div class="pn">${p.name}</div><div class="pp">${playerTeamK(p)} · ${p.pos}</div>
-          <div class="po">${ovOf(p)}</div></div>`;}).join('')}</div>
-      ${pack.soldCoins?`<div class="tiny" style="margin-top:7px;font-weight:800;color:var(--gold)">🧹 자동 판매 ${pack.soldN}장 → 🪙+${fmt(pack.soldCoins)} 바로 입금 (창고에 안 쌓였어요)</div>`:''}
-    </div>`:''}
   </div>`;
 }
 /* 📋 보유 카드 — 필터 · 방출 · 등급별 일괄 계약해지 */
@@ -5937,6 +6008,25 @@ function openNews(id){
   ui.sheet={title:`${n.ic||'📰'} ${n.tag||'뉴스'}`, body:newsSheetHTML(n)};
   render();
 }
+/* 📰 경기 화면 뉴스 바로보기 — 리그 탭까지 오가지 않고 최신 기사를 그 자리에서 */
+function newsStripHTML(opt){
+  const o=opt||{};
+  const list=ensureNews();
+  if(!list.length) return '';
+  const rows=o.rows||2, two=o.clamp===2;
+  const un=newsUnread();
+  const dateOf=n=>`${n.year} 시즌 · ${n.day?n.day+'경기째':'개막 전'}`;
+  return `<div class="newstrip">
+    <div class="nstrh"><span class="nstri">📰</span><span class="nstrt">${o.title||'최신 속보'}</span>
+      ${un?`<span class="nstrb">안 읽음 ${un>99?'99+':un}</span>`:''}
+      <button class="nstra" data-act="newsall">전체 뉴스 →</button></div>
+    ${list.slice(0,rows).map(n=>`<button class="nstr" data-act="newsopen" data-id="${n.id}">
+      <span class="nstrk">${n.ic||'📰'} ${esc(n.tag||'속보')}</span>
+      <span class="nstrhh${two?' cl2':''}">${n.read?'':'<i class="nstrdot"></i>'}${esc(n.head)}</span>
+      <span class="nstrm">${n.mine?'내 구단 · ':''}${dateOf(n)}${(n.comments&&n.comments.length)?` · 💬 베스트 ${n.comments.length}`:''}</span>
+    </button>`).join('')}
+  </div>`;
+}
 
 function renderLeague(){
   const sub=ui.leagueSub==='news'?'news':'rank';
@@ -6338,6 +6428,14 @@ document.addEventListener('click',e=>{
       const r=staffAssign('closer', 0, d.id); persist(); ui.sheet=null; render(); if(r) toast(r); break; }
     /* 스카우트 */
     case 'pack': { const n=+d.n||1; openPack(n, n>=10?7200:(n>=5?3600:800), d.cur); break; }
+    case 'packclose': ui.packDlg=false; render(); break;
+    case 'packovlclose': if(e.target!==el) break; ui.packDlg=false; render(); break;
+    case 'packagain': {
+      const pk=ui.pack; if(!pk) break;
+      const n=pk.n||1, cur=pk.cur||'tk', cost=pk.cost!=null?pk.cost:(n>=10?7200:(n>=5?3600:800));
+      if(cur==='tk'&&save.tickets<n){ toast(`🎟 ${n}장이 필요해요`); break; }
+      if(cur!=='tk'&&save.gold<cost){ toast(`🪙${fmt(cost)}이 필요해요`); break; }
+      openPack(n,cost,cur); break; }
     case 'scoutfilter': ui.scoutFilter=d.v||'all'; render(); break;
     case 'autosell': {
       const v=(d.v==='off'||GRADE_ORDER.indexOf(d.v)>=0)?d.v:'off';
@@ -6433,6 +6531,7 @@ document.addEventListener('click',e=>{
     case 'lb': ui.lb=d.v; render(); break;
     /* 📰 뉴스 */
     case 'leaguesub': ui.leagueSub=d.v==='news'?'news':'rank'; ui.sheet=null; render(); window.scrollTo(0,0); break;
+    case 'newsall': ui.tab.mgr='league'; ui.leagueSub='news'; ui.sheet=null; render(); window.scrollTo(0,0); break;
     case 'newsfilter': ui.newsFilter=d.v; ui.newsLimit=30; render(); break;
     case 'newsmore': ui.newsLimit=(ui.newsLimit||30)+30; render(); break;
     case 'newsopen': openNews(d.id); break;
