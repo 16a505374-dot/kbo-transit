@@ -1,6 +1,6 @@
 {
-  "name": "KBO 카드 감독 키우기",
-  "short_name": "KBO 감독",
+  "name": "K-베이스볼 카드 감독 키우기",
+  "short_name": "K-베이스볼 감독",
   "id": "/kbo-transit/kbo-fm/",
   "start_url": "/kbo-transit/kbo-fm/",
   "scope": "/kbo-transit/kbo-fm/",
@@ -10,8 +10,11 @@
   "background_color": "#0e2318",
   "lang": "ko",
   "dir": "ltr",
-  "description": "KBO 카드로 구단을 꾸리고 144경기 우승에 도전하는 감독 키우기. 카드 뽑기, 라인업, 구장 경영, 스토브리그 FA 영입까지.",
-  "categories": ["sports", "games"],
+  "description": "K-베이스볼 카드로 구단을 꾸리고 144경기 우승에 도전하는 감독 키우기. 카드 뽑기, 라인업, 구장 경영, 스토브리그 FA 영입까지.",
+  "categories": [
+    "sports",
+    "games"
+  ],
   "icons": [
     {
       "src": "icon-180.png",
