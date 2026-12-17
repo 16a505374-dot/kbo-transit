@@ -3058,7 +3058,7 @@ function scoutCardsHTML(){
     <div class="card" style="padding:0;overflow:hidden;max-height:400px;overflow-y:auto">
       ${shown.length?shown.map(p=>{const c=save.cards[p.id]||{}; const prot=cardProtectLabel(p.id); return `<div class="pl">
         <span class="pos">${p.pos}</span>
-        <div class="grow" style="min-width:0"><div class="nm">${p.name}${p.id==='MY'?' 🌟':''}</div>
+        <div class="grow" style="min-width:0"><div class="nm">${p.name}${p.id==='MY'?' 🌟':''}${foreignBadge(p)}</div>
         <div class="sub2">${TEAMS[p.tid].k} · ${GRADE_NAME[p.grade]} <span class="stars">${'★'.repeat(c.star||1)}</span>${prot?` · <span style="color:var(--gold)">${prot} 보호</span>`:''}</div>
         <div class="sub2 sal">연봉 🪙${fmt(salaryOf(p))}</div></div>
         <span class="ov mid">${ovOf(p)}</span>
