@@ -9708,13 +9708,16 @@ function bmCover(p, need, why){
   if (!pl) return Promise.resolve(false);
   need = Math.max(0, Math.round(Number(need) || 0));
   if (pl.cash >= need) return Promise.resolve(true);
-  if (bmLoanLeft(pl) <= 0){
-    bmLog('🏦 ' + pl.name + ' 대출 한도 소진 — 더 빌릴 곳이 없어요');
+  var gap = need - pl.cash;
+  var left = bmLoanLeft(pl);
+  /* 한도를 다 써도 모자라면 빌릴 이유가 없다 — 바로 파산 (브리프: 한도까지 써도 못 내면 파산) */
+  if (left <= 0 || left < gap){
+    bmLog('🏦 ' + pl.name + ' 대출 한도(남은 ' + bmWon(left) + '원)로도 ' + bmWon(gap) + '원이 모자라 파산!');
     return Promise.resolve(false);
   }
   /* 뚜비 AI — 모자란 만큼(10만원 올림)만 빌리고, 그래도 모자라면 한도까지 */
   if (pl.ai){
-    bmLoanAdd(p, need - pl.cash);
+    bmLoanAdd(p, gap);
     bmSync({silent:true});
     return bmSleep(320).then(function(){ return Promise.resolve(bm.players[p].cash >= need); });
   }
