@@ -4608,9 +4608,13 @@ function renderClub(){
 
     <div class="sec-h" style="margin-top:12px"><h2>관중석</h2><span class="sub">이름을 직접 지어보세요</span></div>
     <div class="card" style="padding:0;overflow:hidden">
-      ${SECTIONS.map(s=>{
+      ${(()=>{
+        /* 구역 좌석 수는 총 수용인원을 구역 비중대로 나눠 표시(합계 = 수용인원) */
+        const share=(sc,lv)=>sc.base*(1+(lv-1)*0.12);
+        const tot=SECTIONS.reduce((a,sc)=>a+share(sc,c.sec[sc.id]),0)||1;
+        return SECTIONS.map(s=>{
         const lv=c.sec[s.id]; const cost=s.cost[lv]||null;
-        const seats=Math.round(capv*s.base*(1+(lv-1)*0.12));
+        const seats=Math.round(capv*share(s,lv)/tot);
         return `<div style="padding:8px 10px;border-bottom:1px solid var(--line)">
           <div class="row" style="align-items:center;gap:6px">
             <input value="${esc(c.names[s.id])}" data-secname="${s.id}" maxlength="12"
@@ -4623,7 +4627,8 @@ function renderClub(){
               :'<span class="tag" style="margin-left:auto">최대</span>'}
           </div>
         </div>`;
-      }).join('')}
+        }).join('');
+      })()}
     </div>
 
     <div class="sec-h" style="margin-top:12px"><h2>티켓 가격</h2><span class="sub">비싸면 관중이 줄어요</span></div>
