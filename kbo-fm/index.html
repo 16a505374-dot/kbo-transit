@@ -502,6 +502,113 @@
   .f3d-tag i{width:5px; height:5px; border-radius:50%; background:#3ef08a; box-shadow:0 0 6px #3ef08a; animation:f3live 1.6s ease-in-out infinite;}
   @keyframes f3live{0%,100%{opacity:.35;} 50%{opacity:1;}}
 
+  /* ── 구장 건설 3D 프리뷰 + 레벨 진화 UI ── */
+  .f3d.f3dstd{margin-top:0; border-radius:0; border:0; border-bottom:1px solid var(--line); box-shadow:none;}
+  .f3d.f3dstd canvas{aspect-ratio:16/9.8;}
+  .f3d-lvt{position:absolute; right:8px; top:6px; display:flex; align-items:center; gap:3px; pointer-events:none;
+    font-family:'Barlow Condensed',sans-serif; font-size:11px; font-weight:700; letter-spacing:.03em; color:#eaf6ff;
+    background:rgba(4,10,18,.62); border:1px solid rgba(140,200,255,.28); border-radius:999px; padding:1px 7px;}
+  .f3pop{animation:f3pop .6s cubic-bezier(.2,1.3,.4,1) both;}
+  @keyframes f3pop{from{opacity:.35; transform:scale(.97);} to{opacity:1; transform:none;}}
+  .lvstrip{display:flex; gap:4px; margin-top:9px;}
+  .lvstep{flex:1; text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:11.5px; font-weight:700; letter-spacing:.02em;
+    padding:3px 0; border-radius:8px; border:1px solid var(--line); background:var(--panel2); color:var(--ink2); white-space:nowrap;}
+  .lvstep.done{color:var(--ink); border-color:color-mix(in srgb, var(--accent) 40%, var(--line));
+    background:color-mix(in srgb, var(--accent) 12%, var(--panel2));}
+  .lvstep.cur{color:var(--accent-ink); background:var(--accent); border-color:transparent; box-shadow:0 4px 10px -6px var(--accent);}
+  .lvperk{margin-top:7px; font-size:11px; line-height:1.45; font-weight:700; color:var(--ink2);}
+  .lvperk b{display:block; font-size:10px; letter-spacing:.04em; color:var(--gold); font-weight:900; margin-bottom:1px;}
+  .lvperk span{color:var(--ink); font-weight:800;}
+  .lvnew{margin-top:6px; font-size:11.5px; line-height:1.4; font-weight:800; color:#1c1206; background:var(--gold);
+    border-radius:9px; padding:5px 8px; animation:lvnew .5s ease both;}
+  @keyframes lvnew{from{opacity:0; transform:translateY(-4px) scale(.97);} to{opacity:1; transform:none;}}
+  .lvnext{margin-top:5px; font-size:10.5px; line-height:1.4; font-weight:700; color:var(--ink2);}
+  .lvnext b{color:var(--ink);}
+
+  /* ── 경기 중 한 화면 배치 (3D + 컴팩트 스코어/매치업 + 버튼) ── */
+  .live-sec{margin-top:6px;}
+  .live-sec .f3d{margin-top:0;}
+  .lscore{display:flex; align-items:center; gap:6px; margin-top:6px; padding:5px 9px; border-radius:11px;
+    background:var(--led); color:var(--ledink); border:1px solid rgba(120,220,160,.16); min-width:0;}
+  .lscore .ls-t{display:inline-flex; align-items:center; gap:4px; font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:13.5px;
+    letter-spacing:.02em; opacity:.85; white-space:nowrap;}
+  .lscore .ls-t.act{opacity:1; font-weight:800;}
+  .lscore .ls-t b{font-family:'DSEG7 Classic','Barlow Condensed',monospace; font-size:17px; font-weight:400; color:#c6ffdb;
+    text-shadow:0 0 8px rgba(120,255,170,.4); min-width:14px; text-align:center;}
+  .lscore .ls-dot{width:8px; height:8px; border-radius:50%; flex:none;}
+  .lscore .ls-mid{font-size:10.5px; font-weight:800; opacity:.9; white-space:nowrap;}
+  .lscore .ls-sp{flex:1; min-width:2px;}
+  .lscore .ls-bso{display:inline-flex; align-items:center; gap:4px;}
+  .lscore .ls-bso .o{width:6px; height:6px;}
+  .lscore .diamond{width:20px; height:20px;}
+  .mu1{display:flex; align-items:center; gap:4px; margin-top:5px; min-width:0;}
+  .mu1-c{flex:1; min-width:0; display:flex; align-items:center; gap:3px; padding:4px 7px; border-radius:10px;
+    background:var(--panel); border:1px solid var(--line); font-size:11px; font-weight:800; white-space:nowrap; overflow:hidden;}
+  .mu1-c.mine{border-color:color-mix(in srgb, var(--accent) 58%, var(--line)); background:color-mix(in srgb, var(--accent) 7%, var(--panel));}
+  .mu1-c .k{flex:none; font-size:11px;}
+  .mu1-c b{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:12.5px; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  .mu1-c .s{font-size:9.5px; font-weight:700; color:var(--ink2); overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  .mu1-c .grade{flex:none; font-size:8.5px; padding:0 3px;}
+  .mu1-vs{flex:none; font-family:'Do Hyeon',sans-serif; font-size:9.5px; color:var(--ink2); padding:0 1px;}
+  .live-sec .acts{margin-top:6px; gap:5px;}
+  .live-sec .acts .btn{min-height:42px; font-size:11.5px; padding:4px 3px;}
+  .live-sec .acts .btn .k{font-size:14px;}
+  .live-sec .quick{margin-top:5px;}
+  .live-sec .quick .btn{min-height:31px; font-size:11px;}
+  .live-sec .log{margin-top:8px;}
+  .live-sec .log .log-in{max-height:170px;}
+
+  /* ── 🤝 FA 밀당 협상 테이블 ── */
+  .fn-hero{display:flex; flex-direction:column; gap:5px; margin-bottom:7px;}
+  .fn-who{display:flex; align-items:center; gap:7px; min-width:0;}
+  .fn-nm{font-family:'Do Hyeon',sans-serif; font-size:15px; line-height:1.2; display:flex; align-items:center; gap:5px; flex-wrap:wrap;}
+  .fn-ov{font-family:'Barlow Condensed',sans-serif; font-size:12px; font-weight:700; color:var(--gold);}
+  .fn-meta{font-size:10px; font-weight:700; color:var(--ink2); margin-top:1px;}
+  .fn-trait{display:flex; align-items:center; gap:5px; background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:4px 8px; font-size:10px; font-weight:700; color:var(--ink2);}
+  .fn-trait b{font-size:11px; color:var(--ink); flex:none;}
+  .fn-ask{display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:6px;}
+  .fn-ask > div{background:var(--panel2); border:1px solid var(--line); border-radius:9px; padding:4px 6px; text-align:center;}
+  .fn-ask small{display:block; font-size:9px; font-weight:800; color:var(--ink2);}
+  .fn-ask b{font-family:'Barlow Condensed',sans-serif; font-size:14.5px; font-weight:700; color:var(--ink);}
+  .fn-pat{display:flex; align-items:center; gap:6px; font-size:10.5px; font-weight:800;}
+  .fn-pat .bar{flex:1; height:6px; margin:0 2px;}
+  .fn-pat .bar > i{transition:width .25s ease;}
+  .fn-bubble{display:flex; gap:5px; align-items:flex-start; margin:6px 0 7px; padding:6px 8px; border-radius:11px 11px 11px 3px;
+    background:var(--panel2); border:1px solid var(--line); font-size:11.5px; font-weight:700; line-height:1.42;}
+  .fn-bubble b{flex:none; font-weight:900; font-size:10.5px; color:var(--ink2); white-space:nowrap;}
+  .fn-bubble.accept{border-color:color-mix(in srgb, var(--green) 55%, var(--line)); background:color-mix(in srgb, var(--green) 10%, var(--panel2));}
+  .fn-bubble.counter{border-color:color-mix(in srgb, var(--gold) 55%, var(--line)); background:color-mix(in srgb, var(--gold) 10%, var(--panel2));}
+  .fn-bubble.angry{border-color:color-mix(in srgb, var(--red) 55%, var(--line)); background:color-mix(in srgb, var(--red) 10%, var(--panel2));}
+  .fn-sec{font-family:'Do Hyeon',sans-serif; font-size:12.5px; margin:6px 0 4px; color:var(--ink);}
+  .fn-line{display:flex; align-items:center; gap:6px; margin-bottom:5px; min-width:0;}
+  .fn-line.col{flex-direction:column; align-items:stretch; gap:4px;}
+  .fn-k{flex:none; width:98px; font-size:10px; font-weight:800; color:var(--ink2); line-height:1.3;}
+  .fn-k b{display:block; font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; color:var(--ink);}
+  .fn-k small{display:block; font-size:8.5px; color:var(--ink2); font-weight:700;}
+  .fnseg{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:3px; flex:1; min-width:0;}
+  .fn-line .fnseg{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .fn-line .fnseg.five{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .fn-k .fv{font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:700; color:var(--ink); letter-spacing:.01em;}
+  .fnstep{appearance:none; font-family:inherit; font-size:10px; font-weight:800; padding:4px 1px; border-radius:8px;
+    border:1px solid var(--line); background:var(--panel2); color:var(--ink2); min-height:28px; white-space:nowrap; cursor:pointer;}
+  .fnstep.on{background:var(--accent); border-color:transparent; color:var(--accent-ink);}
+  .fntalks{display:grid; grid-template-columns:1fr 1fr; gap:4px;}
+  .fntalk{appearance:none; text-align:left; font-family:inherit; border:1px solid var(--line); background:var(--panel2);
+    border-radius:9px; padding:4px 6px; color:var(--ink); cursor:pointer; min-width:0;}
+  .fntalk b{display:block; font-size:10.5px; font-weight:800; line-height:1.3;}
+  .fntalk span{display:block; font-size:9px; font-weight:700; color:var(--ink2); margin-top:1px;}
+  .fntalk.on{border-color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, var(--panel2));}
+  .fn-sum{display:flex; align-items:center; gap:8px; margin-top:5px; padding:6px 8px; border-radius:10px; background:var(--panel2); border:1px solid var(--line);}
+  .fn-sum small{display:block; font-size:8.5px; font-weight:800; color:var(--ink2);}
+  .fn-sum b{font-family:'Barlow Condensed',sans-serif; font-size:16px; font-weight:700; color:var(--gold);}
+  .fn-sum span{font-size:10px; font-weight:800;}
+  .fn-log{margin-top:7px; padding-top:5px; border-top:1px dashed var(--line); max-height:86px; overflow-y:auto;}
+  .fnl{font-size:10px; line-height:1.45; font-weight:700; color:var(--ink2); padding:1px 0;}
+  .fnl b{color:var(--ink); font-weight:800;}
+  .fnl.gm b{color:var(--accent);}
+  .fn-fail{text-align:center; font-family:'Do Hyeon',sans-serif; font-size:19px; padding:10px 0 4px; color:var(--red);}
+  .fa-failbtn{color:var(--red) !important; opacity:.75;}
+
 </style>
 </head>
 <body>
@@ -776,6 +883,15 @@ const STADIUMS=[
   {n:'프로 전용구장',cap:18000,cost:8000,ic:'🏟️',d:'전용 클럽하우스와 특석을 갖춘 전용구장'},
   {n:'최첨단 돔구장',cap:30000,cost:24000,ic:'🏛️',d:'날씨 걱정 없는 3만석급 초대형 돔'}
 ];
+/* ── 구장 레벨별 3D 외형 진화 포인트 ── */
+const F3_LVPERK=['',
+  '1층 단층 스탠드 · 목재 펜스 · 조명탑 2기 · 소형 전광판',
+  '2층 관중석 증축 · 잔디 스트라이프 · 조명탑 4기 · 컬러 전광판 · 외야 불펜',
+  '3층 관중석 · 외야 캐노피 · 대형 LED 전광판 · 구단 컬러 패딩 펜스 · 거리 표지 · 조명 빔',
+  '3층 스카이박스 · 아치형 지붕 · 초대형 와이드 전광판 · LED 리본보드 · 라이트 쇼',
+  '돔 지붕 트러스 · 천장 링 조명 · 스카이라이트 · 360도 3층 만원 관중 · 파노라마 전광판'
+];
+function f3lvPerk(lv){ return F3_LVPERK[clamp(lv||1,1,5)]||''; }
 const SECTIONS=[
   {id:'in', n:'내야석', base:0.45, cost:[0,600,1500,4000,9000]},
   {id:'out',n:'외야석', base:0.50, cost:[0,600,1500,4000,9000]},
@@ -901,6 +1017,14 @@ function myRoster(){
   return PLAYERS.filter(p=>save.cards[p.id] && (p.tid===save.team || (save.join&&save.join[p.id])));
 }
 function isMine(p){ return !!(save.cards[p.id] && (p.tid===save.team || (save.join&&save.join[p.id]))); }
+/* 현재 소속 팀 — FA·트레이드로 영입된 선수(save.join)는 내 구단으로 동기화 */
+function playerTeamId(p){
+  if(!p) return '';
+  if(p.id==='MY') return (save&&save.team)||p.tid;
+  if(save && save.join && save.join[p.id] && save.cards && save.cards[p.id]) return save.team;
+  return p.tid;
+}
+function playerTeamK(p){ const t=TEAMS[playerTeamId(p)]; return t?t.k:(p&&p.tid?p.tid:''); }
 
 /* ═══════════ 💰 샐러리캡 · 선수 연봉 · 모기업 지원 ═══════════ */
 const TEAM_OWNERS={
@@ -925,7 +1049,12 @@ function salaryOf(p, starOverride){
   else base=Math.round(300+(ov-68)*22);
   const star=starOverride!=null?starOverride:((save&&save.cards&&save.cards[p.id]&&save.cards[p.id].star)||1);
   const mult=1+Math.max(0,star-1)*0.12;
-  return Math.max(10,Math.round(base*mult/10)*10);
+  let out=Math.max(10,Math.round(base*mult/10)*10);
+  /* FA 협상으로 합의한 연봉(faSal)이 있으면 그 금액이 계약 연봉 — 기존 세이브엔 없는 선택 필드 */
+  if(starOverride==null && save && save.cards && save.cards[p.id] && save.cards[p.id].faSal!=null){
+    out=Math.max(10,Math.round(save.cards[p.id].faSal/10)*10);
+  }
+  return out;
 }
 /* 카드·선수 레지스트리에 salary 필드를 채워 넣는다 (기존 세이브 호환 포함) */
 function syncSalaryBook(){
@@ -1151,7 +1280,7 @@ function capBlockSheet(p, kind){
 
 /* ═══════════ 감독 저장 구조 ═══════════ */
 function newSeason(){
-  const st={}; TEAM_IDS.forEach(t=>st[t]={w:0,l:0,d:0});
+  const st={}; TEAM_IDS.forEach(t=>st[t]={w:0,l:0,d:0,rs:0,ra:0,h2h:{},form:[]});
   save.season={year:2027+((save.mgr&&save.mgr.seasons)||0), day:0, std:st, stats:{}, done:false, seeds:null, ps:null, last:null};
 }
 function startCareer(tid,name,style){
@@ -1609,12 +1738,28 @@ function mergeStats(g){
     Object.keys(s).forEach(k=>{ d[k]=(d[k]||0)+s[k]; });
   });
 }
+function pushTeamForm(o,v){ if(!Array.isArray(o.form)) o.form=[]; o.form.push(v); if(o.form.length>10) o.form.shift(); }
 function recordResult(g){
   const H=g.sideOf.home, A=g.sideOf.away;
   const std=save.season.std;
-  if(g.r[H]>g.r[A]){ std[H].w++; std[A].l++; }
-  else if(g.r[A]>g.r[H]){ std[A].w++; std[H].l++; }
-  else { std[H].d++; std[A].d++; }
+  const prep=t=>{ const o=std[t]; if(!o) return null;
+    if(typeof o.rs!=='number') o.rs=0; if(typeof o.ra!=='number') o.ra=0;
+    if(!o.h2h||typeof o.h2h!=='object') o.h2h={}; if(!Array.isArray(o.form)) o.form=[];
+    return o; };
+  const h=prep(H), a=prep(A);
+  const hr=g.r[H]||0, ar=g.r[A]||0;
+  if(h){ h.rs+=hr; h.ra+=ar; }
+  if(a){ a.rs+=ar; a.ra+=hr; }
+  if(hr>ar){
+    if(h){ h.w++; pushTeamForm(h,1); if(h.h2h) h.h2h[A]=(h.h2h[A]||0)+1; }
+    if(a){ a.l++; pushTeamForm(a,0); }
+  } else if(ar>hr){
+    if(a){ a.w++; pushTeamForm(a,1); if(a.h2h) a.h2h[H]=(a.h2h[H]||0)+1; }
+    if(h){ h.l++; pushTeamForm(h,0); }
+  } else {
+    if(h){ h.d++; pushTeamForm(h,0.5); if(h.h2h) h.h2h[A]=(h.h2h[A]||0)+0.5; }
+    if(a){ a.d++; pushTeamForm(a,0.5); if(a.h2h) a.h2h[H]=(a.h2h[H]||0)+0.5; }
+  }
 }
 function finishGame(g, silent){
   if(g._done) return; g._done=true;
@@ -1669,14 +1814,40 @@ function dayPairs(day){
   return pairs.map((p,i)=>((cyc+i)%2?[p[1],p[0]]:p));
 }
 function pctOf(o){ const d=o.w+o.l; return d?o.w/d:0; }
+function teamFormScore(x){
+  const f=x&&x.form;
+  if(!Array.isArray(f)||!f.length) return 0;
+  return f.reduce((s,v)=>s+v,0);
+}
+/* 순위: 승률 → 다승 → (동률 그룹) 상대전적 → 득실차 → 최근 10경기 → 무승부 → 고정 순서 — 1~10위가 절대 겹치지 않는 전순서 */
 function standings(){
-  return TEAM_IDS.map(t=>({t,...save.season.std[t]})).sort((a,b)=>pctOf(b)-pctOf(a)||b.w-a.w||a.t-b.t);
+  const list=TEAM_IDS.map((t,i)=>{ const o=save.season.std[t]||{}; return Object.assign({w:0,l:0,d:0},o,{t:t,_i:i}); });
+  const pct=x=>pctOf(x);
+  list.sort((a,b)=> (pct(b)-pct(a)) || ((b.w||0)-(a.w||0)) || (a._i-b._i));
+  const out=[]; let i=0;
+  while(i<list.length){
+    let j=i+1;
+    while(j<list.length && Math.abs(pct(list[j])-pct(list[i]))<1e-9 && (list[j].w||0)===(list[i].w||0)) j++;
+    const grp=list.slice(i,j);
+    if(grp.length>1){
+      const ids=grp.map(x=>x.t);
+      grp.forEach(x=>{
+        x._h2h=ids.reduce((s,o)=>{ if(o===x.t) return s; return s+(((x.h2h&&x.h2h[o])||0)); },0);
+        x._rd=(x.rs||0)-(x.ra||0);
+        x._form=teamFormScore(x);
+      });
+      grp.sort((a,b)=> (b._h2h-a._h2h) || (b._rd-a._rd) || (b._form-a._form) || ((b.d||0)-(a.d||0)) || (a._i-b._i));
+    }
+    grp.forEach(x=>out.push(x));
+    i=j;
+  }
+  return out;
 }
 function gameGap(list,i){
   if(i===0) return '-';
   const a=list[0], b=list[i];
   const g=((a.w-b.w)+(b.l-a.l))/2;
-  return g>0?g.toFixed(1):'-';
+  return g>0?g.toFixed(1):'0.0';
 }
 function teamStr(tid){
   if(save && tid===save.team){
@@ -1746,7 +1917,7 @@ function releaseCardSheet(id){
         <b style="font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.name)}</b>
         <span class="grade g-${p.grade}">${GRADE_NAME[p.grade]}</span>
         <span class="ov mid" style="margin-left:auto">${ovOf(p)}</span></div>
-      <div class="tiny muted" style="font-weight:700;margin-top:6px">${TEAMS[p.tid].k} · ${POS_KR[p.pos]} · ${'★'.repeat(c.star||1)} · 연봉 🪙${fmt(salaryOf(p))}</div>
+      <div class="tiny muted" style="font-weight:700;margin-top:6px">${playerTeamK(p)} · ${POS_KR[p.pos]} · ${'★'.repeat(c.star||1)} · 연봉 🪙${fmt(salaryOf(p))}</div>
     </div>
     <div class="tiny" style="font-weight:800;margin-top:9px;line-height:1.6">계약을 해지하면 이 카드를 보유 목록에서 정리하고 등급에 맞는 <b style="color:var(--gold)">🪙${fmt(ref)}</b>을 돌려받아요. 연봉 <b>🪙${fmt(salaryOf(p))}</b>만큼 샐러리캡도 비워져요. 되돌릴 수 없어요.</div>
     <div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">
@@ -1764,7 +1935,7 @@ function releaseGradeSheet(grade){
       <b style="font-size:13.5px">${list.length}명 일괄 방출</b><span class="tag" style="margin-left:auto;color:var(--gold)">환급 🪙+${fmt(ref)}</span></div>
     <div class="card" style="padding:0;overflow:hidden;margin-top:8px;max-height:34dvh;overflow-y:auto">
       ${list.map(p=>`<div class="skill"><span class="pos">${p.pos}</span>
-        <div class="grow" style="min-width:0"><div class="sn">${esc(p.name)}</div><div class="sd">${TEAMS[p.tid].k} · ${POS_KR[p.pos]}</div></div>
+        <div class="grow" style="min-width:0"><div class="sn">${esc(p.name)}</div><div class="sd">${playerTeamK(p)} · ${POS_KR[p.pos]}</div></div>
         <span class="ov mid">${ovOf(p)}</span><span class="tag" style="color:var(--gold)">🪙+${fmt(CARD_REFUND[grade]||0)}</span></div>`).join('')}
     </div>
     ${prot?`<div class="tiny muted" style="font-weight:700;margin-top:7px">배치 보호 등으로 ${prot}명은 제외돼요.</div>`:''}
@@ -1817,6 +1988,9 @@ function openPack(n,cost,cur){
       save.cards[p.id]={star:1,tr:[0,0,0,0,0]};
       save.join[p.id]=true;
     }
+    /* 영입·스카우트된 선수는 상대 구단 로스터/선수 풀에서 빠지고 우리 구단 소속으로 이동 */
+    if(save.join) save.join[p.id]=true;
+    if(p.tid!==save.team) p.tid=save.team;
     out.push({p, tag});
   });
   ui.pack={draws:out,n};
@@ -1855,6 +2029,7 @@ function signPlayer(id,cost,needDup){
   if(!dup) save.cards[id]={star:1,tr:[0,0,0,0,0]};
   else if((save.cards[id].star||1)<5) save.cards[id].star=(save.cards[id].star||1)+1;
   save.join[id]=true;
+  if(tp.tid!==save.team) tp.tid=save.team;
   toast(needDup?`🤝 트레이드 완료! ${P[id].name}${dup?' ★한계돌파':''}`:`${P[id].name} 영입 완료!`);
   sanitize(); persist(); render();
 }
@@ -2594,7 +2769,9 @@ function render(){
   else if(t==='scout') html=renderScout();
   else if(t==='club') html=renderClub();
   else html=renderLeague();
+  const _sh0=s.querySelector('.sheet'); const _shTop=_sh0?_sh0.scrollTop:0;
   s.innerHTML=html+(ui.sheet?sheetHTML():'');
+  const _sh1=s.querySelector('.sheet'); if(_sh1&&_shTop>0) _sh1.scrollTop=_shTop;
   const li=s.querySelector('.log-in'); if(li) li.scrollTop=li.scrollHeight;
   try{ f3mount(); }catch(e){ console.warn('3D mount',e); }
 }
@@ -2659,7 +2836,8 @@ function renderMgrSetup(){
   </div>`;
 }
 function sheetHTML(){
-  const sh=ui.sheet;
+  let sh=ui.sheet;
+  if(sh && sh.dyn==='fa'){ sh={title:'🤝 FA 협상 테이블 · 밀당 계약', body:faNegBody()}; }
   return `<div class="ovl" data-act="closesheet"><div class="sheet" data-stop="1">
     <h3>${sh.title}<button class="x" data-act="closesheet">닫기 ✕</button></h3>
     ${sh.body}
@@ -2839,38 +3017,29 @@ function renderLive(){
     <div class="quick"><button class="btn grow" data-act="gameauto">⏩ 경기 끝까지 자동</button></div>`;
   }
   return `
-  <div class="sec" style="margin-top:8px">
-    <div class="board">
-      <div class="bd-team ${g.half==='T'?'act':''}"><span class="bd-dot" style="background:${away.c}"></span><span class="bd-nm">${away.n}</span><span class="bd-sc">${g.r[g.sideOf.away]}</span></div>
-      <div class="bd-team ${g.half==='M'?'act':''}"><span class="bd-dot" style="background:${home.c}"></span><span class="bd-nm">${home.n}</span><span class="bd-sc">${g.r[g.sideOf.home]}</span></div>
-      <div class="bd-info">
-        <span>${g.over?'경기 종료':`${g.inn}회${g.half==='T'?'초':'말'}`}</span>
-        <span>${g.mySide===((g.half==='T')?'away':'home')?'공격':'수비'}</span>
-        ${diamond}
-        <span class="outs">${[0,1,2].map(i=>`<i class="o ${g.outs>i?'on':''}"></i>`).join('')}</span>
-      </div>
-    </div>
+  <div class="sec live-sec">
     <div class="f3d">
       <canvas id="f3d3" role="img" aria-label="3D 원근 경기장 중계 화면"></canvas>
       <div class="f3d-tag"><i></i>${g.over?'경기 종료':'LIVE 3D'}</div>
     </div>
-    ${g.over?'':`<div class="mu">
-      <div class="mu-c ${myDefSide?'mine':''}">
-        <div class="t">🛡️ 수비 · ${TEAMS[g.sideOf[defKey]].k}${myDefSide?'<span class="mu-badge">우리 팀</span>':''}</div>
-        <div class="n"><b>${pit?pit.name:'-'}</b>${pit?`<span class="grade g-${pit.grade}">${GRADE_NAME[pit.grade]}</span>`:''}</div>
-        <div class="s">${pit?`${armRole(pit)} · 구위 ${pitSt[0]} · 제구 ${pitSt[1]}`:''}</div>
-      </div>
-      <div class="mu-vs">VS</div>
-      <div class="mu-c ${myBat?'mine':''}">
-        <div class="t">🏏 공격 · ${TEAMS[g.sideOf[batKey]].k}${myBat?'<span class="mu-badge">우리 팀</span>':''}</div>
-        <div class="n"><b>${batName?batName.name:'-'}</b>${batName?`<span class="grade g-${batName.grade}">${GRADE_NAME[batName.grade]}</span>`:''}</div>
-        <div class="s">${batName?`컨택 ${batSt[0]} · 파워 ${batSt[1]}`:''}</div>
-      </div>
+    <div class="lscore">
+      <span class="ls-t ${g.half==='T'?'act':''}"><i class="ls-dot" style="background:${away.c}"></i>${away.k} <b>${g.r[g.sideOf.away]}</b></span>
+      <span class="ls-mid">${g.over?'종료':`${Math.min(g.inn,12)}회${g.half==='T'?'초':'말'}`}</span>
+      <span class="ls-t ${g.half==='M'?'act':''}"><b>${g.r[g.sideOf.home]}</b> ${home.k}<i class="ls-dot" style="background:${home.c}"></i></span>
+      <span class="ls-mid">${g.over?'':(g.mySide===((g.half==='T')?'away':'home')?'공격':'수비')}</span>
+      <span class="ls-sp"></span>
+      <span class="ls-bso" aria-label="아웃 카운트">${[0,1,2].map(i=>`<i class="o ${g.outs>i?'on':''}"></i>`).join('')}</span>
+      ${diamond}
+    </div>
+    ${g.over?'':`<div class="mu1">
+      <div class="mu1-c ${myDefSide?'mine':''}"><span class="k">🛡️</span><b>${pit?pit.name:'-'}</b>${pit?`<span class="grade g-${pit.grade}">${GRADE_NAME[pit.grade]}</span>`:''}<span class="s">${pit?`${armRole(pit)}·구위${pitSt[0]}`:''}</span></div>
+      <div class="mu1-vs">VS</div>
+      <div class="mu1-c ${myBat?'mine':''}"><span class="k">🏏</span><b>${batName?batName.name:'-'}</b>${batName?`<span class="grade g-${batName.grade}">${GRADE_NAME[batName.grade]}</span>`:''}<span class="s">${batName?`${POS_KR[batName.pos]||batName.pos}·컨택${batSt[0]}`:''}</span></div>
     </div>`}
+    ${actions}
     <div class="log"><div class="log-in">${logs||'<div class="ev muted">경기를 시작합니다</div>'}</div></div>
     <div class="card" style="padding:5px 6px;margin-top:8px">${lineScoreHTML(g)}</div>
     <div class="card" style="padding:7px 10px;margin-top:7px">${boxRow(g,'away')}${boxRow(g,'home')}</div>
-    ${actions}
   </div>`;
 }
 function renderPS(){
@@ -3040,7 +3209,7 @@ function scoutDrawHTML(){
         const p=d.p;
         return `<div class="pc ${p.grade==='시그'?'s':p.grade==='골든'?'g':p.grade==='올스'?'a':p.grade==='레어'?'r':'n'}" style="animation-delay:${i*70}ms">
           <div class="dup">${d.tag}</div><div class="pg">${GRADE_NAME[p.grade]}</div>
-          <div class="pn">${p.name}</div><div class="pp">${TEAMS[p.tid].k} · ${p.pos}</div>
+          <div class="pn">${p.name}</div><div class="pp">${playerTeamK(p)} · ${p.pos}</div>
           <div class="po">${ovOf(p)}</div></div>`;}).join('')}</div></div>`:''}
   </div>`;
 }
@@ -3059,7 +3228,7 @@ function scoutCardsHTML(){
       ${shown.length?shown.map(p=>{const c=save.cards[p.id]||{}; const prot=cardProtectLabel(p.id); return `<div class="pl">
         <span class="pos">${p.pos}</span>
         <div class="grow" style="min-width:0"><div class="nm">${p.name}${p.id==='MY'?' 🌟':''}${foreignBadge(p)}</div>
-        <div class="sub2">${TEAMS[p.tid].k} · ${GRADE_NAME[p.grade]} <span class="stars">${'★'.repeat(c.star||1)}</span>${prot?` · <span style="color:var(--gold)">${prot} 보호</span>`:''}</div>
+        <div class="sub2">${playerTeamK(p)} · ${GRADE_NAME[p.grade]} <span class="stars">${'★'.repeat(c.star||1)}</span>${prot?` · <span style="color:var(--gold)">${prot} 보호</span>`:''}</div>
         <div class="sub2 sal">연봉 🪙${fmt(salaryOf(p))}</div></div>
         <span class="ov mid">${ovOf(p)}</span>
         ${prot?'':`<button class="btn ghost" style="min-height:26px;padding:2px 7px;font-size:10.5px;color:var(--red);flex:none" data-act="relcardsheet" data-id="${p.id}">방출</button>`}
@@ -3121,13 +3290,13 @@ function makeFAPool(){
   return out;
 }
 /* 📰 스토브리그 속보 — FA 계약 뉴스 카드/피드 */
-function faNewsItem(kind, teamTid, p, note){
-  const sal=salaryOf(p), total=sal*3;
+function faNewsItem(kind, teamTid, p, note, years){
+  const sal=salaryOf(p), yrs=clamp(years||3,1,5), total=sal*yrs;
   const tag=kind==='mine'?'오피셜':'속보';
   return {id:'n'+Date.now().toString(36)+ri(0,999), kind, tag, year:(save.season&&save.season.year)||0,
-    day:gamesPlayed(), team:teamTid, pid:p.id, name:p.name, sal, total,
-    headline:`${TEAMS[teamTid].n}, ${p.name} 3년 총액 🪙${fmt(total)} FA 전격 영입!`,
-    note:note||`연봉 🪙${fmt(sal)} × 3년 · ${POS_KR[p.pos]} ${p.age}세 · ${GRADE_NAME[p.grade]}`};
+    day:gamesPlayed(), team:teamTid, pid:p.id, name:p.name, sal, total, years:yrs,
+    headline:`${TEAMS[teamTid].n}, ${p.name} ${yrs}년 총액 🪙${fmt(total)} FA 전격 영입!`,
+    note:note||`연봉 🪙${fmt(sal)} × ${yrs}년 · ${POS_KR[p.pos]} ${p.age}세 · ${GRADE_NAME[p.grade]}`};
 }
 function makeOtherFANews(){
   const out=[], used={};
@@ -3142,6 +3311,7 @@ function makeOtherFANews(){
     const dest=pick(teams);
     const sn=salaryOf(p);
     out.push(faNewsItem('other', dest, p, `${TEAMS[p.tid].k} → ${TEAMS[dest].k} · 연봉 🪙${fmt(sn)} × 3년 · ${POS_KR[p.pos]} ${p.age}세`));
+    if(p.tid!==dest) p.tid=dest;
   }
   return out;
 }
@@ -3162,9 +3332,9 @@ function faNewsSheet(n){
       <div class="news-head"><span class="ntagb">[${esc(n.tag)}]</span> ${esc(n.headline)}</div>
       <div class="news-rule"></div>
       <div class="news-sub">${esc(n.note||'')}</div>
-      <div class="news-quote">“${esc(n.name)}의 FA 계약이 ${mine?'구단 공식 발표로 ':''}확정됐습니다. 3년 연봉 총액은 🪙${fmt(n.total)}입니다.”<br><span style="opacity:.75">— ${esc(TEAMS[n.team].n)} 구단 발표</span></div>
+      <div class="news-quote">“${esc(n.name)}의 FA 계약이 ${mine?'구단 공식 발표로 ':''}확정됐습니다. ${n.years||3}년 연봉 총액은 🪙${fmt(n.total)}입니다.”<br><span style="opacity:.75">— ${esc(TEAMS[n.team].n)} 구단 발표</span></div>
     </div>
-    ${mine?`<div class="tiny" style="font-weight:800;color:var(--gold);margin-top:8px;text-align:center">연봉 🪙${fmt(n.sal)}이 팀 샐러리캡에 합산됐어요 · FA 영입 ${faSignedCount()}/${FA_SIGN_MAX}명</div>`:''}
+    ${mine?`<div class="tiny" style="font-weight:800;color:var(--gold);margin-top:8px;text-align:center">계약 연봉 🪙${fmt(n.sal)} · ${n.years||3}년 · 1군 등록 시 샐러리캡 합산 · FA 영입 ${faSignedCount()}/${FA_SIGN_MAX}명</div>`:''}
     <button class="btn pri wide" style="margin-top:10px" data-act="sheetclose">확인 · FA 시장으로 돌아가기</button>`;
   return {title:'📰 스토브리그 속보', body};
 }
@@ -3182,6 +3352,7 @@ function openOffseason(){
 function refreshFAPool(){
   if(!faSeasonOpen()) return toast('FA 시장은 스토브리그에만 열려요');
   save.off.reroll=(save.off.reroll||0)+1;
+  save.off.fail=[];
   const moved={}; (save.off.news||[]).forEach(n=>{ if(n.kind==='other') moved[n.pid]=1; });
   save.off.fa=makeFAPool().filter(x=>!moved[x.id]);
   persist(); render();
@@ -3201,6 +3372,7 @@ function signFA(id){
   if(!dup) save.cards[id]={star:1,tr:[0,0,0,0,0]};
   else if((save.cards[id].star||1)<5) save.cards[id].star=(save.cards[id].star||1)+1;
   save.join[id]=true;
+  if(p.tid!==save.team) p.tid=save.team;
   save.off.fa=faPool().filter(x=>x.id!==id);
   const salNow=salaryOf(p);
   save.off.log=[{id, price:o.price, salary:salNow, year:save.season.year}, ...(save.off.log||[])];
@@ -3209,6 +3381,262 @@ function signFA(id){
   toast(dup?`${p.name} ★한계돌파! (연봉 🪙${fmt(salNow)} 합산)`:`🤝 ${p.name} FA 영입 완료! 연봉 🪙${fmt(salNow)} 합산`);
   sanitize(); persist();
   ui.sheet=faNewsSheet(newsItem); render();
+}
+/* ═══════════ 🤝 FA 밀당 협상 테이블 ═══════════ */
+const FA_TRAITS=[
+  {id:'win',    n:'우승 추구',    ic:'🏆', tol:12, d:'우승 비전에 약함 · "우승 반지" 어필이 잘 먹힌다'},
+  {id:'money',  n:'금액 중시',    ic:'💰', tol:5,  d:'연봉·계약금에 민감 · 금액을 누르면 기분 상한다'},
+  {id:'long',   n:'장기계약 선호', ic:'📅', tol:7,  d:'긴 계약을 원함 · 기간이 짧으면 불안해한다'},
+  {id:'short',  n:'단기 승부',    ic:'⚡', tol:5,  d:'짧게 가는 대신 몸값을 챙긴다'},
+  {id:'starter',n:'주전 보장 중시', ic:'⭐', tol:7,  d:'뛸 자리를 원함 · "주전 보장" 약속에 약하다'}
+];
+const FA_TALKS=[
+  {id:'win',    ic:'🏆', n:'"우승 반지 원하면 좀 깎아"',  sub:'우승 비전 어필'},
+  {id:'press',  ic:'🗣️', n:'"다른 팀 오퍼 별로 없던데?"', sub:'쪼는 말 · 인내심 -2'},
+  {id:'role',   ic:'⭐', n:'"주전 자리(에이스) 보장할게"', sub:'역할 보장 어필'},
+  {id:'respect',ic:'🤝', n:'"진심으로 모시고 싶어"',      sub:'정중한 어필 · 기분 상함 방지'},
+  {id:'none',   ic:'🙊', n:'말 없이 조용히 제시',         sub:'기본'}
+];
+const FA_STEPS=[-0.15,-0.05,0,0.10];
+const FA_STEP_N=['-15%','-5%','희망가','+10% 우대'];
+function faHash(s){ s=String(s||''); let h=0; for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))>>>0; return h; }
+function faTraitOf(o){ return FA_TRAITS[faHash(o&&o.id)%FA_TRAITS.length]; }
+function faAskYears(o,tr){
+  const baseY = o.tier==='big'?4:(o.tier==='rookie'?4:3);
+  return clamp(baseY + (tr.id==='long'?1:tr.id==='short'?-1:0), 1, 5);
+}
+function faMaxPatience(tier){ return tier==='big'?3:4; }
+function faOfferVal(ask,step){ const m=FA_STEPS[clamp(step,0,3)]; return Math.max(10, Math.round(ask*(1+m)/10)*10); }
+function faTalkCost(talk){ return 1 + (talk==='press'?1:0); }
+function faTalkHelp(talkId, tr, tier, years){
+  if(talkId==='win') return tr.id==='win'?15:(tier==='big'?5:3);
+  if(talkId==='press') return tr.id==='money'?14:(tr.id==='starter'?11:(tr.id==='win'?5:9));
+  if(talkId==='role'){ const b=tr.id==='starter'?16:(tier==='rookie'?12:(tier==='big'?7:5)); return years>=2?b:Math.round(b*0.5); }
+  if(talkId==='respect') return 4;
+  return 0;
+}
+function faTalkLine(talkId){
+  if(talkId==='win') return '우승 반지 원하면 좀 깎아야지. 우리는 우승하러 가는 팀이야.';
+  if(talkId==='press') return '솔직히 다른 팀 오퍼 별로 없던데? 지금 싸인하는 게 이득이야.';
+  if(talkId==='role') return '주전 자리 확실히 보장할게. 매일 경기에 뛰게 해 줄게.';
+  if(talkId==='respect') return '우리 구단이 진심으로 모시고 싶어. 좋은 팀 만들고 싶어.';
+  return '';
+}
+function faTraitOpenLine(p, tr, sal, bonus, years){
+  const L={
+    win: `"우승할 수 있는 팀이어야 합니다. 저는 반지 각오가 돼 있어요. 연봉 🪙${fmt(sal)}, 계약금 🪙${fmt(bonus)}, ${years}년 부릅니다."`,
+    money: `"솔직히 금액이 제일 중요해요. 연봉 🪙${fmt(sal)}, 계약금 🪙${fmt(bonus)}, ${years}년이 기본입니다."`,
+    long: `"짧게 왔다 갈 생각 없어요. ${years}년 계약, 연봉 🪙${fmt(sal)}, 계약금 🪙${fmt(bonus)}을 원합니다."`,
+    short: `"길게 엮이고 싶진 않아요. ${years}년, 연봉 🪙${fmt(sal)}, 계약금 🪙${fmt(bonus)}으로 갑시다."`,
+    starter: `"뛰게만 해 주신다면 자신 있어요. ${years}년, 연봉 🪙${fmt(sal)}, 계약금 🪙${fmt(bonus)} 부릅니다."`
+  };
+  return L[tr.id]||L.money;
+}
+function faAcceptLine(tr){
+  const L={
+    win: ['좋아요, 이 정도면 우승 도전할 만하네요. 사인하죠!','반지 각오가 느껴지네요. 계약하겠습니다!'],
+    money: ['계산 맞네요. 도장 찍겠습니다.','금액 보니 마음이 움직이네요. OK!'],
+    long: ['든든한 장기 계약이네요. 미래를 맡기겠습니다!','오래 함께할 수 있다니 좋네요. 사인합니다.'],
+    short: ['짧고 굵게 갑시다. 사인하죠!','딱 원하던 조건이네요. 계약서 주세요.'],
+    starter: ['뛸 자리를 주신다니 거절 못 하죠. 사인!','주전 보장이라니 마음이 놓이네요. 계약하겠습니다.']
+  };
+  return pick(L[tr.id]||L.money);
+}
+function faCounterLine(tr, nSal, nBonus, nYears){
+  if(tr.id==='money') return [`연봉 🪙${fmt(nSal)}, 계약금 🪙${fmt(nBonus)}이면 얘기해 보죠. 그 아래는 안 됩니다.`,`분위기 봐서 연봉 🪙${fmt(nSal)}까지는 맞춰 드릴게요. 더는 안 돼요.`];
+  if(tr.id==='win') return [`우승하자면서 몸값을 너무 누르시네요. 연봉 🪙${fmt(nSal)}까지 부르면 두고 보죠.`,`비전은 좋지만… 연봉 🪙${fmt(nSal)}, 계약금 🪙${fmt(nBonus)}은 맞춰 주셔야죠.`];
+  if(tr.id==='long') return [`기간이 마음에 걸리네요. ${nYears}년에 연봉 🪙${fmt(nSal)}이면 생각해 보죠.`,`${nYears}년은 보장해 주셔야 안심이 됩니다. 연봉 🪙${fmt(nSal)} 어떠세요?`];
+  if(tr.id==='short') return [`${nYears}년은 너무 깁니다. 짧게 갈 테니 연봉 🪙${fmt(nSal)}은 주셔야죠.`,`기간은 좋아요. 연봉 🪙${fmt(nSal)}, 계약금 🪙${fmt(nBonus)}으로 맞춥시다.`];
+  return [`주전 약속은 고맙지만… 연봉 🪙${fmt(nSal)}, 계약금 🪙${fmt(nBonus)}은 맞춰 주세요.`,`뛸 자리 이야기만으로는 부족해요. 연봉 🪙${fmt(nSal)} 어떠세요?`];
+}
+function faInsultLine(tr){
+  const L={
+    win: '지금 우승하겠다는 팀이 선수를 이렇게 쥐어짜요? 기분 나쁘네요.',
+    money: '지금 저를 물건 보듯 하시네요. 이 제안은 없던 걸로 하죠.',
+    long: '계약 기간도 금액도 너무하네요. 협상 자세부터 다시 하시죠.',
+    short: '너무하시네요. 이 정도면 무시하는 겁니다.',
+    starter: '뛰게 해 준다더니 금액은 바닥이네요. 어이가 없습니다.'
+  };
+  return L[tr.id]||'그 조건은 너무하네요. 협상 자세부터 다시 하시죠.';
+}
+function faOpenNeg(id){
+  if(!faSeasonOpen()) return toast('FA 시장은 시즌 종료 후 스토브리그에만 열려요');
+  const o=faOf(id), p=P[id];
+  if(!o||!p) return;
+  if(faLimitLeft()<=0){ toast(`이번 스토브리그 FA 영입은 최대 ${FA_SIGN_MAX}명까지예요`); return; }
+  if((save.off.fail||[]).indexOf(id)>=0){ toast('이번 스토브리그에서 이미 협상이 결렬된 선수예요'); return; }
+  const dup=!!save.cards[id];
+  if(!dup && myRoster().length>=CARD_MAX){ ui.sheet=fullGuideSheet(); render(); toast(`보유 카드가 ${CARD_MAX}명 가득 찼어요 · 계약해지로 자리를 비워 주세요`); return; }
+  const tr=faTraitOf(o);
+  const askSal=salaryOf(p), askBonus=o.price, askYears=faAskYears(o,tr);
+  const openLine=faTraitOpenLine(p, tr, askSal, askBonus, askYears);
+  ui.fa={id:id, tier:o.tier, trait:tr.id, dup:dup,
+    askSal:askSal, askBonus:askBonus, askYears:askYears,
+    initSal:askSal, initBonus:askBonus, initYears:askYears,
+    patience:faMaxPatience(o.tier), maxPatience:faMaxPatience(o.tier),
+    round:0, oYears:askYears, salStep:2, bonStep:2, talk:'', status:'open',
+    last:null, openLine:openLine,
+    log:[{who:'sys', txt:p.name+'와의 FA 협상 테이블이 열렸습니다.'},{who:'fa', txt:openLine}]};
+  ui.sheet={dyn:'fa'};
+  render();
+  try{ const sc=document.querySelector('.sheet'); if(sc) sc.scrollTop=0; }catch(e){}
+}
+function faSignDeal(f, sal, bonus, years, p, tr){
+  const id=f.id, o=faOf(id);
+  if(!o||!p){ ui.sheet=null; render(); return; }
+  if(save.gold<bonus){ toast(`계약금 🪙${fmt(bonus)}을 지급할 코인이 부족해요 (보유 🪙${fmt(save.gold)})`); return; }
+  const dup=!!save.cards[id];
+  if(!dup && myRoster().length>=CARD_MAX){ ui.sheet=fullGuideSheet(); render(); return; }
+  save.gold-=bonus;
+  if(!dup) save.cards[id]={star:1, tr:[0,0,0,0,0], faSal:sal, faYears:years};
+  else {
+    if((save.cards[id].star||1)<5) save.cards[id].star=(save.cards[id].star||1)+1;
+    save.cards[id].faSal=sal; save.cards[id].faYears=years;
+  }
+  save.join[id]=true;
+  if(p.tid!==save.team) p.tid=save.team;
+  save.off.fa=faPool().filter(x=>x.id!==id);
+  try{ syncSalaryBook(); }catch(e){}
+  const salNow=salaryOf(p);
+  save.off.log=[{id:id, price:bonus, salary:salNow, years:years, year:save.season.year}, ...(save.off.log||[])];
+  const newsItem=faNewsItem('mine', save.team, p, `연봉 🪙${fmt(salNow)} × ${years}년 · 계약금 🪙${fmt(bonus)} · ${POS_KR[p.pos]} ${p.age}세 · ${tr.ic} ${tr.n}`, years);
+  save.off.news=[newsItem, ...(save.off.news||[])];
+  ui.fa=null;
+  toast(dup?`${p.name} ★한계돌파! (연봉 🪙${fmt(salNow)} 합산)`:`🤝 ${p.name} FA 영입 완료! 연봉 🪙${fmt(salNow)} · ${years}년`);
+  sanitize(); persist();
+  ui.sheet=faNewsSheet(newsItem); render();
+}
+function faSubmit(){
+  const f=ui.fa; if(!f||f.status!=='open') return;
+  if(!faSeasonOpen()) return toast('FA 시장이 닫혔어요');
+  const o=faOf(f.id), p=P[f.id];
+  if(!o||!p){ ui.fa=null; ui.sheet=null; render(); return; }
+  const tr=FA_TRAITS.find(t=>t.id===f.trait)||FA_TRAITS[0];
+  const oSal=faOfferVal(f.askSal,f.salStep), oBonus=faOfferVal(f.askBonus,f.bonStep), oYears=clamp(f.oYears,1,5);
+  if(save.gold<oBonus){ toast(`계약금 🪙${fmt(oBonus)}을 지급할 코인이 부족해요 (보유 🪙${fmt(save.gold)})`); return; }
+  const salRatio=oSal/Math.max(1,f.askSal), bonRatio=oBonus/Math.max(1,f.askBonus);
+  const money=100*(1-(0.65*salRatio+0.35*bonRatio));
+  const dY=oYears-f.askYears;
+  let term;
+  if(tr.id==='long') term = dY>0 ? Math.min(10,dY*6) : dY*9;
+  else if(tr.id==='short') term = dY<0 ? Math.min(8,-dY*5) : -dY*4;
+  else term = dY<0 ? dY*7 : -dY*2;
+  const tHelp=faTalkHelp(f.talk, tr, f.tier, oYears);
+  const gap=money - term - tHelp;
+  const insult = (gap > tr.tol + 22) && f.talk!=='respect';
+  const tLine=faTalkLine(f.talk);
+  if(tLine) f.log.push({who:'gm', txt:tLine});
+  f.log.push({who:'sys', txt:`감독 제안 — ${oYears}년 · 연봉 🪙${fmt(oSal)} · 계약금 🪙${fmt(oBonus)}`+(tHelp?` · 어필 효과 +${tHelp}`:'')});
+  f.round++;
+  if(gap <= tr.tol){
+    const okLine=faAcceptLine(tr);
+    f.log.push({who:'fa', txt:okLine});
+    f.last={mood:'accept', line:okLine};
+    f.status='agreed';
+    faSignDeal(f, oSal, oBonus, oYears, p, tr);
+    return;
+  }
+  if(insult){
+    const loss = 2;
+    f.patience=Math.max(0, f.patience-loss);
+    const nSal=Math.min(Math.round(f.initSal*2/10)*10, Math.max(f.askSal+10, Math.round(f.askSal*1.05/10)*10));
+    const nBonus=Math.min(Math.round(f.initBonus*2/10)*10, Math.max(f.askBonus+10, Math.round(f.askBonus*1.05/10)*10));
+    f.askSal=nSal; f.askBonus=nBonus;
+    const raw=faInsultLine(tr);
+    f.log.push({who:'fa', txt:raw+' (기분 상함 · 인내심 -'+loss+')'});
+    f.last={mood:'angry', line:raw+' (인내심 -'+loss+' · 희망 조건 상승)'};
+  } else {
+    const cost=faTalkCost(f.talk);
+    f.patience=Math.max(0, f.patience-cost);
+    const close = gap <= tr.tol + 12;
+    let nSal=f.askSal, nBonus=f.askBonus;
+    if(money - tHelp > 0.5){
+      const k = close?0.5:0.25;
+      if(oSal < f.askSal) nSal=Math.max(10, Math.round((f.askSal + (oSal-f.askSal)*k)/10)*10);
+      if(oBonus < f.askBonus) nBonus=Math.max(10, Math.round((f.askBonus + (oBonus-f.askBonus)*k)/10)*10);
+    }
+    let line;
+    if(money - tHelp <= 0.5 && term < 0 && dY !== 0){
+      line=`금액은 나쁘지 않은데… 저는 ${f.askYears}년 계약을 원합니다. 기간을 맞춰 주세요.`;
+    } else if(money - tHelp > 0.5){
+      f.askSal=nSal; f.askBonus=nBonus;
+      line=pick(faCounterLine(tr, nSal, nBonus, f.askYears));
+    } else {
+      line=`조건이 아직 마음에 안 드네요. ${f.askYears}년 · 연봉 🪙${fmt(f.askSal)} · 계약금 🪙${fmt(f.askBonus)}은 어떠세요?`;
+    }
+    f.log.push({who:'fa', txt:line+' (인내심 -'+cost+')'});
+    f.last={mood:'counter', line:line+' (인내심 -'+cost+')'};
+  }
+  if(f.patience<=0){
+    f.patience=0; f.status='failed';
+    const fl='미안하지만 이 이상은 못 듣겠어요. 협상 결렬입니다!';
+    f.log.push({who:'fa', txt:fl});
+    f.last={mood:'angry', line:fl};
+    save.off.fail=(save.off.fail||[]);
+    if(save.off.fail.indexOf(f.id)<0) save.off.fail.push(f.id);
+    persist();
+  }
+  render();
+  try{ const sc=document.querySelector('.sheet'); if(sc) sc.scrollTop=sc.scrollHeight; }catch(e){}
+}
+function faNegBody(){
+  const f=ui.fa; if(!f) return '';
+  const o=faOf(f.id), p=P[f.id];
+  if(!o||!p) return '<div class="empty">선수를 찾을 수 없어요</div>';
+  const tr=FA_TRAITS.find(t=>t.id===f.trait)||FA_TRAITS[0];
+  const talkSel=FA_TALKS.find(t=>t.id===f.talk)||FA_TALKS[FA_TALKS.length-1];
+  const cost=faTalkCost(f.talk);
+  if(f.status==='failed'){
+    return `<div class="fn-fail">💥 협상 결렬!</div>
+      <div class="fn-bubble angry"><b>🗣 ${esc(p.name)}</b><span>${esc(f.last?f.last.line:'')}</span></div>
+      <div class="tiny muted" style="font-weight:700;line-height:1.5;margin:0 2px 8px">인내심이 바닥나 협상이 결렬됐어요. 이번 스토브리그에서는 ${esc(p.name)}을(를) 다시 협상할 수 없어요.</div>
+      <button class="btn pri wide" data-act="closesheet">FA 시장으로 돌아가기</button>`;
+  }
+  const oSal=faOfferVal(f.askSal,f.salStep), oBonus=faOfferVal(f.askBonus,f.bonStep), oYears=clamp(f.oYears,1,5);
+  const total=oSal*oYears+oBonus;
+  const patPct=Math.round(f.patience/Math.max(1,f.maxPatience)*100);
+  const mood=f.last?f.last.mood:'neutral';
+  const lastLine=f.last?f.last.line:f.openLine;
+  const stepBtns=(act,cur)=>[0,1,2,3].map(i=>`<button class="fnstep ${cur===i?'on':''}" data-act="${act}" data-v="${i}">${FA_STEP_N[i]}</button>`).join('');
+  const talks=FA_TALKS.map(t=>`<button class="fntalk ${f.talk===t.id?'on':''}" data-act="fatalk" data-v="${t.id}"><b>${t.ic} ${t.n}</b><span>${t.sub}</span></button>`).join('');
+  const capNote=(save.gold<oBonus)?`<span style="color:var(--red)">보유 코인 부족! 🪙${fmt(save.gold)}</span>`:`보유 코인 <b>🪙${fmt(save.gold)}</b>`;
+  const logs=f.log.slice(-6).map(l=>`<div class="fnl ${l.who}"><b>${l.who==='fa'?'🗣 '+esc(p.name):l.who==='gm'?'🎙 감독':'·'}</b> ${esc(l.txt)}</div>`).join('');
+  return `
+  <div class="fn-hero">
+    <div class="fn-who">
+      <span class="pos">${p.pos}</span>
+      <div style="min-width:0">
+        <div class="fn-nm">${esc(p.name)} <span class="grade g-${p.grade}">${GRADE_NAME[p.grade]}</span><span class="fn-ov">OVR ${ovOf(p)}</span></div>
+        <div class="fn-meta">${TEAMS[p.tid].k} · ${p.age}세 · ${esc(p.trait)}${f.dup?' · ★한계돌파 대상':''}</div>
+      </div>
+    </div>
+    <div class="fn-trait"><b>${tr.ic} ${tr.n}</b><span>${esc(tr.d)}</span></div>
+  </div>
+  <div class="fn-ask">
+    <div><small>희망 연봉</small><b>🪙${fmt(f.askSal)}</b></div>
+    <div><small>희망 계약금</small><b>🪙${fmt(f.askBonus)}</b></div>
+    <div><small>희망 기간</small><b>${f.askYears}년</b></div>
+  </div>
+  <div class="fn-pat"><span>🔥 인내심 <b>${f.patience}/${f.maxPatience}</b></span><div class="bar"><i style="width:${patPct}%;${patPct<=34?'background:var(--red)':''}"></i></div>
+    <span class="tiny muted" style="font-weight:800;flex:none">${f.patience<=1?'한 번만 더 밀면 결렬!':(f.round?f.round+'라운드 진행':'첫 제안 대기')}</span></div>
+  <div class="fn-bubble ${mood}"><b>🗣 ${esc(p.name)}</b><span>${esc(lastLine||'')}</span></div>
+  <div class="fn-sec">📋 감독 제시 조건</div>
+  <div class="fn-line"><span class="fn-k">기간 <span class="fv">${oYears}년</span></span><div class="fnseg five">${[1,2,3,4,5].map(n=>`<button class="fnstep ${oYears===n?'on':''}" data-act="fayears" data-v="${n}">${n}년</button>`).join('')}</div></div>
+  <div class="fn-line"><span class="fn-k">연봉 <span class="fv">🪙${fmt(oSal)}</span><small>희망 🪙${fmt(f.askSal)}</small></span><div class="fnseg">${stepBtns('fasal',f.salStep)}</div></div>
+  <div class="fn-line"><span class="fn-k">계약금 <span class="fv">🪙${fmt(oBonus)}</span><small>희망 🪙${fmt(f.askBonus)}</small></span><div class="fnseg">${stepBtns('fabon',f.bonStep)}</div></div>
+  <div class="fn-line col"><span class="fn-k" style="width:auto">한마디 <small style="display:inline">· ${f.talk?talkSel.ic+' '+talkSel.n:'선택 안 함'}</small></span><div class="fntalks">${talks}</div></div>
+  <div class="fn-sum">
+    <div><small>총액</small><b>🪙${fmt(total)}</b></div>
+    <div style="min-width:0"><small>구성</small><span>${oYears}년 × 🪙${fmt(oSal)} + 계약금 🪙${fmt(oBonus)}</span></div>
+  </div>
+  <div class="tiny muted" style="margin:5px 2px 7px;line-height:1.5;font-weight:700">
+    계약금은 지금 ${capNote}에서 차감 · 연봉은 <b>1군 등록 시에만</b> 샐러리캡 합산(창고 보관 중 미합산 · 캡 여유 🪙${fmt(Math.max(0,capRoom()))})
+  </div>
+  <div class="row" style="gap:6px;flex-wrap:nowrap">
+    <button class="btn ghost" style="flex:none" data-act="closesheet">나가기</button>
+    <button class="btn pri grow" data-act="fasubmit" ${save.gold<oBonus?'disabled':''}>🤝 이 조건으로 제시 · 인내심 -${cost}</button>
+  </div>
+  <div class="fn-log">${logs}</div>`;
 }
 /* FA 후보 목록 — 등급(대어급·준척급·육성형)별 카드 */
 function faMarketHTML(){
@@ -3220,16 +3648,16 @@ function faMarketHTML(){
     if(!list.length) return '';
     return `<div class="sec-h" style="margin-top:12px"><h2>${t.ic} ${t.n} FA</h2><span class="sub">${t.d}</span></div>
       <div class="card" style="padding:0;overflow:hidden">
-      ${list.map(x=>{ const p=P[x.id]; const ov=ovOf(p); const sal=salaryOf(p); const fits=sal<=capRoom();
+      ${list.map(x=>{ const p=P[x.id]; const ov=ovOf(p); const sal=salaryOf(p); const fits=sal<=capRoom(); const tr=faTraitOf(x); const dead=((save.off.fail||[]).indexOf(x.id)>=0);
         return `<div class="pl">
           <span class="pos">${p.pos}</span>
           <div class="grow" style="min-width:0">
             <div class="nm">${p.name} <span class="grade g-${p.grade}">${GRADE_NAME[p.grade]}</span></div>
-            <div class="sub2">${TEAMS[p.tid].k} · ${p.age}세 · ${p.trait}</div>
-            <div class="sub2 sal${fits?'':' bad'}">연봉 🪙${fmt(sal)}${fits?' · 3년':' · 1군 캡 초과'}</div>
+            <div class="sub2">${TEAMS[p.tid].k} · ${p.age}세 · ${p.trait} · ${tr.ic} ${tr.n}</div>
+            <div class="sub2 sal${fits?'':' bad'}">연봉 🪙${fmt(sal)} · 계약금 🪙${fmt(x.price)}${fits?'':' · 1군 캡 초과'}</div>
           </div>
           <span class="ov ${ov>=80?'hi':'mid'}">${ov}</span>
-          <button class="btn gold" style="min-height:28px;padding:3px 8px;font-size:11px;flex:none" data-act="offfa" data-id="${x.id}">영입 🪙${fmt(x.price)}</button>
+          ${dead?`<span class="tag fa-failbtn" style="flex:none">협상 결렬</span>`:`<button class="btn gold" style="min-height:28px;padding:3px 8px;font-size:11px;flex:none" data-act="offfa" data-id="${x.id}">🤝 협상</button>`}
         </div>`; }).join('')}
       </div>`;
   }).join('')+faNewsFeedHTML();
@@ -3682,15 +4110,15 @@ function upStadium(){
   ensureClub(); const c=save.club; const nx=STADIUMS[c.st];
   if(!nx) return toast('이미 최고 등급 구장이에요');
   if(save.gold<nx.cost) return toast(`코인이 부족해요 (🪙${fmt(nx.cost)} 필요)`);
-  save.gold-=nx.cost; c.st++; ui.pop=1; persist(); render();
-  toast(`${nx.n} 완공! 🎉`);
+  save.gold-=nx.cost; c.st++; ui.pop=1; ui.popLv=c.st; persist(); render();
+  toast(`🎉 ${nx.n} 완공! + ${f3lvPerk(c.st)}`);
 }
 function upSection(id){
   ensureClub(); const c=save.club; const S=SECTIONS.find(s=>s.id===id);
   const lv=c.sec[id]; const cost=S.cost[lv];
   if(!cost) return toast('이미 최대 단계예요');
   if(save.gold<cost) return toast(`코인이 부족해요 (🪙${fmt(cost)} 필요)`);
-  save.gold-=cost; c.sec[id]=lv+1; ui.pop=1; persist(); render();
+  save.gold-=cost; c.sec[id]=lv+1; ui.pop=1; ui.popLv=0; persist(); render();
   toast(`${c.names[id]} 증설 완료 · Lv.${lv+1}`);
 }
 function buyGoods(id){
@@ -3800,172 +4228,6 @@ function uniformSVG(u, teamText){
     <path d="M39 127.5 L81 127.5" stroke="${c2}" stroke-width="3"/>
     <circle cx="60" cy="94" r="13" fill="${c2}" opacity=".95"/>
     <text x="60" y="99" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="13" font-weight="700" fill="${c1}">${esc(teamText)}</text>
-  </svg>`;
-}
-function stadiumSVG(){
-  ensureClub();
-  const c=save.club, t=TEAMS[save.team], lv=c.st;
-  const uni=wornUniform();
-  const pop=!!ui.pop; ui.pop=0;
-  const wall=uni?uni.c1:(lv>=3?t.c:'#6d5842');
-  const th=groundTheme();
-  const grass=lv>=2?th.grass:'#8a6440';
-  const dirt=lv>=2?th.dirt:'#c09a6b';
-  const capv=capacity(), f=fillRate(), att=Math.round(capv*f);
-  const rowsIn=clamp(c.sec.in,1,5), rowsOut=clamp(c.sec.out,1,5), vipLv=clamp(c.sec.vip,1,5);
-  const ratio=att/Math.max(1,capv);
-  const nm=stadiumName();
-  const nameFont=nm.length>14?10.5:(nm.length>10?12:14);
-  const slogan=(c.slogan||'').trim().slice(0,20);
-  const fac=c.fac||[];
-  const hasScreen=fac.includes('screen');
-  const CX=180, CY=156;
-
-  /* 타원 호(관중석)를 따라 관중 점 찍기 — 위쪽(외야) 호는 위로 볼록, 아래쪽(내야) 호는 아래로 볼록 */
-  const arcDots=(rows,rx0,ry0,drx,dry,a0,a1,perRow,col)=>{
-    let s='';
-    for(let i=0;i<rows;i++){
-      const rx=rx0+i*drx, ry=ry0+i*dry;
-      const n=Math.max(5,Math.round(perRow*(0.96-0.04*i)));
-      for(let j=0;j<n;j++){
-        const u=n===1?0.5:j/(n-1);
-        const a=(a0+(a1-a0)*u)*Math.PI/180;
-        const x=CX+Math.cos(a)*rx, y=CY-Math.sin(a)*ry;
-        s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.45" fill="${col}"/>`;
-      }
-    }
-    return s;
-  };
-  const perRowOut=Math.round(9+ratio*13);
-  const perRowIn=Math.round(8+ratio*11);
-  const crowdOut=arcDots(rowsOut,114,49,5.83,2.5,18,162,perRowOut,'rgba(196,226,255,.78)');
-  const crowdIn=arcDots(rowsIn,114,49,5.83,2.5,188,352,perRowIn,'rgba(255,240,196,.85)');
-
-  /* 스카이박스 (특석 Lv) — 외야 뒤 최상단 스위트 */
-  const skyCount=2+vipLv*2, skyGap=3.5;
-  const skyW=Math.min(18,(180-(skyCount-1)*skyGap)/skyCount);
-  const skyX0=CX-(skyCount*skyW+(skyCount-1)*skyGap)/2;
-  let sky='';
-  for(let i=0;i<skyCount;i++){
-    sky+=`<rect x="${(skyX0+i*(skyW+skyGap)).toFixed(1)}" y="44" width="${skyW.toFixed(1)}" height="9" rx="2" fill="#f7d98a" stroke="#8a6a1f" stroke-width=".6" opacity=".95"/>`;
-  }
-  const skyStrip=`<g id="skyStrip"><rect x="86" y="40" width="188" height="17" rx="5" fill="#16241d" stroke="rgba(255,255,255,.12)"/>${sky}</g>`;
-
-  /* 지붕 — 돔(최고 등급) / 스카이돔 시설 / 2층 덱(내야석 Lv4+) */
-  const dome=lv>=5?`
-    <path d="M4 126 Q180 4 356 126" fill="rgba(120,190,255,.06)" stroke="rgba(160,220,255,.36)" stroke-width="1.3"/>
-    <path d="M180 22 L180 58" stroke="rgba(160,220,255,.18)"/>`:'';
-  const facRoof=fac.includes('skyroof')?`
-    <g id="facRoof"><path d="M10 112 Q180 14 350 112 Q180 30 10 112 Z" fill="rgba(140,200,255,.10)" stroke="rgba(180,225,255,.5)" stroke-width="1.4"/></g>`:'';
-  const roof=rowsIn>=4?`
-    <path d="M68 40 Q180 30 292 40" fill="none" stroke="#0d1713" stroke-width="5" opacity=".9"/>
-    <path d="M68 40 Q180 30 292 40" fill="none" stroke="${t.c}" stroke-width="1.5" opacity=".75"/>`:'';
-
-  /* 외야 LED 전광판 — 외야 스카이박스 아래·외야석 위(펜스 뒤)에 크게, 슬로건은 길이에 맞춰 글자 크기 자동 조정 */
-  const sLen=Array.from(slogan).length;
-  const sFont=hasScreen?(sLen<=7?14:(sLen<=10?12:(sLen<=14?9.5:(sLen<=18?8:7.2)))):(sLen<=10?10:(sLen<=16?8:7));
-  const sY=(72+sFont*0.35).toFixed(1);
-  const board = slogan ? (hasScreen ? `
-    <g id="sloganBoard">
-      <rect x="118" y="84" width="3" height="10" fill="#33413a"/>
-      <rect x="239" y="84" width="3" height="10" fill="#33413a"/>
-      <rect id="sloganRect" x="84" y="58" width="192" height="28" rx="4" fill="#04120b" stroke="#1c7a4d" stroke-width="1.3"/>
-      <rect x="87.5" y="61" width="185" height="22" rx="2.5" fill="none" stroke="rgba(125,243,166,.22)" stroke-width=".7"/>
-      <circle cx="92" cy="64.5" r="1.4" fill="#7df3a6"/>
-      <circle cx="268" cy="64.5" r="1.4" fill="#7df3a6"/>
-      <text id="sloganSvg" data-fit="led" x="180" y="${sY}" text-anchor="middle" font-family="Barlow Condensed,Pretendard,sans-serif" font-size="${sFont}" font-weight="700" fill="#7df3a6">${esc(slogan)}</text>
-    </g>` : `
-    <g id="sloganBoard">
-      <rect x="118" y="84" width="3" height="10" fill="#33413a"/>
-      <rect x="239" y="84" width="3" height="10" fill="#33413a"/>
-      <rect id="sloganRect" x="86" y="60" width="188" height="24" rx="3" fill="rgba(9,22,15,.92)" stroke="rgba(180,240,210,.32)"/>
-      <text id="sloganSvg" data-fit="paint" x="180" y="${sY}" text-anchor="middle" font-family="Pretendard,sans-serif" font-size="${sFont}" font-weight="700" fill="#cdf3dd">${esc(slogan)}</text>
-    </g>`) : '';
-
-  /* 조명탑(구장 Lv3+) — 외야 뒤 좌우 상단 */
-  const lights=lv>=3?`
-    <g id="lightTowers">
-      <rect x="21" y="42" width="3" height="48" fill="#5d6b72"/>
-      <rect x="336" y="42" width="3" height="48" fill="#5d6b72"/>
-      <circle cx="22.5" cy="38" r="11" fill="rgba(255,246,200,.14)"/>
-      <circle cx="337.5" cy="38" r="11" fill="rgba(255,246,200,.14)"/>
-      <circle cx="22.5" cy="38" r="3.6" fill="#fff4c8"/>
-      <circle cx="337.5" cy="38" r="3.6" fill="#fff4c8"/>
-    </g>`:'';
-
-  /* 외야 펜스·워닝트랙·홈런존 */
-  const fence = rowsOut>=2
-    ? `<path d="M70 161 A110 46 0 0 1 290 161" fill="none" stroke="#e9f2e4" stroke-width="1.4" opacity=".5"/>` : '';
-  const hrz = rowsOut>=4
-    ? `<g id="hrz"><text x="180" y="131" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-size="9" font-weight="700" letter-spacing="1.2" fill="#f5d76e" opacity=".95">HOME RUN ZONE</text>
-       <path d="M122 137 Q180 145 238 137" fill="none" stroke="#f5d76e" stroke-width="3.2" opacity=".9" stroke-linecap="round"/></g>` : '';
-  const neon = th.id==='neon' ? `
-    <ellipse cx="180" cy="156" rx="138" ry="58" fill="none" stroke="#48f2ff" stroke-width="1.4" opacity=".45"/>
-    <ellipse cx="180" cy="156" rx="152" ry="68" fill="none" stroke="#7b5cff" stroke-width="1.2" opacity=".45"/>` : '';
-
-  /* 시설 — 좌우 하단 여유 공간에 겹침 없이 */
-  const facFood=fac.includes('foodtruck') ? `
-    <g id="facFood">
-      <rect x="8" y="198" width="46" height="17" rx="3" fill="#f4e9d2"/>
-      <rect x="8" y="198" width="46" height="5" rx="2" fill="${t.c}" opacity=".85"/>
-      <rect x="12" y="205" width="13" height="7" rx="1.5" fill="#8a6440"/>
-      <rect x="30" y="205" width="21" height="3" rx="1.5" fill="#c9bda3"/>
-      <circle cx="19" cy="217" r="2.6" fill="#2f3532"/><circle cx="43" cy="217" r="2.6" fill="#2f3532"/>
-      <circle cx="19" cy="217" r="1" fill="#9aa8a0"/><circle cx="43" cy="217" r="1" fill="#9aa8a0"/>
-    </g>` : '';
-  const facCheer=fac.includes('cheer') ? `
-    <g id="facCheer">
-      <rect x="304" y="200" width="48" height="14" rx="4" fill="#1b2a24" stroke="rgba(255,255,255,.18)"/>
-      <path d="M312 200 L312 184 L326 189 L312 194 Z" fill="${t.c}" opacity=".95"/>
-      <circle cx="327" cy="207" r="3" fill="#f2d48a"/><circle cx="340" cy="207" r="3" fill="#f2d48a"/>
-      <path d="M323 204 L331 204 M336 204 L344 204" stroke="#f2d48a" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>
-    </g>` : '';
-  const facFire=fac.includes('fireworks') ? `
-    <g id="facFire">
-      <circle cx="48" cy="46" r="2" fill="#ffd166"/>
-      <path d="M48 46 L38 36 M48 46 L48 32 M48 46 L58 36 M48 46 L36 47 M48 46 L60 47" stroke="#ffb703" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>
-      <circle cx="48" cy="46" r=".9" fill="#fff"/>
-      <circle cx="312" cy="46" r="2" fill="#ffd166"/>
-      <path d="M312 46 L302 36 M312 46 L312 32 M312 46 L322 36 M312 46 L300 47 M312 46 L324 47" stroke="#ffb703" stroke-width="1.3" stroke-linecap="round" opacity=".9"/>
-      <circle cx="312" cy="46" r=".9" fill="#fff"/>
-    </g>` : '';
-
-  const badge=(x,y,txt,id)=>{
-    const w=Math.min(128,16+txt.length*8.4);
-    return `<g${id?` id="${id}"`:''}><rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="15" rx="7.5" fill="rgba(6,16,12,.86)" stroke="rgba(180,240,210,.32)"/>
-      <text x="${(x+8).toFixed(1)}" y="${(y+10.6).toFixed(1)}" font-family="Pretendard,sans-serif" font-size="9" font-weight="700" fill="#cdf3dd">${esc(txt)}</text></g>`;
-  };
-  const vipW=Math.min(128,16+c.names.vip.length*8.4);
-  return `<svg viewBox="0 0 360 252" style="width:100%;display:block;background:linear-gradient(#0a1722,#123049)">
-    <defs><radialGradient id="lg"><stop offset="0" stop-color="rgba(255,244,200,.14)"/><stop offset="1" stop-color="rgba(0,0,0,0)"/></radialGradient></defs>
-    <rect width="360" height="252" fill="url(#lg)"/>
-    ${dome}${facRoof}${roof}${skyStrip}${board}${lights}${facFire}
-    <g class="${pop?'deckpop':''}">
-      <ellipse cx="180" cy="156" rx="152" ry="68" fill="#0d1a15"/>
-      <ellipse cx="180" cy="156" rx="140" ry="60" fill="${wall}" stroke="rgba(255,255,255,.14)"/>
-      ${neon}${crowdOut}${crowdIn}
-      <ellipse cx="180" cy="161" rx="110" ry="46" fill="${grass}"/>
-      <ellipse cx="180" cy="161" rx="110" ry="46" fill="none" stroke="${dirt}" stroke-width="4" opacity=".95"/>
-      ${fence}${hrz}
-      <ellipse cx="180" cy="192" rx="54" ry="23" fill="${dirt}"/>
-      <path d="M180 203 L203 191 L180 179 L157 191 Z" fill="${grass}" opacity=".92"/>
-      <path d="M180 211 L76 149" stroke="#f4f0e0" stroke-width="1.1" opacity=".55" fill="none"/>
-      <path d="M180 211 L284 149" stroke="#f4f0e0" stroke-width="1.1" opacity=".55" fill="none"/>
-      <ellipse cx="180" cy="191" rx="9" ry="4" fill="${dirt}" stroke="rgba(255,255,255,.25)" stroke-width=".6"/>
-      <rect x="177.4" y="189.6" width="5.2" height="1.3" rx=".6" fill="#f4f0e0"/>
-      <rect x="211.6" y="189.6" width="3.2" height="3.2" fill="#f6f2e2" transform="rotate(45 213.2 191.2)"/>
-      <rect x="178.4" y="167.6" width="3.2" height="3.2" fill="#f6f2e2" transform="rotate(45 180 169.2)"/>
-      <rect x="145.2" y="189.6" width="3.2" height="3.2" fill="#f6f2e2" transform="rotate(45 146.8 191.2)"/>
-      <path d="M177 212.2 L180 209.6 L183 212.2 L182 215.2 L178 215.2 Z" fill="#f6f2e2"/>
-      <path d="M154 218 Q180 228 206 218" fill="none" stroke="rgba(220,235,230,.35)" stroke-width="1.4"/>
-    </g>
-    ${facFood}${facCheer}
-    ${badge(8,100,c.names.out,'lbOut')}
-    ${badge(6,176,c.names.in,'lbIn')}
-    ${badge(180-vipW/2,231,c.names.vip,'lbVip')}
-    <rect x="0" y="0" width="360" height="28" fill="rgba(6,15,11,.94)"/>
-    <text id="stdNameSvg" x="10" y="19" font-family="Do Hyeon,Pretendard,sans-serif" font-size="${nameFont}" fill="#e2f8e9">${esc(nm)}</text>
-    <text x="350" y="19" text-anchor="end" font-family="Barlow Condensed,sans-serif" font-size="11" fill="rgba(180,240,210,.8)">Lv.${lv} · ${fmt(capv)}석</text>
   </svg>`;
 }
 /* ── 📣 응원단상 일러스트 (💼 구단 운영 상단) ── */
@@ -4292,19 +4554,28 @@ function renderClub(){
     <button class="clubsub ${sub==='ops'?'on':''}" role="tab" aria-selected="${sub==='ops'}" data-act="clubsub" data-v="ops"><span class="ci">💼</span>구단 운영</button>
   </div>`;
 
+  const pop=!!ui.pop; ui.pop=0; const popLv=pop?(ui.popLv||0):0;
   const buildHTML=`<div class="sec" style="margin-top:8px">
     <div class="card" style="padding:0;overflow:hidden">
-      ${stadiumSVG()}
+      <div class="f3d f3dstd ${pop?'f3pop':''}">
+        <canvas id="f3dStd" role="img" aria-label="3D 원근 구장 프리뷰 · Lv.${c.st} ${esc(stadiumName())}"></canvas>
+        <div class="f3d-tag"><i></i>3D 구장 프리뷰</div>
+        <div class="f3d-lvt">Lv.${c.st} · ${fmt(capv)}석</div>
+      </div>
       <div style="padding:10px 12px">
         <div class="row" style="align-items:center;gap:6px">
-          <span class="tag">Lv.${c.st}</span><b style="font-family:'Do Hyeon';font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stadiumName())}</b>
+          <span class="tag">Lv.${c.st}</span><b id="stdNameLive" style="font-family:'Do Hyeon';font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(stadiumName())}</b>
           <span class="tag" style="margin-left:auto">${fmt(capv)}석</span>
         </div>
         <div class="row" style="align-items:center;margin-top:7px">
           <span class="tiny muted" style="font-weight:800;flex:none">구장 이름</span>
           <input id="stdName" class="stdname" value="${esc(stadiumName())}" maxlength="16" data-stdname="1" placeholder="예: 버터 챔피언스 필드">
         </div>
-        ${nx?`<button class="btn pri wide" style="margin-top:8px" data-act="upstadium">${nx.ic} ${nx.n}으로 증축 · 🪙${fmt(nx.cost)}</button>`
+        <div class="lvstrip" aria-label="구장 진화 단계">${[1,2,3,4,5].map(n=>`<span class="lvstep ${n<c.st?'done':''} ${n===c.st?'cur':''}">${n<c.st?'✓ ':''}Lv.${n}</span>`).join('')}</div>
+        ${pop&&popLv===c.st?`<div class="lvnew">🎉 ${STADIUMS[c.st-1].n} 완공! <b>+ ${esc(f3lvPerk(c.st))}</b></div>`:''}
+        <div class="lvperk"><b>Lv.${c.st} 변화 포인트</b><span>${esc(f3lvPerk(c.st))}</span></div>
+        ${nx?`<button class="btn pri wide" style="margin-top:8px" data-act="upstadium">${nx.ic} ${nx.n}으로 증축 · 🪙${fmt(nx.cost)}</button>
+          <div class="lvnext">다음 <b>Lv.${c.st+1}</b> → ${esc(f3lvPerk(c.st+1))}</div>`
           :`<div class="tag" style="margin-top:8px;color:var(--gold)">🏆 최고 등급 돔구장</div>`}
       </div>
     </div>
@@ -4521,34 +4792,43 @@ function renderLeague(){
   const cat=ui.lb;
   const minAB=Math.max(20,Math.round(save.season.day*2.2));
   const rows=[];
+  const ipOf=d=>(d.outs||0)/3;
+  const eraOf=d=>{ const ip=ipOf(d); return ip>0?(d.er||0)*9/ip:99; };
   PLAYERS.forEach(p=>{
     const d=st[p.id]; if(!d) return;
     if(p.isP){
-      if(cat==='다승') rows.push({p,v:d.w,show:d.w+'승'});
-      if(cat==='세이브') rows.push({p,v:d.sv,show:d.sv+'세'});
-      if(cat==='탈삼진') rows.push({p,v:d.k,show:d.k+'K'});
-      if(cat==='평균자책'){ const ip=d.outs/3; if(ip>=8) rows.push({p,v:-(d.er*9/ip),show:(d.er*9/ip).toFixed(2)}); }
+      if(cat==='다승') rows.push({p,v:d.w||0,show:(d.w||0)+'승',tb:[ipOf(d),-eraOf(d),d.k||0,-(d.l||0)]});
+      if(cat==='세이브') rows.push({p,v:d.sv||0,show:(d.sv||0)+'세',tb:[-eraOf(d),d.k||0,ipOf(d),d.w||0]});
+      if(cat==='탈삼진') rows.push({p,v:d.k||0,show:(d.k||0)+'K',tb:[ipOf(d),-eraOf(d),d.w||0]});
+      if(cat==='평균자책'){ const ip=ipOf(d); if(ip>=8) rows.push({p,v:-eraOf(d),show:eraOf(d).toFixed(2),tb:[ip,d.k||0,d.w||0]}); }
     }else{
-      if(cat==='타율'){ if(d.ab>=minAB) rows.push({p,v:d.h/d.ab,show:pct3(d.h/d.ab)}); }
-      if(cat==='홈런') rows.push({p,v:d.hr,show:d.hr+'개'});
-      if(cat==='타점') rows.push({p,v:d.rbi,show:d.rbi+'점'});
+      if(cat==='타율'){ if(d.ab>=minAB) rows.push({p,v:(d.h||0)/(d.ab||1),show:pct3((d.h||0)/(d.ab||1)),tb:[d.h||0,d.hr||0,d.rbi||0,d.ab||0,-(d.so||0)]}); }
+      if(cat==='홈런') rows.push({p,v:d.hr||0,show:(d.hr||0)+'개',tb:[d.rbi||0,(d.ab?(d.h||0)/d.ab:0),d.h||0,-(d.so||0)]});
+      if(cat==='타점') rows.push({p,v:d.rbi||0,show:(d.rbi||0)+'점',tb:[d.hr||0,(d.ab?(d.h||0)/d.ab:0),d.h||0]});
     }
   });
-  rows.sort((a,b)=>b.v-a.v);
+  rows.sort((a,b)=>{
+    const dv=b.v-a.v; if(Math.abs(dv)>1e-12) return dv>0?1:-1;
+    const n=Math.max(a.tb.length,b.tb.length);
+    for(let i=0;i<n;i++){ const x=a.tb[i]||0, y=b.tb[i]||0; if(Math.abs(y-x)>1e-12) return y-x; }
+    return String(a.p.id).localeCompare(String(b.p.id));
+  });
   const cats=['타율','홈런','타점','다승','세이브','평균자책'];
-  const myP=p=>p.tid===save.team||p.id==='MY';
+  const myP=p=>isMine(p)||p.id==='MY';
   return `<div class="sec" style="margin-top:8px">
     <div class="sec-h"><h2>${save.season.year} 팀 순위</h2><span class="sub">${save.season.day}/144 경기</span></div>
     <div class="card" style="padding:4px 8px">
       <table class="tbl"><thead><tr><th></th><th>팀</th><th>승</th><th>패</th><th>무</th><th>승률</th><th>차</th></tr></thead><tbody>
-      ${s.map((x,i)=>`<tr class="${x.t===save.team?'me':''}"><td class="rk">${i+1}</td><td class="tnm">${TEAMS[x.t].k}</td><td>${x.w}</td><td>${x.l}</td><td>${x.d}</td><td>${pct3(pctOf(x))}</td><td>${gameGap(s,i)}</td></tr>`).join('')}
+      ${(()=>{ const ks=s.map(x=>pct3(pctOf(x))); const memo={}; ks.forEach(k=>memo[k]=(memo[k]||0)+1);
+        return s.map((x,i)=>`<tr class="${x.t===save.team?'me':''}"><td class="rk">${i+1}</td><td class="tnm">${TEAMS[x.t].k}</td><td>${x.w}</td><td>${x.l}</td><td>${x.d}</td><td>${memo[ks[i]]>1?pctOf(x).toFixed(4):ks[i]}</td><td>${gameGap(s,i)}</td></tr>`).join(''); })()}
       </tbody></table>
     </div>
-    <div class="sec-h" style="margin-top:12px"><h2>타이틀 리더보드</h2></div>
+    <div class="tiny muted" style="margin:5px 3px 0;font-weight:700">동률 시 순위: 다승 → 상대전적 → 득실차 → 최근 10경기 (승률은 필요 시 소수점 4자리 표시)</div>
+    <div class="sec-h" style="margin-top:12px"><h2>타이틀 리더보드</h2><span class="sub">동률 시 보조 기록으로 순위 결정</span></div>
     <div class="row" style="margin-bottom:6px">${cats.map(c=>`<button class="tag" style="padding:4px 9px;font-size:11px;${cat===c?'border-color:var(--accent);color:var(--ink)':''}" data-act="lb" data-v="${c}">${c}</button>`).join('')}</div>
     <div class="card" style="padding:4px 8px">
       <table class="tbl"><thead><tr><th></th><th>선수</th><th>팀</th><th>${cat}</th></tr></thead><tbody>
-        ${rows.slice(0,6).map((r,i)=>`<tr class="${myP(r.p)?'me':''}"><td class="rk">${i+1}</td><td class="tnm">${r.p.name}${r.p.id==='MY'?' 🌟':''}</td><td>${TEAMS[r.p.tid].k}</td><td>${r.show}</td></tr>`).join('')||'<tr><td colspan="4" class="muted tiny" style="text-align:center;padding:12px">기록이 아직 없어요</td></tr>'}
+        ${rows.slice(0,6).map((r,i)=>`<tr class="${myP(r.p)?'me':''}"><td class="rk">${i+1}</td><td class="tnm">${r.p.name}${r.p.id==='MY'?' 🌟':''}</td><td>${playerTeamK(r.p)}</td><td>${r.show}</td></tr>`).join('')||'<tr><td colspan="4" class="muted tiny" style="text-align:center;padding:12px">기록이 아직 없어요</td></tr>'}
       </tbody></table>
     </div>
     <div class="sec-h" style="margin-top:12px"><h2>감독 커리어</h2></div>
@@ -4800,26 +5080,14 @@ document.addEventListener('input',e=>{
   if(e.target.dataset && e.target.dataset.secname){ save.club.names[e.target.dataset.secname]=e.target.value.slice(0,12); persist(); }
   if(e.target.id==='stdName'){
     ensureClub(); save.club.name=e.target.value.slice(0,16); persist();
-    const t=document.getElementById('stdNameSvg');
-    if(t) t.textContent=save.club.name.trim()||stadiumName();
+    const lb=document.getElementById('stdNameLive');
+    if(lb) lb.textContent=save.club.name.trim()||stadiumName();
+    f3refreshDebounced();
   }
   if(e.target.id==='uniName') uniDraft().name=e.target.value.slice(0,18);
   if(e.target.id==='fenceSlogan'){
-    ensureClub(); const v=e.target.value.slice(0,20); save.club.slogan=v; persist();
-    const t=document.getElementById('sloganSvg');
-    const g=document.getElementById('sloganBoard');
-    if(t){ t.textContent=v; if(g) g.style.display=v?'':'none';
-      if(t.dataset && t.dataset.fit){
-        const L=Array.from(v).length, led=t.dataset.fit==='led';
-        const fs=led?(L<=7?14:(L<=10?12:(L<=14?9.5:(L<=18?8:7.2)))):(L<=10?10:(L<=16?8:7));
-        t.setAttribute('font-size', fs); t.setAttribute('y', (72+fs*0.35).toFixed(1));
-      }
-    }
-    else if(v){
-      render();
-      const el=document.getElementById('fenceSlogan');
-      if(el){ el.focus(); if(el.setSelectionRange) el.setSelectionRange(el.value.length,el.value.length); }
-    }
+    ensureClub(); save.club.slogan=e.target.value.slice(0,20); persist();
+    f3refreshDebounced();
   }
   if(e.target.id==='cgName') gdDraft().name=e.target.value.slice(0,16);
   if(e.target.id==='cgPrice'){
@@ -4941,7 +5209,12 @@ document.addEventListener('click',e=>{
       const dupPid=p.id; persist(); toast('중복 카드를 만들었어요 (트레이드용)'); ui.sheet=null; render(); break; }
     case 'refreshmarket': refreshMarket(); persist(); render(); toast('시장 새로고침'); break;
     case 'offrefresh': refreshFAPool(); break;
-    case 'offfa': signFA(d.id); break;
+    case 'offfa': faOpenNeg(d.id); break;
+    case 'fayears': if(ui.fa&&ui.fa.status==='open'){ ui.fa.oYears=clamp(+d.v||1,1,5); render(); } break;
+    case 'fasal': if(ui.fa&&ui.fa.status==='open'){ ui.fa.salStep=clamp(+d.v||0,0,3); render(); } break;
+    case 'fabon': if(ui.fa&&ui.fa.status==='open'){ ui.fa.bonStep=clamp(+d.v||0,0,3); render(); } break;
+    case 'fatalk': if(ui.fa&&ui.fa.status==='open'){ ui.fa.talk=d.v||''; render(); } break;
+    case 'fasubmit': faSubmit(); break;
     case 'offopen': openOffseason(); window.scrollTo(0,0); break;
     case 'upstadium': upStadium(); break;
     case 'upsec': upSection(d.s); break;
@@ -5196,7 +5469,7 @@ function pitchSheet(){
    ═══════════════════════════════════════════════════════════ */
 const F3D={cv:null,ctx:null,W:0,H:0,dpr:1,bg:null,bgKey:'',raf:0,act:null,fx:[],crowd:[],zoom:1,zTarget:1,
   shx:0,shy:0,shake:0,wave:-1,waveT:0,flash:0,boardFlash:0,lastTs:0,built:0,reduced:false,
-  idle:0,count:{b:0,s:0},banner:null,bannerT:0,perf:0};
+  idle:0,count:{b:0,s:0},banner:null,bannerT:0,perf:0,mode:'live',T:null,cfg:null,lamps:[],ringL:[],ribbon:null};
 const F3C={camY:-55,camZ:32,pitch:0.135,cy:0.42,fk:1.0};
 const F3F=Math.PI/4;
 const F3P={WIND:0.26,FLY:0.40,GAP:0.15};
@@ -5240,19 +5513,48 @@ function f3band(ax,ay,bx,by,w){   /* 지면 위 일정 폭 띠 — 이등분해 
 }
 
 /* ── 구장 테마 ── */
+const AI_STD_LV={DGL:4,SNK:3,RYB:3,SWB:4,ICR:3,BSW:2,DJS:2,CHD:3,GCW:5};
+function f3stdLv(){
+  try{
+    if(F3D.mode==='std' || !ui.live){ ensureClub(); return clamp(save.club.st||1,1,5); }
+    const g=ui.live;
+    const homeTid=(g&&g.sideOf&&g.sideOf.home)||(save&&save.team);
+    if(homeTid===save.team){ ensureClub(); return clamp(save.club.st||1,1,5); }
+    return AI_STD_LV[homeTid]||3;
+  }catch(e){ return 1; }
+}
 function f3theme(){
-  const g=ui.live;
+  const isLive=(F3D.mode!=='std')&&!!ui.live;
+  const g=isLive?ui.live:null;
   const homeTid=(g&&g.sideOf&&g.sideOf.home)||(save&&save.team)||'GWH';
   const ht=TEAMS[homeTid]||TEAMS.GWH;
   const mine=!!(save&&homeTid===save.team);
-  let th=GTHEMES[0];
-  if(mine){ try{ th=groundTheme(); }catch(e){ th=GTHEMES[0]; } }
-  let wall=ht.c;
-  if(mine){ try{ const u=wornUniform&&wornUniform(); if(u&&u.c1) wall=u.c1; }catch(e){} }
-  let fill=0.62, cap=15000;
-  if(mine){ try{ fill=fillRate(); cap=capacity(); }catch(e){} }
-  return {wall, grass:th.grass, dirt:th.dirt, ht, mine, fill:clamp(fill,0.25,1), cap,
-    key:[homeTid,th.id,wall,Math.round(clamp(fill,0.25,1)*5)].join('|')};
+  let th=GTHEMES[0], fill=0.62, cap=15000, lv=3, nm='', slogan='';
+  let hasScreen=false, skyroof=false, cheer=false, fireworks=false, food=false;
+  if(mine && save && save.club){
+    try{ th=groundTheme(); }catch(e){}
+    try{
+      fill=fillRate(); cap=capacity(); lv=clamp(save.club.st||1,1,5); nm=stadiumName();
+      slogan=(save.club.slogan||'').trim();
+      const fac=save.club.fac||[];
+      hasScreen=fac.indexOf('screen')>=0; skyroof=fac.indexOf('skyroof')>=0;
+      cheer=fac.indexOf('cheer')>=0; fireworks=fac.indexOf('fireworks')>=0; food=fac.indexOf('foodtruck')>=0;
+    }catch(e){ lv=clamp((save.club&&save.club.st)||1,1,5); }
+  } else {
+    lv=AI_STD_LV[homeTid]||3;
+    cap=STADIUMS[lv-1]?STADIUMS[lv-1].cap:15000;
+    fill=clamp(0.46+0.08*lv,0.5,0.92);
+    nm=ht.s+' '+(STADIUMS[lv-1]?STADIUMS[lv-1].n:'구장');
+  }
+  if(!nm) nm=ht.s;
+  let wall = lv>=3 ? ht.c : (lv<=1 ? '#6d5842' : '#4b5750');
+  if(mine && lv>=3){ try{ const u=wornUniform&&wornUniform(); if(u&&u.c1) wall=u.c1; }catch(e){} }
+  if(lv>=5) fill=Math.max(fill,0.94);
+  fill=clamp(fill,0.2,1);
+  const grass=lv>=2?th.grass:'#8a6440';
+  const dirt=lv>=2?th.dirt:'#c09a6b';
+  const key=[F3D.mode||'live',homeTid,lv,th.id,wall,Math.round(fill*6),nm,slogan,hasScreen?1:0,skyroof?1:0,cheer?1:0,fireworks?1:0,food?1:0].join('|');
+  return {wall,grass,dirt,ht,mine,fill,cap,lv,nm,slogan,th,hasScreen,skyroof,cheer,fireworks,food,key};
 }
 
 /* ═══════════ 정적 배경(테마·크기 바뀔 때만 빌드) ═══════════ */
@@ -5261,20 +5563,24 @@ function f3build(){
   if(!W||!H) return;
   const T=f3theme();
   const key=[W,H,dpr,T.key].join('#');
+  F3D.T=T; F3D.cfg=f3tierCfg(T.lv);
   if(F3D.bg && F3D.bgKey===key){ F3D.built=1; return; }
   const bg=document.createElement('canvas');
   bg.width=Math.max(1,Math.round(W*dpr)); bg.height=Math.max(1,Math.round(H*dpr));
   const x=bg.getContext('2d');
   x.setTransform(dpr,0,0,dpr,0,0);
-  F3D.crowd=[];
+  F3D.crowd=[]; F3D.lamps=[]; F3D.ribbon=null; F3D.ringL=[];
   const t0=Date.now();
   f3sky(x,W,H,T);
+  if(T.lv>=5) f3domeBack(x,T);
   f3groundPlane(x,T);
   f3stands(x,T);
   f3wall(x,T);
   f3field(x,T);
   f3dirt(x,T);
   f3poles(x,T);
+  if(T.lv>=2) f3bullpen(x,T);
+  if(T.lv>=3) f3roofs(x,T);
   f3lights(x,T);
   f3boardFrame(x,T);
   F3D.bg=bg; F3D.bgKey=key; F3D.built=1; F3D.perf=Date.now()-t0;
@@ -5320,142 +5626,265 @@ function f3groundPlane(x,T){
 }
 
 /* 스탠드 안쪽 반지름 — 페어 지역은 펜스, 파울 지역은 파울 라인을 따라 홈 쪽으로 */
-function f3standBase(a){
+function f3standBase(a,lv){
   const t=Math.abs(a);
   if(t<=F3F) return f3fenceR(a);
-  return clamp(55/Math.sin(Math.min(1.52,t-F3F)),76,330);
+  const k=(lv<=1)?46:55, mn=(lv<=1)?64:76;
+  return clamp(k/Math.sin(Math.min(1.52,t-F3F)),mn,330);
 }
-/* 관중석 — 외야와 1·3루 라인을 감싸는 계단식 스탠드 */
+/* 레벨별 스탠드 구조 — Lv.1 단층 / Lv.2 2층 / Lv.3+ 3층 데크 / Lv.4+ 스카이박스 / Lv.5 돔 */
+function f3tierCfg(lv){
+  lv=clamp(lv||1,1,5);
+  if(lv<=1){
+    return {A:1.16, skybox:false, dome:false,
+      tiers:[{rows:5, rOff:7, depth:3.9, rise:2.5, h0:8}],
+      topRoff:7+5*3.9, topH:8+5*2.5};
+  }
+  if(lv===2){
+    const t1={rows:6, rOff:7, depth:3.8, rise:2.8, h0:9};
+    const t2={rows:5, rOff:7+6*3.8+7, depth:3.8, rise:3.0, h0:9+6*2.8+9};
+    return {A:1.34, skybox:false, dome:false, tiers:[t1,t2],
+      topRoff:t2.rOff+5*3.8, topH:t2.h0+5*3.0};
+  }
+  if(lv===3){
+    const t1={rows:6, rOff:7, depth:3.8, rise:2.9, h0:9};
+    const t2={rows:4, rOff:7+6*3.8+5, depth:3.9, rise:3.1, h0:9+6*2.9+8};
+    const t3={rows:6, rOff:t2.rOff+4*3.9+5, depth:3.8, rise:3.2, h0:t2.h0+4*3.1+8};
+    return {A:1.5, skybox:false, dome:false, tiers:[t1,t2,t3],
+      topRoff:t3.rOff+6*3.8, topH:t3.h0+6*3.2};
+  }
+  if(lv===4){
+    const t1={rows:6, rOff:7, depth:3.8, rise:3.0, h0:9};
+    const t2={rows:4, rOff:7+6*3.8+5, depth:3.9, rise:3.2, h0:9+6*3.0+8};
+    const t3={rows:7, rOff:t2.rOff+4*3.9+5, depth:3.8, rise:3.3, h0:t2.h0+4*3.2+9};
+    return {A:1.56, skybox:true, dome:false, tiers:[t1,t2,t3],
+      topRoff:t3.rOff+7*3.8, topH:t3.h0+7*3.3};
+  }
+  const t1={rows:6, rOff:7, depth:3.8, rise:3.0, h0:9};
+  const t2={rows:5, rOff:7+6*3.8+5, depth:3.9, rise:3.2, h0:9+6*3.0+8};
+  const t3={rows:7, rOff:t2.rOff+5*3.9+5, depth:3.8, rise:3.3, h0:t2.h0+5*3.2+8};
+  return {A:1.78, skybox:true, dome:true, tiers:[t1,t2,t3],
+    topRoff:t3.rOff+7*3.8, topH:t3.h0+7*3.3};
+}
+/* 관중석 — 레벨에 따라 1~3층 데크·스카이박스·LED 리본보드가 단계적으로 올라간다 */
 function f3stands(x,T){
-  const rows=16, segs=54, A=1.50;
+  const lv=T.lv, cfg=F3D.cfg||f3tierCfg(lv), A=cfg.A, segs=54;
   const seatA=f3toward(T.wall,'#060a11',.66), seatB=f3toward(T.wall,'#04070c',.82);
   const crowdCol=['#dbe8f5','#f0d9b8','#c9dcf0','#f4c7c0','#bfe6cf','#e8e2f2','#ffe7a8'];
-  for(let r=0;r<rows;r++){
-    const r0=8+r*3.6, h0=13+r*3.2, h1=h0+3.2;
-    for(let i=0;i<segs;i++){
-      const a0=-A+(2*A)*i/segs, a1=-A+(2*A)*(i+1)/segs;
-      const R0=a=>f3standBase(a)+r0, R1=a=>f3standBase(a)+r0+3.6;
-      const q=[f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),h0),
-               f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),h0),
-               f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),h1),
-               f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),h1)];
-      if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
-      if(Math.abs(q[0].x-q[1].x)>F3D.W*4||Math.abs(q[0].y-q[2].y)>F3D.H*4) continue;
-      f3poly(x,q,f3toward(r%2?seatA:seatB,'#000006',r/rows*0.45));
-      if(q[0]&&q[1]){ x.strokeStyle='rgba(0,0,0,.35)'; x.lineWidth=1; x.beginPath(); x.moveTo(q[0].x,q[0].y); x.lineTo(q[1].x,q[1].y); x.stroke(); }
-      const t2=[f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),h1),
-               f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),h1),
-               f3proj(Math.sin(a1)*R1(a1),Math.cos(a1)*R1(a1),h1),
-               f3proj(Math.sin(a0)*R1(a0),Math.cos(a0)*R1(a0),h1)];
-      f3poly(x,t2,f3toward(seatA,'#9fb4cc',.10));
-      /* 관중 */
-      const n=Math.round(3+T.fill*3);
-      for(let k=0;k<n;k++){
-        const u=(k+0.5)/n+(Math.random()-0.5)*0.05;
-        const a=a0+(a1-a0)*u;
-        let rr=f3standBase(a)+r0+0.9+Math.random()*1.8;
-        let zz=h0+0.9+Math.random()*1.4;
-        let p=f3proj(Math.sin(a)*rr,Math.cos(a)*rr,zz);
-        if(!p||p.x<-30||p.x>F3D.W+30||p.y<-20||p.y>F3D.H+20) continue;
-        const radp=clamp(150/p.d,0.7,3.0);
-        x.globalAlpha=0.22+Math.random()*0.55;
-        x.fillStyle=crowdCol[(Math.random()*crowdCol.length)|0];
-        x.beginPath(); x.arc(p.x,p.y,radp,0,7); x.fill();
-        F3D.crowd.push({x:p.x,y:p.y,r:radp,row:r});
+  const fillEff=lv>=5?Math.max(T.fill,0.92):T.fill;
+  let prevTop=0;
+  cfg.tiers.forEach((tier,ti)=>{
+    /* 상부 덱 앞면(콘코스 파사드) */
+    if(ti>0){
+      const rF=tier.rOff-2.2;
+      for(let i=0;i<segs;i++){
+        const a0=-A+(2*A)*i/segs, a1=-A+(2*A)*(i+1)/segs;
+        const R0=a=>f3standBase(a,lv)+rF, R1=a=>f3standBase(a,lv)+rF+2.2;
+        const z0=Math.max(0,prevTop-1.5), z1=tier.h0;
+        const q=[f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),z0),
+                 f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),z0),
+                 f3proj(Math.sin(a1)*R1(a1),Math.cos(a1)*R1(a1),z1),
+                 f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),z1)];
+        if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+        if(Math.abs(q[0].x-q[1].x)>F3D.W*4) continue;
+        f3poly(x,q,f3toward(T.wall,'#0a1016',0.72-0.10*Math.cos(a0*1.6)));
       }
-      x.globalAlpha=1;
+      /* LED 리본보드 (Lv.4+) — 2층 앞 파사드 */
+      if(lv>=4 && ti===1){
+        const z0=tier.h0-8.2, z1=tier.h0-2.2;
+        for(let i=0;i<segs;i++){
+          const a0=-A+(2*A)*i/segs, a1=-A+(2*A)*(i+1)/segs;
+          const rr=a=>f3standBase(a,lv)+rF-0.3;
+          const q=[f3proj(Math.sin(a0)*rr(a0),Math.cos(a0)*rr(a0),z0),
+                   f3proj(Math.sin(a1)*rr(a1),Math.cos(a1)*rr(a1),z0),
+                   f3proj(Math.sin(a1)*rr(a1),Math.cos(a1)*rr(a1),z1),
+                   f3proj(Math.sin(a0)*rr(a0),Math.cos(a0)*rr(a0),z1)];
+          if(q[0]&&q[1]&&q[2]&&q[3]) f3poly(x,q,'#05131f');
+        }
+        F3D.ribbon={rOff:rF-0.5, z0:z0, z1:z1, A:A};
+      }
     }
-  }
-  /* 상단 페스키아(지붕 앞 띠) */
-  const R=rows-1, hTop=13+rows*3.2;
+    /* 스카이박스 (Lv.4+) — 3층 앞 파사드 유리 스위트 */
+    if(ti===2 && cfg.skybox){
+      const rS=tier.rOff-1.2, nBox=26;
+      for(let i=0;i<nBox;i++){
+        const a0=-A+(2*A)*i/nBox+0.018, a1=-A+(2*A)*(i+1)/nBox-0.018;
+        const rr=a=>f3standBase(a,lv)+rS;
+        const zA=tier.h0-8.6, zB=tier.h0-2.6;
+        const q=[f3proj(Math.sin(a0)*rr(a0),Math.cos(a0)*rr(a0),zA),
+                 f3proj(Math.sin(a1)*rr(a1),Math.cos(a1)*rr(a1),zA),
+                 f3proj(Math.sin(a1)*rr(a1),Math.cos(a1)*rr(a1),zB),
+                 f3proj(Math.sin(a0)*rr(a0),Math.cos(a0)*rr(a0),zB)];
+        if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+        if(Math.abs(q[0].x-q[1].x)>F3D.W*3) continue;
+        const lit=(i%3!==1);
+        const g2=x.createLinearGradient(0,q[2].y,0,q[0].y);
+        if(lit){ g2.addColorStop(0,'#ffe7a8'); g2.addColorStop(1,'#c98a3a'); }
+        else { g2.addColorStop(0,'#22304a'); g2.addColorStop(1,'#0b1220'); }
+        f3poly(x,q,g2,'rgba(0,0,0,.45)',0.7);
+      }
+    }
+    /* 좌석 열 */
+    for(let r=0;r<tier.rows;r++){
+      const r0=tier.rOff+r*tier.depth, h0=tier.h0+r*tier.rise, h1=h0+tier.rise;
+      for(let i=0;i<segs;i++){
+        const a0=-A+(2*A)*i/segs, a1=-A+(2*A)*(i+1)/segs;
+        const R0=a=>f3standBase(a,lv)+r0, R1=a=>f3standBase(a,lv)+r0+tier.depth;
+        const q=[f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),h0),
+                 f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),h0),
+                 f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),h1),
+                 f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),h1)];
+        if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+        if(Math.abs(q[0].x-q[1].x)>F3D.W*4||Math.abs(q[0].y-q[2].y)>F3D.H*4) continue;
+        f3poly(x,q,f3toward(r%2?seatA:seatB,'#000006',(r/Math.max(1,tier.rows))*0.40));
+        if(q[0]&&q[1]){ x.strokeStyle='rgba(0,0,0,.35)'; x.lineWidth=1; x.beginPath(); x.moveTo(q[0].x,q[0].y); x.lineTo(q[1].x,q[1].y); x.stroke(); }
+        const t2=[f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),h1),
+                 f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),h1),
+                 f3proj(Math.sin(a1)*R1(a1),Math.cos(a1)*R1(a1),h1),
+                 f3proj(Math.sin(a0)*R1(a0),Math.cos(a0)*R1(a0),h1)];
+        f3poly(x,t2,f3toward(seatA,'#9fb4cc',.10));
+        /* 관중 */
+        const n=Math.round(3+fillEff*3);
+        for(let k=0;k<n;k++){
+          const u=(k+0.5)/n+(Math.random()-0.5)*0.05;
+          const a=a0+(a1-a0)*u;
+          let rr=f3standBase(a,lv)+r0+0.9+Math.random()*1.7;
+          let zz=h0+0.9+Math.random()*1.4;
+          let p=f3proj(Math.sin(a)*rr,Math.cos(a)*rr,zz);
+          if(!p||p.x<-30||p.x>F3D.W+30||p.y<-20||p.y>F3D.H+20) continue;
+          const radp=clamp(150/p.d,0.7,3.0);
+          x.globalAlpha=0.22+Math.random()*0.55;
+          x.fillStyle=crowdCol[(Math.random()*crowdCol.length)|0];
+          x.beginPath(); x.arc(p.x,p.y,radp,0,7); x.fill();
+          if(F3D.crowd.length<5200) F3D.crowd.push({x:p.x,y:p.y,r:radp,row:r,tier:ti});
+        }
+        x.globalAlpha=1;
+      }
+    }
+    prevTop=tier.h0+tier.rows*tier.rise;
+  });
+  /* 최상단 파라펫(지붕 앞 띠) */
+  const topT=cfg.tiers[cfg.tiers.length-1], hTop=topT.h0+topT.rows*topT.rise;
+  const parapet=lv<=1?2.4:(lv===2?3.8:4.6);
   for(let i=0;i<segs;i++){
     const a0=-A+(2*A)*i/segs, a1=-A+(2*A)*(i+1)/segs;
-    const R0=a=>f3standBase(a)+8+R*3.6+3.6;
+    const R0=a=>f3standBase(a,lv)+topT.rOff+topT.rows*topT.depth;
     const p0=f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),hTop), p1=f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),hTop);
-    const p2=f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),hTop+7), p3=f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),hTop+7);
+    const p2=f3proj(Math.sin(a1)*R0(a1),Math.cos(a1)*R0(a1),hTop+parapet), p3=f3proj(Math.sin(a0)*R0(a0),Math.cos(a0)*R0(a0),hTop+parapet);
     if(!p0||!p1||!p2||!p3) continue;
     f3poly(x,[p0,p1,p2,p3],'#0b1420');
-    x.strokeStyle='rgba(150,180,215,.18)'; x.lineWidth=1;
+    x.strokeStyle='rgba(150,180,215,.22)'; x.lineWidth=1;
     x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
   }
 }
 
-/* 외야 펜스 — 구단 색 패딩 + 상단 라인 + 거리 표시 */
+/* 외야 펜스 — Lv.1 목재 / Lv.2 단색 / Lv.3+ 구단 색 패딩 + 거리 표시 / Lv.4+ LED 리본 */
 function f3wall(x,T){
-  const segs=44;
+  const lv=T.lv, segs=44;
+  const WH = lv<=1?8:(lv===2?10:(lv<=4?13:14));
+  const pad = lv>=3;
+  const baseCol=a=>pad
+      ? f3toward(T.wall,'#05070c',0.52-0.13*Math.cos(a*1.7))
+      : f3toward(T.wall,'#05070c',lv<=1?(0.20-0.10*Math.cos(a*1.7)):(0.34-0.12*Math.cos(a*1.7)));
   for(let i=0;i<segs;i++){
     const a0=-F3F+(2*F3F)*i/segs, a1=-F3F+(2*F3F)*(i+1)/segs;
     const r0=f3fenceR(a0), r1=f3fenceR(a1);
-    const q=[f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,0),
-             f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,0),
-             f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,13),
-             f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,13)];
-    f3poly(x,q,f3toward(T.wall,'#05070c',0.52-0.12*Math.cos(a0*1.7)));
+    const q=[f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,0), f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,0),
+             f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,WH), f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,WH)];
+    f3poly(x,q,baseCol(a0));
+    const pa=f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,0), pb=f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,WH);
+    if(pa&&pb){
+      x.strokeStyle= pad?'rgba(0,0,0,.28)':(lv<=1?'rgba(30,20,10,.30)':'rgba(0,0,0,.22)');
+      x.lineWidth=Math.max(0.6,F3D.H*0.003);
+      x.beginPath(); x.moveTo(pa.x,pa.y); x.lineTo(pb.x,pb.y); x.stroke();
+    }
   }
   for(let i=0;i<segs;i++){
     const a0=-F3F+(2*F3F)*i/segs, a1=-F3F+(2*F3F)*(i+1)/segs;
     const r0=f3fenceR(a0), r1=f3fenceR(a1);
-    const p0=f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,13), p1=f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,13);
+    const p0=f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,WH), p1=f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,WH);
     if(!p0||!p1) continue;
-    x.strokeStyle='rgba(255,255,255,.55)'; x.lineWidth=Math.max(0.6,F3D.H*0.004);
+    x.strokeStyle= pad?'rgba(255,255,255,.78)':'rgba(255,255,255,.38)';
+    x.lineWidth=Math.max(0.6,F3D.H*(pad?0.006:0.004));
     x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
   }
-  [[-32,325],[0,400],[32,325]].forEach(([deg,dist])=>{
-    const a=deg*Math.PI/180, r=f3fenceR(a);
-    const p=f3proj(Math.sin(a)*r,Math.cos(a)*r,7.2);
-    if(!p) return;
-    x.globalAlpha=.6; x.fillStyle='#ffe9a8';
-    x.font=`700 ${Math.max(5,(F3D.H*0.030)).toFixed(1)}px "Barlow Condensed",sans-serif`;
-    x.textAlign='center'; x.textBaseline='middle';
-    x.fillText(String(dist),p.x,p.y);
-    x.globalAlpha=1;
-  });
+  /* 거리 표지 (Lv.3+) */
+  if(pad){
+    [[-32,325],[0,400],[32,325]].forEach(([deg,dist])=>{
+      const a=deg*Math.PI/180, r=f3fenceR(a);
+      const p=f3proj(Math.sin(a)*r,Math.cos(a)*r,WH*0.5);
+      if(!p) return;
+      x.globalAlpha=.85; x.fillStyle='#ffe9a8';
+      x.font='700 '+Math.max(5,(F3D.H*0.034)).toFixed(1)+'px "Barlow Condensed",sans-serif';
+      x.textAlign='center'; x.textBaseline='middle';
+      x.fillText(String(dist),p.x,p.y);
+      x.globalAlpha=1;
+    });
+  }
+  /* 외야 펜스 상단 LED 리본 (Lv.4+) */
+  if(lv>=4){
+    for(let i=0;i<segs;i++){
+      const a0=-F3F+(2*F3F)*i/segs, a1=-F3F+(2*F3F)*(i+1)/segs;
+      const r0=f3fenceR(a0), r1=f3fenceR(a1);
+      const q=[f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,WH), f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,WH),
+               f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,WH+2.4), f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,WH+2.4)];
+      if(q[0]&&q[1]&&q[2]&&q[3]) f3poly(x,q,'#071a26');
+    }
+  }
 }
 
-/* 잔디 · 워닝트랙 · 페어지역 */
+/* 잔디 · 워닝트랙 · 페어지역 — Lv.1은 흙 운동장, Lv.2+ 잔디 스트라이프 */
 function f3field(x,T){
-  const segs=44;
+  const lv=T.lv, segs=44;
   const out=[], inn=[];
   for(let i=0;i<=segs;i++){ const a=-F3F+(2*F3F)*i/segs, r=f3fenceR(a); out.push([Math.sin(a)*r,Math.cos(a)*r]); }
   for(let i=0;i<=segs;i++){ const a=-F3F+(2*F3F)*i/segs, r=f3fenceR(a)-24; inn.push([Math.sin(a)*r,Math.cos(a)*r]); }
-  /* 페어 잔디 — 홈플레이트를 꼭짓점으로 하는 부채꼴 */
   const fair=f3groundPts([[0,0]].concat(out));
-  f3poly(x,fair,f3toward(T.grass,'#eaffd8',.12));
-
-  /* 잔디 결 — 세로 스트라이프(원근 소실점으로 모여 깊이감) */
+  f3poly(x,fair, lv>=2?f3toward(T.grass,'#eaffd8',.12):T.grass);
   x.save();
   if(fair.length&&fair[0]){
     x.beginPath(); x.moveTo(fair[0].x,fair[0].y);
     for(let i=1;i<fair.length;i++) x.lineTo(fair[i].x,fair[i].y);
     x.closePath(); x.clip();
-    for(let gx=-40; gx<40; gx+=2){
-      if((gx/2)%2) continue;
-      const X0=gx*9, X1=X0+9;
-      const q=[f3proj(X0,0,0),f3proj(X1,0,0),f3proj(X1,430,0),f3proj(X0,430,0)];
-      f3poly(x,q,f3toward(T.grass,'#d6ffb0',.17));
+    if(lv>=2){
+      const stripeA=lv===2?0.22:(lv===3?0.19:0.17);
+      for(let gx=-40; gx<40; gx+=2){
+        if((gx/2)%2) continue;
+        const X0=gx*9, X1=X0+9;
+        const q=[f3proj(X0,0,0),f3proj(X1,0,0),f3proj(X1,430,0),f3proj(X0,430,0)];
+        f3poly(x,q,f3toward(T.grass,'#d6ffb0',stripeA));
+      }
+      const lamps=[[-150,120,190],[150,120,190],[0,290,260]];
+      const la=lv>=3?0.13:0.10;
+      lamps.forEach(([lx,ly,lr])=>{
+        const c=f3proj(lx,ly,0); if(!c) return;
+        const g2=x.createRadialGradient(c.x,c.y,1,c.x,c.y,lr*(F3D.H/223));
+        g2.addColorStop(0,'rgba(255,255,225,'+la+')'); g2.addColorStop(1,'rgba(255,255,225,0)');
+        x.fillStyle=g2; x.beginPath(); x.arc(c.x,c.y,lr*(F3D.H/223),0,7); x.fill();
+      });
+      const hz=f3horizon();
+      const hg=x.createLinearGradient(0,hz,0,hz+F3D.H*0.22);
+      hg.addColorStop(0,'rgba(24,52,78,.42)'); hg.addColorStop(1,'rgba(24,52,78,0)');
+      x.fillStyle=hg; x.fillRect(0,hz,F3D.W,F3D.H*0.25);
+    } else {
+      /* 흙 운동장 — 흙결·자갈 결 */
+      for(let i=0;i<40;i++){
+        const yy=Math.random()*430, xx=(Math.random()*2-1)*yy*1.1;
+        const p0=f3proj(xx,yy,0), p1=f3proj(xx+rr(-14,14),yy+rr(4,16),0);
+        if(!p0||!p1) continue;
+        x.globalAlpha=0.10+Math.random()*0.14;
+        x.strokeStyle= Math.random()<0.5?'#6b4a24':'#e0c496';
+        x.lineWidth=1; x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
+      }
+      x.globalAlpha=1;
     }
-    /* 조명 얼룩 */
-    const lamps=[[-150,120,190],[150,120,190],[0,290,260]];
-    lamps.forEach(([lx,ly,lr])=>{
-      const c=f3proj(lx,ly,0); if(!c) return;
-      const g2=x.createRadialGradient(c.x,c.y,1,c.x,c.y,lr*(F3D.H/223));
-      g2.addColorStop(0,'rgba(255,255,225,.10)'); g2.addColorStop(1,'rgba(255,255,225,0)');
-      x.fillStyle=g2; x.beginPath(); x.arc(c.x,c.y,lr*(F3D.H/223),0,7); x.fill();
-    });
-    /* 외야 안개(원경) */
-    const hz=f3horizon();
-    const hg=x.createLinearGradient(0,hz,0,hz+F3D.H*0.22);
-    hg.addColorStop(0,'rgba(24,52,78,.42)'); hg.addColorStop(1,'rgba(24,52,78,0)');
-    x.fillStyle=hg; x.fillRect(0,hz,F3D.W,F3D.H*0.25);
   }
   x.restore();
-  /* 워닝트랙 */
-  f3poly(x,f3groundPts(out.concat(inn.slice().reverse())),f3toward(T.dirt,'#6b4a24',.0));
-  /* 페어 라인 */
+  if(lv>=2) f3poly(x,f3groundPts(out.concat(inn.slice().reverse())),f3toward(T.dirt,'#6b4a24',.0));
   [-1,1].forEach(sg=>{
     const p0=f3proj(0,0,0), p1=f3proj(sg*320,320,0);
     if(!p0||!p1) return;
-    x.strokeStyle='rgba(255,255,255,.8)'; x.lineWidth=Math.max(1,F3D.H*0.0045);
+    x.strokeStyle= lv>=2?'rgba(255,255,255,.8)':'rgba(255,255,255,.45)'; x.lineWidth=Math.max(1,F3D.H*0.0045);
     x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
   });
 }
@@ -5529,38 +5958,379 @@ function f3poles(x,T){
   });
 }
 
-/* 조명탑 */
+/* 조명탑 — Lv.1 작은 2기(약한 조명) / Lv.2+ 4기 점등 / Lv.3+ 강한 빔 / Lv.5 돔 천장 조명 */
 function f3lights(x,T){
-  const spots=[[-0.60],[0.60],[-0.88],[0.88]];
-  spots.forEach(([fx])=>{
-    const a=fx*F3F*1.08, r=480;
-    const bx=Math.sin(a)*r, by=Math.cos(a)*r;
-    const p0=f3proj(bx,by,35), p1=f3proj(bx,by,125);
+  const lv=T.lv; F3D.lamps=[];
+  if(lv>=5) return; /* Lv.5는 돔 천장 링 조명·스카이라이트가 조명 역할 */
+  const spots = lv<=1 ? [-0.55,0.55] : [-0.62,0.62,-0.92,0.92];
+  const topZ = lv<=1?78:(lv===2?108:(lv===3?126:140));
+  const baseZ = lv<=1?30:42;
+  const r=480;
+  spots.forEach((fx)=>{
+    const a=fx*F3F*1.08, bx=Math.sin(a)*r, by=Math.cos(a)*r;
+    const p0=f3proj(bx,by,baseZ), p1=f3proj(bx,by,topZ);
     if(!p0||!p1) return;
-    x.strokeStyle='rgba(150,175,200,.28)'; x.lineWidth=Math.max(1.5,F3D.H*0.006);
+    /* 마스트 */
+    x.strokeStyle= lv<=1?'rgba(120,130,140,.5)':'rgba(155,180,205,.42)';
+    x.lineWidth=Math.max(1.2, F3D.H*(lv<=1?0.006:0.008));
     x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
-    const w=Math.max(7,F3D.H*0.05), h=Math.max(4,F3D.H*0.026);
-    x.fillStyle='rgba(228,242,255,.92)'; x.fillRect(p1.x-w/2,p1.y-h/2,w,h);
-    const gl=x.createRadialGradient(p1.x,p1.y,1,p1.x,p1.y,w*2.2);
-    gl.addColorStop(0,'rgba(190,225,255,.5)'); gl.addColorStop(1,'rgba(190,225,255,0)');
-    x.fillStyle=gl; x.beginPath(); x.arc(p1.x,p1.y,w*2.2,0,7); x.fill();
+    /* 트러스(X 브레이스) — Lv.3+ */
+    if(lv>=3){
+      const segn=5;
+      for(let k=0;k<segn;k++){
+        const za=baseZ+(topZ-baseZ)*(0.45+k*(0.55/segn)), zb=baseZ+(topZ-baseZ)*(0.45+(k+1)*(0.55/segn));
+        const qa=f3proj(bx,by,za), qb=f3proj(bx,by,zb);
+        if(!qa||!qb) continue;
+        const w=Math.max(1.2,F3D.H*0.007);
+        x.strokeStyle='rgba(150,180,210,.26)'; x.lineWidth=Math.max(0.7,F3D.H*0.003);
+        x.beginPath();
+        x.moveTo(qa.x-w,qa.y); x.lineTo(qb.x+w,qb.y);
+        x.moveTo(qa.x+w,qa.y); x.lineTo(qb.x-w,qb.y);
+        x.stroke();
+      }
+    }
+    const w=Math.max(5, F3D.H*(lv<=1?0.034:lv===2?0.050:0.062));
+    const h=Math.max(3, F3D.H*(lv<=1?0.020:lv===2?0.030:0.038));
+    /* 램프 뱅크 */
+    if(lv<=1){
+      x.fillStyle='rgba(205,218,228,.55)';
+      x.fillRect(p1.x-w/2,p1.y-h/2,w,h);
+    } else {
+      x.fillStyle='rgba(228,242,255,.94)';
+      x.fillRect(p1.x-w/2,p1.y-h/2,w,h);
+      x.fillStyle='rgba(255,250,225,.95)';
+      for(let r2=0;r2<2;r2++) for(let c2=0;c2<3;c2++){
+        const bx2=p1.x-w/2+w*(0.18+c2*0.32), by2=p1.y-h/2+h*(0.28+r2*0.44);
+        x.beginPath(); x.arc(bx2,by2,Math.max(0.8,h*0.16),0,7); x.fill();
+      }
+    }
+    const glow=lv<=1?0.18:(lv===2?0.42:(lv===3?0.5:0.6));
+    const gr=x.createRadialGradient(p1.x,p1.y,1,p1.x,p1.y,w*2.4);
+    gr.addColorStop(0,'rgba(200,230,255,'+glow+')'); gr.addColorStop(1,'rgba(200,230,255,0)');
+    x.fillStyle=gr; x.beginPath(); x.arc(p1.x,p1.y,w*2.4,0,7); x.fill();
+    F3D.lamps.push({x:p1.x,y:p1.y,w:w,h:h,bx:bx,by:by,topZ:topZ,lv:lv});
   });
 }
 
-/* 전광판 프레임 */
+/* 전광판 — 레벨별 크기: 소형 → 중형 컬러 → 대형 LED → 초대형 와이드 → 파노라마 */
+function f3boardCfg(lv){
+  return lv<=1 ? {hw:42, y:424, z0:12, z1:32}
+       : lv===2 ? {hw:62, y:424, z0:13, z1:46}
+       : lv===3 ? {hw:88, y:424, z0:14, z1:62}
+       : lv===4 ? {hw:118, y:424, z0:15, z1:78}
+       :          {hw:145, y:424, z0:16, z1:82};
+}
 function f3boardQuad(){
-  const W=105, y=424, z0=15, z1=62;
-  const tl=f3proj(-W,y,z1), tr=f3proj(W,y,z1), br=f3proj(W,y,z0), bl=f3proj(-W,y,z0);
+  const lv=(F3D.T&&F3D.T.lv)||3, b=f3boardCfg(lv);
+  const tl=f3proj(-b.hw,b.y,b.z1), tr=f3proj(b.hw,b.y,b.z1), br=f3proj(b.hw,b.y,b.z0), bl=f3proj(-b.hw,b.y,b.z0);
   if(!tl||!tr||!br||!bl) return null;
-  return {tl,tr,br,bl};
+  return {tl:tl,tr:tr,br:br,bl:bl,hw:b.hw,y:b.y,z0:b.z0,z1:b.z1,lv:lv};
 }
 function f3boardFrame(x,T){
   const q=f3boardQuad(); if(!q) return;
-  f3poly(x,[q.tl,q.tr,q.br,q.bl],'#04070c');
-  /* 상단 지지대 */
-  const p0=f3proj(-70,424,62), p1=f3proj(70,424,62), p2=f3proj(70,424,70), p3=f3proj(-70,424,70);
-  f3poly(x,[p0,p1,p2,p3],f3toward(T.wall,'#05070c',.7));
-  f3poly(x,[q.tl,q.tr,q.br,q.bl],null,f3rgba(T.wall,.9),Math.max(1.2,F3D.H*0.007));
+  const lv=q.lv, b=f3boardCfg(lv);
+  /* 지지 기둥 2개 */
+  [-1,1].forEach(s=>{
+    const bx=s*b.hw*0.62;
+    const p0=f3proj(bx,b.y,0), p1=f3proj(bx,b.y,b.z0);
+    if(!p0||!p1) return;
+    x.strokeStyle= lv<=1?'#4a4238':(lv===2?'#48555a':'rgba(150,175,200,.55)');
+    x.lineWidth=Math.max(1.6, F3D.H*(lv<=1?0.012:0.016));
+    x.beginPath(); x.moveTo(p0.x,p0.y); x.lineTo(p1.x,p1.y); x.stroke();
+  });
+  /* 패널 바탕 */
+  f3poly(x,[q.tl,q.tr,q.br,q.bl], lv<=1?'#06140c':(lv===2?'#041019':'#04070c'));
+  if(lv>=2){
+    const g=x.createLinearGradient(q.tl.x,q.tl.y,q.br.x,q.br.y);
+    if(lv===2){ g.addColorStop(0,'rgba(40,120,200,.38)'); g.addColorStop(.5,'rgba(30,160,120,.32)'); g.addColorStop(1,'rgba(200,120,40,.32)'); }
+    else if(lv===3){ g.addColorStop(0,'rgba(20,90,70,.45)'); g.addColorStop(1,'rgba(10,40,80,.45)'); }
+    else { g.addColorStop(0,'rgba(30,70,140,.48)'); g.addColorStop(.5,'rgba(60,20,110,.38)'); g.addColorStop(1,'rgba(10,90,120,.48)'); }
+    f3poly(x,[q.tl,q.tr,q.br,q.bl],g);
+  }
+  /* 프레임 테두리 */
+  f3poly(x,[q.tl,q.tr,q.br,q.bl],null, lv>=3?f3rgba(T.wall,.95):'rgba(150,170,180,.45)', Math.max(1, F3D.H*(lv<=1?0.005:0.009)));
+  /* 상단 지지 캡 — Lv.2+ */
+  if(lv>=2){
+    const capZ=lv>=4?7:5;
+    const p0=f3proj(-b.hw*0.62,b.y,b.z1), p1=f3proj(b.hw*0.62,b.y,b.z1), p2=f3proj(b.hw*0.62,b.y,b.z1+capZ), p3=f3proj(-b.hw*0.62,b.y,b.z1+capZ);
+    if(p0&&p1&&p2&&p3) f3poly(x,[p0,p1,p2,p3], f3toward(T.wall,'#05070c',.72));
+  }
+}
+
+/* 외야 불펜 (Lv.2+) — 1·3루 파울 지역에 작은 마운드와 투수 */
+function f3bullpen(x,T){
+  [-1,1].forEach(s=>{
+    const bx=s*106, by=94;
+    const pts=[]; for(let i=0;i<=14;i++){ const a=i/14*Math.PI*2; pts.push([bx+Math.sin(a)*10, by+Math.cos(a)*8]); }
+    f3poly(x,f3groundPts(pts), f3toward(T.dirt,'#000000',.14));
+    f3poly(x,f3groundPts(pts), null, 'rgba(255,255,255,.22)', 0.8);
+    f3person(x, bx, by, 0.3, 5.8, {jersey:T.ht.c,pants:'#eae7de',hat:T.ht.c}, 'idle', 0, {alpha:0.9});
+  });
+}
+
+/* 지붕 — Lv.3 외야 캐노피 / Lv.4 아치형 거대 지붕 / Lv.5 돔 지붕 트러스 */
+function f3roofs(x,T){
+  const lv=T.lv, cfg=F3D.cfg, A=cfg.A, segs=48;
+  if(lv===3 || lv===4){
+    const topH=cfg.topH, topRoff=cfg.topRoff;
+    const depth=(lv===4?18:13), lift=(lv===4?11:8), lip=(lv===4?3.2:4.5);
+    for(let i=0;i<segs;i++){
+      const a0=-A+(2*A)*i/segs, a1=-A+(2*A)*(i+1)/segs;
+      const Rb=a=>f3standBase(a,lv)+topRoff-1;
+      const q=[f3proj(Math.sin(a0)*Rb(a0),Math.cos(a0)*Rb(a0),topH+lip-1),
+               f3proj(Math.sin(a1)*Rb(a1),Math.cos(a1)*Rb(a1),topH+lip-1),
+               f3proj(Math.sin(a1)*(Rb(a1)+depth),Math.cos(a1)*(Rb(a1)+depth),topH+lip+lift),
+               f3proj(Math.sin(a0)*(Rb(a0)+depth),Math.cos(a0)*(Rb(a0)+depth),topH+lip+lift)];
+      if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+      if(Math.abs(q[0].x-q[1].x)>F3D.W*4) continue;
+      f3poly(x,q, i%2?'rgba(17,29,45,.95)':'rgba(11,21,35,.95)');
+      const l0=f3proj(Math.sin(a0)*Rb(a0),Math.cos(a0)*Rb(a0),topH+lip), l1=f3proj(Math.sin(a1)*Rb(a1),Math.cos(a1)*Rb(a1),topH+lip);
+      if(l0&&l1){ x.strokeStyle=f3rgba(T.wall,.9); x.lineWidth=Math.max(1,F3D.H*0.007); x.beginPath(); x.moveTo(l0.x,l0.y); x.lineTo(l1.x,l1.y); x.stroke(); }
+    }
+  }
+  if(lv===4){
+    const arches=[{y0:250,span:330,zb:cfg.topH+9,ha:30},{y0:320,span:400,zb:cfg.topH+11,ha:40},{y0:392,span:455,zb:cfg.topH+7,ha:46}];
+    const ribPts=[];
+    arches.forEach((ar,ai)=>{
+      const pts=[]; const N=24;
+      for(let j=0;j<=N;j++){
+        const u=-1+2*j/N;
+        pts.push(f3proj(u*ar.span, ar.y0+(1-u*u)*ar.span*0.20, ar.zb+(1-u*u)*ar.ha));
+      }
+      ribPts.push(pts);
+      f3polyline(x,pts,'rgba(130,180,235,.20)',Math.max(3,F3D.H*0.022));
+      f3polyline(x,pts, ai===1?'rgba(215,235,255,.62)':'rgba(160,195,230,.46)',Math.max(1.2,F3D.H*0.009));
+    });
+    for(let ai=1;ai<ribPts.length;ai++){
+      for(let j=2;j<23;j+=3){
+        const a=ribPts[ai-1][j], b=ribPts[ai][j];
+        if(!a||!b) continue;
+        x.strokeStyle='rgba(150,190,230,.28)'; x.lineWidth=Math.max(0.8,F3D.H*0.004);
+        x.beginPath(); x.moveTo(a.x,a.y); x.lineTo(b.x,b.y); x.stroke();
+      }
+    }
+  }
+  if(lv>=5) f3dome(x,T);
+}
+
+/* Lv.5 돔 내부 배경 — 하늘·스카이라인을 덮는 어두운 실내 + 스카이라이트 빛번짐 */
+function f3domeBack(x,T){
+  const W=F3D.W,H=F3D.H,hz=f3horizon()+2;
+  const g=x.createLinearGradient(0,0,0,hz);
+  g.addColorStop(0,'rgba(4,10,22,.98)'); g.addColorStop(1,'rgba(9,20,38,.94)');
+  x.fillStyle=g; x.fillRect(0,0,W,hz);
+  const sx=W*0.5, sy=H*0.05;
+  const rg=x.createRadialGradient(sx,sy,2,sx,sy,W*0.42);
+  rg.addColorStop(0,'rgba(150,210,255,.30)'); rg.addColorStop(.5,'rgba(90,150,230,.10)'); rg.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=rg; x.fillRect(0,0,W,hz);
+}
+
+/* Lv.5 돔 지붕 — 3D 타원 돔 껍질 + 경선 리브 + 위도 링 + 천장 링 조명 + 스카이라이트 */
+function f3dome(x,T){
+  const W=F3D.W,H=F3D.H,cfg=F3D.cfg;
+  const zBase=cfg.topH-2;
+  const C={cy:250, rx:430, ry:455, zb:zBase, za:zBase+34};
+  const proj=(a,th)=>{
+    const ct=Math.cos(th), st=Math.sin(th);
+    return f3proj(C.rx*ct*Math.sin(a), C.cy + C.ry*ct*Math.cos(a), C.zb + (C.za-C.zb)*st);
+  };
+  const azN=40, levels=[0.10,0.30,0.50,0.68,0.82,0.95];
+  for(let li=0; li<levels.length-1; li++){
+    const t0=levels[li], t1=levels[li+1];
+    for(let i=0;i<azN;i++){
+      const a0=-Math.PI+2*Math.PI*i/azN, a1=-Math.PI+2*Math.PI*(i+1)/azN;
+      const p=[proj(a0,t0),proj(a1,t0),proj(a1,t1),proj(a0,t1)];
+      if(!p[0]||!p[1]||!p[2]||!p[3]) continue;
+      if(Math.abs(p[0].x-p[1].x)>W*5) continue;
+      const al=0.12+li*0.035+(i%2?0.015:0);
+      f3poly(x,p,'rgba(20,42,74,'+al.toFixed(3)+')');
+    }
+  }
+  const skyPts=[]; for(let i=0;i<=24;i++){ const a=2*Math.PI*i/24; const p=proj(a,0.95); if(p) skyPts.push(p); }
+  if(skyPts.length>8){
+    f3poly(x,skyPts,'rgba(150,210,255,.20)');
+    const cp=proj(0,0.95);
+    if(cp){ const g=x.createRadialGradient(cp.x,cp.y,1,cp.x,cp.y,W*0.16); g.addColorStop(0,'rgba(200,235,255,.45)'); g.addColorStop(1,'rgba(150,210,255,0)'); x.fillStyle=g; x.beginPath(); x.arc(cp.x,cp.y,W*0.16,0,7); x.fill(); }
+  }
+  [0.22,0.36,0.52,0.68,0.80].forEach((th,ri)=>{
+    const pts=[]; const n=56;
+    for(let i=0;i<=n;i++){ const a=2*Math.PI*i/n; pts.push(proj(a,th)); }
+    f3polyline(x,pts, ri===1?'rgba(190,225,255,.52)':'rgba(130,190,245,.34)', Math.max(0.8,F3D.H*(ri===1?0.007:0.0045)));
+  });
+  for(let k=-5;k<=5;k++){
+    const a=k*Math.PI/12;
+    const pts=[]; const N=28;
+    for(let j=0;j<=N;j++){ const th=j/N*Math.PI; const ct=Math.cos(th), st=Math.sin(th); pts.push(f3proj(C.rx*ct*Math.sin(a), C.cy+C.ry*ct*Math.cos(a), C.zb+(C.za-C.zb)*st)); }
+    f3polyline(x,pts,'rgba(110,165,230,.16)', Math.max(3,F3D.H*0.02));
+    f3polyline(x,pts,'rgba(150,200,245,.46)', Math.max(1,F3D.H*0.006));
+  }
+  F3D.ringL=[];
+  [{th:0.34,r:0,n:54},{th:0.56,r:1,n:44}].forEach(rg=>{
+    for(let i=0;i<rg.n;i++){
+      const a=-Math.PI+2*Math.PI*i/rg.n;
+      const p=proj(a,rg.th);
+      if(!p||p.x<-20||p.x>W+20||p.y<-10||p.y>H) continue;
+      F3D.ringL.push({x:p.x,y:p.y,ph:i*0.45+rg.r*1.3,r:rg.r});
+      x.fillStyle=rg.r?'rgba(150,205,255,.55)':'rgba(210,238,255,.9)';
+      x.beginPath(); x.arc(p.x,p.y, Math.max(1,H*(rg.r?0.007:0.009)),0,7); x.fill();
+      if(!rg.r){
+        const gl=x.createRadialGradient(p.x,p.y,1,p.x,p.y,Math.max(4,H*0.055));
+        gl.addColorStop(0,'rgba(150,215,255,.34)'); gl.addColorStop(1,'rgba(150,215,255,0)');
+        x.fillStyle=gl; x.beginPath(); x.arc(p.x,p.y,Math.max(4,H*0.055),0,7); x.fill();
+      }
+    }
+  });
+}
+
+/* 3D 폴리라인(구간별 null 허용) */
+function f3polyline(ctx,pts,col,lw){
+  if(!pts) return;
+  let on=false;
+  ctx.beginPath();
+  for(let i=0;i<pts.length;i++){ const p=pts[i]; if(!p){ on=false; continue; } if(!on){ ctx.moveTo(p.x,p.y); on=true; } else ctx.lineTo(p.x,p.y); }
+  ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.stroke();
+}
+
+/* 동적: 조명 빔·돔 천장 링 조명·라이트 쇼 */
+function f3roofFx(ctx,now,T){
+  const lv=T.lv, t=now/1000;
+  if(lv>=3 && F3D.lamps && F3D.lamps.length){
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    F3D.lamps.forEach((L,i)=>{
+      const ph=t*0.9+i*1.7;
+      const pulse = lv>=4 ? (0.55+0.45*Math.sin(ph*2.1)) : (0.78+0.22*Math.sin(ph));
+      const tx=L.bx*0.42, ty=Math.max(120,L.by*0.55);
+      const tp=f3proj(tx,ty,0); if(!tp) return;
+      const dx=tp.x-L.x, dy=tp.y-L.y, len=Math.hypot(dx,dy)||1;
+      const nx=-dy/len, ny=dx/len;
+      const spread=Math.max(10,F3D.W*0.075);
+      const gx0=tp.x+nx*spread, gy0=tp.y+ny*spread, gx1=tp.x-nx*spread, gy1=tp.y-ny*spread;
+      const g=ctx.createLinearGradient(L.x,L.y,tp.x,tp.y);
+      const col = lv>=4 ? (i%2?'255,225,170':'190,225,255') : '210,232,255';
+      g.addColorStop(0,'rgba('+col+','+(0.20*pulse).toFixed(3)+')');
+      g.addColorStop(0.55,'rgba('+col+','+(0.07*pulse).toFixed(3)+')');
+      g.addColorStop(1,'rgba(200,225,255,0)');
+      ctx.fillStyle=g;
+      ctx.beginPath(); ctx.moveTo(L.x,L.y); ctx.lineTo(gx0,gy0); ctx.lineTo(gx1,gy1); ctx.closePath(); ctx.fill();
+      const gr=ctx.createRadialGradient(L.x,L.y,1,L.x,L.y,L.w*3.2);
+      gr.addColorStop(0,'rgba(235,245,255,'+(0.55*pulse).toFixed(3)+')'); gr.addColorStop(1,'rgba(200,230,255,0)');
+      ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(L.x,L.y,L.w*3.2,0,7); ctx.fill();
+    });
+    ctx.restore();
+  }
+  if(lv>=5 && F3D.ringL && F3D.ringL.length){
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    const dots=F3D.ringL;
+    for(let i=0;i<dots.length;i++){
+      const d=dots[i];
+      const a = d.r ? 0.35+0.25*Math.sin(t*1.8+d.ph) : 0.55+0.4*Math.sin(t*2.4+d.ph);
+      if(a<=0.05) continue;
+      ctx.globalAlpha=Math.min(1,a);
+      ctx.fillStyle = d.r ? '#8fd0ff' : '#dff2ff';
+      ctx.beginPath(); ctx.arc(d.x,d.y, Math.max(1.2,F3D.H*(d.r?0.008:0.010)),0,7); ctx.fill();
+    }
+    ctx.globalAlpha=1; ctx.restore();
+  }
+}
+
+/* 동적: LED 리본보드·펜스 리본 (Lv.4+) */
+function f3ribbonFx(ctx,now,T){
+  const lv=T.lv; if(lv<4) return;
+  const t=now/1000;
+  const wallRGB=f3hex(T.wall).join(',');
+  const R=F3D.ribbon;
+  if(R){
+    const n=40;
+    for(let i=0;i<n;i++){
+      const a0=-R.A+(2*R.A)*i/n, a1=-R.A+(2*R.A)*(i+1)/n;
+      const ph=Math.sin(t*4.4 - i*0.72);
+      const on=ph>0.05;
+      const col=(i%6===0)?'255,214,106':((i%4===0)?wallRGB:'120,225,255');
+      const ra=a=>f3standBase(a,lv)+R.rOff;
+      const zm=(R.z0+R.z1)/2, hh=(R.z1-R.z0)*0.30;
+      const q=[f3proj(Math.sin(a0)*ra(a0),Math.cos(a0)*ra(a0),zm-hh),
+               f3proj(Math.sin(a1)*ra(a1),Math.cos(a1)*ra(a1),zm-hh),
+               f3proj(Math.sin(a1)*ra(a1),Math.cos(a1)*ra(a1),zm+hh),
+               f3proj(Math.sin(a0)*ra(a0),Math.cos(a0)*ra(a0),zm+hh)];
+      if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+      if(Math.abs(q[0].x-q[1].x)>F3D.W*3) continue;
+      const al=on?(0.42+0.34*Math.abs(ph)):0.06;
+      f3poly(ctx,q,'rgba('+col+','+al.toFixed(2)+')');
+    }
+  }
+  const segs=36, WH=(lv>=5?14:13);
+  for(let i=0;i<segs;i++){
+    const a0=-F3F+(2*F3F)*i/segs, a1=-F3F+(2*F3F)*(i+1)/segs;
+    const ph=Math.sin(t*5 - i*0.9);
+    const col=(i%5===0)?'255,214,106':((i%3===0)?wallRGB:'130,230,255');
+    const r0=f3fenceR(a0), r1=f3fenceR(a1);
+    const h0=WH+0.3, h1=h0+2.2;
+    const q=[f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,h0), f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,h0),
+             f3proj(Math.sin(a1)*r1,Math.cos(a1)*r1,h1), f3proj(Math.sin(a0)*r0,Math.cos(a0)*r0,h1)];
+    if(!q[0]||!q[1]||!q[2]||!q[3]) continue;
+    const al=0.16+0.5*Math.max(0,ph);
+    f3poly(ctx,q,'rgba('+col+','+al.toFixed(2)+')');
+  }
+}
+
+/* 동적: 구장 건설 프리뷰 — 살아 움직이는 선수들 (투수 와인드업·타자 스탠스) */
+function f3showFig(ctx,now,T){
+  const t=now/1000, col={jersey:T.ht.c,pants:'#eae7de',hat:T.ht.c};
+  const fielders=[[-58,76],[18,122],[-20,120],[56,78],[-160,300],[0,338],[160,300]];
+  fielders.forEach(([fx,fy])=>{ f3person(ctx,fx,fy,0,6.0,col,'idle',t,{alpha:0.9}); });
+  const cyc=(t%3.6);
+  const ppose = cyc<2.1?'idle':(cyc<2.9?'wind':'throw');
+  f3person(ctx,0,F3_MOUND-1.5,1.9,6.2,col,ppose,t);
+  const bcol={jersey:'#f5f2ea',pants:'#eae7de',hat:T.ht.c};
+  const bpose = (cyc>3.3&&cyc<3.6)?'swing':'stance';
+  f3person(ctx,-4.4,-1.2,0,5.9,bcol,bpose,t);
+  f3person(ctx,0.8,-5.5,0,4.0,col,'crouch',t);
+  f3person(ctx,2.4,-9.0,0,5.5,{jersey:'#20242c',pants:'#20242c',hat:'#101318'},'crouch',t);
+}
+
+/* 동적: 구장 건설 프리뷰 전광판 — 구장 이름·레벨·관중/슬로건 + 스캔 반짝임 */
+function f3boardShow(ctx,now,T){
+  const q=f3boardQuad(); if(!q) return;
+  const bh=q.bl.y-q.tl.y, lv=T.lv;
+  const draw=(fy,txt,col,ratio,glow)=>{
+    const L=f3lerp(q.tl,q.bl,fy), R=f3lerp(q.tr,q.br,fy);
+    const w=Math.max(8,R.x-L.x);
+    const size=Math.max(4,bh*ratio);
+    ctx.font='700 '+size.toFixed(1)+'px "Barlow Condensed","Do Hyeon","Pretendard",sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle';
+    const tw=ctx.measureText(txt).width||1;
+    const sx=Math.min(1.05,w/Math.max(1,tw));
+    ctx.save(); ctx.translate((L.x+R.x)/2,(L.y+R.y)/2); ctx.scale(sx,1);
+    if(glow){ ctx.shadowColor=glow; ctx.shadowBlur=Math.max(2,size*0.6); }
+    ctx.fillStyle=col; ctx.fillText(txt,0,0); ctx.restore();
+  };
+  const capTxt=fmt(T.cap)+'석';
+  const nmShort=Array.from(T.nm||'').length>16?(Array.from(T.nm).slice(0,15).join('')+'…'):(T.nm||'');
+  let lines;
+  if(bh<11) lines=[[0.5,'Lv.'+lv+' '+T.ht.k,'#8dfbb4',0.55]];
+  else if(bh<18) lines=[[0.3,nmShort,'#e9fff2',0.36],[0.72,'Lv.'+lv+' · '+capTxt,'#8dfbb4',0.32,'rgba(90,255,170,.45)']];
+  else {
+    lines=[[0.26,nmShort,'#e9fff2',0.28],
+           [0.56,'Lv.'+lv+' · '+capTxt,'#8dfbb4',0.26,'rgba(90,255,170,.5)'],
+           [0.84,(T.slogan||('관중 '+fmt(Math.round(T.cap*T.fill))+'명')),'#ffd76a',0.20,'rgba(255,215,106,.35)']];
+  }
+  lines.forEach(l=>draw(l[0],l[1],l[2],l[3],l[4]));
+  const yy=((now/1600)%1.2)-0.1;
+  const y0=clamp(yy,0,0.86), y1=Math.min(1,y0+0.10);
+  const a=f3lerp(q.tl,q.bl,y0), b=f3lerp(q.tr,q.br,y0), c=f3lerp(q.tr,q.br,y1), d=f3lerp(q.tl,q.bl,y1);
+  const fl=(Math.sin(now/420)>-0.92)?0.08:0.03;
+  f3poly(ctx,[a,b,c,d],'rgba(255,255,255,'+fl+')');
+  if(lv>=4){
+    const n=lv>=5?9:5;
+    for(let i=0;i<n;i++){
+      const u=(i+0.5)/n + Math.sin(now/600+i)*0.01;
+      const px=q.tl.x+(q.tr.x-q.tl.x)*u, py=q.tl.y+(q.tr.y-q.tl.y)*u+1;
+      ctx.globalAlpha=0.35+0.35*Math.sin(now/300+i*1.7);
+      ctx.fillStyle= i%2?'#8dfbb4':'#ffd76a';
+      ctx.beginPath(); ctx.arc(px, py-2, Math.max(0.8,bh*0.045),0,7); ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
 }
 
 /* ═══════════ 애니메이션 ═══════════ */
@@ -5619,9 +6389,11 @@ function f3state(now){
 /* ═══════════ 동적 드로잉 ═══════════ */
 function f3draw(now){
   const ctx=F3D.ctx; if(!ctx||!F3D.built) return;
+  const isStd=(F3D.mode==='std');
   const g=ui.live;
-  const S=f3state(now);
-  const A=F3D.act;
+  const S=isStd?null:f3state(now);
+  const A=isStd?null:F3D.act;
+  const T=F3D.T;
   F3D.zoom+= (F3D.zTarget-F3D.zoom)*0.09;
   if(F3D.shake>0.01){
     F3D.shx=(Math.random()-0.5)*F3D.shake; F3D.shy=(Math.random()-0.5)*F3D.shake;
@@ -5632,14 +6404,21 @@ function f3draw(now){
   ctx.clearRect(0,0,F3D.W,F3D.H);
   if(F3D.bg) ctx.drawImage(F3D.bg,0,0,F3D.W,F3D.H);
 
+  if(T) f3roofFx(ctx,now,T);
   f3crowdFx(ctx,now);
-  f3figures(ctx,now,g,S);
-  f3ball(ctx,now,S,A);
-  f3fxDraw(ctx,now);
-  f3boardText(ctx,g,S,A,now);
-  f3bannerDraw(ctx,now,S);
-  if(F3D.flash>0.01){ ctx.fillStyle=`rgba(255,255,255,${(F3D.flash*0.45).toFixed(3)})`; ctx.fillRect(0,0,F3D.W,F3D.H); F3D.flash*=0.86; }
-  /* 비네트 */
+  if(isStd){
+    if(T) f3showFig(ctx,now,T);
+    if(T) f3ribbonFx(ctx,now,T);
+    if(T) f3boardShow(ctx,now,T);
+  } else {
+    f3figures(ctx,now,g,S);
+    f3ball(ctx,now,S,A);
+    f3fxDraw(ctx);
+    if(T) f3ribbonFx(ctx,now,T);
+    f3boardText(ctx,g,S,A);
+    f3bannerDraw(ctx,now,S);
+  }
+  if(F3D.flash>0.01){ ctx.fillStyle='rgba(255,255,255,'+(F3D.flash*0.45).toFixed(3)+')'; ctx.fillRect(0,0,F3D.W,F3D.H); F3D.flash*=0.86; }
   const vg=ctx.createRadialGradient(F3D.W/2,F3D.H*0.55,F3D.H*0.25,F3D.W/2,F3D.H*0.55,F3D.W*0.78);
   vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,.30)');
   ctx.fillStyle=vg; ctx.fillRect(0,0,F3D.W,F3D.H);
@@ -5854,7 +6633,7 @@ function f3boardText(ctx,g,S,A){
     const L=f3lerp(q.tl,q.bl,fy), R=f3lerp(q.tr,q.br,fy);
     const w=Math.max(8,R.x-L.x);
     const size=Math.max(4,(q.bl.y-q.tl.y)*ratio);
-    ctx.font=`700 ${size.toFixed(1)}px "Barlow Condensed","DSEG7 Classic",sans-serif`;
+    ctx.font='700 '+size.toFixed(1)+'px "Barlow Condensed","DSEG7 Classic",sans-serif';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     const tw=ctx.measureText(txt).width||1;
     const sx=Math.min(1.05,w/Math.max(1,tw));
@@ -5871,10 +6650,19 @@ function f3boardText(ctx,g,S,A){
   const ka=TEAMS[g.sideOf.away].k, kh=TEAMS[g.sideOf.home].k;
   const c=(S&&S.count)?S.count:{b:0,s:0};
   const outs=g.outs;
-  draw(0.24,`${ka} ${as} : ${hs} ${kh}`,'#8dfbb4',0.30,'rgba(90,255,170,.55)');
-  draw(0.56,over?'경기 종료':`${Math.min(g.inn,12)}회 ${g.half==='T'?'초':'말'}`,'#e9fff2',0.26,null);
-  const bso=`B ${'●'.repeat(clamp(c.b||0,0,3))}${'○'.repeat(Math.max(0,3-(c.b||0)))}  S ${'●'.repeat(clamp(c.s||0,0,2))}${'○'.repeat(Math.max(0,2-(c.s||0)))}  O ${'●'.repeat(clamp(outs,0,3))}${'○'.repeat(Math.max(0,3-outs))}`;
-  draw(0.84,bso,'#ffd76a',0.22,'rgba(255,215,106,.4)');
+  const scLine=ka+' '+as+' : '+hs+' '+kh;
+  const innLine=over?'경기 종료':(Math.min(g.inn,12)+'회 '+(g.half==='T'?'초':'말'));
+  const bso='B '+'●'.repeat(clamp(c.b||0,0,3))+'○'.repeat(Math.max(0,3-(c.b||0)))+'  S '+'●'.repeat(clamp(c.s||0,0,2))+'○'.repeat(Math.max(0,2-(c.s||0)))+'  O '+'●'.repeat(clamp(outs,0,3))+'○'.repeat(Math.max(0,3-outs));
+  const bh=q.bl.y-q.tl.y;
+  if(bh<11){ draw(0.5,scLine,'#8dfbb4',0.58,'rgba(90,255,170,.5)'); }
+  else if(bh<18){
+    draw(0.3,scLine,'#8dfbb4',0.42,'rgba(90,255,170,.5)');
+    draw(0.72,innLine,'#e9fff2',0.36);
+  } else {
+    draw(0.24,scLine,'#8dfbb4',0.30,'rgba(90,255,170,.55)');
+    draw(0.56,innLine,'#e9fff2',0.26);
+    draw(0.84,bso,'#ffd76a',0.22,'rgba(255,215,106,.4)');
+  }
 }
 
 /* 결과 배너 */
@@ -5920,26 +6708,39 @@ function f3loop(ts){
 }
 
 function f3mount(){
-  const cv=document.getElementById('f3d3');
+  const liveCv=document.getElementById('f3d3');
+  const stdCv=document.getElementById('f3dStd');
+  const cv=liveCv||stdCv;
   if(!cv){
     if(F3D.raf){ cancelAnimationFrame(F3D.raf); F3D.raf=0; }
     F3D.cv=null; F3D.built=0; return;
   }
+  const mode=(stdCv&&!liveCv)?'std':'live';
   const rect=cv.getBoundingClientRect();
-  const W=Math.round(rect.width)||360, H=Math.round(W*9.8/16);
+  const W=Math.round(rect.width)||360, H=Math.round(rect.height)||Math.round(W*9.8/16);
   const dpr=Math.min(2,window.devicePixelRatio||1);
-  if(F3D.cv!==cv||F3D.W!==W||F3D.H!==H||F3D.dpr!==dpr){
+  const sizeCh=(F3D.cv!==cv||F3D.W!==W||F3D.H!==H||F3D.dpr!==dpr);
+  F3D.mode=mode;
+  if(sizeCh){
     F3D.cv=cv; F3D.W=W; F3D.H=H; F3D.dpr=dpr;
     cv.width=Math.max(1,Math.round(W*dpr)); cv.height=Math.max(1,Math.round(H*dpr));
     cv.style.height=H+'px';
     F3D.ctx=cv.getContext('2d');
-    F3D.built=0;
+    F3D.bg=null; F3D.bgKey=''; F3D.built=0;
     try{ f3build(); }catch(e){ console.warn('3D build',e); }
-  } else if(!F3D.built){
-    try{ f3build(); }catch(e){ console.warn('3D build',e); }
+  } else {
+    let k=''; try{ k=[W,H,dpr,f3theme().key].join('#'); }catch(e){}
+    if(!F3D.built || (k && F3D.bgKey!==k)){
+      try{ f3build(); }catch(e){ console.warn('3D build',e); }
+    }
   }
   if(F3D.reduced){ f3draw((F3D.act&&F3D.act.t0)||performance.now()); return; }
   if(!F3D.raf){ F3D.lastTs=0; F3D.raf=requestAnimationFrame(f3loop); }
+}
+let _f3refT=0;
+function f3refreshDebounced(){
+  clearTimeout(_f3refT);
+  _f3refT=setTimeout(()=>{ try{ F3D.built=0; f3mount(); }catch(e){} }, 260);
 }
 try{ F3D.reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
 
@@ -6019,6 +6820,9 @@ function freshStarterName(){
 /* 예전 세이브를 새 밸런스로 부드럽게 맞춤 (필드 구조는 그대로) */
 function migrateSave(){
   if(!save) return;
+  if(save.join && save.team){
+    Object.keys(save.join).forEach(id=>{ const p=P[id]; if(p && save.join[id] && p.id!=='MY' && p.tid!==save.team) p.tid=save.team; });
+  }
   const mp=save.mp;
   if(!mp) return;
   if(mp.ap!=null && mp.ap>MP_AP_MAX) mp.ap=MP_AP_MAX;
