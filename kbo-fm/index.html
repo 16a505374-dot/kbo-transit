@@ -298,6 +298,24 @@
   .pc.g{background:linear-gradient(150deg,#f5834a,#a83f16);}
   .pc.s{background:linear-gradient(150deg,#a463f7,#4a1f9c 55%,#e0b23c);}
   @keyframes flipIn{from{transform:rotateY(90deg) scale(.9); opacity:0;} to{transform:none; opacity:1;}}
+  /* 10장 뽑기 — 한 화면에 5×2로 깔끔하게 */
+  .pack.x10{grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin-top:8px;}
+  .pack.x10 .pc{padding:6px 2px 5px; border-radius:9px;}
+  .pack.x10 .pn{font-size:9.8px; letter-spacing:-.01em;}
+  .pack.x10 .pp{font-size:7.6px; line-height:1.15; opacity:.9;}
+  .pack.x10 .po{font-size:15.5px; line-height:1;}
+  .pack.x10 .pg{font-size:7.6px; padding:0 3px; border-radius:3px;}
+  .pack.x10 .dup{font-size:7.6px; padding:0 3px; top:3px; right:3px; border-radius:4px;}
+  .pc.sold{opacity:.5; filter:grayscale(.45);}
+  .packsum{display:flex; flex-wrap:wrap; gap:4px; margin-top:8px;}
+  #packres{scroll-margin-top:calc(var(--hdh,0px) + 54px);}
+  /* 구단 운영 서브탭 */
+  .clubsubs.six{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .clubsubs.six .clubsub{font-size:11px; padding:6px 2px; gap:3px;}
+  .clubsubs.six .clubsub .ci{font-size:13px;}
+  .spslot{border:1px solid var(--line); border-radius:12px; padding:9px 10px; margin-top:7px; background:var(--panel);}
+  .spslot.deal{border-color:color-mix(in srgb,var(--accent) 40%,var(--line));}
+  .spslot .spk{font-size:9.5px; font-weight:800; color:var(--ink2); letter-spacing:.02em;}
 
   /* ── 표 ── */
   .tbl{width:100%; border-collapse:collapse; font-size:12.5px;}
@@ -694,7 +712,7 @@ function teamShortK(t){ return (TEAMS[t]&&TEAMS[t].k)||t||'-'; }
 function prettyTeamLog(s){
   return String(s==null?'':s).replace(new RegExp('\\b(?:'+TEAM_IDS.join('|')+')\\b','g'), m=>teamShortK(m));
 }
-const MGR_TABS=[['game','🏟️','경기'],['lineup','📋','라인업'],['scout','🃏','스카우트'],['club','🏗️','구장'],['league','🏆','리그']];
+const MGR_TABS=[['game','🏟️','경기'],['lineup','📋','라인업'],['scout','🃏','스카우트'],['club','🏢','구단'],['league','🏆','리그']];
 const PLY_TABS=[['ptrain','🌟','훈련'],['pskills','✨','기술'],['pgame','⚾','경기'],['prec','📈','기록']];
 const B_POS=['C','1B','2B','3B','SS','LF','CF','RF','DH'];
 const POS_KR={C:'포수','1B':'1루수','2B':'2루수','3B':'3루수',SS:'유격수',LF:'좌익수',CF:'중견수',RF:'우익수',DH:'지명타자',SP:'선발',RP:'불펜',CP:'마무리'};
@@ -1026,7 +1044,7 @@ const KEY='kbo-fm.save.v1';
 const MODE_KEY='kbo-fm.ui.mode';
 const OP_KEY='kbo-fm.ui.op';   /* 운영자 잠금 해제(세션 동안 유지) */
 let save=null;
-const ui={mode:'mgr',tab:{mgr:'game',ply:'ptrain'},clubSub:'build',clubAnim:false,scoutSub:'draw',scoutAnim:false,scoutFilter:'all',sheet:null,live:null,pack:null,
+const ui={mode:'mgr',tab:{mgr:'game',ply:'ptrain'},clubSub:'std',clubAnim:false,scoutSub:'draw',scoutAnim:false,scoutFilter:'all',sheet:null,live:null,pack:null,
   onb:{pick:null,team:null,name:'김유진',style:'atk'},cre:{name:'김유진',kind:'bat',pos:'SS',hand:'우투우타',pot:'sense',team:'GWH'},
   lb:'타율',pg:null,confirm:0,pgResult:null,uni:null,gd:null,delId:null,pop:0,
   op:{unlocked:false,pin:'',goldIn:'',del:0}};
@@ -1340,7 +1358,7 @@ function newSeason(){
   save.season={year:2027+((save.mgr&&save.mgr.seasons)||0), day:0, std:st, stats:{}, done:false, seeds:null, ps:null, last:null};
 }
 function startCareer(tid,name,style){
-  save={v:1, team:tid, gold:300, tickets:2,
+  save={v:1, team:tid, gold:300, tickets:2, autoSell:'off',
     mgr:{name:name||'김유진', xp:0, style:style||'atk', seasons:0, w:0,l:0,d:0, titles:0, psApp:0},
     cards:{}, join:{}, lineup:[], rot:[], bull:[], closer:null, season:null, market:null, mp:null,
     history:[], welcome:true, starters:null};
@@ -1935,6 +1953,15 @@ function drawPlayer(){
 /* ── 📦 보유 카드 한도 · 필터 · 계약해지 ── */
 const CARD_MAX=100;
 const CARD_REFUND={'기본':50,'노멀':100,'레어':300,'올스':800,'골든':1500,'시그':3000};
+/* 등급 서열 — 자동 판매·일괄 판매 기준 */
+const GRADE_ORDER=['기본','노멀','레어','올스','골든','시그'];
+function gradeRank(g){ const i=GRADE_ORDER.indexOf(g); return i<0?-1:i; }
+const AUTO_SELL_OPTS=[['off','끄기'],['기본','기본 이하'],['노멀','노멀 이하'],['레어','레어 이하']];
+/* 자동 판매 기준 등급 — null이면 끄기 (기존 세이브는 자동으로 '끄기') */
+function autoSellLimit(){
+  const v=(save&&save.autoSell)||'off';
+  return (v!=='off'&&GRADE_ORDER.indexOf(v)>=0)?v:null;
+}
 const POS_FILTERS=[['all','전체'],['P','투수'],['C','포수'],['IF','내야'],['OF','외야'],['DH','지명']];
 function posGroup(pos){
   if(pos==='SP'||pos==='RP'||pos==='CP') return 'P';
@@ -1962,7 +1989,10 @@ function fullGuideSheet(){
   const cnt=myRoster().length;
   const body=`<div class="tiny" style="font-weight:700;line-height:1.6">보유 카드가 <b>${cnt} / ${CARD_MAX}명</b> 한도에 도달했어요.<br>스카우트로 새 선수를 영입하려면 아래 <b>보유 카드</b> 목록에서 계약해지(방출)로 자리를 비워 주세요.</div>
     <div class="card" style="padding:9px 10px;margin-top:8px"><div class="tiny muted" style="font-weight:700;line-height:1.55">· 라인업·선발·불펜·마무리에 배치된 선수는 자동으로 보호돼요.<br>· 이미 보유한 선수가 다시 나오면 카드 수와 상관없이 ★한계돌파 또는 🪙300으로 환급돼요.<br>· <b>등급별 일괄 방출</b>로 한 번에 정리할 수 있어요.</div></div>
-    <button class="btn pri wide" style="margin-top:9px" data-act="sheetclose">확인 · 계약해지하러 가기</button>`;
+    <div class="row" style="margin-top:9px;gap:6px;flex-wrap:nowrap">
+      <button class="btn ghost grow" data-act="sheetclose">닫기</button>
+      <button class="btn pri grow" data-act="tocards">📋 보유 카드로 가기</button>
+    </div>`;
   return {title:'📦 보유 카드 100명 한도', body};
 }
 function releaseCardSheet(id){
@@ -2015,25 +2045,77 @@ function releaseCards(ids){
   sanitize(); persist(); ui.sheet=null; render();
   toast(`📤 ${n}명 계약해지 · 🪙+${fmt(total)}`);
 }
+/* ── 🧹 저등급 일괄 판매 — 보유 카드 중 배치 안 된 기본·노멀·레어(+선택)를 한 번에 정리 ── */
+const BULK_GRADES=['기본','노멀','레어','올스'];
+const BULK_DEFAULT=['기본','노멀','레어'];
+function bulkSel(){
+  const cur=Array.isArray(ui.bulkSel)?ui.bulkSel.filter(g=>BULK_GRADES.indexOf(g)>=0):[];
+  return cur.length?cur:BULK_DEFAULT.slice();
+}
+function bulkCand(){
+  const sel=bulkSel();
+  return myRoster().filter(p=>sel.indexOf(p.grade)>=0 && cardReleasable(p) && !(save.cards[p.id]&&save.cards[p.id].copy));
+}
+function bulkSum(list){ return list.reduce((a,p)=>a+(CARD_REFUND[p.grade]||0),0); }
+function bulkSellSheet(){
+  const sel=bulkSel(), list=bulkCand(), ref=bulkSum(list);
+  const protectedN=myRoster().filter(p=>sel.indexOf(p.grade)>=0 && !cardReleasable(p)).length;
+  const chips=BULK_GRADES.map(g=>{
+    const on=sel.indexOf(g)>=0;
+    const all=myRoster().filter(p=>p.grade===g);
+    const ok=all.filter(p=>cardReleasable(p) && !(save.cards[p.id]&&save.cards[p.id].copy));
+    return `<button class="fchip ${on?'on':''}" data-act="bulktoggle" data-g="${g}" aria-pressed="${on}">${GRADE_NAME[g]} ${ok.length}</button>`;
+  }).join('');
+  const body=`<div class="tiny muted" style="font-weight:800;line-height:1.5">정리할 등급을 골라요. 라인업·선발·불펜·마무리에 배치된 선수, 내 선수, 트레이드용 복사 카드는 자동으로 빠져요.</div>
+    <div class="fchips" style="margin-top:7px">${chips}</div>
+    <div class="card" style="padding:0;overflow:hidden;margin-top:8px;max-height:32dvh;overflow-y:auto">
+      ${list.length?list.slice().sort((a,b)=>gradeRank(a.grade)-gradeRank(b.grade)||ovOf(b)-ovOf(a)).map(p=>`<div class="skill"><span class="pos">${p.pos}</span>
+        <div class="grow" style="min-width:0"><div class="sn">${esc(p.name)}</div><div class="sd">${playerTeamK(p)} · ${GRADE_NAME[p.grade]} ${'★'.repeat((save.cards[p.id]||{}).star||1)}</div></div>
+        <span class="ov mid">${ovOf(p)}</span><span class="tag" style="color:var(--gold)">🪙+${fmt(CARD_REFUND[p.grade]||0)}</span></div>`).join('')
+        :'<div class="empty">이 등급에서 정리할 카드가 없어요</div>'}
+    </div>
+    ${protectedN?`<div class="tiny muted" style="font-weight:700;margin-top:7px">배치·보호 등으로 ${protectedN}명은 제외돼요.</div>`:''}
+    <div class="kv" style="margin-top:8px"><span class="k2">정리 대상</span><span class="v2">${list.length}장</span><b style="margin-left:auto;color:var(--gold)">🪙+${fmt(ref)}</b></div>
+    <div class="tiny" style="font-weight:800;margin-top:6px;line-height:1.55">위 ${list.length}장을 계약해지하고 <b style="color:var(--gold)">🪙${fmt(ref)}</b>을 돌려받아요. 되돌릴 수 없어요.</div>
+    <div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">
+      <button class="btn ghost grow" data-act="sheetclose">취소</button>
+      <button class="btn grow" style="color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--line2))" data-act="bulksell" ${list.length?'':'disabled'}>일괄 판매 · 🪙+${fmt(ref)}</button>
+    </div>`;
+  return {title:'🧹 저등급 일괄 판매', body};
+}
 function openPack(n,cost,cur){
-  if(myRoster().length>=CARD_MAX){ ui.sheet=fullGuideSheet(); render(); toast(`보유 카드가 ${CARD_MAX}명 가득 찼어요 · 계약해지로 자리를 비워 주세요`); return; }
+  const autoOn=!!autoSellLimit();
+  if(myRoster().length>=CARD_MAX && !autoOn){ ui.sheet=fullGuideSheet(); render(); toast(`보유 카드가 ${CARD_MAX}명 가득 찼어요 · 계약해지로 자리를 비워 주세요`); return; }
   if(cur==='tk'){ if(save.tickets<n){ toast('스카우트권이 부족해요'); return; } }
   else { if(save.gold<cost){ toast(`코인이 부족해요 (${fmt(cost)} 필요)`); return; } }
   const draws=[]; const high=['올스','골든','시그'];
   for(let i=0;i<n;i++) draws.push(drawPlayer());
-  if(n>=5 && !draws.some(p=>high.includes(p.grade))){
+  /* 5장은 올스타 이상 1장, 10장은 2장 보장 */
+  const needHigh=n>=10?2:(n>=5?1:0);
+  let hiN=draws.filter(p=>high.includes(p.grade)).length;
+  for(let i=draws.length-1;i>=0 && hiN<needHigh;i--){
+    if(high.includes(draws[i].grade)) continue;
     const pool=PLAYERS.filter(p=>high.includes(p.grade) && p.id!=='MY');
-    draws[draws.length-1]=pick(pool);
+    draws[i]=pick(pool); hiN++;
   }
   if(save.welcome){
     const pool=PLAYERS.filter(p=>high.includes(p.grade) && p.id!=='MY');
     draws[0]=pick(pool); save.welcome=false;
   }
   if(cur==='tk') save.tickets-=n; else save.gold-=cost;
-  const out=[];
+  const auto=autoSellLimit();
+  const out=[]; let soldN=0, soldCoins=0;
   draws.forEach(p=>{
     let tag='신규';
     const own=save.cards[p.id];
+    const sellable=auto && p.id!=='MY' && !cardProtectLabel(p.id) && gradeRank(p.grade)<=gradeRank(auto) && !(own&&own.copy);
+    if(sellable){
+      /* 자동 판매 — 창고에 쌓지 않고(중복 포함) 바로 코인으로. 1군 배치 선수·복사 카드는 보호 */
+      const ref=CARD_REFUND[p.grade]||0;
+      save.gold+=ref; soldCoins+=ref; soldN++;
+      out.push({p, tag:'자동 +'+ref, sold:true});
+      return;
+    }
     if(own){
       if((own.star||1)<5){ own.star=(own.star||1)+1; tag='★'+own.star; }
       else { save.gold+=300; tag='+300'; }
@@ -2049,9 +2131,11 @@ function openPack(n,cost,cur){
     if(p.tid!==save.team) p.tid=save.team;
     out.push({p, tag});
   });
-  ui.pack={draws:out,n};
+  ui.pack={draws:out,n,soldN,soldCoins,auto:auto||'off'};
   addXp(8*n);
   persist(); render();
+  /* 개봉 결과로 바로 이동 */
+  try{ requestAnimationFrame(()=>{ const el=document.getElementById('packres'); if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'}); }); }catch(e){}
 }
 function refreshMarket(){
   const others=PLAYERS.filter(p=>p.tid!==save.team && p.id!=='MY');
@@ -2134,6 +2218,7 @@ function endRegular(){
   if(top && top.v>=60)
     pushEvent({ic:'⭐',t:`${top.p.name} 시즌 MVP`,d:`${top.p.name} 시즌 MVP 기념 유니폼 특수`,mult:2.6,gates:4,
       sugg:{k:'uni',name:`${top.p.name} 시즌 MVP 유니폼`}});
+  try{ archiveSeason(); }catch(e){ console.warn('archive',e); }   /* 시즌 기록 보관 → 리더보드는 초기화 */
   toast('정규시즌 종료! 코인 +800 · 스카우트권 +1');
   persist();
 }
@@ -2185,6 +2270,7 @@ function runPS(){
   persist(); render();
 }
 function nextSeason(){
+  try{ archiveSeason(); }catch(e){ console.warn('archive',e); }   /* 개막 전에 지난 시즌 기록 보관 */
   const wasOff=faSeasonOpen();
   save.mgr.seasons=(save.mgr.seasons||0)+1;
   ui.live=null; ui.pack=null; ui.sheet=null; ui.confirm=0;
@@ -2972,7 +3058,7 @@ function renderPregame(){
       </div>
       <div class="tiny muted" style="font-weight:700;margin-top:6px">관중 +${Math.round(cbCh.att*100)}% · 인기 +${Math.round(cbCh.fans*100)}% · 굿즈 +${Math.round(cbCh.goods*100)}% · 사기 수비 +${cbCh.def}</div>`
       :`<div class="row" style="align-items:center"><span class="tiny muted" style="font-weight:700">아직 응원단이 비어 있어요</span>
-        <button class="btn" style="margin-left:auto;min-height:28px;padding:3px 9px;font-size:11px" data-act="clubsub" data-v="ops">구단 운영에서 뽑기</button></div>`}
+        <button class="btn" style="margin-left:auto;min-height:28px;padding:3px 9px;font-size:11px" data-act="clubsub" data-v="cheer">응원단에서 뽑기</button></div>`}
     </div>
   </div>
   <div class="sec">
@@ -3045,8 +3131,8 @@ function renderLive(){
     const hs=g.r[g.sideOf.home], as=g.r[g.sideOf.away];
     const myS=mine==='home'?hs:as, opS=mine==='home'?as:hs;
     const w=myS>opS?'승리':myS<opS?'패배':'무승부';
-    const spC=sponsorCur(), spL=(save.club&&save.club.sponsor&&save.club.sponsor.left)||0;
-    const spDue=(spC&&spL>0)?(spC.base+(myS>opS?spC.win:0)):0;
+    const spD=sponsorDeal('main')||sponsorActive()[0]||null, spC=spD?sponsorBrand(spD.bid):null;
+    const spDue=spD?((spD.base||0)+(myS>opS?(spD.win||0):0)):0;
     actions=`<div class="sec-h" style="margin:12px 2px 6px"><h2>경기 종료 — ${w}</h2></div>
       <div class="card" style="padding:12px">
         <div class="row"><span class="tag">${TEAMS[g.sideOf.home].k} ${hs}</span><span class="tag">${TEAMS[g.sideOf.away].k} ${as}</span>${g.tie?'<span class="tag">12회 무승부</span>':''}</div>
@@ -3223,10 +3309,27 @@ function renderScout(){
   const pane=sub==='cards'?scoutCardsHTML():(sub==='fa'?faTradeHTML():scoutDrawHTML());
   return scoutSubBar()+`<div class="clubpane${ui.scoutAnim?' anim':''}" role="tabpanel">${pane}</div>`;
 }
-/* 🃏 카드 뽑기 — 뽑기 버튼 + 개봉 결과 + 보유 한도 안내 */
+/* 🃏 카드 뽑기 — 뽑기 버튼 + 자동 판매 설정 + 개봉 결과 + 보유 한도 안내 */
+function packSumTags(pack){
+  const n=pack.draws.length;
+  const fresh=pack.draws.filter(d=>d.tag==='신규').length;
+  const dup=pack.draws.filter(d=>/^★/.test(d.tag)||d.tag==='+300').length;
+  const capN=pack.draws.filter(d=>d.tag.indexOf('한도')>=0).length;
+  const soldN=pack.soldN||0, soldCoins=pack.soldCoins||0;
+  const out=[];
+  if(fresh) out.push(`<span class="tag">신규 ${fresh}</span>`);
+  if(dup) out.push(`<span class="tag">★한계돌파 ${dup}</span>`);
+  if(capN) out.push(`<span class="tag">한도 환급 ${capN}</span>`);
+  if(soldN) out.push(`<span class="tag" style="color:var(--gold);border-color:color-mix(in srgb,var(--gold) 45%,var(--line))">🧹 자동 판매 ${soldN}장 · 🪙+${fmt(soldCoins)}</span>`);
+  if(!out.length) out.push(`<span class="tag">${n}장</span>`);
+  return out.join('');
+}
 function scoutDrawHTML(){
   const pack=ui.pack;
   const cnt=myRoster().length, full=cnt>=CARD_MAX;
+  const cur=autoSellLimit()||'off';
+  const lim=autoSellLimit();
+  const bulkPreview=bulkCand(), bulkRef=bulkSum(bulkPreview);
   return `<div class="sec" style="margin-top:8px">
     <div class="card" style="padding:12px">
       <div class="row" style="align-items:center"><span class="tag">스카우트</span>
@@ -3234,20 +3337,32 @@ function scoutDrawHTML(){
       <div class="quick" style="margin-top:9px">
         <button class="btn gold grow" data-act="pack" data-n="1" data-cur="tk">1장 🎟1</button>
         <button class="btn grow" data-act="pack" data-n="5" data-cur="tk">5장 🎟5</button>
+        <button class="btn grow" data-act="pack" data-n="10" data-cur="tk">10장 🎟10</button>
       </div>
       <div class="quick">
         <button class="btn grow" data-act="pack" data-n="1" data-cur="gold">1장 🪙800</button>
         <button class="btn grow" data-act="pack" data-n="5" data-cur="gold">5장 🪙3,600</button>
+        <button class="btn grow" data-act="pack" data-n="10" data-cur="gold">10장 🪙7,200</button>
       </div>
       <div class="row" style="align-items:center;margin-top:9px;gap:6px">
         <span class="tag" style="${full?'color:var(--red);border-color:var(--red)':'color:var(--ink)'}">보유 카드 ${cnt} / ${CARD_MAX}명</span>
         <div class="bar grow" style="min-width:44px"><i style="width:${Math.min(100,Math.round(cnt/CARD_MAX*100))}%;${full?'background:var(--red)':''}"></i></div>
       </div>
       ${full?`<div class="card" style="padding:8px 10px;margin-top:8px;border-left:4px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--panel));box-shadow:none">
-        <div class="tiny" style="font-weight:800;line-height:1.55">⚠️ 보유 카드 한도(${CARD_MAX}명)가 가득 찼어요. 스카우트 뽑기 전에 <b>📋 보유 카드</b> 탭에서 <b>계약해지(방출)</b>로 자리를 비워 주세요.<br><span class="muted" style="font-weight:700">이미 보유한 선수의 중복은 한계돌파/환급이라 카드 수가 늘지 않아요.</span></div></div>`
+        <div class="tiny" style="font-weight:800;line-height:1.55">⚠️ 보유 카드 한도(${CARD_MAX}명)가 가득 찼어요. ${lim?`<b>자동 판매(${GRADE_NAME[lim]} 이하)</b>가 켜져 있어 저등급 카드는 코인으로 바뀌고, 그보다 높은 새 카드는 🪙300으로 환급돼요. 자리를 넓히려면 <b>🧹 저등급 일괄 판매</b>를 눌러 주세요.`:`스카우트 뽑기 전에 <b>📋 보유 카드</b> 탭에서 <b>계약해지(방출)</b>하거나 아래 <b>🧹 저등급 일괄 판매</b>로 자리를 비워 주세요.`}<br><span class="muted" style="font-weight:700">이미 보유한 선수의 중복은 한계돌파/환급이라 카드 수가 늘지 않아요.</span></div></div>`
       :(cnt>=CARD_MAX-9?`<div class="tiny muted" style="margin-top:6px;font-weight:700">남은 자리 ${CARD_MAX-cnt}명 · 자리를 넘는 새 카드는 🪙300으로 환급돼요.</div>`:'')}
-      <div class="tiny muted" style="margin-top:8px;line-height:1.5">🎟은 우승·시즌 결산·주간 미션으로만 얻고, 🪙은 경기 승리와 미션으로 법니다.<br>5장 개봉은 올스타 이상 1장 보장 · 같은 선수는 ★한계돌파(최대 ★5)</div>
+      <div class="tiny muted" style="margin-top:8px;line-height:1.5">🎟은 우승·시즌 결산·주간 미션으로만 얻고, 🪙은 경기 승리와 미션으로 법니다.<br>5장 개봉은 올스타 이상 1장 · 10장 개봉은 올스타 이상 2장 보장 · 같은 선수는 ★한계돌파(최대 ★5)</div>
     </div>
+
+    <div class="sec-h" style="margin-top:12px"><h2>🧹 카드 자동 판매</h2><span class="sub">뽑은 저등급 카드를 바로 코인으로</span></div>
+    <div class="card" style="padding:10px 11px">
+      <div class="fchips">
+        ${AUTO_SELL_OPTS.map(([k,n])=>`<button class="fchip ${cur===k?'on':''}" data-act="autosell" data-v="${k}" aria-pressed="${cur===k}">${n}</button>`).join('')}
+      </div>
+      <div class="tiny muted" style="margin-top:7px;font-weight:700;line-height:1.5">${lim?`뽑은 카드 중 <b style="color:var(--ink)">${GRADE_NAME[lim]} 이하</b>는 창고에 넣지 않고 바로 코인으로 바꿔요 (기본 🪙50 · 노멀 🪙100 · 레어 🪙300). 1군에 배치된 선수와 중복 카드는 그대로 보호돼요.`:'지금은 뽑은 카드를 모두 창고에 넣어요. 등급을 고르면 저등급 카드가 바로 코인으로 바뀌어 창고가 덜 차요.'}</div>
+      <button class="btn wide" style="margin-top:8px;min-height:32px;font-size:12px" data-act="bulksellopen">🧹 창고 저등급 일괄 판매${bulkPreview.length?` · ${bulkPreview.length}장 🪙+${fmt(bulkRef)}`:' · 정리할 카드 없음'}</button>
+    </div>
+
     <div class="sec">
       <div class="sec-h"><h2>내 카드 구성</h2><span class="sub">${cnt} / ${CARD_MAX}명</span></div>
       <div class="card" style="padding:9px 11px 11px">
@@ -3260,13 +3375,16 @@ function scoutDrawHTML(){
         <div class="tiny muted" style="margin-top:8px;font-weight:700">뽑은 카드는 <b>📋 보유 카드</b> 탭에서 방출·정리할 수 있어요.</div>
       </div>
     </div>
-    ${pack?`<div class="sec"><div class="sec-h"><h2>개봉 결과</h2><span class="sub">${pack.n}장</span></div>
-      <div class="pack">${pack.draws.map((d,i)=>{
+    ${pack?`<div class="sec" id="packres"><div class="sec-h"><h2>개봉 결과</h2><span class="sub">${pack.n}장${pack.auto&&pack.auto!=='off'?` · 자동 판매 ${GRADE_NAME[pack.auto]} 이하`:''}</span></div>
+      <div class="packsum">${packSumTags(pack)}</div>
+      <div class="pack${pack.n>=10?' x10':''}">${pack.draws.map((d,i)=>{
         const p=d.p;
-        return `<div class="pc ${p.grade==='시그'?'s':p.grade==='골든'?'g':p.grade==='올스'?'a':p.grade==='레어'?'r':'n'}" style="animation-delay:${i*70}ms">
+        return `<div class="pc ${p.grade==='시그'?'s':p.grade==='골든'?'g':p.grade==='올스'?'a':p.grade==='레어'?'r':'n'}${d.sold?' sold':''}" style="animation-delay:${i*60}ms">
           <div class="dup">${d.tag}</div><div class="pg">${GRADE_NAME[p.grade]}</div>
           <div class="pn">${p.name}</div><div class="pp">${playerTeamK(p)} · ${p.pos}</div>
-          <div class="po">${ovOf(p)}</div></div>`;}).join('')}</div></div>`:''}
+          <div class="po">${ovOf(p)}</div></div>`;}).join('')}</div>
+      ${pack.soldCoins?`<div class="tiny" style="margin-top:7px;font-weight:800;color:var(--gold)">🧹 자동 판매 ${pack.soldN}장 → 🪙+${fmt(pack.soldCoins)} 바로 입금 (창고에 안 쌓였어요)</div>`:''}
+    </div>`:''}
   </div>`;
 }
 /* 📋 보유 카드 — 필터 · 방출 · 등급별 일괄 계약해지 */
@@ -3280,6 +3398,7 @@ function scoutCardsHTML(){
   return `<div class="sec" style="margin-top:8px">
     <div class="sec-h"><h2>보유 카드</h2><span class="sub" style="${full?'color:var(--red)':''}">${cnt} / ${CARD_MAX}명 · OVR 높은 순</span></div>
     <div class="fchips">${POS_FILTERS.map(([k,n])=>`<button class="fchip ${filt===k?'on':''}" data-act="scoutfilter" data-v="${k}" aria-pressed="${filt===k}">${n} ${cntOf(k)}</button>`).join('')}</div>
+    <button class="btn pri wide" style="margin-top:7px;min-height:34px;font-size:12.5px" data-act="bulksellopen">🧹 저등급 일괄 판매${bulkCand().length?` · ${bulkCand().length}장 🪙+${fmt(bulkSum(bulkCand()))}`:' · 정리할 카드 없음'}</button>
     <div class="card" style="padding:0;overflow:hidden;max-height:400px;overflow-y:auto">
       ${shown.length?shown.map(p=>{const c=save.cards[p.id]||{}; const prot=cardProtectLabel(p.id); return `<div class="pl">
         <span class="pos">${p.pos}</span>
@@ -3995,35 +4114,107 @@ const CHEER=[
   {id:'yuna',  role:'C', n:'유나',   g:'노멀', ic:'🎀', tag:'치어리더',        cost:1800,  att:.025,fans:.05, goods:.02, hit:.002, hr:0,    k:.002, def:1},
   {id:'sera',  role:'C', n:'세라',   g:'노멀', ic:'🎵', tag:'치어리더',        cost:1800,  att:.015,fans:.03, goods:.05, hit:0,    hr:.002, k:.004, def:0},
 ];
-/* ── 🤝 유니폼 스폰서 (가상) ── */
-const SPONSORS=[
-  {id:'cafe',    n:'초장집 「중앙식당」',   ic:'🍣', need:12000, base:950,  win:450,  games:24, color:'#b03a2e', short:'중앙'},
-  {id:'drink',   n:'펍 「호멜펍」',         ic:'🍺', need:22000, base:1700, win:750,  games:20, color:'#c07a12', short:'호멜'},
-  {id:'chicken', n:'식당 「진식당」',       ic:'🍲', need:32000, base:2700, win:1150, games:18, color:'#2f7d5b', short:'진식'},
-  {id:'mobility',n:'카페 「인크커피」',     ic:'☕', need:42000, base:4200, win:1700, games:16, color:'#6b4a2f', short:'인크'},
-  {id:'tech',    n:'종윤은행 「종윤지점」', ic:'🏦', need:52000, base:6800, win:2700, games:12, color:'#1f4e9c', short:'종윤'},
+/* ── 🤝 유니폼 스폰서 — 부위 3슬롯 · 랜덤 제안 계약 ── */
+const SPONSOR_SLOTS=[
+  {k:'main',  n:'가슴 메인', ic:'👕'},
+  {k:'sleeve',n:'소매 패치', ic:'🩳'},
+  {k:'cap',   n:'모자·헬멧', ic:'🧢'}
 ];
-const SPONSOR_MAX=3;   /* 동시에 1곳만 */
-function sponsorOf(){ if(!save) return null; ensureClub(); const c=save.club;
-  if(!c.sponsor || typeof c.sponsor!=='object') c.sponsor=null; return c.sponsor; }
-function sponsorById(id){ return SPONSORS.find(s=>s.id===id)||null; }
-function sponsorCur(){ const s=sponsorOf(); return s?sponsorById(s.id):null; }
-function sponsorLocked(sp){ return (save.club.fans||0) < sp.need; }
-function signSponsor(id){
-  ensureClub(); const sp=sponsorById(id); if(!sp||!save) return;
-  const c=save.club;
-  if((c.fans||0)<sp.need){ toast(`구단 인기 ${fmt(sp.need)} 이상이어야 계약할 수 있어요`); return; }
-  c.sponsor={id, left:sp.games, earned:0, signedYear:(save.season&&save.season.year)||0, last:0};
-  persist(); render(); toast(`🤝 ${sp.n} 계약! ${sp.games}경기 지원`);
+const SPONSOR_BRANDS=[
+  {id:'cafe',    n:'초장집 「중앙식당」',   ic:'🍣', short:'중앙', color:'#b03a2e', base:950,  win:450,  games:24},
+  {id:'drink',   n:'펍 「호멜펍」',         ic:'🍺', short:'호멜', color:'#c07a12', base:1700, win:750,  games:20},
+  {id:'chicken', n:'식당 「진식당」',       ic:'🍲', short:'진식', color:'#2f7d5b', base:2700, win:1150, games:18},
+  {id:'mobility',n:'카페 「인크커피」',     ic:'☕', short:'인크', color:'#6b4a2f', base:4200, win:1700, games:16},
+  {id:'tech',    n:'종윤은행 「종윤지점」', ic:'🏦', short:'종윤', color:'#1f4e9c', base:6800, win:2700, games:12},
+  {id:'bakery',  n:'베이커리 「박종현」',   ic:'🥐', short:'종현', color:'#8a5a2b', base:1250, win:520,  games:20},
+  {id:'mart',    n:'마트 「한결유통」',     ic:'🛒', short:'한결', color:'#2c6e49', base:2050, win:820,  games:22},
+  {id:'telco',   n:'통신 「별빛텔레콤」',   ic:'📱', short:'별빛', color:'#1b5fa8', base:5200, win:2100, games:14},
+  {id:'insure',  n:'보험 「든든손해」',     ic:'🛡️', short:'든든', color:'#3a3f6b', base:6100, win:2400, games:16},
+  {id:'hotel',   n:'호텔 「안동스테이」',   ic:'🏨', short:'스테이', color:'#7a4a8c', base:3600, win:1400, games:18},
+  {id:'auto',    n:'자동차 「태성모터스」', ic:'🚗', short:'태성', color:'#404a55', base:4800, win:1900, games:15},
+  {id:'delivery',n:'배달 「바로한끼」',     ic:'🛵', short:'바로', color:'#c0483a', base:1500, win:650,  games:24}
+];
+const SPONSOR_TIERS=[
+  {k:'local',    n:'로컬', mult:0.6, games:[10,16], fans:0},
+  {k:'regional', n:'지역', mult:1.0, games:[14,24], fans:20000},
+  {k:'national', n:'전국', mult:1.8, games:[18,30], fans:40000}
+];
+const SPONSOR_OFFER_SPAN=6;     /* 6경기마다 제안 자동 갱신 */
+const SPONSOR_MANUAL_COOL=2;    /* 새 제안 받기는 2경기마다 */
+
+function sponsorState(){
+  ensureClub(); const c=save.club;
+  if(!c.spon || typeof c.spon!=='object') c.spon={offers:[],deals:{},offerDay:-999,manualDay:-999};
+  const st=c.spon;
+  if(!Array.isArray(st.offers)) st.offers=[];
+  if(!st.deals || typeof st.deals!=='object') st.deals={};
+  if(typeof st.offerDay!=='number') st.offerDay=-999;
+  if(typeof st.manualDay!=='number') st.manualDay=-999;
+  /* 예전 세이브: 단일 계약(c.sponsor) → 가슴 메인 슬롯 계약으로 옮긴다 */
+  if(c.sponsor && typeof c.sponsor==='object' && !st.deals.main){
+    const b=SPONSOR_BRANDS.find(x=>x.id===c.sponsor.id);
+    if(b) st.deals.main={bid:b.id, slot:'main', left:Math.max(0,c.sponsor.left||0), earned:c.sponsor.earned||0,
+      base:b.base||1200, win:b.win||500, games:b.games||18, need:0,
+      signedYear:c.sponsor.signedYear||0, last:0};
+  }
+  if(c.sponsor!==undefined) delete c.sponsor;
+  return st;
 }
-function endSponsor(){ ensureClub(); save.club.sponsor=null; persist(); render(); toast('스폰서 계약을 정리했어요'); }
+function sponsorBrand(id){ return SPONSOR_BRANDS.find(b=>b.id===id)||null; }
+function sponsorSlotOf(k){ return SPONSOR_SLOTS.find(s=>s.k===k)||SPONSOR_SLOTS[0]; }
+function sponsorOfferMake(slot){
+  const b=pick(SPONSOR_BRANDS);
+  const fans=save.club.fans||0;
+  const ok=SPONSOR_TIERS.filter(t=>fans>=t.fans);
+  const t=pick(ok.length?ok:[SPONSOR_TIERS[0]]);
+  const games=ri(t.games[0],t.games[1]);
+  const base=Math.max(200,Math.round(b.base*t.mult/50)*50);
+  const win=Math.max(100,Math.round(b.win*t.mult/25)*25);
+  return {slot, bid:b.id, tier:t.k, tierN:t.n, games, base, win, need:t.fans||0};
+}
+function sponsorRefresh(force){
+  const st=sponsorState(); const day=gamesPlayed();
+  const broken=st.offers.some(o=>!o||!sponsorBrand(o.bid)||!SPONSOR_SLOTS.some(s=>s.k===o.slot));
+  const stale=!st.offers.length || broken || (day-st.offerDay)>=SPONSOR_OFFER_SPAN;
+  if(!force && !stale) return st.offers;
+  st.offers=SPONSOR_SLOTS.map(sl=>sponsorOfferMake(sl.k));
+  st.offerDay=day;
+  try{ persist(); }catch(e){}
+  return st.offers;
+}
+function sponsorOfferOf(slot){ return sponsorRefresh().find(o=>o.slot===slot)||null; }
+function sponsorDeal(slot){ const st=sponsorState(); const d=st.deals[slot]; return (d&&(d.left||0)>0)?d:null; }
+function sponsorActive(){ return SPONSOR_SLOTS.map(sl=>sponsorDeal(sl.k)).filter(Boolean); }
+/* 유니폼 패치·헤더 배지에 쓰는 대표 스폰서(가슴 메인 우선) */
+function sponsorCur(){ const d=sponsorDeal('main')||sponsorActive()[0]; return d?sponsorBrand(d.bid):null; }
+function signSponsor(slot){
+  const st=sponsorState(); const offers=sponsorRefresh(); const o=offers.find(x=>x.slot===slot); if(!o) return;
+  const b=sponsorBrand(o.bid); if(!b) return;
+  if((save.club.fans||0)<(o.need||0)){ toast(`구단 인기 ${fmt(o.need)} 이상이어야 계약할 수 있어요`); return; }
+  if(sponsorDeal(slot)){ toast('이 부위는 이미 계약 중이에요 · 먼저 해지해 주세요'); return; }
+  st.deals[slot]={bid:o.bid, slot, left:o.games, earned:0, base:o.base, win:o.win, games:o.games,
+    need:o.need, tier:o.tier, signedYear:(save.season&&save.season.year)||0, last:0};
+  /* 계약한 자리에는 곧바로 새 제안이 들어온다 */
+  st.offers=st.offers.map(x=>x.slot===slot?sponsorOfferMake(slot):x);
+  persist(); render();
+  toast(`🤝 ${b.n} · ${sponsorSlotOf(slot).n} ${o.games}경기 계약!`);
+}
+function endSponsor(slot){
+  const st=sponsorState();
+  if(!st.deals[slot]) return;
+  const b=sponsorBrand(st.deals[slot].bid);
+  delete st.deals[slot];
+  persist(); render(); toast(b?`🤝 ${b.n} 계약을 정리했어요`:'스폰서 계약을 정리했어요');
+}
+/* 경기마다 부위별 지원금 정산 (승리 시 보너스) */
 function sponsorPay(win){
-  const sp=sponsorCur(); if(!sp) return 0;
-  const s=save.club.sponsor; if(!s||(s.left||0)<=0) return 0;
-  const amt=sp.base+(win?sp.win:0);
-  s.left--; s.earned=(s.earned||0)+amt; s.last=amt;
-  if(s.left<=0) toast(`🤝 ${sp.n} 계약 종료 — 새 스폰서를 찾아보세요`);
-  return amt;
+  const st=sponsorState(); let total=0;
+  SPONSOR_SLOTS.forEach(sl=>{
+    const d=st.deals[sl.k]; if(!d||(d.left||0)<=0) return;
+    const amt=(d.base||0)+(win?(d.win||0):0);
+    d.left--; d.earned=(d.earned||0)+amt; d.last=amt; total+=amt;
+  });
+  return total;
 }
 function ensureClub(){
   if(!save) return;
@@ -4044,16 +4235,103 @@ function ensureClub(){
   if(!Array.isArray(c.facOwn)) c.facOwn=[];
   if(!c.ticket) c.ticket=10000;
   if(c.fans==null) c.fans=12000;
-  if(!c.cheer || typeof c.cheer!=='object') c.cheer={own:[],leader:null,mem:[]};
-  if(!Array.isArray(c.cheer.own)) c.cheer.own=[];
+  /* 응원단 — 소장·보관 목록 없음: 지금 계약 중인 슬롯(단장 1 + 치어리더 3)만 남긴다 */
+  if(!c.cheer || typeof c.cheer!=='object') c.cheer={leader:null,mem:[],rnd:[]};
   if(!Array.isArray(c.cheer.mem)) c.cheer.mem=[];
   if(c.cheer.leader===undefined) c.cheer.leader=null;
   if(!Array.isArray(c.cheer.rnd)) c.cheer.rnd=[];
   if(typeof c.cheer.seq!=='number') c.cheer.seq=0;
+  if(Array.isArray(c.cheer.own)) delete c.cheer.own;
+  if(!Array.isArray(c.cheer.offers)) c.cheer.offers=[];
+  cheerPrune();
 }
 function cheerOf(){
-  if(!save) return {own:[],leader:null,mem:[]};
+  if(!save) return {leader:null,mem:[],rnd:[]};
   ensureClub(); return save.club.cheer;
+}
+/* 계약 중인 슬롯(단장 1 + 치어리더 3)만 남기고 정리 — 계약하지 않은 후보는 저장되지 않는다 */
+function cheerPrune(){
+  if(!save||!save.club||!save.club.cheer) return;
+  const ch=save.club.cheer;
+  if(ch.leader && !cheerById(ch.leader)) ch.leader=null;
+  const seen=new Set(), mem=[];
+  (Array.isArray(ch.mem)?ch.mem:[]).forEach(id=>{
+    if(!id||id===ch.leader||seen.has(id)||!cheerById(id)) return;
+    seen.add(id); mem.push(id);
+  });
+  ch.mem=mem.slice(0,CHEER_MAX_MEM);
+  const keep=new Set([ch.leader, ...ch.mem].filter(Boolean));
+  ch.rnd=(Array.isArray(ch.rnd)?ch.rnd:[]).filter(x=>x&&keep.has(x.id));
+}
+/* 즉시 계약 — 자리가 없으면 false (교체 대상 outId를 주면 그 사람과 교체) */
+function cheerContract(x, outId){
+  if(!x) return false;
+  const ch=cheerOf();
+  if(x.role==='L'){ ch.leader=x.id; }
+  else{
+    if(outId) ch.mem=ch.mem.filter(i=>i!==outId);
+    if(!ch.mem.includes(x.id)){
+      if(ch.mem.length>=CHEER_MAX_MEM) return false;
+      ch.mem.push(x.id);
+    }
+  }
+  if(x.rnd && !ch.rnd.some(o=>o.id===x.id)) ch.rnd.push(x);
+  cheerPrune();
+  return (ch.leader===x.id)||ch.mem.includes(x.id);
+}
+/* 계약 해지 — 그 사람은 사라지고 자리만 빈다 */
+function cheerRelease(id){
+  const ch=cheerOf();
+  const x=cheerById(id);
+  if(ch.leader===id) ch.leader=null;
+  ch.mem=ch.mem.filter(i=>i!==id);
+  cheerPrune();
+  persist(); render();
+  toast(x?`${x.n} 계약 정리 — 자리가 비었어요`:'계약을 정리했어요');
+}
+/* 뽑기·영입 후보 → 계약 확인 (계약하지 않으면 사라짐) */
+function cheerOfferSet(x, price){ ui.cheerOffer=x||null; ui.cheerPay=price||0; }
+function cheerOfferClear(){ ui.cheerOffer=null; ui.cheerPay=0; }
+function cheerOfferSheet(x){
+  const ch=cheerOf(), gc=cheerGradeColor(x.g);
+  const isL=x.role==='L';
+  const curL=ch.leader?cheerById(ch.leader):null;
+  const mem=(ch.mem||[]).map(id=>cheerById(id)).filter(Boolean);
+  const full=!isL && mem.length>=CHEER_MAX_MEM;
+  const foot=full?`<div class="tiny muted" style="font-weight:800;margin:10px 0 4px">치어리더 자리가 가득 찼어요 (${mem.length}/${CHEER_MAX_MEM}) · 누구와 바꿀지 고르면 바로 계약돼요. 고르지 않고 닫으면 이 후보는 사라져요.</div>
+      <div class="card" style="padding:0;overflow:hidden">${mem.map(m=>`<button class="skill" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="cheerpick" data-out-id="${m.id}">
+        <span class="ic">${m.ic}</span>
+        <span class="grow" style="min-width:0"><span class="sn">${esc(m.n)} <span class="grade" style="background:${cheerGradeColor(m.g)}">${m.g}</span></span>
+        <span class="sd">${esc(m.tag)}</span></span><span class="tag">교체</span></button>`).join('')}</div>
+      <button class="btn wide" style="margin-top:8px" data-act="cheerpass">계약 안 함 · 후보 보내기</button>`
+    :`<div class="row" style="margin-top:10px;gap:6px;flex-wrap:nowrap">
+      <button class="btn ghost grow" data-act="cheerpass">계약 안 함</button>
+      <button class="btn pri grow" data-act="cheeraccept">계약하기${isL&&curL?` · ${esc(curL.n)} 교체`:''}</button>
+    </div>`;
+  const body=`<div style="text-align:center;padding:2px 0">
+      <div class="tiny muted" style="font-weight:800">🎲 랜덤 ${isL?'응원단장':'치어리더'} 후보</div>
+      <div style="font-size:36px;line-height:1.25;margin-top:4px">${x.ic}</div>
+      <div style="font-family:'Do Hyeon',sans-serif;font-size:20px;line-height:1.25">${esc(x.n)}
+        <span class="grade" style="background:${gc};font-size:11px;vertical-align:middle">${x.g}</span></div>
+      <div class="tiny muted" style="font-weight:800;margin-top:2px">${esc(x.tag)}</div>
+      <div class="tiny" style="font-weight:800;color:var(--gold);margin-top:6px">${cheerDesc(x)}</div>
+    </div>
+    <div class="tiny muted" style="font-weight:700;margin-top:9px;line-height:1.5">계약하면 바로 ${isL?'응원단장 자리':'치어리더 자리'}에 들어가요 (뽑기 비용에 포함 · 추가 비용 없음). 계약하지 않으면 <b style="color:var(--ink)">명단에 남지 않고 사라져요</b>.</div>
+    ${foot}`;
+  return {title:'🎲 응원단 후보 · 계약 확인', body};
+}
+function cheerAcceptOffer(outId){
+  const x=ui.cheerOffer; if(!x) return;
+  const pay=ui.cheerPay||0;
+  if(pay>0 && save.gold<pay){ toast(`코인이 부족해요 (🪙${fmt(pay)} 필요)`); return; }
+  const ch=cheerOf();
+  const needPick=(x.role!=='L' && !ch.mem.includes(x.id) && ch.mem.length>=CHEER_MAX_MEM && !outId);
+  if(needPick){ ui.sheet=cheerOfferSheet(x); render(); return; }
+  if(pay>0) save.gold-=pay;
+  const ok=cheerContract(x, outId);
+  if(!ok){ toast('자리가 없어 계약하지 못했어요'); return; }
+  cheerOfferClear(); persist(); ui.sheet=null; render();
+  toast(`📣 ${x.n} ${x.role==='L'?'응원단장':'치어리더'} 계약 완료!`);
 }
 function cheerById(id){
   const base=CHEER.find(x=>x.id===id); if(base) return base;
@@ -4121,68 +4399,21 @@ function cheerRoll(role){
     hit:r3(sp.hit[0],sp.hit[1]), hr:r3(sp.hr[0],sp.hr[1]), k:r3(sp.k[0],sp.k[1]),
     def:ri(sp.def[0],sp.def[1]), cost:sp.cost};
 }
-function cheerSwapPickSheet(inId){
-  const c=cheerOf(), x=cheerById(inId); if(!x) return {title:'응원단 교체', body:''};
-  const cur=c.mem.map(id=>cheerById(id)).filter(Boolean);
-  const body=`<div class="tiny muted" style="font-weight:700;margin-bottom:7px">${esc(x.n)} (${x.g})로 교체할 치어리더를 고르세요</div>
-    <div class="card" style="padding:0;overflow:hidden">${cur.map(m=>`<button class="skill" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="cherswap" data-in-id="${x.id}" data-out-id="${m.id}">
-      <span class="ic">${m.ic}</span>
-      <span class="grow" style="min-width:0"><span class="sn">${esc(m.n)} <span class="grade" style="background:${cheerGradeColor(m.g)}">${m.g}</span></span>
-      <span class="sd">${esc(m.tag)}</span></span><span class="tag">교체</span></button>`).join('')}</div>
-    <button class="btn wide" style="margin-top:8px" data-act="cherclose">취소</button>`;
-  return {title:'🔄 치어리더 교체', body};
-}
-function cheerDrawSheet(x, placedNow, full){
-  const c=cheerOf(), gc=cheerGradeColor(x.g);
-  let foot='';
-  if(full){
-    foot=`<div class="tiny muted" style="font-weight:800;margin:10px 0 4px">배치 자리가 가득 찼어요 (${c.mem.length}/${CHEER_MAX_MEM}) · 교체할 치어리더를 고르세요</div>
-      <div class="card" style="padding:0;overflow:hidden">${c.mem.map(id=>cheerById(id)).filter(Boolean).map(m=>`<button class="skill" style="width:100%;border:0;background:none;font-family:inherit;color:var(--ink);text-align:left" data-act="cherswap" data-in-id="${x.id}" data-out-id="${m.id}">
-        <span class="ic">${m.ic}</span>
-        <span class="grow" style="min-width:0"><span class="sn">${esc(m.n)} <span class="grade" style="background:${cheerGradeColor(m.g)}">${m.g}</span></span>
-        <span class="sd">${esc(m.tag)}</span></span><span class="tag">교체</span></button>`).join('')}</div>
-      <button class="btn wide" style="margin-top:8px" data-act="cherclose">나중에 교체할게요</button>`;
-  }else{
-    foot=`<button class="btn pri wide" style="margin-top:10px" data-act="cherclose">확인</button>`;
-  }
-  const body=`<div style="text-align:center;padding:2px 0 2px">
-      <div class="tiny muted" style="font-weight:800">🎲 랜덤 ${x.role==='L'?'응원단장':'치어리더'} 뽑기 결과</div>
-      <div style="font-size:36px;line-height:1.25;margin-top:4px">${x.ic}</div>
-      <div style="font-family:'Do Hyeon',sans-serif;font-size:20px;line-height:1.25">${esc(x.n)}
-        <span class="grade" style="background:${gc};font-size:11px;vertical-align:middle">${x.g}</span></div>
-      <div class="tiny muted" style="font-weight:800;margin-top:2px">${esc(x.tag)}</div>
-      <div class="tiny" style="font-weight:800;color:var(--gold);margin-top:6px">${cheerDesc(x)}</div>
-      <div class="tag" style="margin-top:7px">${placedNow?(x.role==='L'?'응원단장으로 배치 완료':'치어리더로 배치 완료'):'보관함에 넣어 두었어요'}</div>
-    </div>${foot}`;
-  return {title:'🎲 응원단 랜덤 뽑기', body};
-}
 function drawCheer(role){
   if(!save) return;
   const cost=CHEER_DRAW_COST[role]||2000;
   if(save.gold<cost){ toast(`코인이 부족해요 (🪙${fmt(cost)} 필요)`); return; }
-  const c=cheerOf();
-  if(!Array.isArray(c.rnd)) c.rnd=[];
-  if(typeof c.seq!=='number') c.seq=0;
+  const ch=cheerOf();
+  if(typeof ch.seq!=='number') ch.seq=0;
   save.gold-=cost;
   const x=cheerRoll(role);
-  x.id='rnd'+(++c.seq);
-  c.rnd.push(x); c.own.push(x.id);
-  let placedNow=false, full=false;
-  if(role==='L'){ c.leader=x.id; placedNow=true; }
-  else if(c.mem.length<CHEER_MAX_MEM){ c.mem.push(x.id); placedNow=true; }
-  else full=true;
+  x.id='rnd'+(++ch.seq);
   persist();
-  ui.sheet=cheerDrawSheet(x, placedNow, full);
+  /* 아직 저장하지 않음 — 계약하면 슬롯에, 패스하면 그대로 사라진다 */
+  cheerOfferSet(x, 0);
+  ui.sheet=cheerOfferSheet(x);
   render();
-  toast(`🎲 ${x.n} · ${x.g} 등급!`);
-}
-function swapCheer(inId, outId){
-  const c=cheerOf(), x=cheerById(inId);
-  if(!x||x.role!=='C'||!c.own.includes(inId)) return;
-  c.mem=c.mem.filter(i=>i!==outId);
-  if(!c.mem.includes(inId)) c.mem.push(inId);
-  while(c.mem.length>CHEER_MAX_MEM) c.mem.shift();
-  persist(); ui.sheet=null; render(); toast(`🔄 ${x.n}(으)로 교체!`);
+  toast(`🎲 ${x.g} 등급 ${x.role==='L'?'응원단장':'치어리더'} 후보 등장!`);
 }
 /* ═══════════ 구장 이름 · 유니폼 · 굿즈 · 기념 이벤트 ═══════════ */
 function dedupeNameWords(s){
@@ -4207,8 +4438,8 @@ function stadiumName(){
 }
 function wornUniform(){ ensureClub(); const c=save.club;
   if(!c.wear) return null; return (c.uniforms||[]).find(u=>u.id===c.wear)||null; }
-function activeBoost(){ ensureClub(); const b=save.club.boost; return (b&&b.left>0)?b:null; }
-function boostMult(){ const b=activeBoost(); return b?b.mult:1; }
+function activeBoost(){ return null; }   /* 기념 이벤트 제거 — 부스트 없음 */
+function boostMult(){ return 1; }
 function goodsMult(){ return (wornUniform()?1.15:1)*boostMult()*(1+cheerBuff().goods); }
 function uniDraft(){
   const t=TEAMS[save.team];
@@ -4255,18 +4486,8 @@ function cgoodIncome(){
   return Math.round(homeAtt()*c.cgoods.reduce((a,g)=>a+cgRevenue(g).per,0)/600000*goodsMult()*(1+facBonus('goods')));
 }
 function pushEvent(ev){
-  ensureClub(); const c=save.club;
-  const e={id:'e'+Date.now().toString(36)+ri(0,999), year:save.season?save.season.year:0,
-    day:save.season?save.season.day:0, ic:ev.ic||'🎉', t:ev.t, d:ev.d||'',
-    mult:clamp(+(ev.mult||1.5),1.2,3), gates:ev.gates||3, sugg:ev.sugg||null};
-  c.events.unshift(e); if(c.events.length>10) c.events.length=10;
-  const cur=c.boost;
-  if(cur && cur.left>0){
-    const stronger=e.mult>=cur.mult;
-    c.boost={mult:Math.max(cur.mult,e.mult), left:Math.max(cur.left,e.gates),
-      ic:stronger?e.ic:cur.ic, title:stronger?e.t:cur.title};
-  }else c.boost={mult:e.mult,left:e.gates,ic:e.ic,title:e.t};
-  return e;
+  /* 기념 이벤트 기능은 제거 — 기존 세이브의 events/boost 필드는 읽지 않고 그대로 둔다 */
+  return null;
 }
 function myResult(g){
   if(!g.mySide) return null;
@@ -4742,6 +4963,20 @@ function cgPrevHTML(){
       <b style="margin-left:auto;color:var(--green)">홈경기당 +${fmt(per)} 🪙</b></div>
     ${b?`<div class="tiny" style="margin-top:4px;font-weight:800;color:#e0672c">🎉 ${esc(b.title)} ×${b.mult} 반영</div>`:''}`;
 }
+/* ── 💼 구단 운영 — 서브탭: 구장·시설 / 티켓 / 재정·정산 / 모기업·스폰서 / 응원단 / 굿즈·유니폼 ── */
+const CLUB_SUBS=[
+  ['std','🏟️','구장·시설'],
+  ['ticket','🎟️','티켓'],
+  ['fin','💰','재정·정산'],
+  ['sponsor','🏢','모기업·스폰서'],
+  ['cheer','📣','응원단'],
+  ['goods','🎨','굿즈·유니폼']
+];
+function clubSubBar(cur){
+  return `<div class="clubsubs six" role="tablist" aria-label="구단 운영 서브탭">
+    ${CLUB_SUBS.map(([k,ic,nm])=>`<button class="clubsub ${cur===k?'on':''}" role="tab" aria-selected="${cur===k}" data-act="clubsub" data-v="${k}"><span class="ci">${ic}</span>${nm}</button>`).join('')}
+  </div>`;
+}
 function renderClub(){
   ensureClub();
   const c=save.club, S=STADIUMS[c.st-1], nx=STADIUMS[c.st], T=TEAMS[save.team];
@@ -4754,8 +4989,10 @@ function renderClub(){
   const released=c.uniforms||[];
   const fin=ensureFinance();
   const th=groundTheme();
-  const sub=ui.clubSub==='ops'?'ops':'build';
+  let sub=ui.clubSub;
+  if(!CLUB_SUBS.some(x=>x[0]===sub)) sub='std';
 
+  /* ── 공용 조각 ── */
   const uniRows=`<div class="skill ${!worn?'own':''}">
       <span class="ic">👕</span>
       <div class="grow" style="min-width:0"><div class="sn">팀 기본 유니폼</div>
@@ -4771,23 +5008,6 @@ function renderClub(){
       <button class="btn ghost" style="min-height:27px;padding:3px 7px;font-size:10.5px;color:var(--red)" data-act="unidel" data-id="${u.id}">${ui.delId===u.id?'삭제?':'삭제'}</button>
     </div>`).join('');
 
-  const cgRows=c.cgoods.length?c.cgoods.map(g=>{
-    const r=cgRevenue(g);
-    const per=Math.round(homeAtt()*r.per/600000*goodsMult()*(1+facBonus('goods')));
-    return `<div class="skill">
-      <span class="ic">${r.k.ic}</span>
-      <div class="grow" style="min-width:0"><div class="sn">${esc(g.name)}</div>
-        <div class="sd">${fmt(g.price)}원 · 판매율 ${(r.rate*100).toFixed(1)}% · 홈경기 +${fmt(per)}🪙</div></div>
-      <button class="btn ghost" style="min-height:27px;padding:3px 7px;font-size:10.5px;color:var(--red)" data-act="cgdel" data-id="${g.id}">${ui.delId===g.id?'삭제?':'단종'}</button>
-    </div>`;}).join(''):'<div class="empty">아직 내가 만든 굿즈가 없어요</div>';
-
-  const evRows=(c.events||[]).slice(0,4).map((e,i)=>`<div class="skill">
-      <span class="ic">${e.ic}</span>
-      <div class="grow" style="min-width:0"><div class="sn">${esc(e.t)}</div>
-        <div class="sd">${e.year} 시즌 · 굿즈 ×${e.mult} · 홈경기 ${e.gates}회</div></div>
-      ${e.sugg?`<button class="btn" style="min-height:26px;padding:2px 8px;font-size:10.5px" data-act="usesugg" data-i="${i}">추천</button>`:''}
-    </div>`).join('');
-
   const facRows=FACILITIES.map(x=>{
     const own=(c.facOwn||[]).includes(x.id), on=(c.fac||[]).includes(x.id);
     return `<div class="skill ${on?'own':''}">
@@ -4800,32 +5020,9 @@ function renderClub(){
     </div>`;
   }).join('');
 
-  const ch=cheerOf(), cb=cheerBuff();
-  const chL=ch.leader?cheerById(ch.leader):null, chN=(ch.mem||[]).filter(Boolean).length, chSp=sponsorCur();
-  const cheerRow=x=>{
-    const owned=ch.own.includes(x.id), placed=(ch.leader===x.id)||ch.mem.includes(x.id);
-    const fullC=x.role==='C'&&ch.mem.length>=CHEER_MAX_MEM;
-    const btn=placed?`<button class="btn ghost" style="min-height:27px;padding:3px 8px;font-size:10.5px" data-act="cherout" data-id="${x.id}">해제</button>`
-      :owned?`<button class="btn" style="min-height:27px;padding:3px 9px;font-size:11px" data-act="cherplace" data-id="${x.id}">${x.role==='L'&&ch.leader?'단장 교체':(fullC?'교체':'배치')}</button>`
-      :`<button class="btn" style="min-height:27px;padding:3px 9px;font-size:11px" data-act="cherbuy" data-id="${x.id}">영입 🪙${fmt(x.cost)}</button>`;
-    return `<div class="skill ${placed?'own':''}">
-      <span class="ic">${x.ic}</span>
-      <div class="grow" style="min-width:0"><div class="sn">${x.n}
-        <span class="grade" style="background:${cheerGradeColor(x.g)}">${x.g}</span>
-        ${x.rnd?'<span class="tag">🎲 랜덤</span>':''}
-        ${placed?'<span class="tag" style="color:var(--gold)">배치됨</span>':''}</div>
-        <div class="sd">${x.tag} · ${cheerDesc(x)}</div></div>
-      ${btn}</div>`;
-  };
-  const rndL=(ch.rnd||[]).filter(x=>x.role==='L'), rndC=(ch.rnd||[]).filter(x=>x.role==='C');
-
-  const subBar=`<div class="clubsubs" role="tablist" aria-label="구장 하위 탭">
-    <button class="clubsub ${sub==='build'?'on':''}" role="tab" aria-selected="${sub==='build'}" data-act="clubsub" data-v="build"><span class="ci">🏟️</span>구장 건설</button>
-    <button class="clubsub ${sub==='ops'?'on':''}" role="tab" aria-selected="${sub==='ops'}" data-act="clubsub" data-v="ops"><span class="ci">💼</span>구단 운영</button>
-  </div>`;
-
+  /* ══════ 🏟️ 구장·시설 ══════ */
   const pop=!!ui.pop; ui.pop=0; const popLv=pop?(ui.popLv||0):0;
-  const buildHTML=`<div class="sec" style="margin-top:8px">
+  const stdHTML=`<div class="sec" style="margin-top:8px">
     <div class="card" style="padding:0;overflow:hidden">
       <div class="f3d f3dstd ${pop?'f3pop':''}">
         <canvas id="f3dStd" role="img" aria-label="3D 원근 구장 프리뷰 · Lv.${c.st} ${esc(stadiumName())}"></canvas>
@@ -4853,18 +5050,6 @@ function renderClub(){
       <div class="row" style="margin-top:7px"><span class="tag">누적 수익 🪙${fmt(c.total||0)}</span><span class="tag">홈경기 ${c.gates||0}회</span><span class="tag">최다 관중 ${fmt(c.best||0)}</span></div>
     </div>
 
-    <div class="card" style="padding:10px 11px;margin-top:9px">
-      <div class="row" style="align-items:center;gap:5px"><span class="tag" style="color:var(--gold)">💰 이번 시즌 재정</span><span class="tiny muted" style="margin-left:auto;font-weight:800">${fin.year} 시즌</span></div>
-      <div class="kv"><span class="k2">티켓 수입</span><span class="v2">+${fmt(fin.income.ticket)} 🪙</span><span class="tag" style="margin-left:auto">표값</span></div>
-      <div class="kv"><span class="k2">굿즈 수입</span><span class="v2">+${fmt(fin.income.goods)} 🪙</span></div>
-      <div class="kv"><span class="k2">스폰서</span><span class="v2">+${fmt(fin.income.sponsor)} 🪙</span></div>
-      <div class="kv"><span class="k2">운영비</span><span class="v2">−${fmt(fin.income.upkeep)} 🪙</span></div>
-      <div class="kv"><span class="k2">선수단 연봉</span><span class="v2">−${fmt(fin.payroll)} 🪙</span><span class="tag" style="margin-left:auto">${fin.paygames||0}경기 정산</span></div>
-      ${(()=>{const net=fin.income.ticket+fin.income.goods+fin.income.sponsor-fin.income.upkeep-fin.payroll; return `<div class="kv" style="border-top:1px dashed var(--line);margin-top:3px;padding-top:6px"><span class="k2">시즌 손익</span><span class="v2 grow">수입 − 운영비 − 연봉</span><b style="color:${net>=0?'var(--green)':'var(--red)'}">${net>=0?'+':''}${fmt(net)} 🪙</b></div>`;})()}
-      ${fin.short>0?`<div class="tiny" style="color:var(--red);font-weight:800;margin-top:3px">연봉 미납(코인 부족) 누적 🪙${fmt(fin.short)}</div>`:''}
-      <div class="tiny muted" style="margin-top:5px;font-weight:700;line-height:1.5">홈경기 표값·굿즈·스폰서 수입이 들어오고, 경기마다 선수단 연봉의 1/144이 빠져나가요. 모기업 지원금은 <b>💼 구단 운영</b> 탭에서 챙기세요.</div>
-    </div>
-
     <div class="sec-h" style="margin-top:13px"><h2>🏗️ 구장 꾸미기</h2><span class="sub">테마 · 슬로건 · 시설</span></div>
     <div class="card" style="padding:10px 11px">
       <div class="tiny muted" style="font-weight:800;margin-bottom:5px">그라운드 테마 <span style="font-weight:700">· 잔디 색은 Lv.2부터 적용</span></div>
@@ -4879,7 +5064,6 @@ function renderClub(){
     <div class="sec-h" style="margin-top:12px"><h2>관중석</h2><span class="sub">이름을 직접 지어보세요</span></div>
     <div class="card" style="padding:0;overflow:hidden">
       ${(()=>{
-        /* 구역 좌석 수는 총 수용인원을 구역 비중대로 나눠 표시(합계 = 수용인원) */
         const share=(sc,lv)=>sc.base*(1+(lv-1)*0.12);
         const tot=SECTIONS.reduce((a,sc)=>a+share(sc,c.sec[sc.id]),0)||1;
         return SECTIONS.map(s=>{
@@ -4900,11 +5084,15 @@ function renderClub(){
         }).join('');
       })()}
     </div>
+    <div class="tiny muted" style="margin:9px 2px;line-height:1.5">티켓 가격·정산은 <b>🎟️ 티켓</b>, 자금·샐러리캡은 <b>💰 재정·정산</b> 서브탭에 모아 두었어요.</div>
+  </div>`;
 
-    <div class="sec-h" style="margin-top:12px"><h2>티켓 가격</h2><span class="sub">비싸면 관중이 줄어요</span></div>
+  /* ══════ 🎟️ 티켓 ══════ */
+  const last=c.last;
+  const ticketHTML=`<div class="sec" style="margin-top:8px">
     <div class="card" style="padding:11px">
       <div class="row" style="align-items:center">
-        <b id="ticketVal" style="font-family:'Do Hyeon';font-size:19px">${fmt(c.ticket)}원</b>
+        <b id="ticketVal" style="font-family:'Do Hyeon';font-size:22px">${fmt(c.ticket)}원</b>
         <span class="tag" style="margin-left:auto">권장 10,000원</span>
       </div>
       <input id="ticketRange" type="range" min="5000" max="35000" step="1000" value="${c.ticket}"
@@ -4912,76 +5100,275 @@ function renderClub(){
       <div id="clubPreview" class="card" style="padding:9px 10px;margin-top:6px;background:var(--panel2);box-shadow:none">
         ${previewHTML(att,inc,f,capv)}
       </div>
+      <div class="row" style="gap:4px;margin-top:7px;flex-wrap:wrap">
+        <span class="tag">수용 ${fmt(capv)}석</span><span class="tag">채움 ${Math.round(f*100)}%</span><span class="tag">관중 ${fmt(att)}명</span>
+      </div>
+      <div class="tiny muted" style="margin-top:6px;font-weight:700;line-height:1.5">표값을 올리면 객단가가 오르지만 관중이 줄어요. 구장 증축·관중석 증설은 <b>🏟️ 구장·시설</b>에서.</div>
     </div>
 
-    ${c.last?`<div class="sec"><div class="sec-h" style="margin-top:12px"><h2>지난 홈경기 정산</h2></div><div class="card" style="padding:10px">
-      <div class="kv"><span class="k2">상대</span><span class="v2 grow">${TEAMS[c.last.opp].k}</span>
-        <span class="tag" style="color:${c.last.win?'var(--green)':'var(--red)'}">${c.last.win?'승리':'패배'}</span></div>
-      <div class="kv"><span class="k2">관중</span><span class="v2">${fmt(c.last.att)}명</span><span class="tag" style="margin-left:auto">${Math.round(c.last.att/Math.max(1,c.last.capv)*100)}%</span></div>
-      <div class="kv"><span class="k2">입장 수입</span><span class="v2">+${c.last.ticket} 🪙</span><span class="k2" style="margin-left:auto">티켓 ${fmt(c.last.price)}원</span></div>
-      <div class="kv"><span class="k2">굿즈</span><span class="v2">+${c.last.goods} 🪙</span>${c.last.boost>1?`<span class="tag" style="margin-left:auto;color:#e0672c">🎉 이벤트 ×${c.last.boost}</span>`:(c.last.uniform?`<span class="tag" style="margin-left:auto;color:var(--gold)">커스텀 유니폼</span>`:'')}</div>
+    ${last?`<div class="sec-h" style="margin-top:12px"><h2>지난 홈경기 정산</h2><span class="sub">${TEAMS[last.opp].k}전</span></div>
+    <div class="card" style="padding:10px">
+      <div class="kv"><span class="k2">상대</span><span class="v2 grow">${TEAMS[last.opp].k}</span>
+        <span class="tag" style="color:${last.win?'var(--green)':'var(--red)'}">${last.win?'승리':'패배'}</span></div>
+      <div class="kv"><span class="k2">관중</span><span class="v2">${fmt(last.att)}명</span><span class="tag" style="margin-left:auto">${Math.round(last.att/Math.max(1,last.capv)*100)}%</span></div>
+      <div class="kv"><span class="k2">입장 수입</span><span class="v2">+${last.ticket} 🪙</span><span class="k2" style="margin-left:auto">티켓 ${fmt(last.price)}원</span></div>
+      <div class="kv"><span class="k2">굿즈</span><span class="v2">+${last.goods} 🪙</span>${last.uniform?`<span class="tag" style="margin-left:auto;color:var(--gold)">커스텀 유니폼</span>`:''}</div>
       <div class="kv" style="border-top:1px dashed var(--line);margin-top:4px;padding-top:6px">
-        <span class="k2">정산</span><span class="v2 grow">관중석 + 굿즈 − 운영비</span><b style="color:var(--green)">+${c.last.net} 🪙</b></div>
-      <div class="kv"><span class="k2">선수단 연봉</span><span class="v2">−${fmt(c.last.salary||0)} 🪙</span><span class="tag" style="margin-left:auto">경기당 1/144</span></div>
-      ${c.last.salary!=null?(()=>{const net=c.last.net-(c.last.salary||0); return `<div class="kv" style="padding-top:0"><span class="k2">홈경기 손익</span><span class="v2 grow">관중석 + 굿즈 − 운영비 − 연봉</span><b style="color:${net>=0?'var(--green)':'var(--red)'}">${net>=0?'+':''}${fmt(net)} 🪙</b></div>`;})():''}
-    </div></div>`:''}
-        <div class="tiny muted" style="margin:9px 2px;line-height:1.5">관중석·티켓·꾸미기 시설이 홈경기 수익을 만듭니다. 응원단·유니폼·굿즈는 <b>💼 구단 운영</b> 서브탭에서 챙기세요.</div>
+        <span class="k2">정산</span><span class="v2 grow">관중석 + 굿즈 − 운영비</span><b style="color:var(--green)">+${last.net} 🪙</b></div>
+      <div class="kv"><span class="k2">선수단 연봉</span><span class="v2">−${fmt(last.salary||0)} 🪙</span><span class="tag" style="margin-left:auto">경기당 1/144</span></div>
+      ${last.salary!=null?(()=>{const net=last.net-(last.salary||0); return `<div class="kv" style="padding-top:0"><span class="k2">홈경기 손익</span><span class="v2 grow">관중석 + 굿즈 − 운영비 − 연봉</span><b style="color:${net>=0?'var(--green)':'var(--red)'}">${net>=0?'+':''}${fmt(net)} 🪙</b></div>`;})():''}
+    </div>`
+    :`<div class="card" style="padding:10px 11px;margin-top:10px"><div class="tiny muted" style="font-weight:700">아직 홈경기 정산 내역이 없어요. 첫 홈경기를 치르면 여기에 정산표가 남아요.</div></div>`}
+    <div class="tiny muted" style="margin:9px 2px;line-height:1.5">관중석·티켓·꾸미기 시설이 홈경기 수익을 만듭니다.</div>
   </div>`;
 
-  const opsHTML=`<div class="sec" style="margin-top:8px">
+  /* ══════ 💰 재정·정산 ══════ */
+  const fInc=(fin.income.ticket||0)+(fin.income.goods||0)+(fin.income.sponsor||0);
+  const fExp=(fin.income.upkeep||0)+(fin.payroll||0);
+  const fNet=fInc-fExp;
+  const finHTML=`<div class="sec" style="margin-top:8px">
+    <div class="card" style="padding:11px">
+      <div class="row" style="align-items:center"><span class="tag" style="color:var(--gold)">🪙 구단 자금</span><span class="tiny muted" style="margin-left:auto;font-weight:800">${fin.year} 시즌</span></div>
+      <div class="row" style="align-items:center;margin-top:6px"><b class="num" style="font-size:20px;color:var(--gold)">🪙${fmt(save.gold)}</b>
+        <span class="tag" style="margin-left:auto">경기당 연봉 🪙${fmt(payrollPerGame())}</span></div>
+      <div class="kv" style="margin-top:6px"><span class="k2">시즌 수입</span><span class="v2">+${fmt(fInc)} 🪙</span></div>
+      <div class="kv"><span class="k2">시즌 지출</span><span class="v2">−${fmt(fExp)} 🪙</span></div>
+      <div class="kv" style="border-top:1px dashed var(--line);margin-top:3px;padding-top:6px"><span class="k2">시즌 손익</span>
+        <b style="margin-left:auto;color:${fNet>=0?'var(--green)':'var(--red)'}">${fNet>=0?'+':''}${fmt(fNet)} 🪙</b></div>
+      ${fin.short>0?`<div class="tiny" style="color:var(--red);font-weight:800;margin-top:4px">연봉 미납(코인 부족) 누적 🪙${fmt(fin.short)}</div>`:''}
+    </div>
+
+    ${capCardHTML()}
+
+    <div class="sec-h" style="margin-top:13px"><h2>📒 수입·지출 상세</h2><span class="sub">이번 시즌 누적</span></div>
+    <div class="card" style="padding:10px 11px">
+      <div class="kv"><span class="k2">티켓 수입</span><span class="v2">+${fmt(fin.income.ticket)} 🪙</span><span class="tag" style="margin-left:auto">🎟️</span></div>
+      <div class="kv"><span class="k2">굿즈 수입</span><span class="v2">+${fmt(fin.income.goods)} 🪙</span><span class="tag" style="margin-left:auto">🛍️</span></div>
+      <div class="kv"><span class="k2">스폰서</span><span class="v2">+${fmt(fin.income.sponsor)} 🪙</span><span class="tag" style="margin-left:auto">🤝</span></div>
+      <div class="kv"><span class="k2">운영비</span><span class="v2">−${fmt(fin.income.upkeep)} 🪙</span></div>
+      <div class="kv"><span class="k2">선수단 연봉</span><span class="v2">−${fmt(fin.payroll)} 🪙</span><span class="tag" style="margin-left:auto">${fin.paygames||0}경기 정산</span></div>
+      <div class="tiny muted" style="margin-top:6px;font-weight:700;line-height:1.5">홈경기 표값·굿즈·스폰서 수입이 들어오고, 경기마다 선수단 연봉의 1/144이 빠져나가요.</div>
+    </div>
+    <div class="row" style="gap:6px;margin-top:8px;flex-wrap:nowrap">
+      <button class="btn grow" style="min-height:34px;font-size:12px" data-act="tab" data-t="lineup">📋 라인업에서 연봉 정리</button>
+      <button class="btn grow" style="min-height:34px;font-size:12px" data-act="clubsub" data-v="sponsor">🏢 모기업 지원금</button>
+    </div>
+  </div>`;
+
+  /* ══════ 🏢 모기업·스폰서 ══════ */
+  const st=sponsorState(), offers=sponsorRefresh(), day=gamesPlayed();
+  const spLeft=Math.max(0,SPONSOR_MANUAL_COOL-(day-(st.manualDay||-999)));
+  const spSlotRows=SPONSOR_SLOTS.map(sl=>{
+    const deal=sponsorDeal(sl.k), b=deal?sponsorBrand(deal.bid):null;
+    if(deal&&b){
+      const lastP=(deal.last!=null)?` · 지난 경기 +${fmt(deal.last)}`:'';
+      return `<div class="spslot deal">
+        <div class="row" style="align-items:center;gap:5px"><span class="spk">${sl.ic} ${sl.n}</span>
+          <span class="tag" style="margin-left:auto;color:var(--gold)">계약 중</span></div>
+        <div class="row" style="align-items:center;gap:6px;margin-top:5px">
+          <span style="font-size:16px">${b.ic}</span>
+          <b style="font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:13.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.n)}</b>
+        </div>
+        <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">
+          <span class="tag">잔여 ${deal.left}경기</span>
+          <span class="tag">경기당 🪙${fmt(deal.base)}</span>
+          <span class="tag">승리 +🪙${fmt(deal.win)}</span>
+          <span class="tag" style="color:var(--gold)">누적 🪙${fmt(deal.earned||0)}</span>
+        </div>
+        <div class="row" style="align-items:center;margin-top:6px">
+          <span class="tiny muted" style="font-weight:700">${deal.games}경기 계약${lastP}</span>
+          <button class="btn ghost" style="margin-left:auto;min-height:26px;padding:2px 8px;font-size:10.5px;color:var(--red)" data-act="sponsoroff" data-slot="${sl.k}">해지</button>
+        </div>
+      </div>`;
+    }
+    const o=offers.find(x=>x.slot===sl.k); const ob=o?sponsorBrand(o.bid):null;
+    if(!o||!ob) return '';
+    const locked=(c.fans||0)<(o.need||0);
+    return `<div class="spslot">
+      <div class="row" style="align-items:center;gap:5px"><span class="spk">${sl.ic} ${sl.n}</span>
+        <span class="tag" style="margin-left:auto">${o.tierN||''} 제안</span></div>
+      <div class="row" style="align-items:center;gap:6px;margin-top:5px">
+        <span style="font-size:16px">${ob.ic}</span>
+        <b style="font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(ob.n)}</b>
+      </div>
+      <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">
+        <span class="tag">${o.games}경기</span>
+        <span class="tag">경기당 🪙${fmt(o.base)}</span>
+        <span class="tag">승리 +🪙${fmt(o.win)}</span>
+        <span class="tag">총 🪙${fmt(o.base*o.games)}</span>
+      </div>
+      <div class="row" style="align-items:center;margin-top:6px">
+        <span class="tiny muted" style="font-weight:700">${locked?`구단 인기 ${fmt(o.need)} 이상 필요`:'인기 조건 충족'}</span>
+        <button class="btn ${locked?'ghost':'pri'}" style="margin-left:auto;min-height:27px;padding:3px 10px;font-size:11px" data-act="sponsorsign" data-slot="${sl.k}" ${locked?'disabled':''}>계약</button>
+      </div>
+    </div>`;
+  }).join('');
+  const sponsorHTML=`<div class="sec" style="margin-top:8px">
     ${parentCardHTML()}
-    <div class="card" style="padding:0;overflow:hidden;margin-top:13px">
+
+    <div class="sec-h" style="margin-top:13px"><h2>🤝 유니폼 스폰서</h2><span class="sub">부위 3곳 · 랜덤 제안</span></div>
+    <div class="card" style="padding:9px 11px">
+      <div class="row" style="align-items:center;gap:5px">
+        <span class="tag">${sponsorActive().length}/3곳 계약</span>
+        <span class="tag">누적 🪙${fmt(SPONSOR_SLOTS.reduce((a,s2)=>{const dd=st.deals[s2.k];return a+((dd&&dd.earned)||0);},0))}</span>
+        <button class="btn ghost" style="margin-left:auto;min-height:27px;padding:2px 9px;font-size:11px" data-act="sponsorrefresh">🔄 새 제안${spLeft?` (${spLeft}경기)`:''}</button>
+      </div>
+      <div class="tiny muted" style="font-weight:700;line-height:1.5;margin-top:6px">부위별로 제안이 <b>랜덤</b>으로 들어와요. 인기 조건을 채우면 계약할 수 있고, 계약 기간 동안 <b>경기마다 지원금</b>이 들어와요. 제안은 ${SPONSOR_OFFER_SPAN}경기마다 새로 갈아치워져요.</div>
+    </div>
+    ${spSlotRows}
+    <div class="tiny muted" style="margin:9px 2px;line-height:1.5">계약한 스폰서는 유니폼 <b>가슴·소매·모자 패치</b>로 들어갑니다 (🎨 굿즈·유니폼에서 미리보기).</div>
+  </div>`;
+
+  /* ══════ 📣 응원단 ══════ */
+  const ch=cheerOf(), cb=cheerBuff();
+  const chL=ch.leader?cheerById(ch.leader):null;
+  const chMem=(ch.mem||[]).map(id=>cheerById(id)).filter(Boolean);
+  const chSp=sponsorCur();
+  const slotLine=(role)=>{
+    const x=role==='L'?chL:null;
+    if(role==='L'){
+      return x?`<div class="skill own"><span class="ic">${x.ic}</span>
+        <div class="grow" style="min-width:0"><div class="sn">${esc(x.n)} <span class="grade" style="background:${cheerGradeColor(x.g)}">${x.g}</span></div>
+          <div class="sd">${esc(x.tag)} · ${cheerDesc(x)}</div></div>
+        <button class="btn ghost" style="min-height:26px;padding:2px 8px;font-size:10.5px;color:var(--red)" data-act="cherout" data-id="${x.id}">해지</button></div>`
+        :`<div class="skill"><span class="ic" style="opacity:.5">📣</span>
+        <div class="grow" style="min-width:0"><div class="sn">응원단장 비어 있음</div>
+          <div class="sd">아래에서 뽑거나 후보와 계약해 채워 주세요</div></div></div>`;
+    }
+    return '';
+  };
+  const memRows=chMem.map(m=>`<div class="skill own"><span class="ic">${m.ic}</span>
+      <div class="grow" style="min-width:0"><div class="sn">${esc(m.n)} <span class="grade" style="background:${cheerGradeColor(m.g)}">${m.g}</span></div>
+        <div class="sd">${esc(m.tag)} · ${cheerDesc(m)}</div></div>
+      <button class="btn ghost" style="min-height:26px;padding:2px 8px;font-size:10.5px;color:var(--red)" data-act="cherout" data-id="${m.id}">해지</button></div>`).join('');
+  const emptyMem=Array.from({length:Math.max(0,CHEER_MAX_MEM-chMem.length)}).map(()=>`<div class="skill"><span class="ic" style="opacity:.5">💫</span>
+      <div class="grow" style="min-width:0"><div class="sn">치어리더 빈자리</div><div class="sd">뽑기·후보 계약으로 채울 수 있어요</div></div></div>`).join('');
+  const candRow=x=>{
+    const placed=(ch.leader===x.id)||ch.mem.includes(x.id);
+    const full=x.role==='C'&&ch.mem.length>=CHEER_MAX_MEM;
+    return `<div class="skill ${placed?'own':''}">
+      <span class="ic">${x.ic}</span>
+      <div class="grow" style="min-width:0"><div class="sn">${esc(x.n)} <span class="grade" style="background:${cheerGradeColor(x.g)}">${x.g}</span></div>
+        <div class="sd">${esc(x.tag)} · ${cheerDesc(x)}</div></div>
+      ${placed?'<span class="tag" style="color:var(--gold)">계약 중</span>'
+        :`<button class="btn" style="min-height:27px;padding:3px 9px;font-size:11px" data-act="cherbuy" data-id="${x.id}">${full?'교체 계약':'계약'} 🪙${fmt(x.cost)}</button>`}</div>`;
+  };
+  const cheerHTML=`<div class="sec" style="margin-top:8px">
+    <div class="card" style="padding:0;overflow:hidden">
       ${cheerStageSVG()}
       <div class="row" style="align-items:center;gap:5px;padding:7px 10px 8px;flex-wrap:nowrap">
         <b style="font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:12.5px;flex:none">📣 응원단상</b>
-        <span class="tag" style="margin-left:auto;flex:none">단장 ${chL?1:0}/1 · 치어리더 ${chN}/${CHEER_MAX_MEM}</span>
+        <span class="tag" style="margin-left:auto;flex:none">단장 ${chL?1:0}/1 · 치어리더 ${chMem.length}/${CHEER_MAX_MEM}</span>
         ${chSp?`<span class="tag" style="flex:none;max-width:92px;color:var(--gold)"><span style="overflow:hidden;text-overflow:ellipsis">🤝 ${esc(chSp.short||chSp.n)}</span></span>`:''}
       </div>
     </div>
-<div class="sec-h" style="margin-top:13px"><h2>📣 응원단</h2><span class="sub">단장 1 · 치어리더 ${CHEER_MAX_MEM}</span></div>
-    <div class="card" style="padding:10px 11px">
-      <div class="row" style="gap:5px;align-items:center">
+
+    <div class="card" style="padding:10px 11px;margin-top:9px">
+      <div class="row" style="gap:5px;align-items:center;flex-wrap:wrap">
         <span class="tag" style="color:var(--gold)">관중 +${Math.round(cb.att*100)}%</span>
         <span class="tag" style="color:var(--gold)">인기 +${Math.round(cb.fans*100)}%</span>
         <span class="tag" style="color:var(--gold)">굿즈 +${Math.round(cb.goods*100)}%</span>
-        <span class="tag" style="color:var(--gold)">사기 수비 +${cb.def}</span>
+        <span class="tag" style="color:var(--gold)">수비 +${cb.def}</span>
       </div>
-      <div class="tiny muted" style="margin-top:6px;font-weight:700;line-height:1.5">영입·배치한 응원단이 <b>홈경기마다</b> 관중·인기·굿즈 수익을 올리고, 우리 팀 공격·수비를 미세하게 밀어줘요.</div>
+      <div class="tiny muted" style="margin-top:6px;font-weight:700;line-height:1.5">계약한 응원단이 <b>홈경기마다</b> 관중·인기·굿즈 수익을 올리고, 우리 팀 공격·수비를 밀어줘요.</div>
     </div>
-    <div class="card" style="padding:10px 11px;margin-top:7px">
+
+    <div class="sec-h" style="margin-top:13px"><h2>계약 중인 응원단</h2><span class="sub">단장 1 · 치어리더 ${CHEER_MAX_MEM}</span></div>
+    <div class="tiny muted" style="font-weight:800;margin:2px 2px 4px">응원단장 (1명)</div>
+    <div class="card" style="padding:0;overflow:hidden">${slotLine('L')}</div>
+    <div class="tiny muted" style="font-weight:800;margin:9px 2px 4px">치어리더 (${chMem.length}/${CHEER_MAX_MEM}명)</div>
+    <div class="card" style="padding:0;overflow:hidden">${memRows}${emptyMem}</div>
+    <div class="tiny muted" style="margin:6px 2px 0;font-weight:700;line-height:1.5">계약한 사람만 명단에 남아요. 계약을 미루면 후보는 그대로 사라지고, 자리가 빈 채로 경기가 열려요.</div>
+
+    <div class="sec-h" style="margin-top:13px"><h2>🎲 랜덤 뽑기</h2><span class="sub">뽑고 → 계약 또는 패스</span></div>
+    <div class="card" style="padding:10px 11px">
       <div class="row" style="align-items:center;gap:6px">
-        <b style="font-family:'Do Hyeon',sans-serif;font-weight:400;font-size:13.5px">🎲 응원단 랜덤 뽑기</b>
-        <span class="tag" style="margin-left:auto">🪙 ${fmt(save.gold)}</span>
+        <span class="tiny muted" style="font-weight:700">🪙 ${fmt(save.gold)}</span>
+        <span class="tag" style="margin-left:auto">계약하면 추가 비용 없음</span>
       </div>
-      <div class="tiny muted" style="font-weight:700;line-height:1.5;margin-top:4px">무작위 등급(<b>노멀·레어·스타</b>)과 이름, 랜덤 버프 조합으로 뽑아요. 뽑은 멤버는 자동 저장되고 바로 배치되며, 기존 멤버와 교체할 수도 있어요.</div>
       <div class="row" style="margin-top:8px;gap:6px;flex-wrap:nowrap">
         <button class="btn pri grow" style="min-height:38px;padding:5px 6px;font-size:12px" data-act="cherdraw" data-role="L">🎲 응원단장 뽑기 <span class="tiny" style="opacity:.9">🪙${fmt(CHEER_DRAW_COST.L)}</span></button>
         <button class="btn pri grow" style="min-height:38px;padding:5px 6px;font-size:12px" data-act="cherdraw" data-role="C">🎲 치어리더 뽑기 <span class="tiny" style="opacity:.9">🪙${fmt(CHEER_DRAW_COST.C)}</span></button>
       </div>
+      <div class="tiny muted" style="margin-top:6px;font-weight:700;line-height:1.5">뽑은 후보는 <b>계약하기</b>를 눌러야 명단에 들어가요. 계약하지 않으면 그대로 사라집니다.</div>
     </div>
-    <div class="tiny muted" style="font-weight:800;margin:10px 2px 4px">응원단장 (1명 ${ch.leader?'· 배치 완료':'· 비어 있음'})</div>
-    <div class="card" style="padding:0;overflow:hidden">${CHEER.filter(x=>x.role==='L').concat(rndL).map(cheerRow).join('')}</div>
-    <div class="tiny muted" style="font-weight:800;margin:10px 2px 4px">치어리더 (${ch.mem.length}/${CHEER_MAX_MEM}명 배치)</div>
-    <div class="card" style="padding:0;overflow:hidden">${CHEER.filter(x=>x.role==='C').concat(rndC).map(cheerRow).join('')}</div>
 
-    <div class="sec-h" style="margin-top:13px"><h2>🤝 유니폼 스폰서</h2><span class="sub">계약 1곳</span></div>
-    <div class="card" style="padding:10px 11px">
-      <div class="tiny muted" style="font-weight:700;line-height:1.5">구단 인기가 오르면 더 큰 스폰서와 계약할 수 있어요. 계약 기간 동안 <b>경기마다 지원금</b>이 들어오고, 이기면 승리 보너스가 붙어요. 계약한 스폰서 배지는 유니폼 <b>가상·소매 패치</b>로 들어갑니다.</div>
-      ${c.sponsor?`<div class="row" style="margin-top:7px;align-items:center;gap:5px">
-        <span class="tag" style="color:var(--gold)">계약 중 · ${esc((sponsorCur()||{}).n||'')}</span>
-        <span class="tag">남은 ${c.sponsor.left}경기</span>
-        <span class="tag">누적 🪙${fmt(c.sponsor.earned||0)}</span>
-        <button class="btn ghost" style="margin-left:auto;min-height:26px;padding:2px 8px;font-size:10.5px;color:var(--red)" data-act="sponsoroff">해지</button></div>`:''}
+    <div class="sec-h" style="margin-top:13px"><h2>영입 후보</h2><span class="sub">바로 계약</span></div>
+    <div class="tiny muted" style="font-weight:800;margin:2px 2px 4px">응원단장</div>
+    <div class="card" style="padding:0;overflow:hidden">${CHEER.filter(x=>x.role==='L').map(candRow).join('')}</div>
+    <div class="tiny muted" style="font-weight:800;margin:9px 2px 4px">치어리더</div>
+    <div class="card" style="padding:0;overflow:hidden">${CHEER.filter(x=>x.role==='C').map(candRow).join('')}</div>
+  </div>`;
+
+  /* ══════ 🎨 굿즈·유니폼 ══════ */
+  const cgBest=(c.cgoods||[]).map(g=>{const r=cgRevenue(g); const per=Math.round(homeAtt()*r.per/600000*goodsMult()*(1+facBonus('goods'))); return {g,r,per};}).sort((a,b)=>b.per-a.per)[0]||null;
+  const cgRows=(c.cgoods||[]).length?c.cgoods.map(g=>{
+    const r=cgRevenue(g);
+    const per=Math.round(homeAtt()*r.per/600000*goodsMult()*(1+facBonus('goods')));
+    return `<div class="skill">
+      <span class="ic">${r.k.ic}</span>
+      <div class="grow" style="min-width:0"><div class="sn">${esc(g.name)}</div>
+        <div class="sd">단가 ${fmt(g.price)}원 · 판매율 ${(r.rate*100).toFixed(1)}%</div></div>
+      <div style="text-align:right;flex:none;line-height:1.15"><div class="tiny muted" style="font-weight:800;font-size:9px">경기당</div>
+        <b class="num" style="font-size:12.5px;color:var(--green)">+${fmt(per)}🪙</b></div>
+      <button class="btn ghost" style="min-height:26px;padding:2px 7px;font-size:10.5px;color:var(--red);flex:none" data-act="cgdel" data-id="${g.id}">${ui.delId===g.id?'삭제?':'단종'}</button>
+    </div>`;}).join(''):'<div class="empty">아직 만든 굿즈가 없어요 · 아래에서 첫 상품을 출시해 보세요</div>';
+  const goodsHTML=`<div class="sec" style="margin-top:8px">
+    <div class="card" style="padding:11px">
+      <div class="row" style="align-items:center;gap:5px"><span class="tag" style="color:var(--gold)">🛍️ 굿즈 수익</span>
+        <span class="tiny muted" style="margin-left:auto;font-weight:800">홈경기당</span></div>
+      <div class="row" style="align-items:flex-end;gap:8px;margin-top:5px">
+        <b class="num" style="font-size:24px;line-height:1;color:var(--green)">+${fmt(cgInc)}</b>
+        <span class="tiny muted" style="font-weight:800;padding-bottom:2px">🪙 / 홈경기</span>
+      </div>
+      <div class="row" style="gap:4px;margin-top:8px;flex-wrap:wrap">
+        <span class="tag">내 굿즈 ${(c.cgoods||[]).length}/${GOODS_MAX}종</span>
+        <span class="tag">기본 굿즈 ${c.goods.length}종</span>
+        <span class="tag">관중 1명당 ${fmt(basePer+custPer)}원</span>
+        ${worn?'<span class="tag" style="color:var(--gold)">커스텀 유니폼 ×1.15</span>':''}
+      </div>
     </div>
-    <div class="card" style="padding:0;overflow:hidden;margin-top:8px">${SPONSORS.map(sp=>{
-      const cur=c.sponsor&&c.sponsor.id===sp.id, locked=sponsorLocked(sp);
-      return `<div class="skill ${cur?'own':''}">
-        <span class="ic">${sp.ic}</span>
-        <div class="grow" style="min-width:0"><div class="sn">${sp.n}</div>
-          <div class="sd">${locked?`구단 인기 ${fmt(sp.need)} 이상 해금`:`계약 ${sp.games}경기 · 경기당 🪙${fmt(sp.base)} (+승리 🪙${fmt(sp.win)})`}</div></div>
-        ${cur?'<span class="tag" style="color:var(--gold)">계약 중</span>'
-          :locked?'<span class="tag">잠금</span>'
-          :`<button class="btn" style="min-height:27px;padding:3px 9px;font-size:11px" data-act="sponsorsign" data-id="${sp.id}">계약</button>`}
+
+    ${cgBest?`<div class="card" style="padding:11px;margin-top:9px;border-left:4px solid var(--gold)">
+      <div class="row" style="align-items:center;gap:6px"><span class="tag" style="color:var(--gold)">⭐ 대표 상품</span>
+        <span class="tiny muted" style="margin-left:auto;font-weight:800">가장 잘 팔려요</span></div>
+      <div class="row" style="align-items:center;gap:7px;margin-top:6px">
+        <span style="font-size:19px">${cgBest.r.k.ic}</span>
+        <b style="font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cgBest.g.name)}</b>
+        <b class="num" style="margin-left:auto;color:var(--green)">+${fmt(cgBest.per)} 🪙</b>
+      </div>
+      <div class="row" style="gap:4px;margin-top:6px;flex-wrap:wrap">
+        <span class="tag">단가 ${fmt(cgBest.g.price)}원</span>
+        <span class="tag">판매율 ${(cgBest.r.rate*100).toFixed(1)}%</span>
+        <span class="tag">홈경기 ${fmt(homeAtt())}명</span>
+      </div>
+    </div>`:''}
+
+    <div class="sec-h" style="margin-top:13px"><h2>내 굿즈 라인업</h2><span class="sub">${(c.cgoods||[]).length}/${GOODS_MAX}종 · 탭해서 단종</span></div>
+    <div class="card" style="padding:0;overflow:hidden">${cgRows}</div>
+
+    <div class="sec-h" id="gdStudio" style="margin-top:13px"><h2>🛍️ 굿즈 만들기</h2><span class="sub">종류 · 이름 · 가격</span></div>
+    <div class="card" style="padding:10px 11px">
+      <div class="row" style="gap:5px">${CGOODS.map(k=>`<button class="btn ${gd.kind===k.id?'pri':'ghost'}" style="min-height:30px;padding:3px 7px;font-size:11px" data-act="cgkind" data-v="${k.id}">${k.ic} ${k.n}</button>`).join('')}</div>
+      <input id="cgName" class="stdname" style="margin-top:8px" value="${esc(gd.name)}" maxlength="16" placeholder="상품 이름 · 예: ${esc(T.k)} ${gk.n} 리미티드">
+      <div class="row" style="align-items:center;margin-top:8px">
+        <span class="tiny muted" style="font-weight:800">단가</span>
+        <b id="cgPriceVal" style="margin-left:auto;font-family:'Do Hyeon';font-size:17px">${fmt(gd.price)}원</b>
+        <span class="tag">적정 ${fmt(gk.opt)}원</span>
+      </div>
+      <input id="cgPrice" type="range" min="3000" max="120000" step="1000" value="${gd.price}"
+        style="width:100%;margin-top:4px;accent-color:var(--accent);height:26px">
+      <div id="cgPreview" class="card" style="padding:9px 10px;margin-top:4px;background:var(--panel2);box-shadow:none">${cgPrevHTML()}</div>
+      <button class="btn pri wide" style="margin-top:8px" data-act="cgrelease">${gk.ic} 생산 · 출시 🪙${fmt(gk.cost)}</button>
+      <div class="tiny muted" style="margin-top:5px;font-weight:700">비싸면 판매율이 떨어지고, 적정가·높은 인기면 대박이에요</div>
+    </div>
+
+    <div class="sec-h" style="margin-top:13px"><h2>기본 굿즈</h2><span class="sub">관중 1명당 ${fmt(basePer)}원</span></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      ${GOODS.map(g=>{const own=c.goods.includes(g.id);return `<div class="skill ${own?'own':''}">
+        <span class="ic">${g.ic}</span>
+        <div class="grow" style="min-width:0"><div class="sn">${g.n}</div><div class="sd">관중 1명당 ${g.per}원</div></div>
+        ${own?'<span class="tag" style="color:var(--gold)">출시됨</span>':`<button class="btn" style="min-height:28px;padding:3px 9px;font-size:11.5px" data-act="buygoods" data-g="${g.id}">생산 🪙${fmt(g.cost)}</button>`}
       </div>`;}).join('')}
     </div>
 
@@ -4993,8 +5380,7 @@ function renderClub(){
           <div style="font-family:'Do Hyeon';font-size:15px;line-height:1.25">${esc(d.name||'이름 없는 유니폼')}</div>
           <div class="tiny muted" style="font-weight:800">${patName(d.pat)} · 주 ${d.c1.toUpperCase()}</div>
           <div class="row" style="gap:4px"><span class="tag">관중 +8%</span><span class="tag">굿즈 +15%</span></div>
-          <div class="tiny muted" style="font-weight:700">착용하면 홈경기 인기·굿즈 수익이 함께 올라요</div>
-          <div class="tiny" style="font-weight:800;color:var(--gold)">${sponsorCur()?`🤝 스폰서 패치: ${esc(sponsorCur().n)}`:'🤝 스폰서 계약 시 가상·소매에 패치가 들어가요'}</div>
+          <div class="tiny" style="font-weight:800;color:var(--gold)">${sponsorCur()?`🤝 ${esc(sponsorCur().n)} 패치`:'🤝 스폰서 계약 시 패치가 들어가요'}</div>
         </div>
       </div>
       <div class="tiny muted" style="font-weight:800;margin:9px 0 4px">주 색상</div>
@@ -5011,57 +5397,61 @@ function renderClub(){
 
     <div class="sec-h" style="margin-top:12px"><h2>내 유니폼</h2><span class="sub">${released.length}벌 · 최대 ${UNI_MAX}벌</span></div>
     <div class="card" style="padding:0;overflow:hidden">${uniRows}</div>
-
-    <div class="sec-h" id="gdStudio" style="margin-top:13px"><h2>🛍️ 굿즈 공방</h2><span class="sub">종류·이름·가격</span></div>
-    <div class="card" style="padding:10px 11px">
-      <div class="row" style="gap:5px">${CGOODS.map(k=>`<button class="btn ${gd.kind===k.id?'pri':'ghost'}" style="min-height:30px;padding:3px 7px;font-size:11px" data-act="cgkind" data-v="${k.id}">${k.ic} ${k.n}</button>`).join('')}</div>
-      <div class="tiny muted" style="font-weight:800;margin:9px 0 4px">굿즈 이름</div>
-      <input id="cgName" class="stdname" value="${esc(gd.name)}" maxlength="16" placeholder="예: ${esc(T.k)} ${gk.n} 리미티드">
-      <div class="row" style="align-items:center;margin-top:9px">
-        <span class="tiny muted" style="font-weight:800">판매 가격</span>
-        <b id="cgPriceVal" style="margin-left:auto;font-family:'Do Hyeon';font-size:17px">${fmt(gd.price)}원</b>
-        <span class="tag">적정 ${fmt(gk.opt)}원</span>
-      </div>
-      <input id="cgPrice" type="range" min="3000" max="120000" step="1000" value="${gd.price}"
-        style="width:100%;margin-top:6px;accent-color:var(--accent);height:26px">
-      <div id="cgPreview" class="card" style="padding:9px 10px;margin-top:6px;background:var(--panel2);box-shadow:none">${cgPrevHTML()}</div>
-      <button class="btn pri wide" style="margin-top:9px" data-act="cgrelease">${gk.ic} 출시 · 제작비 🪙${fmt(gk.cost)}</button>
-      <div class="tiny muted" style="margin-top:6px;font-weight:700">라인업 ${c.cgoods.length}/${GOODS_MAX}종 · 비싸면 판매율이 떨어지고, 적정가·높은 인기면 대박이에요</div>
-    </div>
-
-    <div class="sec-h" style="margin-top:12px"><h2>나만의 굿즈 라인업</h2><span class="sub">홈경기당 +${fmt(cgInc)} 🪙</span></div>
-    <div class="card" style="padding:0;overflow:hidden">${cgRows}</div>
-
-    <div class="sec-h" style="margin-top:12px"><h2>구단 기본 굿즈</h2><span class="sub">관중 1명당 ${fmt(basePer+custPer)}원</span></div>
-    <div class="card" style="padding:0;overflow:hidden">
-      ${GOODS.map(g=>{const own=c.goods.includes(g.id);return `<div class="skill ${own?'own':''}">
-        <span class="ic">${g.ic}</span>
-        <div class="grow" style="min-width:0"><div class="sn">${g.n}</div><div class="sd">관중 1명당 ${g.per}원 수익</div></div>
-        ${own?'<span class="tag" style="color:var(--gold)">출시됨</span>':`<button class="btn" style="min-height:28px;padding:3px 9px;font-size:11.5px" data-act="buygoods" data-g="${g.id}">🪙${fmt(g.cost)}</button>`}
-      </div>`;}).join('')}
-    </div>
-
-    <div class="sec-h" style="margin-top:13px"><h2>🎉 기념 이벤트</h2><span class="sub">홈경기 굿즈 수익 부스트</span></div>
-    ${b?`<div class="boost">
-        <span style="font-size:21px">${b.ic||'🎉'}</span>
-        <div class="grow" style="min-width:0"><div style="font-weight:900;font-size:13px">${esc(b.title)}</div>
-          <div class="tiny" style="font-weight:800;opacity:.85">홈경기 ${b.left}회 남음 · 굿즈 수익이 ${b.mult}배</div></div>
-        <div class="m">×${b.mult}</div></div>`
-      :`<div class="card" style="padding:10px 11px"><div class="tiny muted" style="font-weight:700;line-height:1.5">연승·선두 등극·선수 대기록·우승 같은 순간에 <b>기념 이벤트 부스트</b>가 터져 홈경기 굿즈가 1.5~3배로 팔립니다.</div></div>`}
-    ${evRows?`<div class="card" style="padding:0;overflow:hidden;margin-top:7px">${evRows}</div>`:''}
-
-        <div class="tiny muted" style="margin:9px 2px;line-height:1.5">커스텀 유니폼·굿즈·응원단·스폰서는 기념 이벤트 부스트와 함께 터집니다. 구장 증축·꾸미기·티켓은 <b>🏟️ 구장 건설</b> 서브탭에 있어요.</div>
   </div>`;
 
-  return subBar + `<div class="clubpane${ui.clubAnim?' anim':''}" role="tabpanel">${sub==='ops'?opsHTML:buildHTML}</div>`;
+  const pane=sub==='ticket'?ticketHTML:(sub==='fin'?finHTML:(sub==='sponsor'?sponsorHTML:(sub==='cheer'?cheerHTML:(sub==='goods'?goodsHTML:stdHTML))));
+  return clubSubBar(sub) + `<div class="clubpane${ui.clubAnim?' anim':''}" role="tabpanel">${pane}</div>`;
 }
 
 /* ── 리그 ── */
-function renderLeague(){
-  const s=standings();
-  const st=save.season.stats;
-  const cat=ui.lb;
-  const minAB=Math.max(20,Math.round(save.season.day*2.2));
+/* ── 🏛️ 역대 기록 (영구 보관) ── */
+function careerLeaders(key,n){
+  const R=recordsState(), arr=[];
+  Object.keys(R.career).forEach(pid=>{ const c=R.career[pid]; const p=P[pid]; if(!p) return;
+    const v=c[key]||0; if(v>0) arr.push({p,v}); });
+  return arr.sort((a,b)=>b.v-a.v).slice(0,n||1);
+}
+function recordsHTML(){
+  const R=recordsState();
+  const champs=(save.history||[]).slice(-6).reverse();
+  const years=[...new Set(R.titles.map(t=>t.year))].sort((a,b)=>b-a).slice(0,3);
+  const lead=(key,label,unit)=>{
+    const top=careerLeaders(key,1)[0];
+    return `<div class="kv"><span class="k2">${label}</span>${top?`<span class="v2 grow" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(top.p.name)} · ${playerTeamK(top.p)}</span><b class="num" style="font-size:13px">${fmt(top.v)}${unit||''}</b>`:'<span class="v2 grow muted">기록 없음</span>'}</div>`;
+  };
+  return `<div class="card" style="padding:10px 11px">
+      <div class="tiny muted" style="font-weight:800">통산 기록 리더</div>
+      ${lead('hr','🏏 통산 홈런','개')}
+      ${lead('h','🎯 통산 안타','개')}
+      ${lead('rbi','💥 통산 타점','점')}
+      ${lead('w','⚾ 통산 다승','승')}
+      ${lead('sv','🔒 통산 세이브','세')}
+      ${lead('k','🔥 통산 탈삼진','K')}
+    </div>
+    <div class="sec-h" style="margin-top:11px"><h2>시즌 타이틀</h2><span class="sub">시즌별 1위</span></div>
+    ${years.length?years.map(y=>{
+      const ts=R.titles.filter(t=>t.year===y);
+      return `<div class="card" style="padding:9px 11px;margin-top:6px">
+        <div class="row" style="align-items:center"><b style="font-family:'Barlow Condensed';font-size:13px">${y}</b>
+          <span class="tag" style="margin-left:auto">${ts.length}개 부문</span></div>
+        <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:6px">
+          ${ts.map(t=>`<span class="tag" style="max-width:100%"><b style="color:var(--gold)">${t.cat}</b>&nbsp;${esc(t.name)} ${esc(t.val||'')}</span>`).join('')}
+        </div>
+      </div>`;}).join('')
+      :'<div class="card" style="padding:10px 11px"><div class="tiny muted" style="font-weight:700">아직 마무리된 시즌이 없어요. 정규시즌이 끝나면 이곳에 시즌 타이틀 1위가 남아요.</div></div>'}
+    <div class="sec-h" style="margin-top:11px"><h2>우승 기록</h2><span class="sub">챔피언십 시리즈</span></div>
+    <div class="card" style="padding:0;overflow:hidden">
+      ${champs.length?champs.map(h=>`<div class="skill"><span class="ic">🏆</span>
+        <div class="grow" style="min-width:0"><div class="sn">${h.year} · ${TEAMS[h.champ]?esc(TEAMS[h.champ].n):'-'} 우승</div>
+        <div class="sd">내 구단 최종 ${h.rank||'-'}위${h.champ===save.team?' · 🎉 내 우승':''}</div></div></div>`).join('')
+        :'<div class="empty">아직 우승 기록이 없어요</div>'}
+    </div>`;
+}
+/* ── 타이틀 리더보드(시즌 단위) · 역대 기록(영구) ── */
+const LB_CATS=['타율','홈런','타점','다승','세이브','평균자책'];
+function lbRows(cat){
+  const st=(save&&save.season&&save.season.stats)||{};
+  const minAB=Math.max(20,Math.round(((save.season&&save.season.day)||0)*2.2));
   const rows=[];
   const ipOf=d=>(d.outs||0)/3;
   const eraOf=d=>{ const ip=ipOf(d); return ip>0?(d.er||0)*9/ip:99; };
@@ -5084,7 +5474,45 @@ function renderLeague(){
     for(let i=0;i<n;i++){ const x=a.tb[i]||0, y=b.tb[i]||0; if(Math.abs(y-x)>1e-12) return y-x; }
     return String(a.p.id).localeCompare(String(b.p.id));
   });
-  const cats=['타율','홈런','타점','다승','세이브','평균자책'];
+  return rows;
+}
+/* 역대 기록 보관함 — 시즌이 바뀌어도 남는 것만 모은다 */
+function recordsState(){
+  if(!save.records || typeof save.records!=='object') save.records={career:{},titles:[]};
+  const r=save.records;
+  if(!r.career || typeof r.career!=='object') r.career={};
+  if(!Array.isArray(r.titles)) r.titles=[];
+  return r;
+}
+/* 시즌 종료 시 1회: 개인 통산 누적 + 타이틀 수상자 보관 → 리더보드는 다음 시즌 0부터 */
+function archiveSeason(){
+  if(!save||!save.season||!save.season.done) return;
+  if(save.season.archived) return;
+  const st=save.season.stats||{};
+  const R=recordsState();
+  Object.keys(st).forEach(pid=>{
+    const d=st[pid]; if(!d) return;
+    const c=R.career[pid]||(R.career[pid]={g:0,ab:0,h:0,hr:0,rbi:0,sb:0,outs:0,er:0,k:0,w:0,sv:0,seasons:0});
+    ['g','ab','h','hr','rbi','sb','outs','er','k','w','sv'].forEach(k=>{ c[k]=(c[k]||0)+(d[k]||0); });
+    c.seasons=(c.seasons||0)+1;
+  });
+  const yr=save.season.year;
+  R.titles=R.titles.filter(t=>t&&t.year!==yr);
+  LB_CATS.forEach(cat=>{
+    const top=lbRows(cat)[0];
+    if(!top) return;
+    if(top.v<=0 && cat!=='평균자책') return;
+    R.titles.push({year:yr, cat, pid:top.p.id, name:top.p.name, team:playerTeamK(top.p), val:top.show});
+  });
+  save.season.archived=true;
+  persist();
+}
+
+function renderLeague(){
+  const s=standings();
+  const cat=ui.lb;
+  const rows=lbRows(cat);
+  const cats=LB_CATS;
   const myP=p=>isMine(p)||p.id==='MY';
   return `<div class="sec" style="margin-top:8px">
     <div class="sec-h"><h2>${save.season.year} 팀 순위</h2><span class="sub">${save.season.day}/144 경기</span></div>
@@ -5113,6 +5541,8 @@ function renderLeague(){
       <div class="hr"></div>
       <button class="btn ghost wide" style="font-size:11.5px;color:var(--red)" data-act="reset">${ui.confirm?'정말 초기화할까요? 한 번 더 누르세요':'감독 커리어 초기화'}</button>
     </div>
+    <div class="sec-h" style="margin-top:12px"><h2>🏛️ 역대 기록</h2><span class="sub">시즌이 바뀌어도 남아요</span></div>
+    ${recordsHTML()}
     <button class="btn ghost wide" style="margin-top:8px;font-size:11.5px;opacity:.82" data-act="opopen">🔧 운영자 테스트</button>
   </div>`;
 }
@@ -5398,7 +5828,8 @@ document.addEventListener('click',e=>{
       try{ sessionStorage.setItem('kbo-fm.ui.scoutsub', ui.scoutSub); }catch(e){}
       render(); ui.scoutAnim=false; window.scrollTo(0,0); break; }
     case 'clubsub': {
-      ui.tab.mgr='club'; ui.clubSub=d.v==='ops'?'ops':'build'; ui.clubAnim=true; ui.sheet=null;
+      const v=(d.v==='ops')?'ticket':(d.v==='build')?'std':d.v;
+      ui.tab.mgr='club'; ui.clubSub=CLUB_SUBS.some(x=>x[0]===v)?v:'std'; ui.clubAnim=true; ui.sheet=null;
       try{ sessionStorage.setItem('kbo-fm.ui.clubsub', ui.clubSub); }catch(e){}
       render(); ui.clubAnim=false; window.scrollTo(0,0); break; }
     case 'start': { if(!ui.onb.team){ toast('구단을 먼저 골라 주세요'); break; }
@@ -5469,8 +5900,23 @@ document.addEventListener('click',e=>{
       if(m){ toast(m); break; }
       const r=staffAssign('closer', 0, d.id); persist(); ui.sheet=null; render(); if(r) toast(r); break; }
     /* 스카우트 */
-    case 'pack': openPack(+d.n, d.n==='1'?800:3600, d.cur); break;
+    case 'pack': { const n=+d.n||1; openPack(n, n>=10?7200:(n>=5?3600:800), d.cur); break; }
     case 'scoutfilter': ui.scoutFilter=d.v||'all'; render(); break;
+    case 'autosell': {
+      const v=(d.v==='off'||GRADE_ORDER.indexOf(d.v)>=0)?d.v:'off';
+      save.autoSell=v; persist(); render();
+      toast(v==='off'?'자동 판매 꺼짐 · 뽑은 카드를 모두 창고에 넣어요':`자동 판매 ON · ${GRADE_NAME[v]} 이하 카드를 바로 코인으로 바꿔요`);
+      break; }
+    case 'bulksellopen': { ui.bulkSel=bulkSel(); ui.sheet=bulkSellSheet(); render(); break; }
+    case 'bulktoggle': {
+      const g=d.g; if(BULK_GRADES.indexOf(g)<0) break;
+      const cur=bulkSel(); ui.bulkSel=cur.indexOf(g)>=0?cur.filter(x=>x!==g):cur.concat([g]);
+      if(!ui.bulkSel.length) ui.bulkSel=[g];
+      ui.sheet=bulkSellSheet(); render(); break; }
+    case 'bulksell': {
+      const list=bulkCand();
+      if(!list.length){ toast('정리할 카드가 없어요'); ui.sheet=null; render(); break; }
+      releaseCards(list.map(p=>p.id)); break; }
     case 'relcardsheet': { const p=P[d.id]; if(!p||!save.cards[d.id]) break;
       if(!cardReleasable(p)){ toast(cardProtectLabel(p.id)?`${cardProtectLabel(p.id)}에 배치되어 보호 중이에요`:'방출할 수 없는 카드예요'); break; }
       ui.sheet=releaseCardSheet(d.id); render(); break; }
@@ -5522,27 +5968,30 @@ document.addEventListener('click',e=>{
     case 'facbuy': buyFacility(d.id); break;
     case 'factoggle': toggleFacility(d.id); break;
     /* 📣 응원단 */
-    case 'cherbuy': { const c=cheerOf(), x=cheerById(d.id); if(!c||!x||c.own.includes(x.id)) break;
+    case 'cherbuy': {
+      const x=cheerById(d.id); if(!x) break;
+      const ch=cheerOf();
+      if(ch.leader===x.id||ch.mem.includes(x.id)){ toast('이미 계약 중이에요'); break; }
       if(save.gold<x.cost){ toast(`코인이 부족해요 (🪙${fmt(x.cost)} 필요)`); break; }
-      save.gold-=x.cost; c.own.push(x.id);
-      if(x.role==='L') c.leader=x.id;
-      else if(c.mem.length<CHEER_MAX_MEM) c.mem.push(x.id);
-      persist(); render(); toast(`📣 ${x.n} 영입 완료!`); break; }
-    case 'cherplace': { const c=cheerOf(), x=cheerById(d.id); if(!c||!x||!c.own.includes(x.id)) break;
-      if(x.role==='L') c.leader=x.id;
-      else { if(c.mem.includes(x.id)) break;
-        if(c.mem.length>=CHEER_MAX_MEM){ ui.sheet=cheerSwapPickSheet(x.id); render(); break; }
-        c.mem.push(x.id); }
-      persist(); render(); toast(`📣 ${x.n} 배치!`); break; }
-    case 'cherout': { const c=cheerOf(); if(!c) break;
-      if(c.leader===d.id) c.leader=null; c.mem=c.mem.filter(i=>i!==d.id);
-      persist(); render(); break; }
+      cheerOfferSet(x, x.cost);
+      cheerAcceptOffer(null);
+      break; }
     case 'cherdraw': drawCheer(d.role==='C'?'C':'L'); break;
-    case 'cherswap': swapCheer(d.inId, d.outId); break;
-    case 'cherclose': ui.sheet=null; render(); break;
+    case 'cheeraccept': cheerAcceptOffer(null); break;
+    case 'cheerpick': cheerAcceptOffer(d['outId']); break;
+    case 'cheerpass': {
+      const x=ui.cheerOffer;
+      cheerOfferClear(); ui.sheet=null; render();
+      toast(x?`${x.n} 후보를 보냈어요 (계약 안 함)`:'후보를 보냈어요');
+      break; }
+    case 'cherout': cheerRelease(d.id); break;
+    case 'cherclose': cheerOfferClear(); ui.sheet=null; render(); break;
     /* 🤝 스폰서 */
-    case 'sponsorsign': signSponsor(d.id); break;
-    case 'sponsoroff': endSponsor(); break;
+    case 'sponsorsign': signSponsor(d.slot); break;
+    case 'sponsoroff': endSponsor(d.slot); break;
+    case 'sponsorrefresh': { const st=sponsorState(), day=gamesPlayed();
+      if(day-st.manualDay<SPONSOR_MANUAL_COOL){ toast(`새 제안은 ${SPONSOR_MANUAL_COOL}경기마다 받을 수 있어요 (${SPONSOR_MANUAL_COOL-(day-st.manualDay)}경기 남음)`); break; }
+      st.manualDay=day; sponsorRefresh(true); persist(); render(); toast('🤝 새 스폰서 제안 3건을 받았어요'); break; }
     /* 🏢 모기업 지원 */
     case 'parentbase': claimParentBase(); break;
     case 'parentspecial': requestParentSpecial(); break;
@@ -7838,6 +8287,7 @@ function migrateSave(){
     try{ const before=JSON.stringify(save); save=migrateLegacyNames(save)||save; if(JSON.stringify(save)!==before){ try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} } }catch(e){ console.warn(e); }
     if(!save.join) save.join={};
     if(!save.cards) save.cards={};
+    if(save.autoSell===undefined){ save.autoSell='off'; try{ localStorage.setItem(KEY, JSON.stringify(save)); }catch(e){} }   /* 기존 세이브 호환 — 기본은 끄기 */
     registerStarters();
     ensureClub();
     try{ migrateSave(); }catch(e){ console.warn(e); }
@@ -7845,7 +8295,8 @@ function migrateSave(){
     try{ sanitize(); }catch(e){ console.warn(e); }
     /* 기존 세이브 호환: 재정 원장·모기업·연봉 필드를 조용히 보정 */
     try{ ensureFinance(); parentState(); syncSalaryBook(); }catch(e){ console.warn(e); }
-    try{ const cs=sessionStorage.getItem('kbo-fm.ui.clubsub'); if(cs==='ops'||cs==='build') ui.clubSub=cs; }catch(e){}
+    try{ let cs=sessionStorage.getItem('kbo-fm.ui.clubsub'); if(cs==='ops') cs='ticket'; if(cs==='build') cs='std';
+      if(cs&&CLUB_SUBS.some(x=>x[0]===cs)) ui.clubSub=cs; }catch(e){}
     try{ const ss=sessionStorage.getItem('kbo-fm.ui.scoutsub'); if(ss==='draw'||ss==='cards'||ss==='fa') ui.scoutSub=ss; }catch(e){}
     render();
   }else{
