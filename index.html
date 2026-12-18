@@ -1600,6 +1600,110 @@
   #appModeTabs .tab .tb-e{font-size:15px; line-height:1;}
   #appModeTabs .tab .tb-t{display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
 
+  /* ── 📅 2027 KBO 정규시즌 일정 ── */
+  .s27-b{padding-bottom:11px;}
+  .s27-hero{
+    border-radius:12px; padding:10px 11px 9px; margin-bottom:10px;
+    background:radial-gradient(130% 90% at 12% -20%, rgba(255,181,69,.15), rgba(255,181,69,0) 62%), linear-gradient(160deg,#152431,#0e1a25);
+    border:1.5px solid rgba(255,181,69,.3);
+  }
+  .s27-hero-t{font-family:'Do Hyeon',sans-serif; font-size:15px; color:#ffd282; line-height:1.35; word-break:keep-all;}
+  .s27-hero-s{font-size:11px; color:#a3b5c4; line-height:1.5; margin-top:2px; word-break:keep-all;}
+  .s27-hero-s b{color:#ffe0a8; font-weight:700;}
+  .s27-legend{display:flex; flex-wrap:wrap; gap:4px; margin-top:7px;}
+  .s27-bd{
+    display:inline-flex; align-items:center; font-family:'Pretendard',sans-serif; font-size:10px; font-weight:800;
+    border-radius:999px; padding:1px 7px; border:1px solid transparent; line-height:1.55; white-space:nowrap;
+  }
+  .s27-bd.open{background:rgba(255,181,69,.18); color:#ffd282; border-color:rgba(255,181,69,.5);}
+  .s27-bd.child{background:rgba(255,120,170,.16); color:#ffb3d1; border-color:rgba(255,120,170,.45);}
+  .s27-bd.star{background:rgba(150,150,255,.18); color:#c9c6ff; border-color:rgba(150,150,255,.5);}
+  .s27-bd.second{background:rgba(126,226,168,.14); color:#9be3b6; border-color:rgba(126,226,168,.45);}
+  .s27-bd.second2{background:rgba(126,226,168,.08); color:#8fd3a4; border-color:rgba(126,226,168,.3);}
+  .s27-fl{display:flex; align-items:baseline; gap:6px; margin:8px 0 5px; font-size:11px; font-weight:800; color:#e8d8b8; letter-spacing:.02em;}
+  .s27-fl:first-child{margin-top:0;}
+  .s27-fl small{font-weight:600; font-size:10px; color:#8193a4;}
+  .s27-months{display:flex; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:1px 0 3px; scrollbar-width:none;}
+  .s27-months::-webkit-scrollbar{display:none;}
+  .s27-mo{
+    appearance:none; flex:1 0 auto; min-width:44px; min-height:36px; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.05);
+    color:#c3d0dc; border-radius:9px; padding:5px 9px; font-size:12px; font-weight:800; cursor:pointer;
+    font-family:'Pretendard',sans-serif; line-height:1.25; text-align:center; white-space:nowrap; touch-action:manipulation;
+  }
+  .s27-mo.on{background:linear-gradient(#ffd88a,#ffb545); color:#241a05; border-color:transparent;}
+  .s27-scroll{display:flex; gap:5px; overflow-x:auto; -webkit-overflow-scrolling:touch; padding:1px 0 4px; scrollbar-width:none;}
+  .s27-scroll::-webkit-scrollbar{display:none;}
+  .s27-chip{
+    appearance:none; flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; min-height:34px;
+    border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.045); color:#c7d4e0; border-radius:999px;
+    padding:5px 10px; font-size:11.5px; font-weight:700; cursor:pointer; font-family:'Pretendard',sans-serif; white-space:nowrap; touch-action:manipulation;
+  }
+  .s27-chip i{width:7px; height:7px; border-radius:50%; flex:0 0 auto; display:inline-block;}
+  .s27-chip.on{background:#f6f0e2; border-color:#f6f0e2; color:#13202c;}
+  .s27-res{display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; font-size:12px; color:#c9d6e2; margin:4px 0 7px; padding-top:8px; border-top:1px dashed rgba(255,255,255,.12);}
+  .s27-res b{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:14px; color:#ffe0a8;}
+  .s27-res .s27-res-mo{font-size:11px; font-weight:700; color:#a9bccb;}
+  .s27-res span:last-child{margin-left:auto; font-family:'Barlow Condensed','JetBrains Mono',sans-serif; font-size:12.5px; color:#ffd282; letter-spacing:.02em;}
+  .s27-list{display:flex; flex-direction:column; gap:7px;}
+  .s27-day{border-radius:11px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); padding:7px 9px 5px;}
+  .s27-dh{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:1px;}
+  .s27-dh b{font-family:'Barlow Condensed','Do Hyeon',sans-serif; font-size:15px; color:#fff; letter-spacing:.02em; line-height:1.15;}
+  .s27-wd{font-size:10.5px; font-weight:800; color:#a9bccb; background:rgba(255,255,255,.08); border-radius:5px; padding:0 5px; line-height:1.5;}
+  .s27-wd.we{color:#ffb3d1; background:rgba(255,120,170,.14);}
+  .s27-n{margin-left:auto; font-size:10px; color:#7f929f; font-family:'Barlow Condensed','Pretendard',sans-serif; letter-spacing:.03em;}
+  .s27-gs{display:grid; grid-template-columns:1fr; gap:0;}
+  .s27-g{display:flex; align-items:center; gap:5px; padding:4px 1px; font-size:12.5px; color:#e6eef6; border-top:1px dashed rgba(255,255,255,.06);}
+  .s27-g:first-child{border-top:0;}
+  .s27-tm{display:inline-flex; align-items:center; gap:4px; min-width:0; font-weight:700; color:#dbe6f0; white-space:nowrap;}
+  .s27-tm.a{flex:1 1 0; justify-content:flex-end;}
+  .s27-tm.h{flex:1 1 0; justify-content:flex-start;}
+  .s27-tm i{width:7px; height:7px; border-radius:50%; flex:0 0 7px; display:inline-block;}
+  .s27-tm.mine{color:#ffd282; font-weight:800;}
+  .s27-vs{flex:0 0 auto; width:20px; text-align:center; font-family:'Barlow Condensed',sans-serif; font-size:10px; color:#6f8494;}
+  .s27-st{flex:0 0 auto; font-size:10.5px; font-weight:700; color:#b9c8d5; background:rgba(255,255,255,.07); border-radius:5px; padding:1px 6px; min-width:34px; text-align:center;}
+  .s27-side{flex:0 0 auto; font-size:10px; font-weight:800; border-radius:5px; padding:1px 5px; min-width:30px; text-align:center; line-height:1.5;}
+  .s27-side.h{background:rgba(255,181,69,.18); color:#ffd282; border:1px solid rgba(255,181,69,.4);}
+  .s27-side.a{background:rgba(126,226,168,.12); color:#9be3b6; border:1px solid rgba(126,226,168,.35);}
+  .s27-day.s27-star{border-color:rgba(150,150,255,.4); background:rgba(150,150,255,.08);}
+  .s27-starnote{font-size:11px; color:#c9c6ff; line-height:1.5; padding:2px 1px 4px;}
+  .s27-starnote b{color:#fff;}
+  .s27-empty{text-align:center; padding:18px 8px; font-size:12px; color:#a9bccb; background:rgba(255,255,255,.03); border:1px dashed rgba(255,255,255,.14); border-radius:11px; line-height:1.6;}
+  .s27-openbtn{
+    appearance:none; display:inline-flex; align-items:center; justify-content:center; gap:5px; width:100%; min-height:44px;
+    margin-top:10px; padding:10px 12px; border-radius:11px; border:1px solid rgba(255,181,69,.5);
+    background:rgba(255,181,69,.12); color:#ffe0a8; font-family:'Pretendard',sans-serif; font-size:12.5px; font-weight:800; cursor:pointer; touch-action:manipulation;
+  }
+  .s27-openbtn:active{background:rgba(255,181,69,.22);}
+  .s27-sheet{z-index:74;}
+  .s27-sheet .s27-panel{max-height:88vh; max-height:88dvh;}
+  .s27-sheetbody{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:2px 12px calc(12px + env(safe-area-inset-bottom));}
+  .s27-stad-head{display:flex; flex-direction:column; gap:2px; margin-bottom:8px;}
+  .s27-stad-head b{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:15px; color:#ffe0a8;}
+  .s27-stad-head span{font-size:11.5px; color:#b6c5d2;}
+  .s27-stad-head em{font-style:normal; font-size:10.5px; color:#ffb3d1;}
+  .s27-next{border-radius:11px; padding:8px 10px; margin-bottom:8px; background:rgba(255,181,69,.08); border:1px solid rgba(255,181,69,.3);}
+  .s27-next-h{font-size:10.5px; font-weight:800; color:#ffd282; letter-spacing:.02em;}
+  .s27-next-b{font-size:13px; color:#f3ede0; margin-top:2px; line-height:1.5;}
+  .s27-next-b b{font-family:'Barlow Condensed','Do Hyeon',sans-serif; font-size:14px; color:#fff;}
+  .s27-na{font-size:12.5px; color:#c8d3de; line-height:1.6; padding:10px 11px; border-radius:11px; background:rgba(255,255,255,.04); border:1px dashed rgba(255,255,255,.14);}
+  .s27-inlink{
+    appearance:none; border:0; background:transparent; padding:0; color:#ffd282; font-family:'Pretendard',sans-serif;
+    font-size:12px; font-weight:800; text-decoration:underline; cursor:pointer;
+  }
+  .s27-openstrip{margin-top:8px; padding:8px 9px; border-radius:10px; background:rgba(255,181,69,.08); border:1px solid rgba(255,181,69,.28);}
+  .s27-os-h{font-size:10.5px; font-weight:800; color:#ffd282; margin-bottom:4px;}
+  .s27-os-g{display:flex; flex-direction:column; gap:2px;}
+  .s27-og{display:flex; align-items:center; gap:4px; font-size:11.5px; color:#e6eef6; flex-wrap:wrap;}
+  .s27-og i{width:7px; height:7px; border-radius:50%; display:inline-block; flex:0 0 7px;}
+  .s27-og em{font-style:normal; font-size:9.5px; color:#7f929f; font-family:'Barlow Condensed',sans-serif;}
+  .s27-og b{font-size:10.5px; font-weight:700; color:#b9c8d5; background:rgba(255,255,255,.07); border-radius:5px; padding:0 5px; margin-left:2px;}
+  /* 구장 상세 탭 5개(교통·요금·샵·맛집·일정·링크) — 좁은 화면에서도 한 줄에 */
+  #mainTabs .mtab{font-size:10.5px; padding:9px 2px; letter-spacing:-.03em;}
+  @media (min-width:620px){
+    .s27-gs{display:grid; grid-template-columns:1fr 1fr; column-gap:12px;}
+    .s27-g:nth-child(2){border-top:0;}
+  }
+
 </style>
 </head>
 <body>
@@ -1635,6 +1739,7 @@
   <div class="fb-jump-row">
     <button type="button" class="fb-jump" id="fbJump">💬 건의 · 수정 요청 &amp; 한마디 남기기</button>
     <button type="button" class="fb-jump" id="fbJumpRank">🏆 실시간 순위 보기</button>
+    <button type="button" class="fb-jump" id="fbJumpSched" data-sc-open="sheet">📅 2027 정규시즌 일정</button>
   </div>
 
   <div class="guide-box" id="tierHelp">
@@ -1811,6 +1916,22 @@
     <div class="rnk-me" id="rnkMe">내 기록을 확인하는 중…</div>
     <div class="rnk-list" id="rnkList"></div>
     <div class="rnk-foot" id="rnkFoot">자석 지도에 붙인 구장(직관 일지 기록 포함)과 <b>⚾ 야구 팡!</b> 최고 점수로 순위를 매겨요. 자석을 붙이거나 게임을 하면 내 기록이 바로 올라가요. 닉네임과 이 기록은 앱을 여는 모두에게 보여요.</div>
+  </div>
+</div>
+
+<!-- 📅 2027 KBO 정규시즌 일정 — [data-sc-open] 단추로 어느 화면에서든 여는 시트 -->
+<div class="rnk-sheet s27-sheet" id="schedSheet" hidden>
+  <div class="rnk-back" data-sc-close="1"></div>
+  <div class="rnk-panel s27-panel" role="dialog" aria-modal="true" aria-label="2027 KBO 정규시즌 일정">
+    <div class="rnk-grip"></div>
+    <div class="rnk-head">
+      <div>
+        <div class="rnk-title">📅 2027 KBO 정규시즌 일정</div>
+        <div class="rnk-sub">3.20(토) 개막 · 8.29(일)까지 675경기 우선 편성 · KBO 2026.12.18 발표</div>
+      </div>
+      <button type="button" class="rnk-x" data-sc-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="s27-sheetbody" id="schedSheetBody"></div>
   </div>
 </div>
 
@@ -8035,7 +8156,8 @@ function tickSec(){
   var offBanner = isOffseason
     ? '<div class="tk-off">'
       + '<div class="t">⏸️ 지금은 비시즌입니다</div>'
-      + '<div class="d">예매할 경기가 없는 기간이에요. <b>2027년 3월 KBO 일정이 발표되면</b> 이 화면의 날짜와 D-day도 그때 맞춰 최신화할게요. 그 전까지는 아래 규칙으로 <b>오픈 시점만 계산해 보는 참고용</b>으로 봐 주세요.</div>'
+      + '<div class="d">예매할 경기가 없는 기간이에요. <b>2027 KBO 정규시즌은 3월 20일(토) 개막</b>(KBO 2026.12.18 발표)이에요. 2027 시즌 구단별 티켓 오픈일은 발표되면 이 화면에 반영할게요. 그 전까지는 아래 2026 시즌 규칙으로 <b>오픈 시점만 계산해 보는 참고용</b>으로 봐 주세요.</div>'
+      + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button>'
       + '</div>'
     : '';
 
@@ -8047,7 +8169,7 @@ function tickSec(){
 
     + '<section class="sec"><div class="sec-h"><div class="ico">📋</div><h3>구단별 일반예매 오픈 규칙</h3><span class="sub">' + (isOffseason ? '참고용 · 2026' : '2026 SEASON') + '</span></div>'
     + '<div class="sec-b">' + rules
-    + '<p class="tk-note">2026 시즌 구단 공지·티켓링크 안내 기준이에요. 2027 시즌 규칙은 아직 발표 전이라 시즌 직전에 구단 공지로 다시 확인해 주세요. 개막전·포스트시즌·특별경기는 따로 공지되고, 가을야구 표는 KBO가 NOL 티켓에서 1인 4매로 팔았어요.</p>'
+    + '<p class="tk-note">2026 시즌 구단 공지·티켓링크 안내 기준이에요. 2027 시즌 티켓 오픈 규칙은 아직 발표 전이라 시즌 직전에 구단 공지로 다시 확인해 주세요. 개막전·포스트시즌·특별경기는 따로 공지되고, 가을야구 표는 KBO가 NOL 티켓에서 1인 4매로 팔았어요.</p>'
     + '</div></section>'
 
     + '<section class="sec"><div class="sec-h"><div class="ico">📅</div><h3>' + (isOffseason ? '날짜를 골라 오픈 시점 계산해 보기' : '경기 날짜 고르기') + '</h3><span class="sub">' + (isOffseason ? 'TEST' : 'GAME DAY') + '</span></div>'
@@ -8063,7 +8185,7 @@ function tickSec(){
 
     + '<section class="sec"><div class="sec-h"><div class="ico">ℹ️</div><h3>예매 전에 알아 두기</h3><span class="sub">TIP</span></div>'
     + '<div class="sec-b"><div class="d" style="font-size:12.5px;color:#c8d3de;line-height:1.7">'
-    + '· 지금은 <b>비시즌</b>이라 실제 경기 일정이 없어요. 위 날짜는 계산용이라 실제 편성은 구단 일정표에서 골라 주세요.<br>'
+    + '· 2027 KBO 정규시즌 일정은 <b>KBO 2026.12.18 발표</b> 기준이에요. 3.20(토) 개막 ~ 8.29(일) 675경기 우선 편성이고, 나머지 45경기는 추후 편성돼요. 전체 일정은 위 <b>📅 2027 정규시즌 일정 전체 보기</b>에서 확인할 수 있어요.<br>'
     + '· 2027년부터 잠실야구장이 돔 공사에 들어가 LG·두산은 <b>잠실 올림픽주경기장</b>을 써요.<br>'
     + '· 퓨처스(2군)는 고양 주말 경기만 현장 판매하고, 나머지 구장은 무료 현장 입장이에요.<br>'
     + '· 원정 응원을 가도 표는 <b>홈 팀 규칙</b>을 따라요. 잠실이라도 LG 홈이면 티켓링크, 두산 홈이면 NOL이에요.'
@@ -10643,6 +10765,356 @@ if (!window.__bmSndDelegated){
     bmSndToggle();
   }, false);
 }
+/* ────────────── 📅 2027 KBO 정규시즌 일정 (KBO 2026-12-18 공식 발표) ──────────────
+   자료: KBO 2026-12-18 발표 일정 · 이투데이 보도 원문(원정팀-홈팀, 괄호는 개최 구장).
+   · 3.20(토)~21(일) 개막 2연전(잠실·문학·수원·대구·광주) ~ 8.29(일)까지 팀당 135경기 · 총 675경기 우선 편성.
+   · 팀당 144경기(총 720경기) 중 나머지 45경기(팀당 9경기)는 우천 취소 경기와 함께 추후 편성.
+   · 올스타 휴식기 7.2(금)~7.7(수) · KBO 올스타전 7.3(토) · 후반기 7.8(목) 4연전 개막.
+   · 6월~9월 12일 주말·공휴일 경기는 18시 시작. 창원은 3~5월 토요일(공휴일 제외)도 18시 시작.
+   · 잠실 홈 경기(LG·두산)는 2027~2031 잠실 올림픽주경기장에서 열린다(일정표에는 '잠실'로 표기).
+   각 줄: [시작월, 시작일, 일수, 시리즈표시, [[원정, 홈, 구장] × 5]] */
+const S27_TEAM_ORDER = ['KIA','삼성','LG','두산','KT','SSG','롯데','한화','NC','키움'];
+const S27_TEAM = {
+  'KIA':  {name:'KIA 타이거즈', short:'KIA', color:'#ea0029'},
+  '삼성': {name:'삼성 라이온즈', short:'삼성', color:'#074ca1'},
+  'LG':   {name:'LG 트윈스', short:'LG', color:'#c30452'},
+  '두산': {name:'두산 베어스', short:'두산', color:'#131230'},
+  'KT':   {name:'KT 위즈', short:'KT', color:'#231f20'},
+  'SSG':  {name:'SSG 랜더스', short:'SSG', color:'#ce0e2d'},
+  '롯데': {name:'롯데 자이언츠', short:'롯데', color:'#041e42'},
+  '한화': {name:'한화 이글스', short:'한화', color:'#f37321'},
+  'NC':   {name:'NC 다이노스', short:'NC', color:'#315288'},
+  '키움': {name:'키움 히어로즈', short:'키움', color:'#570514'}
+};
+const S27_STAD_ORDER = ['잠실','고척','문학','수원','대전','대구','광주','사직','창원'];
+const S27_STAD = {
+  '잠실': {name:'잠실 올림픽주경기장', short:'잠실', app:'jamsil', home:'LG·두산', note:'2027~2031 잠실주경기장 임시 이전'},
+  '고척': {name:'고척스카이돔', short:'고척', app:'gocheok', home:'키움'},
+  '문학': {name:'인천 SSG랜더스필드', short:'문학', app:'incheon', home:'SSG'},
+  '수원': {name:'수원 KT위즈파크', short:'수원', app:'suwon', home:'KT'},
+  '대전': {name:'대전 한화생명 볼파크', short:'대전', app:'daejeon', home:'한화'},
+  '대구': {name:'대구 삼성라이온즈파크', short:'대구', app:'daegu', home:'삼성'},
+  '광주': {name:'광주 기아챔피언스필드', short:'광주', app:'gwangju', home:'KIA'},
+  '사직': {name:'부산 사직야구장', short:'사직', app:'sajik', home:'롯데'},
+  '창원': {name:'창원 NC파크', short:'창원', app:'changwon', home:'NC'}
+};
+const S27_SERIES = [
+  [3,20,2,'open',[['한화','LG','잠실'],['롯데','SSG','문학'],['두산','KT','수원'],['NC','삼성','대구'],['키움','KIA','광주']]],
+  [3,23,3,'',[['키움','LG','잠실'],['두산','SSG','문학'],['한화','KT','수원'],['롯데','삼성','대구'],['NC','KIA','광주']]],
+  [3,26,3,'',[['KIA','두산','잠실'],['삼성','키움','고척'],['SSG','한화','대전'],['KT','롯데','사직'],['LG','NC','창원']]],
+  [3,30,3,'',[['삼성','LG','잠실'],['두산','키움','고척'],['KIA','SSG','문학'],['한화','롯데','사직'],['KT','NC','창원']]],
+  [4,2,3,'',[['NC','두산','잠실'],['키움','SSG','문학'],['LG','KT','수원'],['한화','삼성','대구'],['롯데','KIA','광주']]],
+  [4,6,3,'',[['롯데','LG','잠실'],['NC','키움','고척'],['SSG','KT','수원'],['두산','한화','대전'],['삼성','KIA','광주']]],
+  [4,9,3,'',[['KIA','LG','잠실'],['한화','키움','고척'],['KT','삼성','대구'],['두산','롯데','사직'],['SSG','NC','창원']]],
+  [4,13,3,'',[['삼성','두산','잠실'],['LG','SSG','문학'],['KIA','KT','수원'],['NC','한화','대전'],['키움','롯데','사직']]],
+  [4,16,3,'',[['두산','LG','잠실'],['KT','키움','고척'],['삼성','SSG','문학'],['한화','KIA','광주'],['롯데','NC','창원']]],
+  [4,20,3,'',[['KT','LG','잠실'],['키움','한화','대전'],['KIA','삼성','대구'],['SSG','롯데','사직'],['두산','NC','창원']]],
+  [4,23,3,'',[['키움','두산','잠실'],['NC','KT','수원'],['삼성','한화','대전'],['SSG','KIA','광주'],['LG','롯데','사직']]],
+  [4,27,3,'',[['한화','두산','잠실'],['롯데','키움','고척'],['NC','SSG','문학'],['LG','삼성','대구'],['KT','KIA','광주']]],
+  [4,30,3,'',[['SSG','LG','잠실'],['롯데','KT','수원'],['KIA','한화','대전'],['두산','삼성','대구'],['키움','NC','창원']]],
+  [5,4,3,'child',[['LG','두산','잠실'],['SSG','키움','고척'],['KT','한화','대전'],['삼성','롯데','사직'],['KIA','NC','창원']]],
+  [5,7,3,'',[['KT','두산','잠실'],['한화','SSG','문학'],['키움','삼성','대구'],['LG','KIA','광주'],['NC','롯데','사직']]],
+  [5,11,3,'',[['NC','LG','잠실'],['키움','KT','수원'],['롯데','한화','대전'],['SSG','삼성','대구'],['두산','KIA','광주']]],
+  [5,14,3,'',[['롯데','두산','잠실'],['KIA','키움','고척'],['KT','SSG','문학'],['LG','한화','대전'],['삼성','NC','창원']]],
+  [5,18,3,'',[['SSG','두산','잠실'],['LG','키움','고척'],['삼성','KT','수원'],['KIA','롯데','사직'],['한화','NC','창원']]],
+  [5,21,3,'',[['KT','LG','잠실'],['키움','한화','대전'],['SSG','삼성','대구'],['두산','KIA','광주'],['NC','롯데','사직']]],
+  [5,25,3,'',[['키움','두산','잠실'],['NC','SSG','문학'],['롯데','한화','대전'],['LG','삼성','대구'],['KT','KIA','광주']]],
+  [5,28,3,'',[['한화','두산','잠실'],['KIA','키움','고척'],['삼성','KT','수원'],['SSG','롯데','사직'],['LG','NC','창원']]],
+  [6,1,3,'',[['KIA','LG','잠실'],['한화','키움','고척'],['SSG','KT','수원'],['두산','롯데','사직'],['삼성','NC','창원']]],
+  [6,4,3,'',[['롯데','LG','잠실'],['두산','SSG','문학'],['KT','한화','대전'],['키움','삼성','대구'],['NC','KIA','광주']]],
+  [6,8,3,'',[['삼성','두산','잠실'],['NC','키움','고척'],['LG','SSG','문학'],['롯데','KT','수원'],['한화','KIA','광주']]],
+  [6,11,3,'',[['두산','LG','잠실'],['롯데','키움','고척'],['KIA','KT','수원'],['삼성','한화','대전'],['SSG','NC','창원']]],
+  [6,15,3,'',[['키움','LG','잠실'],['KIA','SSG','문학'],['KT','삼성','대구'],['한화','롯데','사직'],['두산','NC','창원']]],
+  [6,18,3,'',[['KIA','두산','잠실'],['SSG','키움','고척'],['NC','KT','수원'],['LG','한화','대전'],['삼성','롯데','사직']]],
+  [6,22,3,'',[['NC','LG','잠실'],['한화','SSG','문학'],['키움','KT','수원'],['두산','삼성','대구'],['롯데','KIA','광주']]],
+  [6,25,3,'',[['LG','두산','잠실'],['KT','SSG','문학'],['삼성','KIA','광주'],['키움','롯데','사직'],['한화','NC','창원']]],
+  [6,29,3,'',[['SSG','두산','잠실'],['삼성','키움','고척'],['KIA','한화','대전'],['LG','롯데','사직'],['KT','NC','창원']]],
+  [7,8,4,'second',[['한화','LG','잠실'],['롯데','SSG','문학'],['두산','KT','수원'],['NC','삼성','대구'],['키움','KIA','광주']]],
+  [7,13,3,'',[['롯데','두산','잠실'],['LG','KT','수원'],['한화','삼성','대구'],['SSG','KIA','광주'],['키움','NC','창원']]],
+  [7,16,3,'',[['삼성','LG','잠실'],['두산','키움','고척'],['SSG','한화','대전'],['KT','롯데','사직'],['KIA','NC','창원']]],
+  [7,20,3,'',[['KT','두산','잠실'],['LG','키움','고척'],['삼성','SSG','문학'],['NC','한화','대전'],['KIA','롯데','사직']]],
+  [7,23,3,'',[['NC','두산','잠실'],['키움','SSG','문학'],['한화','KT','수원'],['롯데','삼성','대구'],['LG','KIA','광주']]],
+  [7,27,3,'',[['SSG','LG','잠실'],['KT','키움','고척'],['두산','한화','대전'],['KIA','삼성','대구'],['롯데','NC','창원']]],
+  [7,30,3,'',[['삼성','두산','잠실'],['한화','키움','고척'],['KIA','SSG','문학'],['KT','롯데','사직'],['LG','NC','창원']]],
+  [8,3,3,'',[['두산','LG','잠실'],['키움','SSG','문학'],['삼성','KT','수원'],['롯데','한화','대전'],['NC','KIA','광주']]],
+  [8,6,3,'',[['한화','LG','잠실'],['SSG','KT','수원'],['KIA','삼성','대구'],['두산','롯데','사직'],['키움','NC','창원']]],
+  [8,10,3,'',[['KT','두산','잠실'],['롯데','키움','고척'],['SSG','한화','대전'],['NC','삼성','대구'],['LG','KIA','광주']]],
+  [8,13,3,'',[['롯데','LG','잠실'],['두산','키움','고척'],['NC','SSG','문학'],['KIA','KT','수원'],['삼성','한화','대전']]],
+  [8,17,3,'',[['KIA','두산','잠실'],['LG','KT','수원'],['키움','삼성','대구'],['SSG','롯데','사직'],['한화','NC','창원']]],
+  [8,20,3,'',[['SSG','두산','잠실'],['KT','키움','고척'],['LG','삼성','대구'],['한화','KIA','광주'],['롯데','NC','창원']]],
+  [8,24,3,'',[['키움','LG','잠실'],['삼성','SSG','문학'],['NC','KT','수원'],['두산','한화','대전'],['KIA','롯데','사직']]],
+  [8,27,3,'',[['NC','두산','잠실'],['LG','SSG','문학'],['KT','한화','대전'],['키움','KIA','광주'],['삼성','롯데','사직']]]
+];
+
+const S27 = (function(){
+  var WD = ['일','월','화','수','목','금','토'];
+  var games = [];
+  for (var si = 0; si < S27_SERIES.length; si++) {
+    var row = S27_SERIES[si];
+    for (var k = 0; k < row[2]; k++) {
+      var dt = new Date(2027, row[0] - 1, row[1] + k);
+      var mm = dt.getMonth() + 1, dd = dt.getDate();
+      var date = '2027-' + (mm < 10 ? '0' : '') + mm + '-' + (dd < 10 ? '0' : '') + dd;
+      for (var j = 0; j < row[4].length; j++) {
+        var gm = row[4][j];
+        var tags = [];
+        if (row[3] === 'open') tags.push('개막 2연전');
+        else if (row[3] === 'child') tags.push(mm === 5 && dd === 5 ? '어린이날' : '어린이날 3연전');
+        else if (row[3] === 'second') tags.push(k === 0 ? '후반기 개막' : '후반기 4연전');
+        games.push({date:date, m:mm, d:dd, wd:WD[dt.getDay()], a:gm[0], h:gm[1], st:gm[2], tags:tags});
+      }
+    }
+  }
+  return {games:games};
+})();
+var S27_STATE = { team:'KIA', stad:'all', month:'3', stMonth:'all' };
+
+function s27TeamColor(t){ try { return magLighten(S27_TEAM[t].color); } catch(e){ return '#ffb545'; } }
+function s27BadgeClass(t){
+  if (t === '개막 2연전') return 'open';
+  if (t === '어린이날' || t === '어린이날 3연전') return 'child';
+  if (t === '후반기 개막') return 'second';
+  if (t === '후반기 4연전') return 'second2';
+  return '';
+}
+function s27NowIso(){
+  var n = new Date();
+  return n.getFullYear() + '-' + (n.getMonth() + 1 < 10 ? '0' : '') + (n.getMonth() + 1) + '-' + (n.getDate() < 10 ? '0' : '') + n.getDate();
+}
+function s27Filtered(team, stad, month){
+  var out = [];
+  for (var i = 0; i < S27.games.length; i++) {
+    var g = S27.games[i];
+    if (team !== 'all' && g.a !== team && g.h !== team) continue;
+    if (stad !== 'all' && g.st !== stad) continue;
+    if (month !== 'all' && g.m !== Number(month)) continue;
+    out.push(g);
+  }
+  return out;
+}
+function s27GameRow(g, team){
+  var aMine = (team !== 'all' && g.a === team), hMine = (team !== 'all' && g.h === team);
+  var side = '';
+  if (team !== 'all') side = g.h === team ? '<span class="s27-side h">홈</span>' : '<span class="s27-side a">원정</span>';
+  return '<div class="s27-g">'
+    + '<span class="s27-tm a' + (aMine ? ' mine' : '') + '"><i style="background:' + s27TeamColor(g.a) + '"></i>' + escHtml(g.a) + '</span>'
+    + '<span class="s27-vs">vs</span>'
+    + '<span class="s27-tm h' + (hMine ? ' mine' : '') + '">' + escHtml(g.h) + '<i style="background:' + s27TeamColor(g.h) + '"></i></span>'
+    + '<span class="s27-st">' + escHtml(g.st) + '</span>'
+    + side
+    + '</div>';
+}
+function s27DayHtml(gs, team){
+  var g0 = gs[0], badges = [], i, j;
+  for (i = 0; i < gs.length; i++) for (j = 0; j < gs[i].tags.length; j++) if (badges.indexOf(gs[i].tags[j]) < 0) badges.push(gs[i].tags[j]);
+  var bh = '';
+  for (i = 0; i < badges.length; i++) bh += '<span class="s27-bd ' + s27BadgeClass(badges[i]) + '">' + escHtml(badges[i]) + '</span>';
+  var we = (g0.wd === '토' || g0.wd === '일') ? ' we' : '';
+  var rows = '';
+  for (i = 0; i < gs.length; i++) rows += s27GameRow(gs[i], team);
+  return '<div class="s27-day">'
+    + '<div class="s27-dh"><b>' + g0.m + '.' + g0.d + '</b><span class="s27-wd' + we + '">' + g0.wd + '</span>' + bh
+    + (gs.length > 1 ? '<span class="s27-n">' + gs.length + '경기</span>' : '')
+    + '</div>'
+    + '<div class="s27-gs">' + rows + '</div>'
+    + '</div>';
+}
+function s27StarHtml(){
+  return '<div class="s27-day s27-star">'
+    + '<div class="s27-dh"><b>7.3</b><span class="s27-wd we">토</span><span class="s27-bd star">★ KBO 올스타전</span><span class="s27-n">휴식기 7.2~7.7</span></div>'
+    + '<div class="s27-starnote">올스타 휴식기 <b>7.2(금)~7.7(수)</b> · 7.3(토) KBO 올스타전 · 후반기 <b>7.8(목)</b> 4연전 개막</div>'
+    + '</div>';
+}
+function s27ListHtml(games, opts){
+  opts = opts || {};
+  var team = opts.team || 'all';
+  var month = opts.month || 'all';
+  if (!games.length) return '<div class="s27-empty">' + escHtml(opts.emptyText || '이 조건에 맞는 2027 정규시즌 경기가 없어요.') + '</div>';
+  var wantStar = !!opts.special && (month === 'all' || Number(month) === 7);
+  var starDone = false, html = '', i = 0;
+  while (i < games.length) {
+    var d = games[i].date, gs = [];
+    while (i < games.length && games[i].date === d) { gs.push(games[i]); i++; }
+    if (wantStar && !starDone && d > '2027-07-03') { html += s27StarHtml(); starDone = true; }
+    html += s27DayHtml(gs, team);
+  }
+  if (wantStar && !starDone) html += s27StarHtml();
+  return html;
+}
+function s27FiltersHtml(team, stad, month){
+  var months = [['all','전체'],['3','3월'],['4','4월'],['5','5월'],['6','6월'],['7','7월'],['8','8월']];
+  var mHtml = '', i;
+  for (i = 0; i < months.length; i++) mHtml += '<button type="button" class="s27-mo' + (String(month) === months[i][0] ? ' on' : '') + '" data-sc-month="' + months[i][0] + '">' + months[i][1] + '</button>';
+  var tHtml = '<button type="button" class="s27-chip' + (team === 'all' ? ' on' : '') + '" data-sc-team="all">전체</button>';
+  for (i = 0; i < S27_TEAM_ORDER.length; i++) {
+    var t = S27_TEAM_ORDER[i];
+    tHtml += '<button type="button" class="s27-chip' + (team === t ? ' on' : '') + '" data-sc-team="' + t + '"><i style="background:' + s27TeamColor(t) + '"></i>' + escHtml(S27_TEAM[t].short) + '</button>';
+  }
+  var sHtml = '<button type="button" class="s27-chip' + (stad === 'all' ? ' on' : '') + '" data-sc-stad="all">전체</button>';
+  for (i = 0; i < S27_STAD_ORDER.length; i++) {
+    var sk = S27_STAD_ORDER[i];
+    sHtml += '<button type="button" class="s27-chip' + (stad === sk ? ' on' : '') + '" data-sc-stad="' + sk + '">' + escHtml(sk) + '</button>';
+  }
+  return '<div class="s27-filters">'
+    + '<div class="s27-fl"><span>월별</span><small>3~8월</small></div>'
+    + '<div class="s27-months">' + mHtml + '</div>'
+    + '<div class="s27-fl"><span>구단별</span><small>10개 구단 · KIA 1순위</small></div>'
+    + '<div class="s27-scroll">' + tHtml + '</div>'
+    + '<div class="s27-fl"><span>구장별</span><small>1군 9개 구장</small></div>'
+    + '<div class="s27-scroll">' + sHtml + '</div>'
+    + '</div>';
+}
+function s27ResultHeadHtml(games, team, stad, month){
+  var who = '전체';
+  if (team !== 'all') who = S27_TEAM[team].name;
+  else if (stad !== 'all') who = S27_STAD[stad].name + ' (' + S27_STAD[stad].home + ' 홈)';
+  var mo = String(month) === 'all' ? '전체' : (month + '월');
+  return '<div class="s27-res"><b>' + escHtml(who) + '</b><span class="s27-res-mo">' + escHtml(mo) + '</span><span>' + games.length + '경기</span></div>';
+}
+function s27HeroHtml(){
+  return '<div class="s27-hero">'
+    + '<div class="s27-hero-t">⚾ 2027 KBO 정규시즌 · 3.20(토) 개막 ~ 8.29(일) 675경기</div>'
+    + '<div class="s27-hero-s">팀당 144경기(총 720경기) 중 우선 편성 · <b>KBO 2026.12.18 발표</b> · 나머지 45경기(팀당 9경기)는 추후 편성</div>'
+    + '<div class="s27-legend">'
+    + '<span class="s27-bd open">개막 2연전</span>'
+    + '<span class="s27-bd child">어린이날 5.5</span>'
+    + '<span class="s27-bd star">★ 올스타전 7.3</span>'
+    + '<span class="s27-bd second">후반기 개막 7.8</span>'
+    + '</div></div>';
+}
+function schedPanelHtml(){
+  var st = S27_STATE;
+  var games = s27Filtered(st.team, st.stad, st.month);
+  return s27HeroHtml()
+    + s27FiltersHtml(st.team, st.stad, st.month)
+    + s27ResultHeadHtml(games, st.team, st.stad, st.month)
+    + '<div class="s27-list">' + s27ListHtml(games, {team:st.team, month:st.month, special:true}) + '</div>'
+    + '<p class="note">※ 대진은 왼쪽이 원정 · 오른쪽이 홈이에요. 6월~9월 12일 주말·공휴일은 18시 시작(창원은 3~5월 토요일도 18시, 공휴일 제외). 잠실 홈 경기(LG·두산)는 2027~2031 잠실 올림픽주경기장에서 열려요.</p>';
+}
+function schedCardHtml(){
+  return '<section class="sec s27-sec" id="schedSec">'
+    + '<div class="sec-h"><div class="ico">📅</div><h3>2027 KBO 정규시즌 일정</h3><span class="sub">2027 SCHEDULE</span></div>'
+    + '<div class="sec-b s27-b">' + schedPanelHtml() + '</div>'
+    + '</section>';
+}
+function s27StadKeyByApp(appId){
+  for (var i = 0; i < S27_STAD_ORDER.length; i++) { if (S27_STAD[S27_STAD_ORDER[i]].app === appId) return S27_STAD_ORDER[i]; }
+  return '';
+}
+function s27StadHomeLine(s){
+  var key = s27StadKeyByApp(s.id);
+  if (!key) return '';
+  var first = null;
+  for (var i = 0; i < S27.games.length; i++) if (S27.games[i].st === key) { first = S27.games[i]; break; }
+  if (!first) return '';
+  return '<div class="row"><b>📅 2027 홈 개막</b><span>' + first.m + '.' + first.d + '(' + first.wd + ') ' + escHtml(first.a) + ' vs ' + escHtml(first.h)
+    + ' · <button type="button" class="s27-inlink" data-gosched="1">홈 일정 보기 →</button></span></div>';
+}
+function stadSchedInner(appId){
+  var key = s27StadKeyByApp(appId);
+  if (!key) {
+    return '<section class="sec"><div class="sec-h"><div class="ico">📅</div><h3>2027 정규시즌 일정</h3><span class="sub">2027 SCHEDULE</span></div>'
+      + '<div class="sec-b"><div class="s27-na">🏟️ 이 구장은 2군(퓨처스) 구장이라 2027 KBO 정규시즌(1군) 편성 경기가 없어요.</div>'
+      + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button></div></section>';
+  }
+  var info = S27_STAD[key];
+  var all = [], i, j;
+  for (i = 0; i < S27.games.length; i++) if (S27.games[i].st === key) all.push(S27.games[i]);
+  var stMonth = S27_STATE.stMonth || 'all';
+  var games = [];
+  for (i = 0; i < all.length; i++) if (stMonth === 'all' || all[i].m === Number(stMonth)) games.push(all[i]);
+  var teams = [];
+  for (i = 0; i < S27_TEAM_ORDER.length; i++) {
+    var t = S27_TEAM_ORDER[i], n = 0;
+    for (j = 0; j < all.length; j++) if (all[j].h === t) n++;
+    if (n) teams.push(S27_TEAM[t].short + ' ' + n);
+  }
+  var now = s27NowIso(), next = null;
+  for (i = 0; i < all.length; i++) { if (all[i].date >= now) { next = all[i]; break; } }
+  var nextHtml = '';
+  if (next) {
+    nextHtml = '<div class="s27-next"><div class="s27-next-h">다음 홈 경기</div>'
+      + '<div class="s27-next-b"><b>' + next.m + '.' + next.d + ' (' + next.wd + ')</b> · ' + escHtml(next.a) + ' vs ' + escHtml(next.h)
+      + (next.tags.length ? ' <span class="s27-bd ' + s27BadgeClass(next.tags[0]) + '">' + escHtml(next.tags[0]) + '</span>' : '')
+      + '</div></div>';
+  }
+  var months = [['all','전체'],['3','3월'],['4','4월'],['5','5월'],['6','6월'],['7','7월'],['8','8월']];
+  var mHtml = '';
+  for (i = 0; i < months.length; i++) mHtml += '<button type="button" class="s27-mo' + (String(stMonth) === months[i][0] ? ' on' : '') + '" data-sc-stmonth="' + months[i][0] + '">' + months[i][1] + '</button>';
+  return '<section class="sec s27-sec">'
+    + '<div class="sec-h"><div class="ico">📅</div><h3>' + escHtml(key) + ' 2027 홈 경기 일정</h3><span class="sub">HOME GAMES</span></div>'
+    + '<div class="sec-b s27-b">'
+    + '<div class="s27-stad-head"><b>' + escHtml(info.name) + '</b><span>' + escHtml(info.home) + ' 홈 · 2027 정규시즌 ' + all.length + '경기 (' + escHtml(teams.join(' · ')) + ')</span>'
+    + (info.note ? '<em>📌 ' + escHtml(info.note) + '</em>' : '') + '</div>'
+    + nextHtml
+    + '<div class="s27-fl"><span>월별</span><small>3~8월</small></div>'
+    + '<div class="s27-months">' + mHtml + '</div>'
+    + '<div class="s27-res"><b>' + escHtml(key) + '</b><span class="s27-res-mo">' + (stMonth === 'all' ? '전체' : stMonth + '월') + '</span><span>' + games.length + '경기</span></div>'
+    + '<div class="s27-list">' + s27ListHtml(games, {team:'all', month:stMonth, special:false, emptyText:'이 달에는 이 구장에서 열리는 2027 정규시즌 경기가 없어요.'}) + '</div>'
+    + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 전체 구단 · 구장 2027 일정 보기</button>'
+    + '</div></section>';
+}
+function s27OpenStripHtml(){
+  var gs = [], i;
+  for (i = 0; i < S27.games.length; i++) if (S27.games[i].date === '2027-03-20') gs.push(S27.games[i]);
+  if (!gs.length) return '';
+  var rows = '';
+  for (i = 0; i < gs.length; i++) {
+    var g = gs[i];
+    rows += '<span class="s27-og"><i style="background:' + s27TeamColor(g.a) + '"></i>' + escHtml(g.a)
+      + ' <em>vs</em> <i style="background:' + s27TeamColor(g.h) + '"></i>' + escHtml(g.h) + ' <b>' + escHtml(g.st) + '</b></span>';
+  }
+  return '<div class="s27-openstrip"><div class="s27-os-h">3.20(토)~21(일) 개막 2연전</div><div class="s27-os-g">' + rows + '</div></div>';
+}
+function schedOpenSheet(){
+  var sh = document.getElementById('schedSheet');
+  if (!sh) return;
+  try { if (typeof rnkOpen !== 'undefined' && rnkOpen) rnkCloseSheet(); } catch(e){}
+  var b = document.getElementById('schedSheetBody');
+  if (b) b.innerHTML = schedPanelHtml();
+  sh.hidden = false;
+  try { lockScroll(); } catch(e){}
+  try { if (b) b.scrollTop = 0; } catch(e){}
+}
+function schedCloseSheet(){
+  var sh = document.getElementById('schedSheet');
+  if (!sh || sh.hidden) return;
+  sh.hidden = true;
+  try { unlockScroll(); } catch(e){}
+}
+function schedSyncViews(){
+  var w = document.getElementById('schedWrap');
+  if (w) w.innerHTML = schedCardHtml();
+  var sh = document.getElementById('schedSheet');
+  if (sh && !sh.hidden) { var b = document.getElementById('schedSheetBody'); if (b) b.innerHTML = schedPanelHtml(); }
+  var sw = document.getElementById('stadSchedWrap');
+  if (sw) sw.innerHTML = stadSchedInner(sw.getAttribute('data-stad') || '');
+}
+var schedBooted = false;
+function schedBoot(){
+  if (schedBooted) return;
+  schedBooted = true;
+  document.addEventListener('click', function(e){
+    var raw = e.target;
+    if (raw && raw.getAttribute && raw.getAttribute('data-sc-close') !== null && raw.nodeName !== 'BUTTON') { e.preventDefault(); schedCloseSheet(); return; }
+    var el = raw;
+    if (el && el.closest) el = el.closest('button');
+    else { while (el && el.nodeName !== 'BUTTON') el = el.parentNode; }
+    if (!el || !el.getAttribute) return;
+    var v = el.getAttribute('data-sc-team');
+    if (v !== null) { e.preventDefault(); if (v === 'all') S27_STATE.team = 'all'; else { S27_STATE.team = v; S27_STATE.stad = 'all'; } schedSyncViews(); return; }
+    v = el.getAttribute('data-sc-stad');
+    if (v !== null) { e.preventDefault(); if (v === 'all') S27_STATE.stad = 'all'; else { S27_STATE.stad = v; S27_STATE.team = 'all'; } schedSyncViews(); return; }
+    v = el.getAttribute('data-sc-month');
+    if (v !== null) { e.preventDefault(); S27_STATE.month = v; schedSyncViews(); return; }
+    v = el.getAttribute('data-sc-stmonth');
+    if (v !== null) { e.preventDefault(); S27_STATE.stMonth = v; schedSyncViews(); return; }
+    if (el.getAttribute('data-sc-open') !== null) { e.preventDefault(); schedOpenSheet(); return; }
+    if (el.getAttribute('data-sc-close') !== null) { e.preventDefault(); schedCloseSheet(); return; }
+  }, false);
+  document.addEventListener('keydown', function(e){ if (e && e.key === 'Escape') schedCloseSheet(); });
+}
+
 /* ── 🎲 부루마불 온라인 대전 (Supabase kbo_bm_rooms) —— 시작 ──
    방 코드(4자리) 하나가 게임 한 판이다. 판 전체 상태(말 위치·잔액·소유권·턴)를
    state(jsonb) 한 칸에 담고, version 으로 낙관적 잠금을 건다.
@@ -10999,6 +11471,7 @@ function renderDetail(){
       </div>
       <div id="sbWrap">${sbCardHtml()}</div>
       <p class="sb-welcome-hint">👇 구단·경기장을 고르면 전광판 아래에 교통·요금·맛집이 펼쳐져요. 미니게임은 위 <b style="color:#ffd282">⚾ 미니게임</b> 탭에 있고, <b style="color:#ffd282">🎲 부루마불</b> 보드게임도 생겼어요.</p>
+      <div id="schedWrap">${schedCardHtml()}</div>
     `;
     try { sbFetch(false); } catch(e){}
     return;
@@ -11031,6 +11504,8 @@ function renderDetail(){
       ${recFoodSec(s) + recCafeSec(s) + recBakerySec(s)}
     `;
     if (!tabBody.trim()) tabBody = sec('food','맛집 · 카페','FOOD','<div class="d" style="font-size:12.5px;color:#c8d3de">이 구장은 아직 공식 자료로 골라 둔 추천 맛집·카페가 없어요. 구장 안 먹거리 안내를 참고해 주세요.</div>');
+  } else if (mainTab === 'sched') {
+    tabBody = '<div id="stadSchedWrap" data-stad="' + s.id + '">' + stadSchedInner(s.id) + '</div>';
   } else if (mainTab === 'game') {
     tabBody = gameSec();
   } else {
@@ -11056,6 +11531,7 @@ function renderDetail(){
       ${s.ticket ? `<div class="row"><b>입장료</b><span>${s.ticket.sum}</span></div>` : ''}
       <div class="row"><b>홈·원정</b><span>${dugoutLine(s)}</span></div>
       <div class="row"><b>📣 응원석</b><span>${cheerSeatLine(s)}</span></div>
+      ${s27StadHomeLine(s)}
       ${s.id==="mungyeong" ? `<div class="row"><b>🪖 상무 공지</b><span><b style="color:#1b4d89;">국군체육부대(군 복무) 야구단</b>이에요! 군 생활하며 땀 흘리는 우리 선수들, 전역할 때까지 잊지 말고 응원해요! 💙</span></div>` : ""}
       <div class="tags">${s.tags.map((t,i)=>`<span class="chip ${i===0?'k':''}">${t}</span>`).join('')}</div>
     </div>
@@ -11064,6 +11540,7 @@ function renderDetail(){
       <button type="button" class="mtab ${mainTab==='transit'?'on':''}" data-mtab="transit">🚇 교통</button>
       <button type="button" class="mtab ${mainTab==='ticket'?'on':''}" data-mtab="ticket">🎟️ 요금·샵</button>
       <button type="button" class="mtab ${mainTab==='food'?'on':''}" data-mtab="food">🍽️ 맛집</button>
+      <button type="button" class="mtab ${mainTab==='sched'?'on':''}" data-mtab="sched">📅 일정</button>
       <button type="button" class="mtab ${mainTab==='more'?'on':''}" data-mtab="more">🔗 링크</button>
     </div>
 
@@ -11084,6 +11561,13 @@ function renderDetail(){
       b.addEventListener('click', function(){
         tickClub = b.getAttribute('data-goticketing') || 'all';
         appMode = 'ticketing';
+        renderDetail();
+      });
+    });
+    each(area.querySelectorAll('[data-gosched]'), function(b){
+      b.addEventListener('click', function(e){
+        if (e && e.preventDefault) e.preventDefault();
+        mainTab = 'sched';
         renderDetail();
       });
     });
@@ -11145,8 +11629,8 @@ const SB_CLUB_BY_NM = {
   '한화':'hanwha', '삼성':'samsung', '롯데':'lotte', 'NC':'nc', 'KIA':'kia'
 };
 const SB_SOURCE_URL = 'https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx';
-const SB_OPENING = '2027-03-20';   // 2027 개막 예상일(토) — 백엔드 app.py의 SB_OPENING과 같은 값
-const SB_OPENING_NOTE = 'KBO 공식 일정이 나오면 이 날짜가 바뀔 수 있어요.';
+const SB_OPENING = '2027-03-20';   // 2027 정규시즌 개막일(토) — KBO 2026-12-18 공식 발표 · 백엔드 app.py의 SB_OPENING과 같은 값
+const SB_OPENING_NOTE = 'KBO가 2026-12-18 발표한 공식 개막일이에요. 잠실·문학·수원·대구·광주 5개 구장에서 개막 2연전을 시작해요.';
 function sbTeamColor(nm){
   var id = SB_CLUB_BY_NM[String(nm == null ? '' : nm).trim()];
   if (!id) return '#7c8f9e';
@@ -11214,7 +11698,9 @@ function sbOffHtml(d){
   if (o && o.label) {
     if (typeof o.daysLeft === 'number' && o.daysLeft > 0) {
       html += '<div class="sb-dday"><span class="lbl">2027 개막까지</span><span class="d">D-' + o.daysLeft + '</span></div>'
-        + '<div class="sb-off-note">' + escHtml(o.label) + ' 개막 예상 · ' + escHtml(o.note || '') + '</div>';
+        + '<div class="sb-off-note">' + escHtml(o.label) + ' 정규시즌 개막 · ' + escHtml(o.note || '') + '</div>'
+        + s27OpenStripHtml()
+        + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button>';
     } else {
       html += '<div class="sb-off-note">' + escHtml(o.label) + ' · ' + escHtml(o.note || '') + '</div>';
     }
@@ -11244,17 +11730,22 @@ function sbOpenDot(){ var s = String(SB_OPENING).split('-'); return s.length ===
 function sbQuietHtml(){
   var left = sbOpenLeft();
   var html = '<div class="sb-off">';
+  var schedBtn = '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button>';
   if (left !== null && left > 0) {
     html += '<div class="sb-off-em">⚾ ' + sbOpenYear() + ' KBO 정규시즌 개막 준비 중</div>'
-      + '<div class="sb-dday"><span class="lbl">개막 예상</span><span class="d">D-' + left + '</span></div>'
+      + '<div class="sb-dday"><span class="lbl">' + sbOpenYear() + ' 개막까지</span><span class="d">D-' + left + '</span></div>'
       + '<div class="sb-off-note">' + sbOpenDot() + ' · ' + escHtml(SB_OPENING_NOTE) + '</div>'
-      + '<p class="sb-off-hint">개막하면 이 자리에 오늘 경기 스코어와 선발·현재 투수가 자동으로 올라와요.</p>';
+      + s27OpenStripHtml()
+      + '<p class="sb-off-hint">개막하면 이 자리에 오늘 경기 스코어와 선발·현재 투수가 자동으로 올라와요.</p>'
+      + schedBtn;
   } else if (left === 0) {
     html += '<div class="sb-off-em">⚾ 오늘은 ' + sbOpenYear() + ' KBO 정규시즌 개막일이에요</div>'
-      + '<p class="sb-off-hint">오늘 경기 스코어와 선발 투수는 KBO 공식 경기센터에서 가장 먼저 확인할 수 있어요.</p>';
+      + '<p class="sb-off-hint">오늘 경기 스코어와 선발 투수는 KBO 공식 경기센터에서 가장 먼저 확인할 수 있어요.</p>'
+      + schedBtn;
   } else {
     html += '<div class="sb-off-em">⚾ 오늘 경기 스코어는 KBO 경기센터에서</div>'
-      + '<p class="sb-off-hint">이 화면은 구장 가는 길을 안내해요. 실시간 스코어는 아래 KBO 경기센터에서 바로 볼 수 있어요.</p>';
+      + '<p class="sb-off-hint">이 화면은 구장 가는 길을 안내해요. 실시간 스코어는 아래 KBO 경기센터에서 바로 볼 수 있어요.</p>'
+      + schedBtn;
   }
   html += '<a class="lnk" href="' + SB_SOURCE_URL + '">KBO 경기센터 바로가기 ↗</a>'
     + '</div>';
@@ -11436,6 +11927,7 @@ function boot(){
   try { fkbBoot(); } catch(e){}
   try { nickBoot(); } catch(e){}   // 닉네임이 없으면 첫 입장 모달
   try { rnkBoot(); } catch(e){}    // 🏆 실시간 순위 단추·시트
+  try { schedBoot(); } catch(e){}   // 📅 2027 정규시즌 일정 (구단별·구장별·월별)
   try { sbFetch(true); } catch(e){}
   try {
     document.addEventListener('click', function(e){
