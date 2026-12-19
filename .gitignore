@@ -1,0 +1,17 @@
+# Node / Capacitor build dependencies
+node_modules/
+www/
+
+# Local Android build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# Signing material must never be committed (kept in GitHub Actions secrets)
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+.DS_Store

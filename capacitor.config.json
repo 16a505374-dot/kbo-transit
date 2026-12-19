@@ -1,0 +1,21 @@
+{
+	"appId": "com.yujin.kbotransit",
+	"appName": "뚜벅이 야구장",
+	"webDir": "www",
+	"backgroundColor": "#141d26",
+	"loggingBehavior": "debug",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#141d26",
+		"allowMixedContent": false,
+		"zoomEnabled": false,
+		"webContentsDebuggingEnabled": false
+	},
+	"ios": {
+		"backgroundColor": "#141d26",
+		"zoomEnabled": false,
+		"limitsNavigationsToAppBoundDomains": false
+	}
+}

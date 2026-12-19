@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">뚜벅이 야구장</string>
+    <string name="title_activity_main">뚜벅이 야구장</string>
+    <string name="package_name">com.yujin.kbotransit</string>
+    <string name="custom_url_scheme">com.yujin.kbotransit</string>
+</resources>
