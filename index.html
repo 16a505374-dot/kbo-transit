@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>뚜벅이 야구장</title>
-<meta name="description" content="기차·버스로 떠나는 KBO 야구장 원정 가이드. 1군 9개·2군 11개 구장의 가는 길, 막차 시간, 1루·3루 응원석, 근처 맛집까지 한 화면에.">
+<meta name="description" content="기차·버스로 떠나는 프로야구 야구장 원정 가이드. 1군 9개·2군 11개 구장의 가는 길, 막차 시간, 1루·3루 응원석, 근처 맛집까지 한 화면에.">
 <meta name="theme-color" content="#1c2836">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1095,7 +1095,7 @@
   .nickgate-foot{margin:10px 0 0; font-size:10.5px; color:#7f93a3; word-break:keep-all;}
   html.nick-lock, body.nick-lock{overflow:hidden;}
 
-  /* ── 📺 오늘의 KBO 전광판 (스코어 · 선발 · 현재 투수) ── */
+  /* ── 📺 오늘의 프로야구 전광판 (스코어 · 선발 · 현재 투수) ── */
   .sb-card{
     margin:0 0 12px; border-radius:16px; overflow:hidden;
     background:linear-gradient(158deg,#080f16 0%,#0f1e2b 62%,#122433 100%);
@@ -1600,7 +1600,7 @@
   #appModeTabs .tab .tb-e{font-size:15px; line-height:1;}
   #appModeTabs .tab .tb-t{display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis;}
 
-  /* ── 📅 2027 KBO 정규시즌 일정 ── */
+  /* ── 📅 2027 프로야구 정규시즌 일정 ── */
   .s27-b{padding-bottom:11px;}
   .s27-hero{
     border-radius:12px; padding:10px 11px 9px; margin-bottom:10px;
@@ -1704,6 +1704,35 @@
     .s27-g:nth-child(2){border-top:0;}
   }
 
+  /* ── ⚖️ 비공식 팬 앱 고지 (2026-12-19 · 1.0.2) ── */
+  .legal-box{margin:0 0 10px; font-size:11px; line-height:1.58; color:#c8d3de; word-break:keep-all;}
+  .legal-box b{color:#ffe0a8;}
+  .foot-legal{margin:10px 0 2px; padding:9px 10px; border-radius:10px; background:rgba(255,255,255,.04);
+    border:1px solid rgba(255,255,255,.10); font-size:10.8px; line-height:1.6; color:#a9b8c6; text-align:left; word-break:keep-all;}
+  .foot-legal b{display:block; color:#ffd282; font-size:11px; margin-bottom:2px;}
+
+  /* ── 📢 업데이트 공지 모달 (버전마다 한 번) ── */
+  .upd-ov{position:fixed; inset:0; z-index:3110; display:flex; align-items:center; justify-content:center; padding:16px;
+    background:rgba(3,9,15,.72);}
+  .upd-ov[hidden]{display:none;}
+  .upd-card{width:100%; max-width:400px; max-height:86vh; max-height:86dvh; overflow-y:auto; border-radius:16px;
+    background:linear-gradient(160deg,#1d3145,#0f1b28); border:1px solid rgba(255,181,69,.55);
+    box-shadow:0 24px 60px -20px #000; padding:14px 15px 13px; color:#eef4fa;}
+  .upd-top{display:flex; align-items:center; gap:7px; margin-bottom:9px;}
+  .upd-badge{flex:none; font-family:'Do Hyeon',sans-serif; font-size:10px; line-height:1.35; color:#20180a;
+    background:linear-gradient(#ffd88a,#ffb545); border-radius:6px; padding:2px 7px;}
+  .upd-title{flex:1; min-width:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:15px; color:#ffe6b8; line-height:1.3;}
+  .upd-x{flex:none; appearance:none; cursor:pointer; border-radius:8px; padding:5px 8px; font-size:12px; color:#d8c6a6;
+    background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.18);}
+  .upd-lead{margin:0 0 9px; font-size:13px; font-weight:800; color:#fff; line-height:1.5; word-break:keep-all;}
+  .upd-list{margin:0 0 9px; padding:0; list-style:none; font-size:12px; line-height:1.62; color:#dbe6f0;}
+  .upd-list li{margin:0 0 5px; padding-left:14px; position:relative; word-break:keep-all;}
+  .upd-list li:before{content:'•'; position:absolute; left:2px; color:#ffb545;}
+  .upd-list b{color:#ffd282;}
+  .upd-note{margin:0 0 11px; font-size:11.5px; line-height:1.55; color:#a9bccd; word-break:keep-all;}
+  .upd-ok{display:block; width:100%; appearance:none; cursor:pointer; border:none; border-radius:11px; padding:11px;
+    font-family:'Do Hyeon',sans-serif; font-size:15px; color:#20180a; background:linear-gradient(#ffd88a,#ffb545);}
+  .upd-ok:active{transform:translateY(1px);}
 </style>
 </head>
 <body>
@@ -1746,6 +1775,10 @@
     <b>야구 초보 안내:</b> <b>1군</b>은 TV에 나오는 메인 프로야구 구장, <b>2군(퓨처스)</b>은 낮 경기 위주의 소규모 구장이에요.
   </div>
 
+  <div class="guide-box legal-box" id="legalNote">
+    ⚖️ <b>비공식 팬 앱 안내:</b> 본 앱은 KBO(한국야구위원회) 및 각 프로야구 구단과 공식 제휴·승인 관계가 없는 비공식 팬 앱입니다. 구단명·경기 일정 등 제3자의 상표 및 데이터 권리는 각 권리자에게 있으며, 공개된 공식 발표 정보를 바탕으로 팬 편의를 위해 무료로 제공됩니다.
+  </div>
+
   <div class="tabs" id="appModeTabs" style="margin-bottom:10px;">
     <button type="button" class="tab on" data-mode="stadium"><span class="tb-e">🏟️</span><span class="tb-t">구장 정보</span></button>
     <button type="button" class="tab" data-mode="ticketing"><span class="tb-e">🎫</span><span class="tb-t">티켓팅</span></button>
@@ -1786,7 +1819,7 @@
       <div class="rule-item"><b>1. 1루 vs 3루 자리 고르기</b> · 대부분 홈팀 응원석이 1루, 원정팀이 3루예요. (잠실·대구 등 일부 구장은 예외가 있으니 예매할 때 꼭 확인!)</div>
       <div class="rule-item"><b>2. 초·말 공격 순서</b> · 원정팀이 먼저 치는 게 '초', 홈팀이 나중에 치는 게 '말'이에요. 9회말에 홈팀이 이미 이기고 있으면 9회말은 안 하고 끝나요!</div>
       <div class="rule-item"><b>3. 볼카운트 &amp; 파울</b> · 스트라이크 3개면 아웃, 볼 4개면 1루 진출! 2스트라이크 이후엔 파울을 쳐도 삼진 아웃이 안 돼요(번트 파울 제외).</div>
-      <div class="rule-item"><b>4. 연장전</b> · 9회까지 동점이면 KBO 정규시즌은 최대 11회까지 연장전을 해요. 11회도 같으면 무승부!</div>
+      <div class="rule-item"><b>4. 연장전</b> · 9회까지 동점이면 프로야구 정규시즌은 최대 11회까지 연장전을 해요. 11회도 같으면 무승부!</div>
       <div class="rule-item"><b>5. 우천취소 기준</b> · 경기 중 비가 와서 중단됐을 때, 5회까지 끝난 상태면 그때 점수로 정식 경기로 인정돼요.</div>
       <div class="rule-item"><b>6. 직관 필수 매너</b> · 파울볼이 빠르고 강하게 날아오니 타격 순간엔 공을 주시하고, 캔·병 음료는 반입이 제한돼요.</div>
     </div>
@@ -1889,6 +1922,7 @@
 <div class="foot">
     <b>수록</b> 1군 9개 구장 · 2군 11개 구장<br>
     교통·보관함·관광안내소 정보는 2026년 12월 공개 자료 기준, 입장료는 2026 시즌 각 구단 공식 요금표 기준입니다. 요금·운영시간은 현장 안내가 우선이에요. 구단 로고·엠블럼은 쓰지 않았습니다.
+    <div class="foot-legal" id="footLegal"><b>⚖️ 비공식 팬 앱 안내</b> 본 앱은 KBO(한국야구위원회) 및 각 프로야구 구단과 공식 제휴·승인 관계가 없는 비공식 팬 앱입니다. 구단명·경기 일정 등 제3자의 상표 및 데이터 권리는 각 권리자에게 있으며, 공개된 공식 발표 정보를 바탕으로 팬 편의를 위해 무료로 제공됩니다.</div>
     <div class="made-by">Made with ⚾ by yu · <b>제작자 by yu</b></div>
   </div>
 </div>
@@ -1919,14 +1953,14 @@
   </div>
 </div>
 
-<!-- 📅 2027 KBO 정규시즌 일정 — [data-sc-open] 단추로 어느 화면에서든 여는 시트 -->
+<!-- 📅 2027 프로야구 정규시즌 일정 — [data-sc-open] 단추로 어느 화면에서든 여는 시트 -->
 <div class="rnk-sheet s27-sheet" id="schedSheet" hidden>
   <div class="rnk-back" data-sc-close="1"></div>
-  <div class="rnk-panel s27-panel" role="dialog" aria-modal="true" aria-label="2027 KBO 정규시즌 일정">
+  <div class="rnk-panel s27-panel" role="dialog" aria-modal="true" aria-label="2027 프로야구 정규시즌 일정">
     <div class="rnk-grip"></div>
     <div class="rnk-head">
       <div>
-        <div class="rnk-title">📅 2027 KBO 정규시즌 일정</div>
+        <div class="rnk-title">📅 2027 프로야구 정규시즌 일정</div>
         <div class="rnk-sub">3.20(토) 개막 · 8.29(일)까지 675경기 우선 편성 · KBO 2026.12.18 발표</div>
       </div>
       <button type="button" class="rnk-x" data-sc-close="1" aria-label="닫기">✕</button>
@@ -2599,7 +2633,7 @@ const STADIUMS = [
     {n:'블루존(응원석)', w:'9,000원', e:'11,000원'},
     {n:'1·3루 익사이팅석', w:'22,000원', e:'27,000원'},
     {n:'VIP석', w:'25,000원', e:'30,000원'}
-  ], book:'티켓링크', note:'KBO에서 가장 싼 편이에요. 시리즈 첫 경기만 7일 전 11시, 이후 경기는 하루 전 11시에 열려요. 1인 6매.', links:[{n:'티켓링크',u:'https://www.ticketlink.co.kr'}]}
+  ], book:'티켓링크', note:'프로야구에서 가장 싼 편이에요. 시리즈 첫 경기만 7일 전 11시, 이후 경기는 하루 전 11시에 열려요. 1인 6매.', links:[{n:'티켓링크',u:'https://www.ticketlink.co.kr'}]}
 },
 {
   id:'sajik', tier:1, name:'부산 사직야구장', team:'롯데 자이언츠', color:'#041e42',
@@ -2814,7 +2848,7 @@ const STADIUMS = [
   photo:{items:[
     {t:'관람석', d:'농촌 풍경에 둘러싸인 관람석. 보조구장 ‘루키필드’와 주 경기장 사이 길도 사진이 잘 나옵니다.'}
   ]},
-  tip:'KBO 2군 구장 중 가장 북쪽. 강화터미널에서 버스 한 번 + 도보 12분이에요.',
+  tip:'프로야구 2군 구장 중 가장 북쪽. 강화터미널에서 버스 한 번 + 도보 12분이에요.',
   ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람석 전 좌석 무료 · 예매 없이 입장', book:'현장 입장 (예매 없음)', note:'경기 1시간 전부터 입장해요. 주말 11시, 평일 13시 시작. 매점과 응원단은 없어요.'}
 },
 {
@@ -4260,7 +4294,7 @@ const DUBI_CARDS = [
   {id:'c9', name:'4번타자 뚜비', r:'SR', emo:'💥', desc:'맞으면 바로 넘어가는 거포'},
   {id:'c10', name:'끝내기 뚜비', r:'SSR', emo:'🔥', desc:'9회말 투아웃 역전 끝내기 홈런!'},
   {id:'c11', name:'황금글러브 뚜비', r:'SSR', emo:'🏆', desc:'시즌 골든글러브 수상!'},
-  {id:'c12', name:'전설의 뚜비', r:'SSR', emo:'👑', desc:'KBO 모든 구장을 정복한 직관왕'}
+  {id:'c12', name:'전설의 뚜비', r:'SSR', emo:'👑', desc:'프로야구 모든 구장을 정복한 직관왕'}
 ];
 
 function getG(k, d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
@@ -4386,7 +4420,7 @@ function levelTitle(lv){
   if (lv <= 25) return '⚾ 2군 퓨처스 루키';
   if (lv <= 30) return '🏟️ 1군 백업 요원';
   if (lv <= 35) return '💪 1군 주전 타자';
-  if (lv <= 40) return '🌟 KBO 올스타';
+  if (lv <= 40) return '🌟 프로 올스타';
   if (lv <= 45) return '🇰🇷 국가대표 4번';
   if (lv <= 49) return '✈️ 마이너리그 유망주';
   return '👑 메이저리거';
@@ -4397,9 +4431,9 @@ function leaguePitchProfile(lv){
   if (lv <= 15) return {name:'🔥 고교 야구',        minSpd:3.0, maxSpd:3.8, minKmh:128, maxKmh:140};
   if (lv <= 20) return {name:'🎓 대학·독립리그',    minSpd:3.4, maxSpd:4.2, minKmh:134, maxKmh:145};
   if (lv <= 25) return {name:'⚾ 2군 퓨처스',       minSpd:3.8, maxSpd:4.6, minKmh:138, maxKmh:149};
-  if (lv <= 35) return {name:'🏟️ KBO 1군',          minSpd:4.2, maxSpd:5.0, minKmh:143, maxKmh:154};
+  if (lv <= 35) return {name:'🏟️ 프로 1군',          minSpd:4.2, maxSpd:5.0, minKmh:143, maxKmh:154};
   if (lv <= 45) return {name:'🌟 올스타·국가대표',  minSpd:4.6, maxSpd:5.4, minKmh:148, maxKmh:159};
-  return {name:'👑 메이저리그(MLB)', minSpd:5.0, maxSpd:5.9, minKmh:153, maxKmh:165};
+  return {name:'👑 메이저리그', minSpd:5.0, maxSpd:5.9, minKmh:153, maxKmh:165};
 }
 var LEVEL_TIERS = [
   {min:1, max:5, range:'Lv.1 ~ 5', title:'🌱 초등생 유소년'},
@@ -4409,7 +4443,7 @@ var LEVEL_TIERS = [
   {min:21, max:25, range:'Lv.21 ~ 25', title:'⚾ 2군 퓨처스 루키'},
   {min:26, max:30, range:'Lv.26 ~ 30', title:'🏟️ 1군 백업 요원'},
   {min:31, max:35, range:'Lv.31 ~ 35', title:'💪 1군 주전 타자'},
-  {min:36, max:40, range:'Lv.36 ~ 40', title:'🌟 KBO 올스타'},
+  {min:36, max:40, range:'Lv.36 ~ 40', title:'🌟 프로 올스타'},
   {min:41, max:45, range:'Lv.41 ~ 45', title:'🇰🇷 국가대표 4번'},
   {min:46, max:49, range:'Lv.46 ~ 49', title:'✈️ 마이너리그 유망주'},
   {min:50, max:50, range:'Lv.50 MAX', title:'👑 메이저리거'}
@@ -4531,7 +4565,7 @@ function testModeBox(){
       + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px;">'
       +      b('adm-lvj', 'data-exp="' + (expForLevel(21) - 1) + '"', 'Lv.21 드래프트 직전')
       +      b('adm-lvj', 'data-exp="' + (expForLevel(36) - 1) + '"', 'Lv.36 FA 직전')
-      +      b('adm-lvj', 'data-exp="' + (expForLevel(46) - 1) + '"', 'Lv.46 MLB·HOF 직전')
+      +      b('adm-lvj', 'data-exp="' + (expForLevel(46) - 1) + '"', 'Lv.46 빅리그·HOF 직전')
       +      b('adm-lvj', 'data-exp="' + expForLevel(50) + '"', 'Lv.50 만렙')
       + '  </div>'
       + '  <div style="font-size:10.5px;color:#9fc9d8;margin-bottom:4px;">상태·장비</div>'
@@ -4585,10 +4619,12 @@ function tablesBox(curLv, batLv, gloveLv){
 }
 
 
-var DRAFT_TEAMS = ['LG 트윈스','한화 이글스','SSG 랜더스','삼성 라이온즈','NC 다이노스','KT 위즈','롯데 자이언츠','KIA 타이거즈','두산 베어스','키움 히어로즈'];
+/* 미니게임 전용 자체 가상 구단 10곳 (실제 프로야구 구단 이름·상표를 쓰지 않는다) */
+var DRAFT_TEAMS = ['서울 썬더스','대전 피닉스','인천 웨이브스','대구 블루윙스','창원 드래곤즈','수원 매직스','부산 타이푼','광주 챔피언스','서울 스톰','고척 스타즈'];
 
-var MLB_TEAMS = ['LA 다저스','샌프란시스코 자이언츠','뉴욕 양키스','샌디에이고 파드리스','보스턴 레드삭스','텍사스 레인저스','애틀랜타 브레이브스','시카고 컵스'];
-var DRAFT_TEAMS = ['LG 트윈스','한화 이글스','SSG 랜더스','삼성 라이온즈','NC 다이노스','KT 위즈','롯데 자이언츠','KIA 타이거즈','두산 베어스','키움 히어로즈'];
+var MLB_TEAMS = ['LA 블루','샌프란시스코 베이','뉴욕 스카이','샌디에이고 서프','보스턴 하버','텍사스 스톰','애틀랜타 피치','시카고 윈드'];
+/* 미니게임 전용 자체 가상 구단 10곳 (실제 프로야구 구단 이름·상표를 쓰지 않는다) */
+var DRAFT_TEAMS = ['서울 썬더스','대전 피닉스','인천 웨이브스','대구 블루윙스','창원 드래곤즈','수원 매직스','부산 타이푼','광주 챔피언스','서울 스톰','고척 스타즈'];
 
 function formatMoney(man){
   if (man >= 10000) {
@@ -4677,10 +4713,10 @@ function faBox(exp){
 
 function careerLockMsg(exp){
   var lv = playerLevel(exp);
-  if (lv >= 21 && !getG('dubi_pro_team', '')) return '🎊 먼저 아래 KBO 신인 드래프트를 완료해야 다음 이닝을 진행할 수 있어요!';
+  if (lv >= 21 && !getG('dubi_pro_team', '')) return '🎊 먼저 아래 프로야구 신인 드래프트를 완료해야 다음 이닝을 진행할 수 있어요!';
   if (getG('dubi_pro_team','') && !getG('dubi_cheer','')) return '🎵 먼저 아래에서 나만의 나만의 개인 응원가를 골라 주세요!';
   if (lv >= 36 && getG('dubi_pro_team','') && !getG('dubi_fa_done','')) return '💎 Lv.36 FA 자격 획득! 아래에서 잔류 또는 이적을 선택해 주세요!';
-  if (lv >= 46 && !getG('dubi_mlb_team', '') && !getG('dubi_hof_final', '')) return '✈️ Lv.46 빅리그 진출! 아래 MLB 포스팅 드래프트를 완료해 주세요!';
+  if (lv >= 46 && !getG('dubi_mlb_team', '') && !getG('dubi_hof_final', '')) return '✈️ Lv.46 빅리그 진출! 아래 빅리그 포스팅 드래프트를 완료해 주세요!';
   return '';
 }
 
@@ -4705,7 +4741,7 @@ function draftBox(exp){
   }).join('');
   return ''
     + '<div class="gbox" style="border:2px solid #ffd282;background:linear-gradient(135deg,rgba(45,32,12,.95),rgba(18,28,42,.96));">'
-    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">🎊</div><h3 style="color:#ffe66d;">KBO 신인 드래프트 지명!</h3><span class="sub">Lv.21 프로 입단</span></div>'
+    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">🎊</div><h3 style="color:#ffe66d;">프로야구 신인 드래프트 지명!</h3><span class="sub">Lv.21 프로 입단</span></div>'
     + '  <div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">프로 무대 입성! 구단을 고르면 <b>계약금 협상</b>이 시작돼요!</div>'
     + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' + btns + '</div>'
     + '</div>';
@@ -4792,14 +4828,14 @@ function mlbDraftBox(exp){
   }
   var hasQual = getG('dubi_hof_qual', '') === '1';
   var myPro = getG('dubi_pro_team', '');
-  var hofStayBtn = hasQual ? ('<button type="button" class="gbtn swing" id="btnHofFinal" style="width:100%;padding:9px;font-size:12.5px;margin-bottom:8px;">🏛️ MLB 포기하고 ' + escHtml(myPro) + ' 영구결번(명예의전당 헌액)!</button>') : '';
+  var hofStayBtn = hasQual ? ('<button type="button" class="gbtn swing" id="btnHofFinal" style="width:100%;padding:9px;font-size:12.5px;margin-bottom:8px;">🏛️ 빅리그 포기하고 ' + escHtml(myPro) + ' 영구결번(명예의전당 헌액)!</button>') : '';
   if (!gState.mlbOffers) {
     return ''
       + '<div class="gbox" style="border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));">'
-      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">✈️</div><h3 style="color:#74f7ff;">MLB 포스팅 시스템 오픈!</h3><span class="sub">Lv.46+ 빅리그</span></div>'
+      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">✈️</div><h3 style="color:#74f7ff;">빅리그 포스팅 시스템 오픈!</h3><span class="sub">Lv.46+ 빅리그</span></div>'
       + '  <div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">' + (hasQual ? '팀을 위해 빅리그를 포기하면 <b style="color:#ffe66d;">🏛️ 명예의전당 헌액</b>! 포스팅 신청 시 메이저 구단들의 러브콜을 받아봅니다.' : '메이저리그 포스팅을 신청하면 나에게 관심 있는 구단들이 오퍼를 보내와요!') + '</div>'
       +    hofStayBtn
-      + '  <button type="button" class="gbtn pitch" id="btnPostMlb" style="width:100%;padding:10px;font-size:13px;">📨 MLB 포스팅 신청하기 (오퍼 받기!)</button>'
+      + '  <button type="button" class="gbtn pitch" id="btnPostMlb" style="width:100%;padding:10px;font-size:13px;">📨 빅리그 포스팅 신청하기 (오퍼 받기!)</button>'
       + '</div>';
   }
   var offerBtns = gState.mlbOffers.map(function(o){
@@ -4990,7 +5026,7 @@ function lotSerial(team){
   var d = new Date();
   var s = lotStats();
   var seq = ('0000' + ((s.total||0) + 1)).slice(-4);
-  return 'No. ' + ('0'+(d.getMonth()+1)).slice(-2) + ('0'+d.getDate()).slice(-2) + '-' + (team ? (LOT_TEAM_SHORT[team.id] || 'KBO') : 'KBO') + '-' + seq;
+  return 'No. ' + ('0'+(d.getMonth()+1)).slice(-2) + ('0'+d.getDate()).slice(-2) + '-' + (team ? (LOT_TEAM_SHORT[team.id] || 'PRO') : 'PRO') + '-' + seq;
 }
 function lotDraw(silent){
   var team = lotTeamObj();
@@ -5043,7 +5079,7 @@ function lotHistHtml(){
       : (('0'+(d.getMonth()+1)).slice(-2) + '/' + ('0'+d.getDate()).slice(-2));
     return '<div class="lot-hist"><span class="lot-hist-t ' + t.cls + '">' + t.label + '</span>'
       + (h.c ? '<span class="lot-hist-c">🪙 +' + h.c + '</span>' : '')
-      + '<span class="lot-hist-m">' + escHtml(tm ? (LOT_TEAM_SHORT[tm.id] || tm.name) : 'KBO') + ' · ' + when + '</span></div>';
+      + '<span class="lot-hist-m">' + escHtml(tm ? (LOT_TEAM_SHORT[tm.id] || tm.name) : 'PRO') + ' · ' + when + '</span></div>';
   }).join('');
 }
 function lotRecord(reward){
@@ -6436,12 +6472,12 @@ function lotSec(){
   }).join('');
 
   return ''
-    + '<div class="lot-head"><h3>🎫 야구 복권 긁기</h3><span>KBO SCRATCH · 3×2</span></div>'
+    + '<div class="lot-head"><h3>🎫 야구 복권 긁기</h3><span>BASEBALL SCRATCH · 3×2</span></div>'
     + '<p class="lot-desc">은박을 손가락으로 쓱쓱 긁으면 야구 심볼 6칸이 드러나요. <b style="color:#ffd282">65%</b> 넘게 긁으면 나머지도 자동으로 열려요!</p>'
     + walletHtml()
     + '<div class="lot-stats" id="lotStatLine">' + lotStatsChipsHtml(s) + '</div>'
     + '<div class="lot-ticket" style="--tc:' + tc + '">'
-    +   '<div class="lot-band"><div class="lot-brand">🎫 야구 복권 <span>KBO SCRATCH</span></div><div class="lot-badge"><i></i>' + escHtml(short) + '</div></div>'
+    +   '<div class="lot-band"><div class="lot-brand">🎫 야구 복권 <span>BASEBALL SCRATCH</span></div><div class="lot-badge"><i></i>' + escHtml(short) + '</div></div>'
     +   '<div class="lot-serial"><span>' + escHtml(lotState.serial) + '</span><span>' + escHtml(short + ' · ' + ((s.total||0) + 1)) + '번째</span></div>'
     +   '<div class="lot-stage" id="lotStage">'
     +     '<div class="lot-grid" id="lotGrid">' + cells + '</div>'
@@ -6685,7 +6721,7 @@ function bindGameEvents(){
   }); });
   document.querySelectorAll('.adm-hof').forEach(function(el){ el.addEventListener('click', function(){
     setG('dubi_exp', Math.max(getG('dubi_exp', 0), expForLevel(46)));
-    if (!getG('dubi_pro_team', '')) setG('dubi_pro_team', 'LG 트윈스');
+    if (!getG('dubi_pro_team', '')) setG('dubi_pro_team', '서울 썬더스');
     setG('dubi_fa_done', '1');
     if (!getG('dubi_cheer', '')) setG('dubi_cheer', '뚜비야 날려라! 오늘도 홈런!');
     setG('dubi_hof_final', '1'); setG('dubi_hof_qual', '');
@@ -7182,7 +7218,7 @@ function magLighten(hex, minL, minS){
   return '#' + hx(hue(hh + 1 / 3)) + hx(hue(hh)) + hx(hue(hh - 1 / 3));
 }
 /* 팀 색의 원래 밝기를 살려 칠할 밝기를 정합니다 — 어두운 네이비(롯데·두산)는 조금 진하게,
-   밝은 색은 밝게. 실제 KBO 팀 색은 삼성·NC·롯데처럼 비슷한 파랑이 많아 같은 밝기로 칠하면
+   밝은 색은 밝게. 실제 구단 팀 색은 삼성·NC·롯데처럼 비슷한 파랑이 많아 같은 밝기로 칠하면
    한 덩어리로 보여서, 원래 색의 밝기 차이를 지켜 이웃 구단 권역이 구분되게 했어요. */
 function magTintL(hex){
   var c = String(hex || '').replace('#', '');
@@ -7956,19 +7992,19 @@ const TICKET_CLUBS = [
    presale:'연간회원 D-7 11:00 · 히어로 멤버십 D-7 12:00',
    note:'10개 구단 중 유일하게 오후 2시에 열어요.'}
 ];
-/* 2026 시즌 10개 구단 공식 캐치프레이즈 — KBO 리그 문서·구단 공지로 확인한 문구 그대로.
-   (LG·두산은 잠실을 같이 쓰므로 두 구단 슬로건을 모두 보여 줍니다. 상무는 군 팀이라 슬로건 없음) */
+/* 구단별 자체 응원 문구 — 각 구단의 공식 캐치프레이즈(등록상표·홍보 문구)를 쓰지 않고
+   이 앱에서 새로 지은 응원 한 줄입니다. (LG·두산은 잠실을 같이 쓰므로 둘 다 보여 줍니다. 상무는 군 팀이라 없음) */
 const TEAM_SLOGAN = {
-  lg:      {txt:'무적 LG! 끝까지 트윈스!', full:'무적 LG! 끝까지 트윈스! 승리를 향해, 하나의 트윈스!', sub:'2026 시즌'},
-  doosan:  {txt:'TIME TO MOVE ON', sub:'2026 시즌'},
-  kiwoom:  {txt:'영웅, 도전, 승리.', sub:'2026 캐치프레이즈'},
-  ssg:     {txt:'NO LIMITS, AMAZING LANDERS', sub:'2026 시즌'},
-  kt:      {txt:'THE BIGINNING', sub:'마법의 시작, 위대한 도약'},
-  hanwha:  {txt:'IT IS OUR TURN', sub:'이제는 우리의 차례'},
-  samsung: {txt:'WIN OR WOW', sub:'2026 시즌'},
-  lotte:   {txt:'투혼투지 GO HIGH!', sub:'2026 시즌'},
-  nc:      {txt:'위풍당당', sub:'거침없이 가자'},
-  kia:     {txt:'다시, 뜨겁게', sub:'ALWAYS KIA TIGERS'}
+  lg:      {txt:'한강의 밤을 붉게, 끝까지 함께', sub:'잠실 홈 · 서울'},
+  doosan:  {txt:'검은 곰들아, 다시 외치자 승리!', sub:'잠실 홈 · 서울'},
+  kiwoom:  {txt:'도전은 지금부터, 고척의 영웅들', sub:'고척 홈 · 서울'},
+  ssg:     {txt:'인천의 바람을 타고 더 높이', sub:'문학 홈 · 인천'},
+  kt:      {txt:'수원의 마법, 오늘도 이긴다', sub:'수원 홈 · 경기'},
+  hanwha:  {txt:'대전의 불꽃을 다시 피워라', sub:'대전 홈 · 대전'},
+  samsung: {txt:'푸른 사자들의 힘찬 함성', sub:'대구 홈 · 대구'},
+  lotte:   {txt:'바다의 도시, 부산의 자랑', sub:'사직 홈 · 부산'},
+  nc:      {txt:'창원의 푸른 물결, 승리를 향해', sub:'창원 홈 · 경남'},
+  kia:     {txt:'광주의 함성이 오늘도 울려라', sub:'광주 홈 · 광주'}
 };
 /* 구장 → 구단(슬로건·티켓 안내에 씀). 잠실은 LG·두산 두 팀. */
 const CLUB_BY_STADIUM = {
@@ -8156,7 +8192,7 @@ function tickSec(){
   var offBanner = isOffseason
     ? '<div class="tk-off">'
       + '<div class="t">⏸️ 지금은 비시즌입니다</div>'
-      + '<div class="d">예매할 경기가 없는 기간이에요. <b>2027 KBO 정규시즌은 3월 20일(토) 개막</b>(KBO 2026.12.18 발표)이에요. 2027 시즌 구단별 티켓 오픈일은 발표되면 이 화면에 반영할게요. 그 전까지는 아래 2026 시즌 규칙으로 <b>오픈 시점만 계산해 보는 참고용</b>으로 봐 주세요.</div>'
+      + '<div class="d">예매할 경기가 없는 기간이에요. <b>2027 프로야구 정규시즌은 3월 20일(토) 개막</b>(KBO 2026.12.18 발표)이에요. 2027 시즌 구단별 티켓 오픈일은 발표되면 이 화면에 반영할게요. 그 전까지는 아래 2026 시즌 규칙으로 <b>오픈 시점만 계산해 보는 참고용</b>으로 봐 주세요.</div>'
       + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button>'
       + '</div>'
     : '';
@@ -8169,7 +8205,7 @@ function tickSec(){
 
     + '<section class="sec"><div class="sec-h"><div class="ico">📋</div><h3>구단별 일반예매 오픈 규칙</h3><span class="sub">' + (isOffseason ? '참고용 · 2026' : '2026 SEASON') + '</span></div>'
     + '<div class="sec-b">' + rules
-    + '<p class="tk-note">2026 시즌 구단 공지·티켓링크 안내 기준이에요. 2027 시즌 티켓 오픈 규칙은 아직 발표 전이라 시즌 직전에 구단 공지로 다시 확인해 주세요. 개막전·포스트시즌·특별경기는 따로 공지되고, 가을야구 표는 KBO가 NOL 티켓에서 1인 4매로 팔았어요.</p>'
+    + '<p class="tk-note">2026 시즌 구단 공지·티켓링크 안내 기준이에요. 2027 시즌 티켓 오픈 규칙은 아직 발표 전이라 시즌 직전에 구단 공지로 다시 확인해 주세요. 개막전·포스트시즌·특별경기는 따로 공지되고, 가을야구 표는 NOL 티켓에서 1인 4매로 판매했어요.</p>'
     + '</div></section>'
 
     + '<section class="sec"><div class="sec-h"><div class="ico">📅</div><h3>' + (isOffseason ? '날짜를 골라 오픈 시점 계산해 보기' : '경기 날짜 고르기') + '</h3><span class="sub">' + (isOffseason ? 'TEST' : 'GAME DAY') + '</span></div>'
@@ -8185,7 +8221,7 @@ function tickSec(){
 
     + '<section class="sec"><div class="sec-h"><div class="ico">ℹ️</div><h3>예매 전에 알아 두기</h3><span class="sub">TIP</span></div>'
     + '<div class="sec-b"><div class="d" style="font-size:12.5px;color:#c8d3de;line-height:1.7">'
-    + '· 2027 KBO 정규시즌 일정은 <b>KBO 2026.12.18 발표</b> 기준이에요. 3.20(토) 개막 ~ 8.29(일) 675경기 우선 편성이고, 나머지 45경기는 추후 편성돼요. 전체 일정은 위 <b>📅 2027 정규시즌 일정 전체 보기</b>에서 확인할 수 있어요.<br>'
+    + '· 2027 프로야구 정규시즌 일정은 <b>KBO 2026.12.18 발표</b> 기준이에요. 3.20(토) 개막 ~ 8.29(일) 675경기 우선 편성이고, 나머지 45경기는 추후 편성돼요. 전체 일정은 위 <b>📅 2027 정규시즌 일정 전체 보기</b>에서 확인할 수 있어요.<br>'
     + '· 2027년부터 잠실야구장이 돔 공사에 들어가 LG·두산은 <b>잠실 올림픽주경기장</b>을 써요.<br>'
     + '· 퓨처스(2군)는 고양 주말 경기만 현장 판매하고, 나머지 구장은 무료 현장 입장이에요.<br>'
     + '· 원정 응원을 가도 표는 <b>홈 팀 규칙</b>을 따라요. 잠실이라도 LG 홈이면 티켓링크, 두산 홈이면 NOL이에요.'
@@ -8274,10 +8310,10 @@ function diarySec(){
         <span class="d-badge">${grade}</span>
       </div>
       <div class="d-rate-row">
-        <div class="d-rate">${pctStr}<small>(KBO ${kboRate})</small></div>
+        <div class="d-rate">${pctStr}<small>(프로야구 ${kboRate})</small></div>
         <div class="d-wld">총 ${logs.length}경기 · <span class="w">${w}승</span> <span class="l">${l}패</span> <span class="d">${d}무</span></div>
       </div>
-      ${d > 0 ? `<div style="font-size:12px;color:#9fb2c5;margin-top:4px;">* KBO 공식 승률 기준에 따라 무승부(${d}회)는 승률 계산에서 제외돼요.</div>` : ''}
+      ${d > 0 ? `<div style="font-size:12px;color:#9fb2c5;margin-top:4px;">* 프로야구 공식 승률 기준에 따라 무승부(${d}회)는 승률 계산에서 제외돼요.</div>` : ''}
       ${stadChips ? `<div class="d-stad-stats"><button type="button" class="d-stad-chip ${diaryFilterStad==='all'?'on':''}" data-dfilter="all">전체 보기</button>${stadChips}</div>` : ''}
     </div>
 
@@ -8605,7 +8641,7 @@ function shcSummaryCanvas() {
   /* 숫자 세 칸 */
   var stats = [
     [String(logs.length) + '경기', '총 직관', w + '승 ' + l + '패' + (d ? ' ' + d + '무' : '')],
-    [pctStr, '승률', 'KBO ' + kboRate],
+    [pctStr, '승률', '프로야구 ' + kboRate],
     [done.length + '곳', '도장 깬 구장', '전체 ' + STADIUMS.length + '곳 중']
   ];
   for (var si = 0; si < 3; si++) {
@@ -8913,7 +8949,7 @@ shcInit();
 
 /* ────────── 🎲 부루마불 — 야구 테마 보드게임 ──────────
    28칸 정사각 보드: ⚾ 개막전(출발)에서 반시계로 돌며 1군 9구장 · 2군 11구장 ·
-   황금 구단 2곳(MLB·NPB 1위) · 특수 칸 5개(황금열쇠×2 · 우천 취소 · 원정 전세기 · 연봉 협상).
+   황금 구단 2곳(미국 리그·일본 리그) · 특수 칸 5개(황금열쇠×2 · 우천 취소 · 원정 전세기 · 연봉 협상).
    모드: 혼자(vs 뚜비 AI) · 같이(2인 한 화면) · 온라인(방 코드, Supabase).
    게임 안의 돈은 '시즌 예산'이며 실제 현금·상품과 무관하다. */
 const BM_N = 28;
@@ -8934,7 +8970,7 @@ const BM_PARK = {
   'icheon-doosan':'베어스파크', 'icheon-lg':'챔피언스파크', goyang:'국가대표구장',
   ganghwa:'퓨처스필드', seosan:'서산구장', gyeongsan:'볼파크', hampyeong:'챌린저스',
   masan:'마산구장', iksan:'익산구장', mungyeong:'상무구장', sangdong:'상동구장',
-  dodgers:'다저스타디움', softbank:'페이페이돔'
+  dodgers:'선셋파크', softbank:'골드돔'
 };
 const BM_T1 = {
   jamsil:[1200000,240000], gocheok:[1050000,210000], incheon:[1000000,200000],
@@ -8948,8 +8984,8 @@ const BM_T2 = {
   mungyeong:[200000,30000], sangdong:[220000,33000]
 };
 const BM_GOLD = {
-  dodgers:{nm:'LA 다저스', flag:'🇺🇸', tag:'MLB 1위', color:'#005a9c', price:3200000, toll:1200000},
-  softbank:{nm:'소프트뱅크', flag:'🇯🇵', tag:'NPB 1위', color:'#f6c700', price:2400000, toll:850000},
+  dodgers:{nm:'LA 블루', flag:'🇺🇸', tag:'미국 리그', color:'#005a9c', price:3200000, toll:1200000},
+  softbank:{nm:'규슈 골드', flag:'🇯🇵', tag:'일본 리그', color:'#f6c700', price:2400000, toll:850000},
 };
 /* 건물 3단계 업그레이드 — 빌라·호텔처럼.
    0단계는 구단만 인수한 상태(기본 통행료 ×1.0).
@@ -10765,11 +10801,11 @@ if (!window.__bmSndDelegated){
     bmSndToggle();
   }, false);
 }
-/* ────────────── 📅 2027 KBO 정규시즌 일정 (KBO 2026-12-18 공식 발표) ──────────────
+/* ────────────── 📅 2027 프로야구 정규시즌 일정 (KBO 2026-12-18 공식 발표) ──────────────
    자료: KBO 2026-12-18 발표 일정 · 이투데이 보도 원문(원정팀-홈팀, 괄호는 개최 구장).
    · 3.20(토)~21(일) 개막 2연전(잠실·문학·수원·대구·광주) ~ 8.29(일)까지 팀당 135경기 · 총 675경기 우선 편성.
    · 팀당 144경기(총 720경기) 중 나머지 45경기(팀당 9경기)는 우천 취소 경기와 함께 추후 편성.
-   · 올스타 휴식기 7.2(금)~7.7(수) · KBO 올스타전 7.3(토) · 후반기 7.8(목) 4연전 개막.
+   · 올스타 휴식기 7.2(금)~7.7(수) · 프로야구 올스타전 7.3(토) · 후반기 7.8(목) 4연전 개막.
    · 6월~9월 12일 주말·공휴일 경기는 18시 시작. 창원은 3~5월 토요일(공휴일 제외)도 18시 시작.
    · 잠실 홈 경기(LG·두산)는 2027~2031 잠실 올림픽주경기장에서 열린다(일정표에는 '잠실'로 표기).
    각 줄: [시작월, 시작일, 일수, 시리즈표시, [[원정, 홈, 구장] × 5]] */
@@ -10921,8 +10957,8 @@ function s27DayHtml(gs, team){
 }
 function s27StarHtml(){
   return '<div class="s27-day s27-star">'
-    + '<div class="s27-dh"><b>7.3</b><span class="s27-wd we">토</span><span class="s27-bd star">★ KBO 올스타전</span><span class="s27-n">휴식기 7.2~7.7</span></div>'
-    + '<div class="s27-starnote">올스타 휴식기 <b>7.2(금)~7.7(수)</b> · 7.3(토) KBO 올스타전 · 후반기 <b>7.8(목)</b> 4연전 개막</div>'
+    + '<div class="s27-dh"><b>7.3</b><span class="s27-wd we">토</span><span class="s27-bd star">★ 프로야구 올스타전</span><span class="s27-n">휴식기 7.2~7.7</span></div>'
+    + '<div class="s27-starnote">올스타 휴식기 <b>7.2(금)~7.7(수)</b> · 7.3(토) 프로야구 올스타전 · 후반기 <b>7.8(목)</b> 4연전 개막</div>'
     + '</div>';
 }
 function s27ListHtml(games, opts){
@@ -10973,7 +11009,7 @@ function s27ResultHeadHtml(games, team, stad, month){
 }
 function s27HeroHtml(){
   return '<div class="s27-hero">'
-    + '<div class="s27-hero-t">⚾ 2027 KBO 정규시즌 · 3.20(토) 개막 ~ 8.29(일) 675경기</div>'
+    + '<div class="s27-hero-t">⚾ 2027 프로야구 정규시즌 · 3.20(토) 개막 ~ 8.29(일) 675경기</div>'
     + '<div class="s27-hero-s">팀당 144경기(총 720경기) 중 우선 편성 · <b>KBO 2026.12.18 발표</b> · 나머지 45경기(팀당 9경기)는 추후 편성</div>'
     + '<div class="s27-legend">'
     + '<span class="s27-bd open">개막 2연전</span>'
@@ -10989,11 +11025,11 @@ function schedPanelHtml(){
     + s27FiltersHtml(st.team, st.stad, st.month)
     + s27ResultHeadHtml(games, st.team, st.stad, st.month)
     + '<div class="s27-list">' + s27ListHtml(games, {team:st.team, month:st.month, special:true}) + '</div>'
-    + '<p class="note">※ 대진은 왼쪽이 원정 · 오른쪽이 홈이에요. 6월~9월 12일 주말·공휴일은 18시 시작(창원은 3~5월 토요일도 18시, 공휴일 제외). 잠실 홈 경기(LG·두산)는 2027~2031 잠실 올림픽주경기장에서 열려요.</p>';
+    + '<p class="note">※ 대진은 왼쪽이 원정 · 오른쪽이 홈이에요. 6월~9월 12일 주말·공휴일은 18시 시작(창원은 3~5월 토요일도 18시, 공휴일 제외). 잠실 홈 경기(LG·두산)는 2027~2031 잠실 올림픽주경기장에서 열려요.<br>⚖️ 이 앱은 KBO(한국야구위원회) 및 각 구단과 공식 제휴·승인 관계가 없는 비공식 팬 앱이에요. 일정은 공개된 공식 발표 자료를 바탕으로 제공합니다.</p>';
 }
 function schedCardHtml(){
   return '<section class="sec s27-sec" id="schedSec">'
-    + '<div class="sec-h"><div class="ico">📅</div><h3>2027 KBO 정규시즌 일정</h3><span class="sub">2027 SCHEDULE</span></div>'
+    + '<div class="sec-h"><div class="ico">📅</div><h3>2027 프로야구 정규시즌 일정</h3><span class="sub">2027 SCHEDULE</span></div>'
     + '<div class="sec-b s27-b">' + schedPanelHtml() + '</div>'
     + '</section>';
 }
@@ -11014,7 +11050,7 @@ function stadSchedInner(appId){
   var key = s27StadKeyByApp(appId);
   if (!key) {
     return '<section class="sec"><div class="sec-h"><div class="ico">📅</div><h3>2027 정규시즌 일정</h3><span class="sub">2027 SCHEDULE</span></div>'
-      + '<div class="sec-b"><div class="s27-na">🏟️ 이 구장은 2군(퓨처스) 구장이라 2027 KBO 정규시즌(1군) 편성 경기가 없어요.</div>'
+      + '<div class="sec-b"><div class="s27-na">🏟️ 이 구장은 2군(퓨처스) 구장이라 2027 프로야구 정규시즌(1군) 편성 경기가 없어요.</div>'
       + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button></div></section>';
   }
   var info = S27_STAD[key];
@@ -11466,7 +11502,7 @@ function renderDetail(){
     area.innerHTML = `
       <div class="sec" style="text-align:center;padding:20px 16px 16px;">
         <img src="mascot.png" alt="뚜비" style="width:70px;height:70px;border-radius:18px;background:#fff;padding:4px;margin:0 auto 9px;display:block;object-fit:contain;">
-        <div style="font-size:17px;font-weight:700;color:#ffd282;margin-bottom:7px;">⚾ KBO 1·2군 뚜벅이 야구장</div>
+        <div style="font-size:17px;font-weight:700;color:#ffd282;margin-bottom:7px;">⚾ 프로야구 1·2군 뚜벅이 야구장</div>
         <div style="font-size:14px;color:#dbe4ee;line-height:1.6;">위에서 <b style="color:#ffffff">구단</b>이나 <b style="color:#ffffff">경기장</b>을 고르시면<br>기차·버스 가는 법, 입장료, 주변 맛집·카페까지<br>한 번에 펼쳐져요!</div>
       </div>
       <div id="sbWrap">${sbCardHtml()}</div>
@@ -11620,7 +11656,7 @@ function bindEvents(){
   }catch(e){}
 }
 
-/* ────────────── 📺 오늘의 KBO 전광판 (스코어 · 선발 · 현재 마운드) ──────────────
+/* ────────────── 📺 오늘의 프로야구 전광판 (스코어 · 선발 · 현재 마운드) ──────────────
    화면은 `api/scoreboard` 를 불러온다. 정적 GitHub Pages·오프라인처럼 그 주소가
    없으면 KBO 공식 경기센터 바로가기로 깔끔하게 떨어진다. */
 const SB_STATE = { phase:'idle', data:null, at:0, err:'' };
@@ -11630,7 +11666,7 @@ const SB_CLUB_BY_NM = {
 };
 const SB_SOURCE_URL = 'https://www.koreabaseball.com/Schedule/GameCenter/Main.aspx';
 const SB_OPENING = '2027-03-20';   // 2027 정규시즌 개막일(토) — KBO 2026-12-18 공식 발표 · 백엔드 app.py의 SB_OPENING과 같은 값
-const SB_OPENING_NOTE = 'KBO가 2026-12-18 발표한 공식 개막일이에요. 잠실·문학·수원·대구·광주 5개 구장에서 개막 2연전을 시작해요.';
+const SB_OPENING_NOTE = '한국야구위원회(KBO)가 2026-12-18 발표한 공식 개막일이에요. 잠실·문학·수원·대구·광주 5개 구장에서 개막 2연전을 시작해요.';
 function sbTeamColor(nm){
   var id = SB_CLUB_BY_NM[String(nm == null ? '' : nm).trim()];
   if (!id) return '#7c8f9e';
@@ -11694,7 +11730,7 @@ function sbGameHtml(g){
 function sbOffHtml(d){
   var o = d.opener || null;
   var html = '<div class="sb-off">'
-    + '<div class="sb-off-em">' + escHtml(d.headline || '⏸️ 오늘은 예정된 KBO 경기가 없어요') + '</div>';
+    + '<div class="sb-off-em">' + escHtml(d.headline || '⏸️ 오늘은 예정된 프로야구 경기가 없어요') + '</div>';
   if (o && o.label) {
     if (typeof o.daysLeft === 'number' && o.daysLeft > 0) {
       html += '<div class="sb-dday"><span class="lbl">2027 개막까지</span><span class="d">D-' + o.daysLeft + '</span></div>'
@@ -11708,7 +11744,7 @@ function sbOffHtml(d){
   var r = d.recent;
   if (r && r.games && r.games.length) {
     html += '<div class="sb-recent">'
-      + '<div class="sb-recent-h"><span>마지막 KBO 경기</span><b style="color:#ffd282">' + escHtml(r.label || '') + '</b>'
+      + '<div class="sb-recent-h"><span>마지막 프로야구 경기</span><b style="color:#ffd282">' + escHtml(r.label || '') + '</b>'
       + (r.series ? '<span>· ' + escHtml(r.series) + '</span>' : '') + '</div>'
       + r.games.map(sbGameHtml).join('')
       + '</div>';
@@ -11732,14 +11768,14 @@ function sbQuietHtml(){
   var html = '<div class="sb-off">';
   var schedBtn = '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button>';
   if (left !== null && left > 0) {
-    html += '<div class="sb-off-em">⚾ ' + sbOpenYear() + ' KBO 정규시즌 개막 준비 중</div>'
+    html += '<div class="sb-off-em">⚾ ' + sbOpenYear() + ' 프로야구 정규시즌 개막 준비 중</div>'
       + '<div class="sb-dday"><span class="lbl">' + sbOpenYear() + ' 개막까지</span><span class="d">D-' + left + '</span></div>'
       + '<div class="sb-off-note">' + sbOpenDot() + ' · ' + escHtml(SB_OPENING_NOTE) + '</div>'
       + s27OpenStripHtml()
       + '<p class="sb-off-hint">개막하면 이 자리에 오늘 경기 스코어와 선발·현재 투수가 자동으로 올라와요.</p>'
       + schedBtn;
   } else if (left === 0) {
-    html += '<div class="sb-off-em">⚾ 오늘은 ' + sbOpenYear() + ' KBO 정규시즌 개막일이에요</div>'
+    html += '<div class="sb-off-em">⚾ 오늘은 ' + sbOpenYear() + ' 프로야구 정규시즌 개막일이에요</div>'
       + '<p class="sb-off-hint">오늘 경기 스코어와 선발 투수는 KBO 공식 경기센터에서 가장 먼저 확인할 수 있어요.</p>'
       + schedBtn;
   } else {
@@ -11755,7 +11791,7 @@ function sbBodyHtml(){
   var d = SB_STATE.data;
   if (!d) {
     if (SB_STATE.phase === 'error') return sbQuietHtml();
-    if (SB_STATE.phase === 'loading') return '<div class="sb-load">KBO 경기 정보를 불러오는 중이에요…</div>';
+    if (SB_STATE.phase === 'loading') return '<div class="sb-load">프로야구 경기 정보를 불러오는 중이에요…</div>';
     return '<div class="sb-load">전광판을 준비하고 있어요…</div>';
   }
   if (!d.ok) return sbQuietHtml();
@@ -11783,7 +11819,7 @@ function sbCardHtml(){
   return '<div class="sb-card" id="sbCard">'
     + '<div class="sb-head">'
     + '<div class="sb-ico">⚾</div>'
-    + '<div><h3>오늘의 KBO 전광판</h3><div class="sb-sub">스코어 · 선발 · 현재 마운드 투수</div></div>'
+    + '<div><h3>오늘의 프로야구 전광판</h3><div class="sb-sub">스코어 · 선발 · 현재 마운드 투수</div></div>'
     + liveBadge
     + '<div class="sb-ref">'
     + '<button type="button" class="sb-refbtn" data-sbrefresh="1"' + (busy ? ' disabled' : '') + '>' + (busy ? '⏳ 불러오는 중' : '🔄 새로고침') + '</button>'
@@ -12297,5 +12333,54 @@ if (document.readyState === 'loading') {
     </div>
   </div>
 </div>
+
+<!-- ══════════ 📢 1.0.2 업데이트 공지 (버전마다 한 번) ══════════ -->
+<div class="upd-ov" id="updNotice" hidden role="dialog" aria-modal="true" aria-labelledby="updNoticeTitle">
+  <div class="upd-card">
+    <div class="upd-top">
+      <span class="upd-badge">공지</span>
+      <b class="upd-title" id="updNoticeTitle">📢 뚜벅이 야구장 업데이트 공지</b>
+      <button type="button" class="upd-x" id="updNoticeX" aria-label="공지 닫기">✕</button>
+    </div>
+    <p class="upd-lead">상표권·저작권 보호를 위해 일부 명칭을 정비했어요.</p>
+    <ul class="upd-list">
+      <li><b>🎫 복권</b> — 영문 이름을 <b>BASEBALL SCRATCH</b>로, 티켓 번호 앞글자를 <b>PRO</b>로 바꿨어요.</li>
+      <li><b>🏏 미니게임</b> — 'KBO 신인 드래프트 · KBO 1군 · KBO 올스타'를 <b>프로야구 신인 드래프트 · 프로 1군 · 프로 올스타</b>로, 드래프트·빅리그 구단 이름도 <b>자체 가상 구단</b>으로 바꿨어요.</li>
+      <li><b>🎲 부루마불</b> — 해외 구단 이름을 <b>LA 블루 · 규슈 골드</b> 같은 자체 명칭으로 바꿨어요.</li>
+      <li><b>🎊 구단 응원 문구</b> — 각 구단 공식 캐치프레이즈 대신 앱에서 새로 지은 응원 문구를 보여 줘요.</li>
+      <li><b>⚖️ 비공식 팬 앱 고지</b> — 이 앱은 KBO(한국야구위원회) 및 각 구단과 공식 제휴·승인 관계가 없는 비공식 팬 앱임을 하단과 안내 영역에 밝혔어요.</li>
+    </ul>
+    <p class="upd-note">2027 정규시즌 일정·20개 구장 안내·전광판 같은 정보는 공개된 공식 발표 자료를 바탕으로 그대로 제공해요.</p>
+    <button type="button" class="upd-ok" id="updNoticeOk">확인</button>
+  </div>
+</div>
+<script>
+/* ─────────────────────────────────────────────────────────────
+   📢 업데이트 공지 — 버전마다 한 번만 뜬다 (2026-12-19 · 1.0.2)
+   · 닫으면 localStorage 에 기억해 다음부터는 뜨지 않는다.
+   · 웹(GitHub Pages·스토어 빌드)·미니앱 모두에서 같은 방식으로 뜬다.
+   ───────────────────────────────────────────────────────────── */
+(function () {
+  'use strict';
+  var KEY = 'dubi.updateNotice.v1_0_2';
+  var ov = document.getElementById('updNotice');
+  if (!ov) return;
+  var done = false;
+  try { done = window.localStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (done) return;
+  function close() {
+    ov.hidden = true;
+    ov.setAttribute('aria-hidden', 'true');
+    try { window.localStorage.setItem(KEY, '1'); } catch (e) {}
+  }
+  var okBtn = document.getElementById('updNoticeOk');
+  var xBtn = document.getElementById('updNoticeX');
+  if (okBtn) okBtn.addEventListener('click', close, false);
+  if (xBtn) xBtn.addEventListener('click', close, false);
+  ov.hidden = false;
+  ov.removeAttribute('aria-hidden');
+  window.__dubiUpdateNotice = { key: KEY, visible: function(){ return !ov.hidden; }, close: close };
+})();
+</script>
 </body>
 </html>
