@@ -10607,14 +10607,17 @@ function bmCellHit(pos){
 }
 
 /* ── 🔥 부루마불 레이지(Rage) 충전 ───────────────────────────────
-   주사위 굴리기 단추를 꾹 누르고 있으면 게이지가 0→100% 차오르며
+   주사위 굴리기 단추를 꾹 누르고 있으면 게이지가 0→1100ms 동안 0→100% 차오르며
    (노랑 → 주황 → 붉은 불꽃 MAX) 단추·판이 미세하게 떨고 글로우가 강해진다.
-   손을 떼면 불꽃·스파크·충격파·MAX RAGE! 배지와 함께 주사위가 굴러간다.
-   짧게 탭해도 약 0.3초 빠른 차징으로 채운 뒤 자동 발사한다.
+   · 꾹 눌러 실제로 100% 에 도달했을 때만 🔥 MAX RAGE! 배지와 풀 폭발
+     (불꽃·스파크·충격파 2겹·섬광·임팩트 셰이크·합성음)이 터진다.
+   · 짧게 탭하면 100%까지 채우지 않고, 누른 만큼(약 15~35%)에서 가벼운 링·스파크만
+     있고 바로 주사위가 굴러간다(MAX 배지·화면 흔들림·합성음 없음).
    · 굴림 자체는 기존 bmRoll() 을 그대로 불러 AI 턴·온라인 대전·bmLand 흐름을 건드리지 않는다. */
-var BM_RAGE_MS = 1100;       /* 꾹 눌러 100% 까지 차는 시간 */
-var BM_RAGE_TAP_MS = 300;    /* 짧게 탭했을 때 빠른 차징 시간 */
-var bmRage = { on:false, hold:false, auto:false, p:0, t0:0, dur:BM_RAGE_MS, raf:0, rafType:'raf' };
+var BM_RAGE_MS = 1100;        /* 꾹 눌러 100% 까지 차는 시간 */
+var BM_RAGE_TAP_MIN = 0.15;   /* 짧게 탭했을 때 최소 충전(15%) */
+var BM_RAGE_TAP_MAX = 0.35;   /* 짧게 탭했을 때 최대 충전(35%) */
+var bmRage = { on:false, hold:false, p:0, t0:0, dur:BM_RAGE_MS, raf:0, rafType:'raf', maxed:false };
 
 function bmRageNow(){ return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
 function bmRageTick(fn){ try { bmRage.rafType = 'raf'; return requestAnimationFrame(fn); } catch(e){ bmRage.rafType = 'to'; return setTimeout(fn, 16); } }
@@ -10680,47 +10683,55 @@ function bmRageClearVisual(){
   if (els.fill) els.fill.style.width = '0%';
   if (els.btn){ els.btn.style.background = ''; els.btn.style.borderColor = ''; els.btn.style.color = ''; els.btn.style.boxShadow = ''; }
 }
-function bmRageStart(auto){
+function bmRageStart(){
   if (bmRage.on) return;
   if (bm.phase !== 'play' || bm.over || bm.busy) return;
   if (bm.mode === 'online' && bm.turn !== bmSeat()) return;
   var btn = document.getElementById('bmRoll');
   if (!btn || btn.disabled) return;
-  bmRage.on = true; bmRage.hold = !auto; bmRage.auto = !!auto;
+  bmRage.on = true; bmRage.hold = true; bmRage.maxed = false;
   bmRage.t0 = bmRageNow();
-  bmRage.dur = auto ? BM_RAGE_TAP_MS : BM_RAGE_MS;
+  bmRage.dur = BM_RAGE_MS;
   try { bmSndArm(); } catch(e){}
   bmRagePaint(0);
   bmRageStopTick(bmRage.raf); bmRage.raf = 0;
   bmRage.raf = bmRageTick(bmRageStep);
 }
+function bmRageTap(){
+  /* 키보드(Enter·Space) — 짧게 탭한 것과 같은 가벼운 굴림(15~35%), MAX 없음 */
+  if (bmRage.on) return;
+  if (bm.phase !== 'play' || bm.over || bm.busy) return;
+  if (bm.mode === 'online' && bm.turn !== bmSeat()) return;
+  var btn = document.getElementById('bmRoll');
+  if (!btn || btn.disabled) return;
+  var p = BM_RAGE_TAP_MIN + Math.random() * (BM_RAGE_TAP_MAX - BM_RAGE_TAP_MIN);
+  bmRage.on = true; bmRage.hold = false; bmRage.maxed = false;
+  bmRage.t0 = bmRageNow();
+  try { bmSndArm(); } catch(e){}
+  bmRagePaint(p);
+  bmRageFire(p, false);
+}
 function bmRageStep(){
   bmRage.raf = 0;
   if (!bmRage.on) return;
   var p = Math.min(1, (bmRageNow() - bmRage.t0) / bmRage.dur);
+  if (p >= 1) bmRage.maxed = true;
   bmRagePaint(p);
-  if (p >= 1){
-    if (bmRage.auto){ bmRageFire(1); return; }   /* 짧게 탭 — 100% 차면 자동 발사 */
-    return;                                      /* 꾹 누른 채 MAX 유지 — 손을 떼면 발사 */
-  }
+  if (p >= 1) return;                            /* 꾹 눌러 100% MAX 도달 — 자동 발사 없이 손을 떼면 발사 */
   bmRage.raf = bmRageTick(bmRageStep);
 }
 function bmRageRelease(){
   if (!bmRage.on || !bmRage.hold) return;
-  if (bmRage.p < 0.3){
-    /* 짧게 탭 — 빠른 차징으로 마저 채운 뒤 발사 */
-    bmRage.hold = false; bmRage.auto = true;
-    bmRage.dur = BM_RAGE_TAP_MS;
-    bmRage.t0 = bmRageNow() - bmRage.p * BM_RAGE_TAP_MS;
-    bmRageStopTick(bmRage.raf); bmRage.raf = 0;
-    bmRage.raf = bmRageTick(bmRageStep);
-    return;
+  var p = bmRage.p;
+  if (p < BM_RAGE_TAP_MIN){
+    /* 짧게 탭 — 100%까지 채우지 않고 누른 만큼(15~35%)에서 가볍게 굴린다 */
+    p = BM_RAGE_TAP_MIN + Math.random() * (BM_RAGE_TAP_MAX - BM_RAGE_TAP_MIN);
   }
-  bmRageFire(bmRage.p);
+  bmRageFire(p, bmRage.maxed || p >= 0.999);
 }
 function bmRageCancel(){
   if (!bmRage.on) return;
-  bmRage.on = false; bmRage.hold = false; bmRage.auto = false; bmRage.p = 0;
+  bmRage.on = false; bmRage.hold = false; bmRage.maxed = false; bmRage.p = 0;
   bmRageStopTick(bmRage.raf); bmRage.raf = 0;
   bmRageClearVisual();
   var btn = document.getElementById('bmRoll');
@@ -10729,49 +10740,66 @@ function bmRageCancel(){
     btn.textContent = mine ? '🎲 주사위 굴리기' : '⏳ 상대 차례';
   }
 }
-function bmRageFire(p){
+function bmRageFire(p, full){
   if (!bmRage.on) return;
-  p = Math.max(0.15, Math.min(1, Number(p) || bmRage.p || 1));
-  bmRage.on = false; bmRage.hold = false; bmRage.auto = false;
+  full = !!full || !!bmRage.maxed || p >= 0.999;
+  p = Math.max(0.15, Math.min(1, Number(p) || bmRage.p || 0.15));
+  bmRage.on = false; bmRage.hold = false; bmRage.maxed = false;
   bmRageStopTick(bmRage.raf); bmRage.raf = 0;
   bmRageClearVisual();
-  bmRageBlast(p);
+  bmRageBlast(p, full);
   /* 기존 흐름 그대로 주사위를 굴린다 — 판 잠금·턴·bmLand 모두 bmRoll 안에 있다 */
   if (bm.phase !== 'play' || bm.busy || bm.over) return;
   if (bm.mode === 'online' && bm.turn !== bmSeat()) return;
   bmRoll();
 }
-function bmRageBlast(p){
-  p = Math.max(0.2, Math.min(1, p || 1));
+function bmRageBlast(p, full){
+  full = !!full;
+  p = Math.max(0.15, Math.min(1, p || 1));
   var board = document.getElementById('bmBoard');
   if (!board) return;
   var old = board.querySelector('.bm-rage-fx');
   if (old && old.parentNode) old.parentNode.removeChild(old);
   var fx = document.createElement('div');
-  fx.className = 'bm-rage-fx';
+  fx.className = 'bm-rage-fx ' + (full ? 'full' : 'light');
   fx.setAttribute('aria-hidden', 'true');
-  var html = '<span class="rf-flash"></span><span class="rf-ring"></span><span class="rf-ring b"></span>';
-  var n = Math.round(16 + p * 16);          /* 16~32개 불꽃·스파크 */
-  for (var i = 0; i < n; i++){
-    var a = Math.round(i * (360 / n) + (i % 3) * 5);
-    var d = Math.round(46 + (i % 4) * 20 + p * 18);
-    var kind = '', ch = '';
-    if (i % 5 === 1){ kind = ' fl'; ch = '🔥'; }
-    else if (i % 5 === 3){ kind = ' st'; ch = '✦'; }
-    html += '<i class="rf-sp' + kind + '" style="--a:' + a + 'deg; --d:' + d + 'px; --dl:' + ((i % 3) * 0.03).toFixed(2) + 's">' + ch + '</i>';
+  var html = '';
+  if (full){
+    /* 🔥 MAX 도달 — 불꽃·스파크 16~32개 + 충격파 링 2겹 + 섬광 + MAX RAGE! 배지 */
+    html += '<span class="rf-flash"></span><span class="rf-ring"></span><span class="rf-ring b"></span>';
+    var n = Math.round(16 + p * 16);
+    for (var i = 0; i < n; i++){
+      var a = Math.round(i * (360 / n) + (i % 3) * 5);
+      var d = Math.round(46 + (i % 4) * 20 + p * 18);
+      var kind = '', ch = '';
+      if (i % 5 === 1){ kind = ' fl'; ch = '🔥'; }
+      else if (i % 5 === 3){ kind = ' st'; ch = '✦'; }
+      html += '<i class="rf-sp' + kind + '" style="--a:' + a + 'deg; --d:' + d + 'px; --dl:' + ((i % 3) * 0.03).toFixed(2) + 's">' + ch + '</i>';
+    }
+    html += '<em class="rf-badge">🔥 MAX RAGE!</em>';
+  } else {
+    /* 가벼운 굴림 — 작은 링 하나 + 짧은 스파크 몇 개. MAX 배지·섬광·화면 흔들림·합성음 없음 */
+    if (p >= 0.3) html += '<span class="rf-ring b"></span>';
+    var m = Math.round(4 + p * 8);
+    for (var j = 0; j < m; j++){
+      var aj = Math.round(j * (360 / m) + (j % 2) * 11);
+      var dj = Math.round(26 + (j % 3) * 10 + p * 14);
+      html += '<i class="rf-sp" style="--a:' + aj + 'deg; --d:' + dj + 'px; --dl:' + ((j % 2) * 0.02).toFixed(2) + 's"></i>';
+    }
   }
-  html += '<em class="rf-badge">🔥 MAX RAGE!</em>';
   fx.innerHTML = html;
   board.appendChild(fx);
-  board.classList.remove('impact'); void board.offsetWidth; board.classList.add('impact');
-  var wrap = document.querySelector('.wrap');
-  if (wrap && wrap.classList){
-    wrap.classList.remove('screen-shake'); void wrap.offsetWidth; wrap.classList.add('screen-shake');
-    setTimeout(function(){ if (wrap.classList) wrap.classList.remove('screen-shake'); }, 340);
+  if (full){
+    board.classList.remove('impact'); void board.offsetWidth; board.classList.add('impact');
+    var wrap = document.querySelector('.wrap');
+    if (wrap && wrap.classList){
+      wrap.classList.remove('screen-shake'); void wrap.offsetWidth; wrap.classList.add('screen-shake');
+      setTimeout(function(){ if (wrap.classList) wrap.classList.remove('screen-shake'); }, 340);
+    }
+    setTimeout(function(){ if (board.classList) board.classList.remove('impact'); }, 400);
+    try { bmSfx('rage'); } catch(e){}
   }
-  setTimeout(function(){ if (board.classList) board.classList.remove('impact'); }, 400);
-  setTimeout(function(){ if (fx.parentNode) fx.parentNode.removeChild(fx); }, 1250);
-  try { bmSfx('rage'); } catch(e){}
+  setTimeout(function(){ if (fx.parentNode) fx.parentNode.removeChild(fx); }, full ? 1250 : 820);
 }
 function bindBmRageBtn(btn){
   if (!btn || btn.__rageBound) return;
@@ -10785,7 +10813,7 @@ function bindBmRageBtn(btn){
       try { if (btn.setPointerCapture && pid !== undefined) btn.setPointerCapture(pid); } catch(e){}
     }
     lastUp = Date.now();
-    bmRageStart(false);
+    bmRageStart();
   }
   function up(ev){
     if (ev && ev.type === 'pointerup' && pid !== null && ev.pointerId !== undefined && ev.pointerId !== pid) return;
@@ -10803,10 +10831,10 @@ function bindBmRageBtn(btn){
     if (ev && ev.preventDefault) ev.preventDefault();
     if (Date.now() - lastUp < 700) return;     /* 포인터로 누른 뒤 올라오는 click 은 이미 처리 */
     if (btn.disabled) return;
-    bmRageStart(true);                         /* 키보드(Enter·Space) — 빠른 차징 후 발사 */
+    bmRageTap();                               /* 키보드(Enter·Space) — 짧게 탭한 것과 같은 가벼운 굴림 */
   });
   if (typeof window.PointerEvent === 'undefined'){
-    btn.addEventListener('touchstart', function(){ lastUp = Date.now(); bmRageStart(false); }, {passive:true});
+    btn.addEventListener('touchstart', function(){ lastUp = Date.now(); bmRageStart(); }, {passive:true});
     btn.addEventListener('touchend', function(){ lastUp = Date.now(); bmRageRelease(); }, {passive:true});
     btn.addEventListener('touchcancel', function(){ lastUp = Date.now(); bmRageCancel(); }, {passive:true});
   }
