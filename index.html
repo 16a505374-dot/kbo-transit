@@ -235,6 +235,33 @@
   .sec-h h3{margin:0; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:15px; color:#f0e5d2;}
   .sec-h .sub{margin-left:auto; font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.12em; color:#6d7d8d; text-transform:uppercase;}
   .sec-b{padding:10px 13px 12px;}
+  /* ── 아코디언(눌러서 펴기) — 긴 섹션·패널의 속을 접어 두고 헤더를 누르면 부드럽게 펼쳐진다 ── */
+  .acc{position:relative;}
+  .acc .acc-h{display:flex; align-items:center; gap:9px; width:100%; margin:0; padding:11px 13px 10px; appearance:none; -webkit-appearance:none; background:none; border:0; color:inherit; font:inherit; text-align:left; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; border-radius:14px 14px 0 0;}
+  .acc .acc-h:active{background:rgba(255,255,255,.045);}
+  .acc .acc-h .ico{width:24px; height:24px; border-radius:7px; display:grid; place-items:center; background:rgba(255,181,69,.14); color:var(--led); flex:0 0 24px; font-size:15px; line-height:1;}
+  .acc .acc-h .ico svg{width:14px; height:14px;}
+  .acc-tt{display:block; flex:1; min-width:0;}
+  .acc-title{display:block; font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:15px; color:#f0e5d2; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .acc-sum{display:block; margin-top:1px; font-size:11px; font-weight:500; color:#93a6b8; line-height:1.4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .acc-sum b{color:#ffd282; font-weight:700;}
+  .acc .acc-h .sub{flex:none; margin-left:0; font-family:'Barlow Condensed',sans-serif; font-size:10px; letter-spacing:.12em; color:#6d7d8d; text-transform:uppercase;}
+  .acc-chev{flex:0 0 24px; width:24px; height:24px; border-radius:8px; display:grid; place-items:center; background:rgba(255,181,69,.13); color:#ffd282; font-size:11px; line-height:1; transition:transform .3s cubic-bezier(.2,.8,.2,1), background .2s ease, color .2s ease;}
+  .acc.open .acc-h .acc-chev{transform:rotate(180deg); background:rgba(255,181,69,.3); color:#fff3cf;}
+  .acc > .acc-b{display:grid; grid-template-rows:0fr; visibility:hidden; transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1), visibility 0s linear .32s;}
+  .acc.open > .acc-b{grid-template-rows:1fr; visibility:visible; transition:grid-template-rows .32s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0s;}
+  .acc > .acc-b > .acc-in{overflow:hidden; min-height:0;}
+  .sec.acc > .acc-h{border-bottom:0;}
+  .sec.acc.open > .acc-h{border-bottom:1px solid rgba(255,255,255,.07);}
+  /* 게임 탭의 gbox 패널용 아코디언 */
+  .gbox.acc{padding:0;}
+  .gbox.acc > .acc-h{padding:12px 13px 11px;}
+  .gbox.acc > .acc-b > .acc-in > .gacc-body{padding:0 13px 13px;}
+  .gacc-head{display:flex; align-items:center; gap:4px; padding-right:13px; border-bottom:0;}
+  .gacc-head > .acc-h{flex:1; min-width:0; border-radius:14px 0 0 14px;}
+  .gacc-acts{display:flex; gap:5px; flex:none;}
+  .gbox.acc.open > .gacc-head{border-bottom:1px solid rgba(255,255,255,.07);}
+  @media (max-width:480px){ .acc .acc-h .sub{display:none;} }
   .item + .item{margin-top:10px; padding-top:10px; border-top:1px dashed rgba(255,255,255,.09);}
   .item .t{font-size:13px; font-weight:600; color:#f2d7a6;}
   .item .d{font-size:12.5px; color:#c8d3de; margin-top:3px; line-height:1.58;}
@@ -1514,6 +1541,45 @@
   .bm-roll.rolling{background:linear-gradient(180deg,#ffe9c4,#eec27c);}
   .bm-roll{width:100%; max-width:170px; padding:8px 10px; border-radius:11px; border:1px solid #e9b96b; background:linear-gradient(180deg,#f7d9a3,#e9b96b); color:#20180a; font-family:'Do Hyeon',sans-serif; font-size:14px; cursor:pointer; touch-action:manipulation; box-shadow:0 8px 18px -12px rgba(233,185,107,.9);}
   .bm-roll[disabled]{opacity:.45; box-shadow:none;}
+  /* ── 🔥 레이지(Rage) 충전 — 주사위 굴리기 단추를 꾹 누르면 게이지가 차오르고 손을 떼면 터진다 ── */
+  .bm-center > .bm-rollbox{z-index:9;}
+  .bm-rollbox{position:relative; width:100%; max-width:170px; display:flex; justify-content:center; touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;}
+  .bm-rollbox .bm-roll{max-width:100%; position:relative; z-index:2; -webkit-user-select:none; user-select:none;}
+  .bm-rollbox.charging .bm-roll{animation:bmRageBtnShake .085s linear infinite;}
+  .bm-rollbox.max .bm-roll{animation:bmRageBtnShakeMax .075s linear infinite;}
+  .bm-rage-meter{position:absolute; left:5px; right:5px; bottom:-6px; height:6px; border-radius:999px; background:rgba(4,9,14,.72); border:1px solid rgba(255,255,255,.2); overflow:hidden; opacity:0; transform:scaleX(.8); transition:opacity .16s ease, transform .2s ease; pointer-events:none; z-index:3;}
+  .bm-rollbox.charging .bm-rage-meter{opacity:1; transform:scaleX(1);}
+  .bm-rage-meter i{display:block; width:0%; height:100%; border-radius:inherit; background:linear-gradient(90deg,#ffe66d 0%,#ffb545 42%,#ff7a2a 72%,#ff2d1a 100%); box-shadow:0 0 10px rgba(255,140,40,.9); transition:width .04s linear;}
+  .bm-rollbox.max .bm-rage-meter i{background:linear-gradient(90deg,#ffb545,#ff4d1f 55%,#fff0b8); animation:bmRageMeterFlame .28s linear infinite alternate;}
+  .bm-rage-max{position:absolute; left:50%; top:-2px; transform:translate(-50%,-100%) scale(.5); opacity:0; z-index:9; pointer-events:none; font-family:'Do Hyeon',sans-serif; font-size:13px; line-height:1; letter-spacing:.02em; color:#fff8e6; background:linear-gradient(180deg,#ff8a2a,#e22418 72%,#b40f0a); border:1.5px solid #fff3c8; border-radius:999px; padding:4px 10px 5px; white-space:nowrap; box-shadow:0 0 18px rgba(255,80,20,.95), 0 0 0 3px rgba(255,170,60,.3), 0 6px 14px -6px #000; transition:opacity .12s ease, transform .18s cubic-bezier(.2,1.6,.4,1);}
+  .bm-rollbox.max .bm-rage-max{opacity:1; transform:translate(-50%,-100%) scale(1); animation:bmRageMaxPulse .42s ease-in-out infinite alternate;}
+  .bm-board.raging{transition:box-shadow .12s linear;}
+  .bm-board.raging.r1{box-shadow:inset 0 0 14px rgba(255,200,60,.26), 0 16px 34px -26px #000; animation:bmRageBoardShake .13s linear infinite;}
+  .bm-board.raging.r2{box-shadow:inset 0 0 26px rgba(255,140,40,.46), 0 0 18px rgba(255,120,30,.4); animation:bmRageBoardShake .1s linear infinite;}
+  .bm-board.raging.r3{box-shadow:inset 0 0 40px rgba(255,70,25,.66), 0 0 30px rgba(255,90,20,.62); animation:bmRageBoardShakeMax .085s linear infinite;}
+  .bm-board.impact{animation:bmImpact .38s cubic-bezier(.36,.07,.19,.97);}
+  .wrap.screen-shake{animation:bmScreenShake .3s cubic-bezier(.36,.07,.19,.97);}
+  @keyframes bmRageBtnShake{0%{transform:translate(0,0) rotate(0deg);} 25%{transform:translate(-.7px,.5px) rotate(-.4deg);} 50%{transform:translate(.6px,-.5px) rotate(.3deg);} 75%{transform:translate(-.4px,-.3px) rotate(-.2deg);} 100%{transform:translate(0,0) rotate(0deg);}}
+  @keyframes bmRageBtnShakeMax{0%{transform:translate(0,0) rotate(0deg) scale(1.02);} 25%{transform:translate(-1.2px,.8px) rotate(-.8deg) scale(1.03);} 50%{transform:translate(1.1px,-.9px) rotate(.7deg) scale(1.02);} 75%{transform:translate(-.8px,-.5px) rotate(-.4deg) scale(1.03);} 100%{transform:translate(.5px,.4px) rotate(.3deg) scale(1.02);}}
+  @keyframes bmRageBoardShake{0%{transform:translate(0,0);} 25%{transform:translate(-.7px,.4px);} 50%{transform:translate(.6px,-.5px);} 75%{transform:translate(-.4px,-.3px);} 100%{transform:translate(0,0);}}
+  @keyframes bmRageBoardShakeMax{0%{transform:translate(0,0);} 25%{transform:translate(-1.4px,.9px);} 50%{transform:translate(1.3px,-1px);} 75%{transform:translate(-.8px,-.6px);} 100%{transform:translate(.6px,.5px);}}
+  @keyframes bmImpact{0%{transform:translate(0,0) scale(1);} 12%{transform:translate(-2.8px,1.8px) scale(1.012);} 28%{transform:translate(2.8px,-2px) scale(1.01);} 46%{transform:translate(-2.2px,-1.4px) scale(1.006);} 66%{transform:translate(1.6px,1.2px) scale(1.003);} 84%{transform:translate(-.8px,-.6px) scale(1.001);} 100%{transform:translate(0,0) scale(1);}}
+  @keyframes bmScreenShake{0%{transform:translate(0,0);} 15%{transform:translate(-2px,1.4px);} 32%{transform:translate(2px,-1.4px);} 50%{transform:translate(-1.4px,-1px);} 68%{transform:translate(1.2px,.8px);} 84%{transform:translate(-.6px,-.4px);} 100%{transform:translate(0,0);}}
+  @keyframes bmRageMeterFlame{0%{filter:brightness(1);} 100%{filter:brightness(1.45);}}
+  @keyframes bmRageMaxPulse{0%{transform:translate(-50%,-100%) scale(1);} 100%{transform:translate(-50%,-100%) scale(1.1);}}
+  /* 💥 터지는 순간 — 불꽃·스파크 파티클 + 충격파 + MAX RAGE! 배지 */
+  .bm-rage-fx{position:absolute; inset:0; z-index:30; pointer-events:none; overflow:hidden; border-radius:14px;}
+  .bm-rage-fx .rf-flash{position:absolute; left:50%; top:50%; width:340px; height:340px; margin:-170px 0 0 -170px; border-radius:50%; background:radial-gradient(circle,rgba(255,250,220,.98) 0%, rgba(255,180,70,.85) 26%, rgba(255,70,20,.55) 52%, rgba(255,60,20,0) 74%); animation:bmRageFlash .46s ease-out forwards;}
+  .bm-rage-fx .rf-ring{position:absolute; left:50%; top:50%; width:150px; height:150px; margin:-75px 0 0 -75px; border-radius:50%; border:5px solid rgba(255,120,40,.95); box-shadow:0 0 30px rgba(255,90,20,.95), inset 0 0 22px rgba(255,200,80,.7); animation:bmRageRing .72s cubic-bezier(.16,.72,.3,1) forwards;}
+  .bm-rage-fx .rf-ring.b{width:96px; height:96px; margin:-48px 0 0 -48px; border-color:rgba(255,236,160,1); border-width:4px; animation-delay:.09s;}
+  .bm-rage-fx .rf-sp{position:absolute; left:50%; top:50%; width:9px; height:9px; margin:-4.5px 0 0 -4.5px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#fff8d0 0%,#ffc247 42%,#ff4a1c 100%); box-shadow:0 0 12px #ff7a2a, 0 0 4px #fff3c4; animation:bmRageSpark .82s cubic-bezier(.15,.7,.3,1) forwards; animation-delay:var(--dl,0s);}
+  .bm-rage-fx .rf-sp.fl{width:auto; height:auto; margin:0; background:none; box-shadow:none; font-style:normal; font-size:17px; line-height:1; filter:drop-shadow(0 0 8px rgba(255,110,30,.95));}
+  .bm-rage-fx .rf-sp.st{width:auto; height:auto; margin:0; background:none; box-shadow:none; font-style:normal; font-size:13px; line-height:1; color:#fff3b8; text-shadow:0 0 10px #ff9a2a, 0 0 4px #fff;}
+  .bm-rage-fx .rf-badge{position:absolute; left:50%; top:34%; transform:translate(-50%,-50%) scale(.4) rotate(-6deg); font-family:'Do Hyeon',sans-serif; font-style:normal; font-size:clamp(20px,6.6vw,28px); line-height:1; letter-spacing:.02em; color:#fff9e8; -webkit-text-stroke:1px #7a130a; text-shadow:0 0 20px rgba(255,90,20,1), 0 0 42px rgba(255,60,10,.75), 0 3px 0 #8c160c, 0 6px 14px rgba(0,0,0,.8); animation:bmRageBadge 1.05s cubic-bezier(.2,1.5,.3,1) forwards;}
+  @keyframes bmRageFlash{0%{opacity:1; transform:scale(.3);} 35%{opacity:.9; transform:scale(.9);} 100%{opacity:0; transform:scale(1.35);}}
+  @keyframes bmRageRing{0%{transform:scale(.25); opacity:0;} 14%{opacity:1;} 100%{transform:scale(2.1); opacity:0;}}
+  @keyframes bmRageSpark{0%{opacity:0; transform:rotate(var(--a)) translateX(14px) scale(.35);} 16%{opacity:1;} 55%{opacity:1; transform:rotate(var(--a)) translateX(var(--d)) scale(1.3);} 100%{opacity:0; transform:rotate(var(--a)) translateX(calc(var(--d) + 38px)) scale(.2);}}
+  @keyframes bmRageBadge{0%{opacity:0; transform:translate(-50%,-50%) scale(.3) rotate(-14deg);} 18%{opacity:1; transform:translate(-50%,-50%) scale(1.22) rotate(4deg);} 34%{transform:translate(-50%,-50%) scale(1) rotate(-2deg);} 72%{opacity:1; transform:translate(-50%,-50%) scale(1.04) rotate(-1deg);} 100%{opacity:0; transform:translate(-50%,-50%) scale(1.3) rotate(3deg);}}
   .bm-wallets{display:flex; gap:4px; width:100%;}
   .bm-wal{flex:1; min-width:0; border-radius:9px; padding:3px 4px; text-align:center; background:rgba(0,0,0,.28); border:1px solid rgba(255,255,255,.09);}
   .bm-wal.on{border-color:#ffd282; background:rgba(255,210,130,.16);}
@@ -1848,12 +1914,14 @@
     </div>
   </details>
 
-<section class="sec" id="staticTransitLinks">
-    <div class="sec-h">
-      <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></div>
-      <h3>기차 · 버스 시간표 바로가기</h3>
+<section class="sec acc" id="staticTransitLinks" data-acc="more:transit" data-acc-dflt="0">
+    <button type="button" class="acc-h" aria-expanded="false" aria-controls="accb-more-transit">
+      <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+      <span class="acc-tt"><span class="acc-title">기차 · 버스 시간표 바로가기</span><span class="acc-sum">코레일 · SRT · 고속버스 · 시외버스 · 지도 6개 링크</span></span>
       <span class="sub">TIMETABLE</span>
-    </div>
+      <span class="acc-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="acc-b" id="accb-more-transit" aria-hidden="true"><div class="acc-in">
     <div class="sec-b">
       <div class="links">
         <a class="lnk" href="https://www.korail.com">코레일 (KTX·기차)</a>
@@ -1865,14 +1933,17 @@
       </div>
       <div class="note">기차·고속버스 시간표는 출발지와 요일에 따라 매일 달라져요. 위 버튼을 누르면 공식 예매·지도 화면이 열립니다.</div>
     </div>
+    </div></div>
   </section>
 
-  <section class="sec" id="staticTicketLinks">
-    <div class="sec-h">
-      <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></div>
-      <h3>야구장 티켓 예매 바로가기</h3>
+  <section class="sec acc" id="staticTicketLinks" data-acc="more:ticket" data-acc-dflt="0">
+    <button type="button" class="acc-h" aria-expanded="false" aria-controls="accb-more-ticket">
+      <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg></span>
+      <span class="acc-tt"><span class="acc-title">야구장 티켓 예매 바로가기</span><span class="acc-sum">티켓링크 · NOL 티켓 · 쓱닷컴 · 구단 예매 5곳</span></span>
       <span class="sub">BOOKING</span>
-    </div>
+      <span class="acc-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="acc-b" id="accb-more-ticket" aria-hidden="true"><div class="acc-in">
     <div class="sec-b">
       <div class="links">
         <a class="lnk" href="https://www.ticketlink.co.kr/sports/baseball">티켓링크 (LG·KT·한화·삼성·KIA)</a>
@@ -1883,14 +1954,17 @@
       </div>
       <div class="note">2군(퓨처스)은 고양 주말 경기만 현장 매표하며, 나머지 10곳은 무료 현장 입장입니다.</div>
     </div>
+    </div></div>
   </section>
 
-  <section class="sec" id="staticStoreLinks">
-    <div class="sec-h">
-      <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4l3 1.8L15 4l4 2.6-2 2.9V20H7V9.5L5 6.6z"/><path d="M9 4a3 3 0 0 0 6 0"/></svg></div>
-      <h3>구단 공식 온라인 스토어 바로가기</h3>
+  <section class="sec acc" id="staticStoreLinks" data-acc="more:store" data-acc-dflt="0">
+    <button type="button" class="acc-h" aria-expanded="false" aria-controls="accb-more-store">
+      <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4l3 1.8L15 4l4 2.6-2 2.9V20H7V9.5L5 6.6z"/><path d="M9 4a3 3 0 0 0 6 0"/></svg></span>
+      <span class="acc-tt"><span class="acc-title">구단 공식 온라인 스토어 바로가기</span><span class="acc-sum">10개 구단 공식 온라인 스토어 링크</span></span>
       <span class="sub">TEAM STORE</span>
-    </div>
+      <span class="acc-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="acc-b" id="accb-more-store" aria-hidden="true"><div class="acc-in">
     <div class="sec-b">
       <div class="links">
         <a class="lnk ghost" href="https://www.lgtwins.com/shop">LG 트윈스 (온라인샵)</a>
@@ -1906,17 +1980,20 @@
       </div>
       <div class="note">10개 구단은 판매처 구조가 제각각이에요(구단 홈페이지 안 샵·단독 몰·대형 쇼핑몰 입점·통합몰 코너). 주소는 2026년 12월 확인 기준이고, 주문·배송 문의는 산 쇼핑몰 고객센터로 하면 빨라요.</div>
     </div>
+    </div></div>
   </section>
 
   </div>
 
   <!-- 💬 건의·수정 요청 & 한마디 — 어느 탭에서든 페이지 맨 아래에 늘 떠 있다 -->
-  <section class="sec" id="feedbackSec">
-    <div class="sec-h">
-      <div class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H8l-5 4V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></div>
-      <h3>건의 · 수정 요청 &amp; 한마디</h3>
+  <section class="sec acc" id="feedbackSec" data-acc="feedback" data-acc-dflt="0">
+    <button type="button" class="acc-h" aria-expanded="false" aria-controls="accb-feedback">
+      <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-8 8H8l-5 4V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></span>
+      <span class="acc-tt"><span class="acc-title">건의 · 수정 요청 &amp; 한마디</span><span class="acc-sum">기능 추가 · 오류 제보 · 한마디 남기기</span></span>
       <span class="sub">SUGGESTION</span>
-    </div>
+      <span class="acc-chev" aria-hidden="true">▾</span>
+    </button>
+    <div class="acc-b" id="accb-feedback" aria-hidden="true"><div class="acc-in">
     <div class="fb-wrap">
       <p class="fb-hint">추가하고 싶은 기능, 고쳤으면 하는 곳, 하고 싶은 한마디를 남겨 주세요.<br>남긴 글은 <b>앱을 여는 모두에게</b> 보이고, 확인해서 하나씩 반영할게요. (욕설·도배는 자동으로 걸러요)</p>
       <div id="fkbForm">
@@ -1940,6 +2017,7 @@
       <div class="fb-list" id="fkbList"></div>
       <div class="fb-ro" id="fkbRo">지금은 글을 불러오지 못했어요. 잠시 뒤 다시 열어 보거나, 앱으로 열어 남겨 주세요.</div>
     </div>
+    </div></div>
   </section>
 
 <div class="foot">
@@ -3112,8 +3190,10 @@ function recFoodSec(s){
       + '<div class="rec-addr">' + escHtml(it.address || '') + '</div>'
       + '</div>';
   }).join('');
-  return sec('info', '착한가게 · 백년가게 추천 맛집 (' + list.length + '곳)', 'OFFICIAL PICK',
-    cards + '<div class="note">행정안전부 착한가격업소·소상공인시장진흥공단 백년가게 공식 자료 기준이에요. 방문 전 영업 여부를 확인해 주세요.</div>');
+  return accSecHtml({ key: 'st:' + s.id + ':food:food', dflt: 0, iconHtml: ICON.info,
+    title: '착한가게 · 백년가게 추천 맛집 (' + list.length + '곳)', sub: 'OFFICIAL PICK',
+    sum: accSumNames(list.map(function(it){ return it.name; })),
+    body: cards + '<div class="note">행정안전부 착한가격업소·소상공인시장진흥공단 백년가게 공식 자료 기준이에요. 방문 전 영업 여부를 확인해 주세요.</div>' });
 }
 
 /* 구단 목록 순서 — 2026 우승 구단(KIA)을 맨 위에 두고, 그다음 최근 성적순으로 굵어 둡니다:
@@ -3160,10 +3240,10 @@ function recCafeSec(s){
       + '<div class="rec-meta" style="color:#b8c7d6;font-size:11.5px;">📍 ' + escHtml(c.address || '') + '</div>'
       + '</div>';
   }).join('');
-  return '<div class="sec">'
-    + '<div class="sec-h"><div class="ico">☕</div><h3>구장 근처 추천 카페</h3><span class="sub">2곳</span></div>'
-    + cards
-    + '</div>';
+  return accSecHtml({ key: 'st:' + s.id + ':food:cafe', dflt: 0, iconHtml: '☕',
+    title: '구장 근처 추천 카페', sub: list.length + '곳',
+    sum: accSumNames(list.map(function(c){ return c.name; })),
+    body: cards });
 }
 
 const RECOMMENDED_BAKERIES = {
@@ -3215,10 +3295,10 @@ function recBakerySec(s){
       + '<div class="rec-meta" style="color:#b8c7d6;font-size:11.5px;">📍 ' + escHtml(b.address || '') + '</div>'
       + '</div>';
   }).join('');
-  return '<div class="sec">'
-    + '<div class="sec-h"><div class="ico">🥐</div><h3>야구도시 유명 빵집</h3><span class="sub">' + list.length + '곳</span></div>'
-    + cards
-    + '</div>';
+  return accSecHtml({ key: 'st:' + s.id + ':food:bakery', dflt: 0, iconHtml: '🥐',
+    title: '야구도시 유명 빵집', sub: list.length + '곳',
+    sum: accSumNames(list.map(function(b){ return b.name; })),
+    body: cards });
 }
 
 function nearText(s){
@@ -3295,12 +3375,116 @@ function setTransitMode(m){
   renderDetail();
 }
 
-function sec(icon, title, sub, bodyHtml, key){
+function sec(icon, title, sub, bodyHtml, key, acc){
   const hiddenAttr = (key && transitMode !== 'all' && key !== transitMode) ? ' hidden' : '';
+  if (acc && acc.key){
+    return accSecHtml({ key: acc.key, dflt: !!acc.dflt, k: key || '', hidden: !!hiddenAttr,
+      iconHtml: ICON[icon] || icon || '', title: title, sub: sub || '', sum: acc.sum || '', body: bodyHtml, cls: acc.cls || '' });
+  }
   return `<section class="sec" data-k="${key||''}"${hiddenAttr}>
     <div class="sec-h"><div class="ico">${ICON[icon]}</div><h3>${title}</h3>${sub?`<span class="sub">${sub}</span>`:''}</div>
     <div class="sec-b">${bodyHtml}</div>
   </section>`;
+}
+
+/* ── 아코디언(접기/펴기) 공통 도우미 ─────────────────────────────
+   · data-acc 키마다 펼침 상태를 sessionStorage(kbo_acc_v1)에 기억한다.
+     필터를 눌러 화면을 다시 그려도 펼쳐 둔 아코디언은 그대로 열려 있다.
+   · 처음 상태는 data-acc-dflt(1=열림, 0=접힘)를 따른다. 헤더(.acc-h)를 누르면 토글. */
+var ACC_OPEN = {};
+try { ACC_OPEN = JSON.parse(sessionStorage.getItem('kbo_acc_v1') || '{}') || {}; } catch(e){ ACC_OPEN = {}; }
+function accSaveOpen(){ try { sessionStorage.setItem('kbo_acc_v1', JSON.stringify(ACC_OPEN)); } catch(e){} }
+function accWanted(host){
+  var key = host.getAttribute('data-acc') || '';
+  if (key && Object.prototype.hasOwnProperty.call(ACC_OPEN, key)) return !!ACC_OPEN[key];
+  return host.getAttribute('data-acc-dflt') === '1';
+}
+function accApply(host, open){
+  if (!host) return;
+  host.classList.toggle('open', !!open);
+  var h = host.querySelector('.acc-h');
+  if (h) h.setAttribute('aria-expanded', open ? 'true' : 'false');
+  var b = host.querySelector('.acc-b');
+  if (b) b.setAttribute('aria-hidden', open ? 'false' : 'true');
+}
+function accHydrate(root){
+  var scope = (root && root.querySelectorAll) ? root : document;
+  var list = scope.querySelectorAll('.acc[data-acc]');
+  for (var i = 0; i < list.length; i++) accApply(list[i], accWanted(list[i]));
+}
+function accToggle(host){
+  if (!host) return;
+  var open = !host.classList.contains('open');
+  accApply(host, open);
+  var key = host.getAttribute('data-acc') || '';
+  if (key){ ACC_OPEN[key] = open; accSaveOpen(); }
+}
+function accSetOpen(key, open){
+  if (!key) return;
+  ACC_OPEN[key] = !!open; accSaveOpen();
+  var list = document.querySelectorAll('.acc[data-acc]');
+  for (var i = 0; i < list.length; i++){
+    if (list[i].getAttribute('data-acc') === key) accApply(list[i], !!open);
+  }
+}
+if (!window.__accClickBound){
+  window.__accClickBound = true;
+  document.addEventListener('click', function(ev){
+    var t = ev && ev.target;
+    var h = (t && t.closest) ? t.closest('.acc-h') : null;
+    if (!h) return;
+    var host = h.closest('.acc');
+    if (!host) return;
+    if (ev && ev.preventDefault) ev.preventDefault();
+    accToggle(host);
+  }, false);
+}
+function plainText(html){ return String(html == null ? '' : html).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim(); }
+function accSumItems(arr){
+  if (!arr || !arr.length) return '';
+  var first = plainText(arr[0].t || arr[0].name || '');
+  return first + (arr.length > 1 ? (' 외 ' + (arr.length - 1) + '개') : '');
+}
+function accSumNames(names, unit){
+  if (!names || !names.length) return '';
+  return String(names[0] || '') + (names.length > 1 ? (' 외 ' + (names.length - 1) + (unit || '곳')) : '');
+}
+function accSecHtml(o){
+  var key = o.key || '';
+  var id = o.id || ('accb-' + String(key).replace(/[^a-zA-Z0-9_-]/g, '-'));
+  var cls = 'sec acc' + (o.cls ? ' ' + o.cls : '');
+  var attrs = ' data-acc="' + key + '" data-acc-dflt="' + (o.dflt ? '1' : '0') + '"';
+  if (o.k !== undefined) attrs += ' data-k="' + (o.k || '') + '"' + (o.hidden ? ' hidden' : '');
+  if (o.id) attrs = ' id="' + o.id + '"' + attrs;
+  return '<section class="' + cls + '"' + attrs + '>'
+    + '<button type="button" class="acc-h" aria-expanded="false" aria-controls="' + id + '">'
+    + '<span class="ico">' + (o.iconHtml || '') + '</span>'
+    + '<span class="acc-tt"><span class="acc-title">' + (o.title || '') + '</span>'
+    + (o.sum ? '<span class="acc-sum">' + o.sum + '</span>' : '') + '</span>'
+    + (o.sub ? '<span class="sub">' + o.sub + '</span>' : '')
+    + '<span class="acc-chev" aria-hidden="true">▾</span>'
+    + '</button>'
+    + '<div class="acc-b" id="' + id + '" aria-hidden="true"><div class="acc-in">'
+    + '<div class="sec-b' + (o.bodyCls ? ' ' + o.bodyCls : '') + '">' + (o.body || '') + '</div>'
+    + '</div></div>'
+    + '</section>';
+}
+function accBoxHtml(o){
+  var key = o.key || '';
+  var headActs = o.acts ? '<div class="gacc-acts">' + o.acts + '</div>' : '';
+  var btn = '<button type="button" class="acc-h" aria-expanded="false">'
+    + (o.icon ? '<span class="ico">' + o.icon + '</span>' : '')
+    + '<span class="acc-tt"><span class="acc-title"' + (o.titleColor ? ' style="color:' + o.titleColor + '"' : '') + '>' + (o.title || '') + '</span>'
+    + (o.sum ? '<span class="acc-sum">' + o.sum + '</span>' : '') + '</span>'
+    + (o.sub ? '<span class="sub">' + o.sub + '</span>' : '')
+    + '<span class="acc-chev" aria-hidden="true">▾</span>'
+    + '</button>';
+  var head = o.acts ? '<div class="gacc-head">' + btn + headActs + '</div>' : btn;
+  return '<div class="gbox acc' + (o.cls ? ' ' + o.cls : '') + '" data-acc="' + key + '" data-acc-dflt="' + (o.dflt ? '1' : '0') + '"'
+    + (o.style ? ' style="' + o.style + '"' : '') + '>'
+    + head
+    + '<div class="acc-b"><div class="acc-in"><div class="gacc-body">' + (o.body || '') + '</div></div></div>'
+    + '</div>';
 }
 
 function items(arr){
@@ -3381,7 +3565,10 @@ function ticketSec(s){
       return '<a class="lnk ghost" href="' + l.u + '">' + l.n + '</a>';
     }).join('') + '</div>';
   }
-  return sec('ticket', '입장료 · 예매', 'TICKET', body);
+  return accSecHtml({ key: 'st:' + s.id + ':ticket', dflt: 0, iconHtml: ICON.ticket,
+    title: '입장료 · 예매', sub: 'TICKET',
+    sum: t.free ? ('무료 · ' + plainText(t.freeCap || '관람석 전 좌석 무료')) : (t.sum || '좌석 등급별 요금 · 예매처 안내'),
+    body: body });
 }
 
 function each(list, fn){
@@ -3481,8 +3668,9 @@ const STORES = {
 function storeSec(s){
   const st = STORES[s.id];
   if (!st) {
-    return sec('store','팀스토어 · 굿즈','STORE',
-      '<div class="d" style="font-size:12.5px;color:#c8d3de">2군(퓨처스) 구장에는 상설 팀스토어가 없어요. 구단 굿즈는 아래 <b>구단 공식 온라인 스토어</b>나 1군 홈구장 매장에서 살 수 있습니다.</div>');
+    return accSecHtml({ key: 'st:' + s.id + ':store', dflt: 0, iconHtml: ICON.store,
+      title: '팀스토어 · 굿즈', sub: 'STORE', sum: '2군 구장 · 구단 온라인 스토어 안내',
+      body: '<div class="d" style="font-size:12.5px;color:#c8d3de">2군(퓨처스) 구장에는 상설 팀스토어가 없어요. 구단 굿즈는 아래 <b>구단 공식 온라인 스토어</b>나 1군 홈구장 매장에서 살 수 있습니다.</div>' });
   }
   let body = items([{t:'매장 위치', d: st.where}]);
   if (st.hours) body += items([{t:'운영 시간', d: st.hours}]);
@@ -3493,7 +3681,10 @@ function storeSec(s){
     }).join('') + '</div>';
   }
   if (st.note) body += '<div class="note">' + st.note + '</div>';
-  return sec('store','팀스토어 · 굿즈','STORE', body);
+  return accSecHtml({ key: 'st:' + s.id + ':store', dflt: 0, iconHtml: ICON.store,
+    title: '팀스토어 · 굿즈', sub: 'STORE',
+    sum: (st.links && st.links.length) ? accSumNames(st.links.map(function(l){ return l.n; }), '개') : '매장 위치 · 운영 시간 · 굿즈 안내',
+    body: body });
 }
 
 /* ────────── 💬 건의·수정 요청 & 한마디 (공용 게시판) ──────────
@@ -3873,6 +4064,7 @@ function fkbBoot(){
   if (jump) {
     jump.addEventListener('click', function(e){
       if (e && e.preventDefault) e.preventDefault();
+      try { accSetOpen('feedback', true); } catch(err){}
       const sec = document.getElementById('feedbackSec');
       if (sec && sec.scrollIntoView) {
         try { sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch(err){}
@@ -4539,17 +4731,16 @@ function leaderboardBox(){
         + '</div>';
     }).join('');
   }
-  return ''
-    + '<div class="gbox" style="margin-top:10px;border:1.5px solid rgba(255,230,109,.45);background:linear-gradient(135deg,rgba(32,26,12,.92),rgba(18,28,42,.95));">'
-    + '  <div class="sec-h" style="padding:0 0 8px;border:none;display:flex;justify-content:space-between;align-items:center;">'
-    + '    <div style="display:flex;align-items:center;gap:6px;"><span class="ico">🏆</span><h3 style="color:#ffe66d;">전체 유저 실시간 랭킹 TOP 10</h3></div>'
-    + '    <div style="display:flex;gap:5px;">'
-    + '      <button type="button" class="gbtn pitch" data-rnkopen="1" style="padding:4px 9px;font-size:11px;">전체 순위</button>'
-    + '      <button type="button" class="gbtn pitch" id="btnRefreshLb" style="padding:4px 9px;font-size:11px;">🔄</button>'
-    + '    </div>'
-    + '  </div>'
-    +    rowsHtml
-    + '</div>';
+  var topSum = '아직 기록 없음 · 첫 1위 도전!';
+  if (shared && shared.length) topSum = '1위 ' + escHtml(shared[0].nickname) + ' · ' + Number(shared[0].pang_best).toLocaleString() + '점';
+  else if (lbRows && lbRows.length) topSum = '1위 ' + escHtml(lbRows[0].nickname) + ' · ' + Number(lbRows[0].best_score).toLocaleString() + '점';
+  return accBoxHtml({
+    key: 'game:lb', dflt: 0, icon: '🏆', title: '실시간 랭킹 TOP 10', titleColor: '#ffe66d', sum: topSum,
+    style: 'margin-top:10px;border:1.5px solid rgba(255,230,109,.45);background:linear-gradient(135deg,rgba(32,26,12,.92),rgba(18,28,42,.95));',
+    acts: '<button type="button" class="gbtn pitch" data-rnkopen="1" style="padding:4px 9px;font-size:11px;">전체 순위</button>'
+      + '<button type="button" class="gbtn pitch" id="btnRefreshLb" style="padding:4px 9px;font-size:11px;">🔄</button>',
+    body: rowsHtml
+  });
 }
 
 function userResetBox(){
@@ -4677,30 +4868,28 @@ function cheerBox(exp){
     return '<button type="button" class="gbtn pitch cheer-pick" data-cidx="'+i+'" style="width:100%;text-align:left;padding:9px 10px;margin-bottom:6px;font-size:12px;line-height:1.45;">'
       + '<b style="color:#ffe66d;">' + c.style + '</b><br><span style="color:#eef5fc;">"' + c.lyrics + '"</span></button>';
   }).join('');
-  return ''
-    + '<div class="gbox" style="border:2px solid #8be4ab;background:linear-gradient(135deg,rgba(14,42,32,.96),rgba(18,28,42,.96));">'
-    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">🎵</div><h3 style="color:#8be4ab;">나만의 개인 응원가 선택!</h3><span class="sub">' + escHtml(myPro) + '</span></div>'
-    + '  <div style="font-size:12.5px;color:#e6eef6;margin-bottom:8px;">프로 입단을 축하해요! 타석에 설 때 울려 퍼질 나만의 응원가 3개 중 1개를 골라주세요!</div>'
-    +    btns
-    + '</div>';
+  return accBoxHtml({ key: 'game:cheer', dflt: 1, icon: '🎵', title: '나만의 개인 응원가 선택!', titleColor: '#8be4ab',
+    sub: escHtml(myPro), sum: '타석에 울려 퍼질 응원가 3개 중 1개 고르기',
+    style: 'border:2px solid #8be4ab;background:linear-gradient(135deg,rgba(14,42,32,.96),rgba(18,28,42,.96));',
+    body: '<div style="font-size:12.5px;color:#e6eef6;margin-bottom:8px;">프로 입단을 축하해요! 타석에 설 때 울려 퍼질 나만의 응원가 3개 중 1개를 골라주세요!</div>'
+      + btns });
 }
 
 function hofCheerBox(exp){
   var hof = getG('dubi_hof_final', '') === '1';
   if (!hof && playerLevel(exp) < 50) return '';
   var cur = getG('dubi_cheer', '') || '';
-  return ''
-    + '<div class="gbox" style="border:2px solid #ffe66d;background:linear-gradient(135deg,rgba(52,40,10,.96),rgba(18,28,42,.96));">'
-    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">✍️</div><h3 style="color:#ffe66d;">명예의 전당 특전 · 나만의 응원가</h3><span class="sub">직접 작사</span></div>'
-    + '  <div style="font-size:12.5px;color:#f5f7fa;margin-bottom:8px;line-height:1.55;">전설이 된 기념으로 이제 응원가 가사를 <b>내가 직접</b> 씁니다! 타석에 울려 퍼질 한 줄을 적어 주세요.</div>'
-    + '  <div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">'
-    + '    <input id="hofCheerInput" type="text" maxlength="60" value="' + escHtml(cur) + '" placeholder="예) 뚜비야 날려라~ 오늘도 홈런!" style="flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,230,109,.45);background:rgba(0,0,0,.35);color:#fff;font-size:12.5px;">'
-    + '    <button type="button" class="gbtn swing" id="btnHofCheer" style="padding:7px 12px;font-size:12px;white-space:nowrap;">✍️ 응원가 등록</button>'
-    + '  </div>'
-    + (cur
-        ? '  <div style="font-size:11.5px;color:#8be4ab;background:rgba(46,107,67,.22);padding:6px 10px;border-radius:8px;line-height:1.5;">🎵 지금 내 응원가: ' + escHtml(cur) + '</div>'
-        : '  <div style="font-size:11.5px;color:#c4d2e0;">아직 직접 쓴 응원가가 없어요. 위에 한 줄 적고 [응원가 등록]을 눌러 보세요!</div>')
-    + '</div>';
+  return accBoxHtml({ key: 'game:hofcheer', dflt: 1, icon: '✍️', title: '명예의 전당 특전 · 나만의 응원가', titleColor: '#ffe66d',
+    sub: '직접 작사', sum: cur ? ('지금 내 응원가: ' + escHtml(cur)) : '응원가 가사 직접 쓰기',
+    style: 'border:2px solid #ffe66d;background:linear-gradient(135deg,rgba(52,40,10,.96),rgba(18,28,42,.96));',
+    body: '<div style="font-size:12.5px;color:#f5f7fa;margin-bottom:8px;line-height:1.55;">전설이 된 기념으로 이제 응원가 가사를 <b>내가 직접</b> 씁니다! 타석에 울려 퍼질 한 줄을 적어 주세요.</div>'
+      + '<div style="display:flex;gap:6px;align-items:center;margin-bottom:8px;">'
+      + '    <input id="hofCheerInput" type="text" maxlength="60" value="' + escHtml(cur) + '" placeholder="예) 뚜비야 날려라~ 오늘도 홈런!" style="flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,230,109,.45);background:rgba(0,0,0,.35);color:#fff;font-size:12.5px;">'
+      + '    <button type="button" class="gbtn swing" id="btnHofCheer" style="padding:7px 12px;font-size:12px;white-space:nowrap;">✍️ 응원가 등록</button>'
+      + '  </div>'
+      + (cur
+          ? '  <div style="font-size:11.5px;color:#8be4ab;background:rgba(46,107,67,.22);padding:6px 10px;border-radius:8px;line-height:1.5;">🎵 지금 내 응원가: ' + escHtml(cur) + '</div>'
+          : '  <div style="font-size:11.5px;color:#c4d2e0;">아직 직접 쓴 응원가가 없어요. 위에 한 줄 적고 [응원가 등록]을 눌러 보세요!</div>') });
 }
 
 function faBox(exp){
@@ -4710,27 +4899,25 @@ function faBox(exp){
   if (lv < 36 || !myPro || faDone) return '';
   if (gState.pendingDraft && gState.pendingDraft.type === 'fa') {
     var pd = gState.pendingDraft;
-    return ''
-      + '<div class="gbox" style="border:2px solid #ff9be4;background:linear-gradient(135deg,rgba(45,16,42,.96),rgba(18,28,42,.96));">'
-      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">💎</div><h3 style="color:#ff9be4;">' + escHtml(pd.team) + ' FA 대박 협상</h3><span class="sub">' + (pd.stay?'원클럽맨 잔류':'이적 협상') + '</span></div>'
-      + '  <div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">내 장비(총 +'+(getG('dubi_bat',0)+getG('dubi_glove',0))+'강) 반영 · 4년 FA 총액: <b style="color:#ffe66d;">' + formatMoney(pd.offer) + '</b></div>'
-      + '  <div style="display:flex;gap:8px;">'
-      + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 협상하기 (' + pd.tries + '회)</button>'
-      + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ FA 도장 쾅!</button>'
-      + '  </div>'
-      + '</div>';
+    return accBoxHtml({ key: 'game:fa', dflt: 1, icon: '💎', title: escHtml(pd.team) + ' FA 대박 협상', titleColor: '#ff9be4',
+      sub: (pd.stay?'원클럽맨 잔류':'이적 협상'), sum: '4년 FA 총액 ' + formatMoney(pd.offer) + ' · 협상 ' + pd.tries + '회 남음',
+      style: 'border:2px solid #ff9be4;background:linear-gradient(135deg,rgba(45,16,42,.96),rgba(18,28,42,.96));',
+      body: '<div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">내 장비(총 +'+(getG('dubi_bat',0)+getG('dubi_glove',0))+'강) 반영 · 4년 FA 총액: <b style="color:#ffe66d;">' + formatMoney(pd.offer) + '</b></div>'
+        + '<div style="display:flex;gap:8px;">'
+        + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 협상하기 (' + pd.tries + '회)</button>'
+        + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ FA 도장 쾅!</button>'
+        + '  </div>' });
   }
   var otherBtns = DRAFT_TEAMS.filter(function(t){ return t !== myPro; }).map(function(t){
     return '<button type="button" class="gbtn pitch fa-move" data-fteam="'+t+'" style="padding:6px;font-size:11px;border-radius:8px;">'+t+' 이적</button>';
   }).join('');
-  return ''
-    + '<div class="gbox" style="border:2px solid #ff9be4;background:linear-gradient(135deg,rgba(45,16,42,.96),rgba(18,28,42,.96));">'
-    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">💎</div><h3 style="color:#ff9be4;">Lv.36 FA 자격 획득!</h3><span class="sub">자유계약선수</span></div>'
-    + '  <div style="font-size:12.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">FA 대어 등극! <b>원소속팀(' + escHtml(myPro) + ')에 잔류</b>하면 <b style="color:#ffe66d;">🎫 명예의전당 자격</b>이 주어져요!</div>'
-    + '  <button type="button" class="gbtn swing" id="btnFaStay" style="width:100%;padding:9px;font-size:13px;margin-bottom:8px;">🏛️ ' + escHtml(myPro) + ' 잔류하기 (명예의전당 도전!)</button>'
-    + '  <div style="font-size:11.5px;color:#c4d2e0;margin-bottom:5px;">또는 타 구단으로 FA 대박 이적:</div>'
-    + '  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">' + otherBtns + '</div>'
-    + '</div>';
+  return accBoxHtml({ key: 'game:fa', dflt: 1, icon: '💎', title: 'Lv.36 FA 자격 획득!', titleColor: '#ff9be4', sub: '자유계약선수',
+    sum: escHtml(myPro) + ' 잔류 시 명예의전당 자격 · 이적 선택',
+    style: 'border:2px solid #ff9be4;background:linear-gradient(135deg,rgba(45,16,42,.96),rgba(18,28,42,.96));',
+    body: '<div style="font-size:12.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">FA 대어 등극! <b>원소속팀(' + escHtml(myPro) + ')에 잔류</b>하면 <b style="color:#ffe66d;">🎫 명예의전당 자격</b>이 주어져요!</div>'
+      + '  <button type="button" class="gbtn swing" id="btnFaStay" style="width:100%;padding:9px;font-size:13px;margin-bottom:8px;">🏛️ ' + escHtml(myPro) + ' 잔류하기 (명예의전당 도전!)</button>'
+      + '  <div style="font-size:11.5px;color:#c4d2e0;margin-bottom:5px;">또는 타 구단으로 FA 대박 이적:</div>'
+      + '  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;">' + otherBtns + '</div>' });
 }
 
 
@@ -4749,25 +4936,23 @@ function draftBox(exp){
   if (lv < 21 || myPro) return '';
   if (gState.pendingDraft && gState.pendingDraft.type === 'kbo') {
     var pd = gState.pendingDraft;
-    return ''
-      + '<div class="gbox" style="border:2px solid #ffd282;background:linear-gradient(135deg,rgba(45,32,12,.96),rgba(18,28,42,.96));">'
-      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">💼</div><h3 style="color:#ffe66d;">' + escHtml(pd.team) + ' 계약금 협상</h3><span class="sub">명예 기록</span></div>'
-      + '  <div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">구단 제시 계약금: <b style="color:#ffe66d;">' + formatMoney(pd.offer) + '</b><br><span style="font-size:12px;color:#c4d2e0;">(명예 계약금은 게임 능력치엔 영향 없는 훈장 기록이에요!)</span></div>'
-      + '  <div style="display:flex;gap:8px;">'
-      + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 협상하기 (' + pd.tries + '회)</button>'
-      + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ 계약 서명</button>'
-      + '  </div>'
-      + '</div>';
+    return accBoxHtml({ key: 'game:draft', dflt: 1, icon: '💼', title: escHtml(pd.team) + ' 계약금 협상', titleColor: '#ffe66d', sub: '명예 기록',
+      sum: '제시 계약금 ' + formatMoney(pd.offer) + ' · 협상 ' + pd.tries + '회 남음',
+      style: 'border:2px solid #ffd282;background:linear-gradient(135deg,rgba(45,32,12,.96),rgba(18,28,42,.96));',
+      body: '<div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">구단 제시 계약금: <b style="color:#ffe66d;">' + formatMoney(pd.offer) + '</b><br><span style="font-size:12px;color:#c4d2e0;">(명예 계약금은 게임 능력치엔 영향 없는 훈장 기록이에요!)</span></div>'
+        + '<div style="display:flex;gap:8px;">'
+        + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 협상하기 (' + pd.tries + '회)</button>'
+        + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ 계약 서명</button>'
+        + '  </div>' });
   }
   var btns = DRAFT_TEAMS.map(function(t){
     return '<button type="button" class="gbtn pitch draft-pick" data-dteam="'+t+'" style="padding:7px 6px;font-size:11.5px;border-radius:8px;">'+t+'</button>';
   }).join('');
-  return ''
-    + '<div class="gbox" style="border:2px solid #ffd282;background:linear-gradient(135deg,rgba(45,32,12,.95),rgba(18,28,42,.96));">'
-    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">🎊</div><h3 style="color:#ffe66d;">프로야구 신인 드래프트 지명!</h3><span class="sub">Lv.21 프로 입단</span></div>'
-    + '  <div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">프로 무대 입성! 구단을 고르면 <b>계약금 협상</b>이 시작돼요!</div>'
-    + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' + btns + '</div>'
-    + '</div>';
+  return accBoxHtml({ key: 'game:draft', dflt: 1, icon: '🎊', title: '프로야구 신인 드래프트 지명!', titleColor: '#ffe66d', sub: 'Lv.21 프로 입단',
+    sum: '가상 구단 10곳 중 내 구단 고르기',
+    style: 'border:2px solid #ffd282;background:linear-gradient(135deg,rgba(45,32,12,.95),rgba(18,28,42,.96));',
+    body: '<div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">프로 무대 입성! 구단을 고르면 <b>계약금 협상</b>이 시작돼요!</div>'
+      + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' + btns + '</div>' });
 }
 
 
@@ -4815,22 +5000,20 @@ function maxLevelBox(exp){
   if (lv < 50) return '';
   var kept = getG('dubi_lv50_kept','') === '1';
   if (kept) {
-    return ''
-      + '<div class="gbox" style="border:1.5px solid #ffe66d;background:linear-gradient(135deg,rgba(48,38,10,.88),rgba(18,28,42,.92));">'
-      + '  <div class="sec-h" style="padding:0 0 6px;border:none"><div class="ico">👑</div><h3 style="color:#ffe66d;">Lv.50 레전드 일대기</h3><span class="sub">명예 기록</span></div>'
-      +    careerChronicleHtml(exp)
-      + '</div>';
+    return accBoxHtml({ key: 'game:max', dflt: 1, icon: '👑', title: 'Lv.50 레전드 일대기', titleColor: '#ffe66d', sub: '명예 기록',
+      sum: '전설의 야구 일대기 · 영구결번',
+      style: 'border:1.5px solid #ffe66d;background:linear-gradient(135deg,rgba(48,38,10,.88),rgba(18,28,42,.92));',
+      body: careerChronicleHtml(exp) });
   }
-  return ''
-    + '<div class="gbox" style="border:2px solid #ffe66d;background:linear-gradient(135deg,rgba(48,38,10,.96),rgba(18,28,42,.96));">'
-    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">👑</div><h3 style="color:#ffe66d;">축하해요! Lv.50 전설 만렙 달성!</h3><span class="sub">엔딩 선택</span></div>'
-    + '  <div style="font-size:13px;color:#f5f7fa;margin-bottom:8px;line-height:1.55;">초등생 유소년에서 시작해 꿈의 <b>Lv.50</b>을 찍었어요!!<br>이대로 전설로 남아 계속 칠까요, 아니면 <b>Lv.1부터 새 인생</b>을 시작할까요?</div>'
-    +    careerChronicleHtml(exp)
-    + '  <div style="display:flex;gap:8px;margin-top:10px;">'
-    + '    <button type="button" class="gbtn pitch" id="btnKeepMax" style="flex:1;padding:9px;font-size:12px;">🏆 이대로 계속하기</button>'
-    + '    <button type="button" class="gbtn swing" id="btnResetMax" style="flex:1;padding:9px;font-size:12px;">🔄 Lv.1 새로 시작</button>'
-    + '  </div>'
-    + '</div>';
+  return accBoxHtml({ key: 'game:max', dflt: 1, icon: '👑', title: '축하해요! Lv.50 전설 만렙 달성!', titleColor: '#ffe66d', sub: '엔딩 선택',
+    sum: '이대로 계속하기 또는 Lv.1 새 인생',
+    style: 'border:2px solid #ffe66d;background:linear-gradient(135deg,rgba(48,38,10,.96),rgba(18,28,42,.96));',
+    body: '<div style="font-size:13px;color:#f5f7fa;margin-bottom:8px;line-height:1.55;">초등생 유소년에서 시작해 꿈의 <b>Lv.50</b>을 찍었어요!!<br>이대로 전설로 남아 계속 칠까요, 아니면 <b>Lv.1부터 새 인생</b>을 시작할까요?</div>'
+      + careerChronicleHtml(exp)
+      + '  <div style="display:flex;gap:8px;margin-top:10px;">'
+      + '    <button type="button" class="gbtn pitch" id="btnKeepMax" style="flex:1;padding:9px;font-size:12px;">🏆 이대로 계속하기</button>'
+      + '    <button type="button" class="gbtn swing" id="btnResetMax" style="flex:1;padding:9px;font-size:12px;">🔄 Lv.1 새로 시작</button>'
+      + '  </div>' });
 }
 
 function mlbDraftBox(exp){
@@ -4839,40 +5022,37 @@ function mlbDraftBox(exp){
   if (lv < 46 || myMlb || getG('dubi_hof_final','')) return '';
   if (gState.pendingDraft && gState.pendingDraft.type === 'mlb') {
     var pd = gState.pendingDraft;
-    return ''
-      + '<div class="gbox" style="border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));">'
-      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">💼</div><h3 style="color:#74f7ff;">' + escHtml(pd.team) + ' 포스팅 협상</h3><span class="sub">에이전트 협상</span></div>'
-      + '  <div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">구단 제시 빅리그 총액: <b style="color:#74f7ff;">' + formatMoney(pd.offer) + '</b><br><span style="font-size:12px;color:#c4d2e0;">(에이전트가 구단과 몸값을 줄다리기해요!)</span></div>'
-      + '  <div style="display:flex;gap:8px;">'
-      + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 몸값 협상 (' + pd.tries + '회)</button>'
-      + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ 빅리그 계약!</button>'
-      + '  </div>'
-      + '</div>';
+    return accBoxHtml({ key: 'game:mlb', dflt: 1, icon: '💼', title: escHtml(pd.team) + ' 포스팅 협상', titleColor: '#74f7ff', sub: '에이전트 협상',
+      sum: '빅리그 총액 ' + formatMoney(pd.offer) + ' · 몸값 협상 ' + pd.tries + '회 남음',
+      style: 'border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));',
+      body: '<div style="font-size:13.5px;color:#f5f7fa;margin-bottom:10px;line-height:1.55;">구단 제시 빅리그 총액: <b style="color:#74f7ff;">' + formatMoney(pd.offer) + '</b><br><span style="font-size:12px;color:#c4d2e0;">(에이전트가 구단과 몸값을 줄다리기해요!)</span></div>'
+        + '<div style="display:flex;gap:8px;">'
+        + '    <button type="button" class="gbtn pitch" id="btnNegDraft" style="flex:1;padding:9px;font-size:12.5px;"' + (pd.tries<=0?' disabled':'') + '>💬 몸값 협상 (' + pd.tries + '회)</button>'
+        + '    <button type="button" class="gbtn swing" id="btnSignDraft" style="flex:1;padding:9px;font-size:12.5px;">✍️ 빅리그 계약!</button>'
+        + '  </div>' });
   }
   var hasQual = getG('dubi_hof_qual', '') === '1';
   var myPro = getG('dubi_pro_team', '');
   var hofStayBtn = hasQual ? ('<button type="button" class="gbtn swing" id="btnHofFinal" style="width:100%;padding:9px;font-size:12.5px;margin-bottom:8px;">🏛️ 빅리그 포기하고 ' + escHtml(myPro) + ' 영구결번(명예의전당 헌액)!</button>') : '';
   if (!gState.mlbOffers) {
-    return ''
-      + '<div class="gbox" style="border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));">'
-      + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">✈️</div><h3 style="color:#74f7ff;">빅리그 포스팅 시스템 오픈!</h3><span class="sub">Lv.46+ 빅리그</span></div>'
-      + '  <div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">' + (hasQual ? '팀을 위해 빅리그를 포기하면 <b style="color:#ffe66d;">🏛️ 명예의전당 헌액</b>! 포스팅 신청 시 메이저 구단들의 러브콜을 받아봅니다.' : '메이저리그 포스팅을 신청하면 나에게 관심 있는 구단들이 오퍼를 보내와요!') + '</div>'
-      +    hofStayBtn
-      + '  <button type="button" class="gbtn pitch" id="btnPostMlb" style="width:100%;padding:10px;font-size:13px;">📨 빅리그 포스팅 신청하기 (오퍼 받기!)</button>'
-      + '</div>';
+    return accBoxHtml({ key: 'game:mlb', dflt: 1, icon: '✈️', title: '빅리그 포스팅 시스템 오픈!', titleColor: '#74f7ff', sub: 'Lv.46+ 빅리그',
+      sum: hasQual ? '빅리그 포스팅 또는 명예의전당 선택' : '메이저 구단 오퍼 받아보기',
+      style: 'border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));',
+      body: '<div style="font-size:13px;color:#f5f7fa;margin-bottom:10px;line-height:1.5;">' + (hasQual ? '팀을 위해 빅리그를 포기하면 <b style="color:#ffe66d;">🏛️ 명예의전당 헌액</b>! 포스팅 신청 시 메이저 구단들의 러브콜을 받아봅니다.' : '메이저리그 포스팅을 신청하면 나에게 관심 있는 구단들이 오퍼를 보내와요!') + '</div>'
+        + hofStayBtn
+        + '  <button type="button" class="gbtn pitch" id="btnPostMlb" style="width:100%;padding:10px;font-size:13px;">📨 빅리그 포스팅 신청하기 (오퍼 받기!)</button>' });
   }
   var offerBtns = gState.mlbOffers.map(function(o){
     return '<button type="button" class="gbtn swing mlb-offer-pick" data-mteam="'+o.team+'" data-moffer="'+o.offer+'" style="width:100%;text-align:left;padding:9px 10px;margin-bottom:6px;font-size:12.5px;">'
       + '🇺🇸 <b>' + o.team + '</b> — <span style="color:#ffe66d;">' + o.yrs + '년 총액 ' + formatMoney(o.offer) + '</span> 오퍼!'
       + '</button>';
   }).join('');
-  return ''
-    + '<div class="gbox" style="border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));">'
-    + '  <div class="sec-h" style="padding:0 0 8px;border:none"><div class="ico">📩</div><h3 style="color:#74f7ff;">메이저리그 오퍼 도착!</h3><span class="sub">' + gState.mlbOffers.length + '개 구단 러브콜</span></div>'
-    + '  <div style="font-size:12.5px;color:#e6eef6;margin-bottom:8px;">내 장비(총 +'+(getG('dubi_bat',0)+getG('dubi_glove',0))+'강) 스펙을 보고 구단들이 오퍼를 보냈어요!</div>'
-    +    hofStayBtn
-    +    offerBtns
-    + '</div>';
+  return accBoxHtml({ key: 'game:mlb', dflt: 1, icon: '📩', title: '메이저리그 오퍼 도착!', titleColor: '#74f7ff', sub: gState.mlbOffers.length + '개 구단 러브콜',
+    sum: '오퍼 구단 골라 빅리그 계약하기',
+    style: 'border:2px solid #74f7ff;background:linear-gradient(135deg,rgba(12,28,54,.96),rgba(28,16,48,.96));',
+    body: '<div style="font-size:12.5px;color:#e6eef6;margin-bottom:8px;">내 장비(총 +'+(getG('dubi_bat',0)+getG('dubi_glove',0))+'강) 스펙을 보고 구단들이 오퍼를 보냈어요!</div>'
+      + hofStayBtn
+      + offerBtns });
 }
 
 function getZoneBounds(glove){
@@ -4923,10 +5103,7 @@ function enhBox(exp){
   var bt = gearTier(bat, 'bat'), gt = gearTier(glove, 'glove');
   var z = getZoneBounds(glove);
   var slowKmh = Math.round(Math.min(1.05, bat * 0.035) * 6.5);
-  return ''
-    + '<div class="gbox">'
-    + '  <div class="sec-h" style="padding:0 0 9px;border:none"><div class="ico">🔨</div><h3>장비 강화 (보유 EXP: ' + exp + ')</h3><span class="sub">MAX +30</span></div>'
-    + (gState.enhMsg ? '<div class="gmsg" style="font-size:13.5px;margin-bottom:10px">' + escHtml(gState.enhMsg) + '</div>' : '')
+  var enhBody = (gState.enhMsg ? '<div class="gmsg" style="font-size:13.5px;margin-bottom:10px">' + escHtml(gState.enhMsg) + '</div>' : '')
     + '  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">'
     + '    <div class="card-pull" style="margin:0;padding:11px 9px;border-color:'+bt.c1+'">'
     +        gearSvg('bat', bat)
@@ -4943,8 +5120,10 @@ function enhBox(exp){
     + '  </div>'
     + tablesBox(playerLevel(exp), bat, glove)
     + userResetBox()
-    + testModeBox()
-    + '</div>';
+    + testModeBox();
+  return accBoxHtml({ key: 'game:enh', dflt: 0, icon: '🔨', title: '장비 강화 (보유 EXP: ' + exp + ')', sub: 'MAX +30',
+    sum: '방망이 +' + bat + ' · 글러브 +' + glove + ' · 보유 EXP ' + exp + ' · 눌러서 강화하기',
+    body: enhBody });
 }
 
 function upgradeGear(kind){
@@ -6515,7 +6694,9 @@ function lotSec(){
     + '</div>'
     + coinShopHtml()
     + '<details class="lot-tp"><summary>🎨 내 응원팀 바꾸기 <b>' + escHtml(team ? team.name : '고르기') + '</b></summary><div class="lot-tp-chips">' + teamChips + '</div></details>'
-    + '<div class="gbox"><div class="sec-h" style="padding:0 0 7px;border:none"><div class="ico">📜</div><h3>당첨 기록</h3><span class="sub">최근 6장</span></div><div id="lotHistBox">' + lotHistHtml() + '</div></div>'
+    + accBoxHtml({ key: 'game:lothist', dflt: 0, icon: '📜', title: '당첨 기록', sub: '최근 6장',
+        sum: (function(){ var h = getG('lot_hist', []); return (Array.isArray(h) && h.length) ? ('최근 ' + h.length + '장 · 눌러서 보기') : '아직 긁은 복권이 없어요'; })(),
+        body: '<div id="lotHistBox">' + lotHistHtml() + '</div>' })
     + '<p class="note" style="text-align:center">재미로 즐기는 미니게임이에요. 실제 상품·현금과는 아무 관련이 없어요 🙌</p>';
 }
 
@@ -7954,10 +8135,12 @@ function bindMagEvents(){
   }
 }
 function magSec(){
-  return '<section class="sec" id="magSec">'
-    + '<div class="sec-h"><div class="ico">🧲</div><h3>올해 야구장 도장깨기</h3><span class="sub">자석 지도</span></div>'
-    + '<div class="sec-b" style="padding:10px 10px 12px;"><div id="magBoardHost">' + magBoardHtml() + '</div></div>'
-    + '</section>';
+  var ms = magStats().st, done = 0;
+  for (var mk in ms) if (ms[mk] && ms[mk].done) done++;
+  return accSecHtml({ key: 'diary:mag', dflt: 0, id: 'magSec', iconHtml: '🧲',
+    title: '올해 야구장 도장깨기', sub: '자석 지도',
+    sum: done + '/' + STADIUMS.length + '곳 정복 · 눌러서 자석 지도 펼치기',
+    body: '<div id="magBoardHost">' + magBoardHtml() + '</div>' });
 }
 
 /* ────────── 🎫 구단별 티켓팅 D-day ────────── */
@@ -8220,35 +8403,36 @@ function tickSec(){
       + '</div>'
     : '';
 
-  return offBanner
-    + '<div class="tk-hero">'
-    + '<h3>🎫 구단별 티켓팅 D-day</h3>'
-    + '<p>경기 날짜를 고르면 10개 구단 표가 <b>언제 열리는지</b> 한 줄로 세워 보여 줘요.<br>' + heroSub + '</p>'
-    + '</div>'
-
-    + '<section class="sec"><div class="sec-h"><div class="ico">📋</div><h3>구단별 일반예매 오픈 규칙</h3><span class="sub">' + (isOffseason ? '참고용 · 2026' : '2026 SEASON') + '</span></div>'
-    + '<div class="sec-b">' + rules
-    + '<p class="tk-note">2026 시즌 구단 공지·티켓링크 안내 기준이에요. 2027 시즌 티켓 오픈 규칙은 아직 발표 전이라 시즌 직전에 구단 공지로 다시 확인해 주세요. 개막전·포스트시즌·특별경기는 따로 공지되고, 가을야구 표는 NOL 티켓에서 1인 4매로 판매했어요.</p>'
-    + '</div></section>'
-
-    + '<section class="sec"><div class="sec-h"><div class="ico">📅</div><h3>' + (isOffseason ? '날짜를 골라 오픈 시점 계산해 보기' : '경기 날짜 고르기') + '</h3><span class="sub">' + (isOffseason ? 'TEST' : 'GAME DAY') + '</span></div>'
-    + '<div class="sec-b">'
+  var dateTitle = isOffseason ? '날짜를 골라 오픈 시점 계산해 보기' : '경기 날짜 고르기';
+  var ticksum = tickFmt(tickDate) + ' 기준 · ' + rows.filter(function(r){ return r.c.id; }).length + '개 구단 D-day';
+  var dateBody = ''
     + (isOffseason ? '<p class="tk-note" style="margin:0 0 8px">실제 예매 일정이 아니라 <b>계산 연습용</b>이에요. 궁금한 날짜를 직접 골라 보세요.</p>' : '')
     + '<div class="tk-pick"><input type="date" id="tkDateInput" value="' + tickDate + '"><span style="font-size:11px;color:#8fa2b1;flex:0 0 auto">직접 선택</span></div>'
     + '<p class="tk-label">' + (isOffseason ? '테스트용 빠른 선택 (주말)' : '다가오는 주말') + '</p>'
     + '<div class="tk-dates">' + chips + '</div>'
     + '<p class="tk-label">구단 (누르면 그 구단만 자세히)</p>'
     + '<div class="tk-clubs">' + clubChips + '</div>'
-    + list
-    + '</div></section>'
-
-    + '<section class="sec"><div class="sec-h"><div class="ico">ℹ️</div><h3>예매 전에 알아 두기</h3><span class="sub">TIP</span></div>'
-    + '<div class="sec-b"><div class="d" style="font-size:12.5px;color:#c8d3de;line-height:1.7">'
+    + list;
+  var rulesBody = rules
+    + '<p class="tk-note">2026 시즌 구단 공지·티켓링크 안내 기준이에요. 2027 시즌 티켓 오픈 규칙은 아직 발표 전이라 시즌 직전에 구단 공지로 다시 확인해 주세요. 개막전·포스트시즌·특별경기는 따로 공지되고, 가을야구 표는 NOL 티켓에서 1인 4매로 판매했어요.</p>';
+  var tipBody = '<div class="d" style="font-size:12.5px;color:#c8d3de;line-height:1.7">'
     + '· 2027 프로야구 정규시즌 일정은 <b>KBO 2026.12.18 발표</b> 기준이에요. 3.20(토) 개막 ~ 8.29(일) 675경기 우선 편성이고, 나머지 45경기는 추후 편성돼요. 전체 일정은 위 <b>📅 2027 정규시즌 일정 전체 보기</b>에서 확인할 수 있어요.<br>'
     + '· 2027년부터 잠실야구장이 돔 공사에 들어가 LG·두산은 <b>잠실 올림픽주경기장</b>을 써요.<br>'
     + '· 퓨처스(2군)는 고양 주말 경기만 현장 판매하고, 나머지 구장은 무료 현장 입장이에요.<br>'
     + '· 원정 응원을 가도 표는 <b>홈 팀 규칙</b>을 따라요. 잠실이라도 LG 홈이면 티켓링크, 두산 홈이면 NOL이에요.'
-    + '</div></div></section>';
+    + '</div>';
+
+  return offBanner
+    + '<div class="tk-hero">'
+    + '<h3>🎫 구단별 티켓팅 D-day</h3>'
+    + '<p>경기 날짜를 고르면 10개 구단 표가 <b>언제 열리는지</b> 한 줄로 세워 보여 줘요.<br>' + heroSub + '</p>'
+    + '</div>'
+    + accSecHtml({ key: 'tick:rules', dflt: 0, iconHtml: '📋', title: '구단별 일반예매 오픈 규칙', sub: (isOffseason ? '참고용 · 2026' : '2026 SEASON'),
+        sum: '10개 구단 오픈 시점 · 1인 매수 한도 · 예매처 정리', body: rulesBody })
+    + accSecHtml({ key: 'tick:date', dflt: 1, iconHtml: '📅', title: dateTitle, sub: (isOffseason ? 'TEST' : 'GAME DAY'),
+        sum: ticksum, body: dateBody })
+    + accSecHtml({ key: 'tick:tip', dflt: 0, iconHtml: 'ℹ️', title: '예매 전에 알아 두기', sub: 'TIP',
+        sum: '2027 일정 · 잠실 올림픽주경기장 이전 · 퓨처스 입장', body: tipBody });
 }
 function bindTickEvents(){
   var host = document.getElementById('detailArea');
@@ -8319,6 +8503,21 @@ function diarySec(){
       </div>`;
   }).join('') : `<div class="note" style="text-align:center;padding:14px 0;">아직 기록된 직관 경기가 없어요.<br>위에서 날짜·경기장·승패를 입력해 첫 직관을 남겨 보세요!</div>`;
 
+  const addFormHtml = `
+        <div class="d-form">
+          <div class="d-row2">
+            <input type="date" id="diaryDate" class="d-input" value="${todayIso()}" style="flex:0.9;">
+            <select id="diaryStad" class="d-input" style="flex:1.1;">${stadOpts}</select>
+          </div>
+          <div class="d-res-btns" id="diaryResBtns">
+            <button type="button" class="d-res-btn ${diaryDraftRes==='W'?'on':''}" data-res="W">🎉 승</button>
+            <button type="button" class="d-res-btn ${diaryDraftRes==='L'?'on':''}" data-res="L">😢 패</button>
+            <button type="button" class="d-res-btn ${diaryDraftRes==='D'?'on':''}" data-res="D">🤝 무</button>
+          </div>
+          <input type="text" id="diaryMemo" class="d-input" maxlength="80" placeholder="한 줄 메모 (선택 · 예: 9회말 끝내기 직관!)">
+          <button type="button" class="gbtn swing" id="btnDiarySave">+ 직관 기록 저장하기</button>
+        </div>`;
+
   return `
     <div class="d-share-bar">
       <button type="button" class="d-share-go" data-dshare-summary="1" aria-label="직관 요약 카드 공유">
@@ -8340,37 +8539,11 @@ function diarySec(){
       ${stadChips ? `<div class="d-stad-stats"><button type="button" class="d-stad-chip ${diaryFilterStad==='all'?'on':''}" data-dfilter="all">전체 보기</button>${stadChips}</div>` : ''}
     </div>
 
-    <section class="sec">
-      <div class="sec-h">
-        <div class="ico">✍️</div>
-        <h3>직관 기록 추가</h3>
-        <span class="sub">LOG GAME</span>
-      </div>
-      <div class="sec-b">
-        <div class="d-form">
-          <div class="d-row2">
-            <input type="date" id="diaryDate" class="d-input" value="${todayIso()}" style="flex:0.9;">
-            <select id="diaryStad" class="d-input" style="flex:1.1;">${stadOpts}</select>
-          </div>
-          <div class="d-res-btns" id="diaryResBtns">
-            <button type="button" class="d-res-btn ${diaryDraftRes==='W'?'on':''}" data-res="W">🎉 승</button>
-            <button type="button" class="d-res-btn ${diaryDraftRes==='L'?'on':''}" data-res="L">😢 패</button>
-            <button type="button" class="d-res-btn ${diaryDraftRes==='D'?'on':''}" data-res="D">🤝 무</button>
-          </div>
-          <input type="text" id="diaryMemo" class="d-input" maxlength="80" placeholder="한 줄 메모 (선택 · 예: 9회말 끝내기 직관!)">
-          <button type="button" class="gbtn swing" id="btnDiarySave">+ 직관 기록 저장하기</button>
-        </div>
-      </div>
-    </section>
+    ${accSecHtml({ key: 'diary:add', dflt: 0, iconHtml: '✍️', title: '직관 기록 추가', sub: 'LOG GAME',
+      sum: '날짜 · 구장 · 승패 · 한 줄 메모 남기기', body: addFormHtml })}
 
-    <section class="sec">
-      <div class="sec-h">
-        <div class="ico">📓</div>
-        <h3>직관 기록 (${filtered.length})</h3>
-        <span class="sub">HISTORY</span>
-      </div>
-      <div class="sec-b">${itemsHtml}</div>
-    </section>`;
+    ${accSecHtml({ key: 'diary:list', dflt: 0, iconHtml: '📓', title: '직관 기록 (' + filtered.length + ')', sub: 'HISTORY',
+      sum: '총 ' + logs.length + '경기 · ' + w + '승 ' + l + '패' + (d ? ' ' + d + '무' : '') + ' · 눌러서 기록 보기', body: itemsHtml })}`;
 }
 
 function bindDiaryEvents(){
@@ -9637,7 +9810,6 @@ function bmSfx(kind, n){
       key = 'buy' + lv0; file = 'bm-buy' + lv0 + '.mp3';
     }
     if (file && bmPlayFile(key, file)) return;
-    if (!file) return;
   }
   bmSfxSynth(kind, n);
 }
@@ -9731,6 +9903,15 @@ function bmSfxNow(ctx, kind, n){
       /* 판 시작 — 두 마디 오르간 인트로 */
       [392.00, 523.25].forEach(function(f, j){ bmOrgan(ctx, f, j * 0.14, 0.26, 0.07); });
       [523.25, 659.25, 783.99].forEach(function(f){ bmOrgan(ctx, f, 0.3, 0.6, 0.055); });
+      return;
+    }
+    if (kind === 'rage'){
+      /* 🔥 레이지 폭발 — 낮게 터지는 폭발음 + 타오르는 불꽃 + 짧은 팡파르 */
+      lotBeep(ctx, 70, 0, 0.4, 'sine', 0.16);
+      lotBeep(ctx, 104, 0.01, 0.32, 'triangle', 0.11);
+      pgNoise(ctx, 0, 0.3, 0.085, 800);
+      pgNoise(ctx, 0.05, 0.2, 0.04, 2600);
+      [440, 554.37, 659.25, 880].forEach(function(f, j){ lotBeep(ctx, f, 0.06 + j * 0.05, 0.26, 'triangle', 0.05); });
       return;
     }
     if (kind === 'click'){
@@ -10137,7 +10318,11 @@ function bmPlayHtml(){
     + bmCenterArt()
     + '<div class="bm-turn" id="bmTurnTxt">' + overTxt + '</div>'
     + '<div class="bm-dices" id="bmDices"><span class="bm-die" id="bmDie0" role="img" aria-label="주사위 ' + bm.dice[0] + '">' + bmDieCube(bm.dice[0]) + '</span><span class="bm-die" id="bmDie1" role="img" aria-label="주사위 ' + bm.dice[1] + '">' + bmDieCube(bm.dice[1]) + '</span></div>'
+    + '<div class="bm-rollbox" id="bmRollBox">'
+    + '<span class="bm-rage-meter" aria-hidden="true"><i id="bmRageFill"></i></span>'
+    + '<span class="bm-rage-max" id="bmRageMax" aria-hidden="true">🔥 MAX RAGE!</span>'
     + '<button type="button" class="bm-roll" id="bmRoll"' + dis + '>' + btnTxt + '</button>'
+    + '</div>'
     + '<div class="bm-wallets">' + wallets + '</div>'
     + bankBtn
     + '<div class="bm-logbox" id="bmLogBox">' + logs + '</div>'
@@ -10210,6 +10395,7 @@ function bmSync(opts){
   if (appMode === 'bm'){
     var area = document.getElementById('detailArea');
     if (area){
+      try { if (typeof bmRageCancel === 'function') bmRageCancel(); } catch(e){}
       area.innerHTML = bmSec();
       bindBmEvents();
       bmPlaceTokens();
@@ -10418,6 +10604,212 @@ function bmCellHit(pos){
   void c.offsetWidth;
   c.classList.add('hit');
   setTimeout(function(){ if (c && c.classList) c.classList.remove('hit'); }, 420);
+}
+
+/* ── 🔥 부루마불 레이지(Rage) 충전 ───────────────────────────────
+   주사위 굴리기 단추를 꾹 누르고 있으면 게이지가 0→100% 차오르며
+   (노랑 → 주황 → 붉은 불꽃 MAX) 단추·판이 미세하게 떨고 글로우가 강해진다.
+   손을 떼면 불꽃·스파크·충격파·MAX RAGE! 배지와 함께 주사위가 굴러간다.
+   짧게 탭해도 약 0.3초 빠른 차징으로 채운 뒤 자동 발사한다.
+   · 굴림 자체는 기존 bmRoll() 을 그대로 불러 AI 턴·온라인 대전·bmLand 흐름을 건드리지 않는다. */
+var BM_RAGE_MS = 1100;       /* 꾹 눌러 100% 까지 차는 시간 */
+var BM_RAGE_TAP_MS = 300;    /* 짧게 탭했을 때 빠른 차징 시간 */
+var bmRage = { on:false, hold:false, auto:false, p:0, t0:0, dur:BM_RAGE_MS, raf:0, rafType:'raf' };
+
+function bmRageNow(){ return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+function bmRageTick(fn){ try { bmRage.rafType = 'raf'; return requestAnimationFrame(fn); } catch(e){ bmRage.rafType = 'to'; return setTimeout(fn, 16); } }
+function bmRageStopTick(id){ if (!id) return; if (bmRage.rafType === 'to'){ try { clearTimeout(id); } catch(e){} } else { try { cancelAnimationFrame(id); } catch(e){} } }
+function bmRageEls(){
+  return {
+    box: document.getElementById('bmRollBox'),
+    btn: document.getElementById('bmRoll'),
+    fill: document.getElementById('bmRageFill'),
+    board: document.getElementById('bmBoard')
+  };
+}
+function bmRageMix(a, b, t){
+  return 'rgb(' + Math.round(a[0] + (b[0] - a[0]) * t) + ',' + Math.round(a[1] + (b[1] - a[1]) * t) + ',' + Math.round(a[2] + (b[2] - a[2]) * t) + ')';
+}
+function bmRagePaint(p){
+  var els = bmRageEls();
+  p = Math.max(0, Math.min(1, p));
+  bmRage.p = p;
+  var pct = Math.round(p * 100);
+  var top, bot;
+  if (p < 0.55){
+    var t1 = p / 0.55;
+    top = bmRageMix([247,217,163], [255,190,77], t1);
+    bot = bmRageMix([233,185,107], [255,140,32], t1);
+  } else {
+    var t2 = (p - 0.55) / 0.45;
+    top = bmRageMix([255,190,77], [255,84,54], t2);
+    bot = bmRageMix([255,140,32], [190,26,16], t2);
+  }
+  var r1 = bmRage.on && p >= 0.02 && p < 0.4;
+  var r2 = bmRage.on && p >= 0.4 && p < 0.78;
+  var r3 = bmRage.on && p >= 0.78;
+  if (els.box){
+    els.box.classList.toggle('charging', bmRage.on);
+    els.box.classList.toggle('max', bmRage.on && p >= 0.999);
+    els.box.classList.toggle('r1', r1); els.box.classList.toggle('r2', r2); els.box.classList.toggle('r3', r3);
+  }
+  if (els.fill) els.fill.style.width = pct + '%';
+  if (els.board){
+    els.board.classList.toggle('raging', bmRage.on);
+    els.board.classList.toggle('r1', r1); els.board.classList.toggle('r2', r2); els.board.classList.toggle('r3', r3);
+  }
+  if (els.btn){
+    if (bmRage.on){
+      els.btn.style.background = 'linear-gradient(180deg,' + top + ',' + bot + ')';
+      els.btn.style.borderColor = p >= 0.55 ? '#ff6b3a' : '#f0b85a';
+      els.btn.style.color = p >= 0.5 ? '#fff8ec' : '#20180a';
+      els.btn.style.boxShadow = (p >= 0.999)
+        ? '0 0 0 3px rgba(255,240,180,.85), 0 0 26px rgba(255,60,20,.95), 0 0 48px rgba(255,120,20,.6)'
+        : '0 0 0 ' + (1 + p * 2).toFixed(1) + 'px rgba(255,190,80,' + (0.18 + p * 0.4).toFixed(2) + '), 0 0 ' + Math.round(10 + p * 22) + 'px rgba(255,' + Math.round(150 - p * 80) + ',' + Math.round(50 - p * 30) + ',' + (0.35 + p * 0.5).toFixed(2) + ')';
+      var label = pct >= 100 ? '🔥 MAX! 손 떼면 발사' : ('🔥 레이지 ' + pct + '%');
+      if (els.btn.textContent !== label) els.btn.textContent = label;
+    } else {
+      els.btn.style.background = ''; els.btn.style.borderColor = ''; els.btn.style.color = ''; els.btn.style.boxShadow = '';
+    }
+  }
+}
+function bmRageClearVisual(){
+  var els = bmRageEls();
+  if (els.box) els.box.classList.remove('charging', 'max', 'r1', 'r2', 'r3');
+  if (els.board) els.board.classList.remove('raging', 'r1', 'r2', 'r3');
+  if (els.fill) els.fill.style.width = '0%';
+  if (els.btn){ els.btn.style.background = ''; els.btn.style.borderColor = ''; els.btn.style.color = ''; els.btn.style.boxShadow = ''; }
+}
+function bmRageStart(auto){
+  if (bmRage.on) return;
+  if (bm.phase !== 'play' || bm.over || bm.busy) return;
+  if (bm.mode === 'online' && bm.turn !== bmSeat()) return;
+  var btn = document.getElementById('bmRoll');
+  if (!btn || btn.disabled) return;
+  bmRage.on = true; bmRage.hold = !auto; bmRage.auto = !!auto;
+  bmRage.t0 = bmRageNow();
+  bmRage.dur = auto ? BM_RAGE_TAP_MS : BM_RAGE_MS;
+  try { bmSndArm(); } catch(e){}
+  bmRagePaint(0);
+  bmRageStopTick(bmRage.raf); bmRage.raf = 0;
+  bmRage.raf = bmRageTick(bmRageStep);
+}
+function bmRageStep(){
+  bmRage.raf = 0;
+  if (!bmRage.on) return;
+  var p = Math.min(1, (bmRageNow() - bmRage.t0) / bmRage.dur);
+  bmRagePaint(p);
+  if (p >= 1){
+    if (bmRage.auto){ bmRageFire(1); return; }   /* 짧게 탭 — 100% 차면 자동 발사 */
+    return;                                      /* 꾹 누른 채 MAX 유지 — 손을 떼면 발사 */
+  }
+  bmRage.raf = bmRageTick(bmRageStep);
+}
+function bmRageRelease(){
+  if (!bmRage.on || !bmRage.hold) return;
+  if (bmRage.p < 0.3){
+    /* 짧게 탭 — 빠른 차징으로 마저 채운 뒤 발사 */
+    bmRage.hold = false; bmRage.auto = true;
+    bmRage.dur = BM_RAGE_TAP_MS;
+    bmRage.t0 = bmRageNow() - bmRage.p * BM_RAGE_TAP_MS;
+    bmRageStopTick(bmRage.raf); bmRage.raf = 0;
+    bmRage.raf = bmRageTick(bmRageStep);
+    return;
+  }
+  bmRageFire(bmRage.p);
+}
+function bmRageCancel(){
+  if (!bmRage.on) return;
+  bmRage.on = false; bmRage.hold = false; bmRage.auto = false; bmRage.p = 0;
+  bmRageStopTick(bmRage.raf); bmRage.raf = 0;
+  bmRageClearVisual();
+  var btn = document.getElementById('bmRoll');
+  if (btn && bm.phase === 'play' && !bm.over && !bm.busy && !btn.classList.contains('rolling')){
+    var mine = (bm.mode !== 'online') || (bm.turn === bmSeat());
+    btn.textContent = mine ? '🎲 주사위 굴리기' : '⏳ 상대 차례';
+  }
+}
+function bmRageFire(p){
+  if (!bmRage.on) return;
+  p = Math.max(0.15, Math.min(1, Number(p) || bmRage.p || 1));
+  bmRage.on = false; bmRage.hold = false; bmRage.auto = false;
+  bmRageStopTick(bmRage.raf); bmRage.raf = 0;
+  bmRageClearVisual();
+  bmRageBlast(p);
+  /* 기존 흐름 그대로 주사위를 굴린다 — 판 잠금·턴·bmLand 모두 bmRoll 안에 있다 */
+  if (bm.phase !== 'play' || bm.busy || bm.over) return;
+  if (bm.mode === 'online' && bm.turn !== bmSeat()) return;
+  bmRoll();
+}
+function bmRageBlast(p){
+  p = Math.max(0.2, Math.min(1, p || 1));
+  var board = document.getElementById('bmBoard');
+  if (!board) return;
+  var old = board.querySelector('.bm-rage-fx');
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+  var fx = document.createElement('div');
+  fx.className = 'bm-rage-fx';
+  fx.setAttribute('aria-hidden', 'true');
+  var html = '<span class="rf-flash"></span><span class="rf-ring"></span><span class="rf-ring b"></span>';
+  var n = Math.round(16 + p * 16);          /* 16~32개 불꽃·스파크 */
+  for (var i = 0; i < n; i++){
+    var a = Math.round(i * (360 / n) + (i % 3) * 5);
+    var d = Math.round(46 + (i % 4) * 20 + p * 18);
+    var kind = '', ch = '';
+    if (i % 5 === 1){ kind = ' fl'; ch = '🔥'; }
+    else if (i % 5 === 3){ kind = ' st'; ch = '✦'; }
+    html += '<i class="rf-sp' + kind + '" style="--a:' + a + 'deg; --d:' + d + 'px; --dl:' + ((i % 3) * 0.03).toFixed(2) + 's">' + ch + '</i>';
+  }
+  html += '<em class="rf-badge">🔥 MAX RAGE!</em>';
+  fx.innerHTML = html;
+  board.appendChild(fx);
+  board.classList.remove('impact'); void board.offsetWidth; board.classList.add('impact');
+  var wrap = document.querySelector('.wrap');
+  if (wrap && wrap.classList){
+    wrap.classList.remove('screen-shake'); void wrap.offsetWidth; wrap.classList.add('screen-shake');
+    setTimeout(function(){ if (wrap.classList) wrap.classList.remove('screen-shake'); }, 340);
+  }
+  setTimeout(function(){ if (board.classList) board.classList.remove('impact'); }, 400);
+  setTimeout(function(){ if (fx.parentNode) fx.parentNode.removeChild(fx); }, 1250);
+  try { bmSfx('rage'); } catch(e){}
+}
+function bindBmRageBtn(btn){
+  if (!btn || btn.__rageBound) return;
+  btn.__rageBound = true;
+  var pid = null, lastUp = 0;
+  function down(ev){
+    if (btn.disabled) return;
+    if (ev && ev.type === 'pointerdown'){
+      if (ev.pointerType === 'mouse' && ev.button !== 0) return;
+      pid = ev.pointerId;
+      try { if (btn.setPointerCapture && pid !== undefined) btn.setPointerCapture(pid); } catch(e){}
+    }
+    lastUp = Date.now();
+    bmRageStart(false);
+  }
+  function up(ev){
+    if (ev && ev.type === 'pointerup' && pid !== null && ev.pointerId !== undefined && ev.pointerId !== pid) return;
+    pid = null; lastUp = Date.now();
+    bmRageRelease();
+  }
+  function cancel(ev){ pid = null; lastUp = Date.now(); bmRageCancel(); }
+  btn.addEventListener('pointerdown', down);
+  btn.addEventListener('pointerup', up);
+  btn.addEventListener('pointercancel', cancel);
+  btn.addEventListener('pointerleave', function(ev){
+    if (ev && ev.pointerType === 'mouse' && bmRage.on && bmRage.hold) cancel(ev);
+  });
+  btn.addEventListener('click', function(ev){
+    if (ev && ev.preventDefault) ev.preventDefault();
+    if (Date.now() - lastUp < 700) return;     /* 포인터로 누른 뒤 올라오는 click 은 이미 처리 */
+    if (btn.disabled) return;
+    bmRageStart(true);                         /* 키보드(Enter·Space) — 빠른 차징 후 발사 */
+  });
+  if (typeof window.PointerEvent === 'undefined'){
+    btn.addEventListener('touchstart', function(){ lastUp = Date.now(); bmRageStart(false); }, {passive:true});
+    btn.addEventListener('touchend', function(){ lastUp = Date.now(); bmRageRelease(); }, {passive:true});
+    btn.addEventListener('touchcancel', function(){ lastUp = Date.now(); bmRageCancel(); }, {passive:true});
+  }
 }
 
 function bmRoll(){
@@ -10792,8 +11184,9 @@ function bindBmEvents(){
       bmStart(m);
     });
   }
+  try { bmRageCancel(); } catch(e){}
   var roll = document.getElementById('bmRoll');
-  if (roll) roll.addEventListener('click', function(ev){ ev.preventDefault(); bmRoll(); });
+  if (roll) bindBmRageBtn(roll);
   bmPlaceTokens();
   if (bm.mode === 'online') bmOnlinePoll();
 }
@@ -11095,10 +11488,12 @@ function schedPanelHtml(){
     + '<p class="note">※ 대진은 왼쪽이 원정 · 오른쪽이 홈이에요. 6월~9월 12일 주말·공휴일은 18시 시작(창원은 3~5월 토요일도 18시, 공휴일 제외). 잠실 홈 경기(LG·두산)는 2027~2031 잠실 올림픽주경기장에서 열려요.<br>⚖️ 이 앱은 KBO(한국야구위원회) 및 각 구단과 공식 제휴·승인 관계가 없는 비공식 팬 앱이에요. 일정은 공개된 공식 발표 자료를 바탕으로 제공합니다.</p>';
 }
 function schedCardHtml(){
-  return '<section class="sec s27-sec" id="schedSec">'
-    + '<div class="sec-h"><div class="ico">📅</div><h3>2027 프로야구 정규시즌 일정</h3><span class="sub">2027 SCHEDULE</span></div>'
-    + '<div class="sec-b s27-b">' + schedPanelHtml() + '</div>'
-    + '</section>';
+  var gs = s27Filtered(S27_STATE.team, S27_STATE.stad, S27_STATE.month);
+  var moLabel = (String(S27_STATE.month) === 'all') ? '전체' : (S27_STATE.month + '월');
+  return accSecHtml({ key: 'main:sched', dflt: 0, id: 'schedSec', cls: 's27-sec',
+    iconHtml: '📅', title: '2027 프로야구 정규시즌 일정', sub: '2027 SCHEDULE',
+    sum: '3.20(토) 개막 · 675경기 · ' + moLabel + ' ' + gs.length + '경기 보기',
+    body: schedPanelHtml(), bodyCls: 's27-b' });
 }
 function s27StadKeyByApp(appId){
   for (var i = 0; i < S27_STAD_ORDER.length; i++) { if (S27_STAD[S27_STAD_ORDER[i]].app === appId) return S27_STAD_ORDER[i]; }
@@ -11116,9 +11511,10 @@ function s27StadHomeLine(s){
 function stadSchedInner(appId){
   var key = s27StadKeyByApp(appId);
   if (!key) {
-    return '<section class="sec"><div class="sec-h"><div class="ico">📅</div><h3>2027 정규시즌 일정</h3><span class="sub">2027 SCHEDULE</span></div>'
-      + '<div class="sec-b"><div class="s27-na">🏟️ 이 구장은 2군(퓨처스) 구장이라 2027 프로야구 정규시즌(1군) 편성 경기가 없어요.</div>'
-      + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button></div></section>';
+    return accSecHtml({ key: 'st:' + appId + ':sched', dflt: 0, iconHtml: '📅',
+      title: '2027 정규시즌 일정', sub: '2027 SCHEDULE', sum: '2군(퓨처스) 구장 · 1군 일정 없음',
+      body: '<div class="s27-na">🏟️ 이 구장은 2군(퓨처스) 구장이라 2027 프로야구 정규시즌(1군) 편성 경기가 없어요.</div>'
+        + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 2027 정규시즌 일정 전체 보기</button>' });
   }
   var info = S27_STAD[key];
   var all = [], i, j;
@@ -11144,9 +11540,8 @@ function stadSchedInner(appId){
   var months = [['all','전체'],['3','3월'],['4','4월'],['5','5월'],['6','6월'],['7','7월'],['8','8월']];
   var mHtml = '';
   for (i = 0; i < months.length; i++) mHtml += '<button type="button" class="s27-mo' + (String(stMonth) === months[i][0] ? ' on' : '') + '" data-sc-stmonth="' + months[i][0] + '">' + months[i][1] + '</button>';
-  return '<section class="sec s27-sec">'
-    + '<div class="sec-h"><div class="ico">📅</div><h3>' + escHtml(key) + ' 2027 홈 경기 일정</h3><span class="sub">HOME GAMES</span></div>'
-    + '<div class="sec-b s27-b">'
+  var sum = '2027 ' + all.length + '경기' + (next ? (' · 다음 ' + next.m + '.' + next.d + '(' + next.wd + ') ' + next.a + ' vs ' + next.h) : '');
+  var body = ''
     + '<div class="s27-stad-head"><b>' + escHtml(info.name) + '</b><span>' + escHtml(info.home) + ' 홈 · 2027 정규시즌 ' + all.length + '경기 (' + escHtml(teams.join(' · ')) + ')</span>'
     + (info.note ? '<em>📌 ' + escHtml(info.note) + '</em>' : '') + '</div>'
     + nextHtml
@@ -11154,8 +11549,9 @@ function stadSchedInner(appId){
     + '<div class="s27-months">' + mHtml + '</div>'
     + '<div class="s27-res"><b>' + escHtml(key) + '</b><span class="s27-res-mo">' + (stMonth === 'all' ? '전체' : stMonth + '월') + '</span><span>' + games.length + '경기</span></div>'
     + '<div class="s27-list">' + s27ListHtml(games, {team:'all', month:stMonth, special:false, emptyText:'이 달에는 이 구장에서 열리는 2027 정규시즌 경기가 없어요.'}) + '</div>'
-    + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 전체 구단 · 구장 2027 일정 보기</button>'
-    + '</div></section>';
+    + '<button type="button" class="s27-openbtn" data-sc-open="sheet">📅 전체 구단 · 구장 2027 일정 보기</button>';
+  return accSecHtml({ key: 'st:' + appId + ':sched', dflt: 0, cls: 's27-sec', iconHtml: '📅',
+    title: escHtml(key) + ' 2027 홈 경기 일정', sub: 'HOME GAMES', sum: sum, body: body, bodyCls: 's27-b' });
 }
 function s27OpenStripHtml(){
   var gs = [], i;
@@ -11187,11 +11583,11 @@ function schedCloseSheet(){
 }
 function schedSyncViews(){
   var w = document.getElementById('schedWrap');
-  if (w) w.innerHTML = schedCardHtml();
+  if (w) { w.innerHTML = schedCardHtml(); try { accHydrate(w); } catch(e){} }
   var sh = document.getElementById('schedSheet');
   if (sh && !sh.hidden) { var b = document.getElementById('schedSheetBody'); if (b) b.innerHTML = schedPanelHtml(); }
   var sw = document.getElementById('stadSchedWrap');
-  if (sw) sw.innerHTML = stadSchedInner(sw.getAttribute('data-stad') || '');
+  if (sw) { sw.innerHTML = stadSchedInner(sw.getAttribute('data-stad') || ''); try { accHydrate(sw); } catch(e){} }
 }
 var schedBooted = false;
 function schedBoot(){
@@ -11533,20 +11929,25 @@ function renderDetail(){
   // 부루마불 탭에서는 보드판을 가리지 않도록 떠 있는 🏆 순위 단추를 숨긴다(보드 제목 줄의 순위 단추를 쓴다)
   const rnkFabEl = document.getElementById('rnkFab');
   if (rnkFabEl) rnkFabEl.classList.toggle('bm-hide', appMode === 'bm');
+  /* 부루마불 탭을 벗어나면 레이지 충전을 멈춘다 */
+  if (appMode !== 'bm'){ try { bmRageCancel(); } catch(e){} }
   if (appMode === 'diary') {
     area.innerHTML = diarySec();
+    accHydrate(area);
     bindDiaryEvents();
     syncStaticMore();
     return;
   }
   if (appMode === 'ticketing') {
     area.innerHTML = tickSec();
+    accHydrate(area);
     bindTickEvents();
     syncStaticMore();
     return;
   }
   if (appMode === 'game') {
     area.innerHTML = gameSec();
+    accHydrate(area);
     bindGameEvents();
     syncStaticMore();
     return;
@@ -11562,6 +11963,7 @@ function renderDetail(){
   const rows = getFiltered();
   if (!rows.length) {
     area.innerHTML = `<div class="empty">${favOnly ? '★ 찜해 둔 구장이 아직 없어요.<br>구장 카드 오른쪽 <b>★ 찜하기</b>를 눌러 담아 두세요!' : '선택한 조건(리그/구단)에 맞는 구장이 없어요.<br>위에서 <b>전체</b>나 <b>전체 구단</b>을 눌러 보세요.'}</div>`;
+    accHydrate(area);
     syncStaticMore();
     return;
   }
@@ -11576,6 +11978,7 @@ function renderDetail(){
       <p class="sb-welcome-hint">👇 구단·경기장을 고르면 전광판 아래에 교통·요금·맛집이 펼쳐져요. 미니게임은 위 <b style="color:#ffd282">⚾ 미니게임</b> 탭에 있고, <b style="color:#ffd282">🎲 부루마불</b> 보드게임도 생겼어요.</p>
       <div id="schedWrap">${schedCardHtml()}</div>
     `;
+    accHydrate(area);
     try { sbFetch(false); } catch(e){}
     return;
   }
@@ -11590,16 +11993,16 @@ function renderDetail(){
         <button type="button" class="seg ${transitMode==='rail'?'on':''}" data-mode="rail">기차역(KTX)만</button>
         <button type="button" class="seg ${transitMode==='bus'?'on':''}" data-mode="bus">버스터미널만</button>
       </div>
-      ${sec('train','기차역에서 가는 길','TRAIN', items(s.rail.items) , 'rail')}
-      ${sec('bus','버스터미널에서 가는 길','BUS', items(s.bus.items) , 'bus')}
-      ${sec('moon','밤 9:30~10:30 복귀 · 막차 팁','NIGHT', items(s.night.items))}
-      ${sec('bag','짐 보관 · 관광안내소 · 쉼터','LUGGAGE', items(s.lock.items))}
+      ${sec('train','기차역에서 가는 길','TRAIN', items(s.rail.items) , 'rail', { key: 'st:'+s.id+':transit:rail', sum: accSumItems(s.rail.items) })}
+      ${sec('bus','버스터미널에서 가는 길','BUS', items(s.bus.items) , 'bus', { key: 'st:'+s.id+':transit:bus', sum: accSumItems(s.bus.items) })}
+      ${sec('moon','밤 9:30~10:30 복귀 · 막차 팁','NIGHT', items(s.night.items), '', { key: 'st:'+s.id+':transit:night', sum: accSumItems(s.night.items) })}
+      ${sec('bag','짐 보관 · 관광안내소 · 쉼터','LUGGAGE', items(s.lock.items), '', { key: 'st:'+s.id+':transit:lock', sum: accSumItems(s.lock.items) })}
     `;
   } else if (mainTab === 'ticket') {
     tabBody = `
       ${ticketSec(s)}
       ${storeSec(s)}
-      ${sec('cam','구장 대표 포토스팟','PHOTO', items(s.photo.items))}
+      ${sec('cam','구장 대표 포토스팟','PHOTO', items(s.photo.items), '', { key: 'st:'+s.id+':ticket:photo', sum: accSumItems(s.photo.items) })}
       ${sec('info','뚜비의 한 줄 팁','TIP', `<div class="d" style="font-size:12.5px;color:#c8d3de">${s.tip}</div>`)}
     `;
   } else if (mainTab === 'food') {
@@ -11649,6 +12052,7 @@ function renderDetail(){
 
     ${tabBody}
   `;
+  accHydrate(area);
 
   try{
     each(area.querySelectorAll('[data-fav]'), function(b){
@@ -12027,6 +12431,7 @@ function nickGateBind(){
 function boot(){
   try { bindEvents(); } catch(e){}
   try { renderAll(); } catch(e){}
+  try { accHydrate(document); } catch(e){}   // 눌러서 펴기 — 저장해 둔 펼침 상태 복원
   try { fkbBoot(); } catch(e){}
   try { nickBoot(); } catch(e){}   // 닉네임이 없으면 첫 입장 모달
   try { rnkBoot(); } catch(e){}    // 🏆 실시간 순위 단추·시트
