@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>뚜벅이 야구장</title>
-<meta name="description" content="기차·버스로 떠나는 프로야구 야구장 원정 가이드. 1군 9개·2군 11개 구장의 가는 길, 막차 시간, 1루·3루 응원석, 근처 맛집까지 한 화면에.">
+<meta name="description" content="기차·버스로 떠나는 프로야구 야구장 원정 가이드. 1군 9개·2군 12개 구장의 가는 길, 막차 시간, 1루·3루 응원석, 근처 맛집까지 한 화면에.">
 <meta name="theme-color" content="#1c2836">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1827,6 +1827,71 @@
   .upd-ok{display:block; width:100%; appearance:none; cursor:pointer; border:none; border-radius:11px; padding:11px;
     font-family:'Do Hyeon',sans-serif; font-size:15px; color:#20180a; background:linear-gradient(#ffd88a,#ffb545);}
   .upd-ok:active{transform:translateY(1px);}
+
+  /* ── 🧲 자석 지도 × 직관 승률 (1.0.5) — 구장 자석을 누르면 뜨는 직관 카드 시트 ── */
+  .magrec-panel{max-height:82vh; max-height:82dvh;}
+  .magrec-body{flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:2px 14px calc(14px + env(safe-area-inset-bottom));}
+  .magrec-top{display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:2px 0 10px;}
+  .magrec-tier{font-family:'Barlow Condensed','Pretendard',sans-serif; font-size:11px; font-weight:700; letter-spacing:.04em; color:#0d1620; background:#ffd282; border-radius:6px; padding:1px 6px;}
+  .magrec-name{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:19px; color:#fff; line-height:1.2;}
+  .magrec-mag{display:inline-flex; align-items:center; gap:3px; margin-left:auto; font-size:11px; font-weight:800; padding:3px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.18); color:#c9d7e5; background:rgba(255,255,255,.05); white-space:nowrap;}
+  .magrec-mag.on{color:#2a1c04; background:linear-gradient(#ffd88a,#ffb545); border-color:transparent;}
+  .magrec-team{flex:1 1 100%; font-size:12px; color:#a9bccd;}
+  .magrec-stats{display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:13px; background:rgba(255,210,130,.09); border:1px solid rgba(255,210,130,.32); margin-bottom:10px;}
+  .magrec-rate{flex:0 0 auto; text-align:center; line-height:1;}
+  .magrec-rate b{font-family:'Barlow Condensed',sans-serif; font-size:36px; font-weight:700; color:#ffe66d;}
+  .magrec-rate small{display:block; margin-top:4px; font-size:9.5px; color:#c9b48a; letter-spacing:-.01em;}
+  .magrec-side{flex:1 1 auto; min-width:0;}
+  .magrec-pct{font-family:'Do Hyeon',sans-serif; font-size:15px; color:#fff;}
+  .magrec-wld{font-size:12.5px; color:#dce6f0; margin-top:2px;}
+  .magrec-wld .w{color:#7ee2a8; font-weight:800;}
+  .magrec-wld .l{color:#ff9c8a; font-weight:800;}
+  .magrec-wld .d{color:#a9bccd; font-weight:700;}
+  .magrec-note{font-size:10.5px; color:#93a6b8; margin-top:3px; line-height:1.45;}
+  .magrec-h{font-family:'Do Hyeon',sans-serif; font-size:13.5px; color:#ffd282; margin:11px 0 6px; display:flex; align-items:center; flex-wrap:wrap; gap:5px;}
+  .magrec-h small{font-family:'Pretendard',sans-serif; font-size:10.5px; font-weight:600; color:#8fa3b5;}
+  .magrec-memo{padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.07); margin-bottom:5px;}
+  .magrec-memo-top{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:2px;}
+  .magrec-memo-top time{font-size:11.5px; color:#9fb2c5;}
+  .magrec-memo p{margin:0; font-size:13px; line-height:1.5; color:#eaf1f8; word-break:break-word;}
+  .magrec-memo p.none{color:#8fa3b5;}
+  .magrec-empty{padding:14px 12px; border-radius:12px; background:rgba(255,255,255,.04); border:1px dashed rgba(255,255,255,.16); font-size:12.5px; color:#c8d5e2; line-height:1.6; text-align:center; word-break:keep-all;}
+  .magrec-acts{display:flex; gap:7px; margin-top:12px;}
+  .magrec-acts button{flex:1 1 0; min-height:44px; appearance:none; cursor:pointer; border-radius:11px; padding:8px 6px; font-family:'Pretendard',sans-serif; font-size:12px; font-weight:800; line-height:1.25; border:1px solid rgba(255,255,255,.16); background:rgba(255,255,255,.07); color:#e6eef7;}
+  .magrec-acts button.main{background:linear-gradient(#ffd88a,#ffb545); color:#241a05; border-color:transparent;}
+  .magrec-acts button:active{transform:translateY(1px);}
+
+  /* ── 🚀 2027 개막 준비 (1.0.5) — 시범경기·올스타전 발표 슬롯 + 구단별 원정 이동 꿀팁 ── */
+  .p27-slots{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;}
+  .p27-slot{padding:10px 11px; border-radius:12px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); min-width:0;}
+  .p27-slot.pending{border-style:dashed; border-color:rgba(255,181,69,.45); background:rgba(255,181,69,.06);}
+  .p27-slot.done{border-color:rgba(126,226,168,.45); background:rgba(46,107,67,.16);}
+  .p27-slot-h{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:5px;}
+  .p27-slot-h b{font-family:'Do Hyeon',sans-serif; font-weight:400; font-size:14px; color:#fff;}
+  .p27-st{margin-left:auto; font-size:10.5px; font-weight:800; padding:2px 7px; border-radius:999px; white-space:nowrap;}
+  .p27-st.pending{background:rgba(255,181,69,.18); color:#ffd282; border:1px solid rgba(255,181,69,.45);}
+  .p27-st.done{background:rgba(126,226,168,.16); color:#9ff0c0; border:1px solid rgba(126,226,168,.45);}
+  .p27-slot ul{margin:0; padding:0; list-style:none;}
+  .p27-slot li{position:relative; padding-left:11px; font-size:11.5px; line-height:1.55; color:#d5e0ea; word-break:keep-all;}
+  .p27-slot li:before{content:'•'; position:absolute; left:1px; color:#ffb545;}
+  .p27-slot li b{color:#ffe0a8;}
+  .p27-snote{margin-top:5px; font-size:10.5px; color:#8fa3b5; line-height:1.5;}
+  .p27-h2{display:flex; align-items:baseline; flex-wrap:wrap; gap:6px; font-family:'Do Hyeon',sans-serif; font-size:14.5px; color:#ffd282; margin:4px 0 7px;}
+  .p27-h2 small{font-family:'Pretendard',sans-serif; font-size:10.5px; font-weight:600; color:#8fa3b5;}
+  .p27-tips{display:flex; flex-direction:column; gap:6px;}
+  .p27-tip{display:block; width:100%; text-align:left; appearance:none; cursor:pointer; min-height:44px; padding:9px 10px; border-radius:11px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); border-left:3px solid var(--tc,#ffb545); color:#e7eef6;}
+  .p27-tip:active{background:rgba(255,255,255,.1);}
+  .p27-ct{display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-bottom:2px;}
+  .p27-ct i{width:9px; height:9px; border-radius:50%; flex:none; background:var(--tc,#ffb545);}
+  .p27-ct b{font-size:13px; color:#fff;}
+  .p27-ct em{font-style:normal; font-size:11px; color:#9fb2c5;}
+  .p27-ct em.go{margin-left:auto; color:#ffb545; font-weight:800; font-size:10.5px; white-space:nowrap;}
+  .p27-tx{display:block; font-size:12px; line-height:1.55; color:#d5e0ea; word-break:keep-all;}
+  .p27-seat{display:block; margin-top:3px; font-size:11px; color:#ffd9a0; word-break:keep-all;}
+  .p27-in-sheet{margin-top:14px; padding-top:12px; border-top:1px dashed rgba(255,255,255,.14);}
+  @media (max-width:520px){
+    .p27-slots{grid-template-columns:1fr;}
+  }
 </style>
 </head>
 <body>
@@ -1842,7 +1907,7 @@
   </div>
 
   <div class="score">
-    <div><div class="lbl">Away Trip Guide</div><div class="val">9<span style="color:var(--led-dim)">+</span>11 <small>STADIUMS</small></div></div>
+    <div><div class="lbl">Away Trip Guide</div><div class="val">9<span style="color:var(--led-dim)">+</span>12 <small>STADIUMS</small></div></div>
     <div style="text-align:right"><div class="lbl">Ticket Type</div><div class="val">뚜벅이 <small>NO CAR</small></div></div>
   </div>
 
@@ -1856,7 +1921,7 @@
       <p>구단이나 경기장을 고르면 역·터미널에서 가는 길, 밤 복귀, 짐 보관소, 포토스팟이 바로 나와요.</p>
     </div>
     <img class="dubi" src="mascot.png" alt="뚜비" width="118" height="118">
-    <div class="stub"><b>뚜비</b> <span>·</span> AWAY GAME GUIDE <span>·</span> 1군 9개 + 2군 11개 구장 <span>·</span> 입장료 수록</div>
+    <div class="stub"><b>뚜비</b> <span>·</span> AWAY GAME GUIDE <span>·</span> 1군 9개 + 2군 12개 구장 <span>·</span> 입장료 수록</div>
   </section>
 
   <div class="fb-jump-row">
@@ -1883,9 +1948,9 @@
   <div class="selector-panel" id="selectorPanel">
     <div class="step-lbl">1. 리그 선택 <span class="sub">1군 / 2군</span></div>
     <div class="tabs" id="tierTabs">
-      <button type="button" class="tab on" data-tier="0">전체 <b>20</b></button>
+      <button type="button" class="tab on" data-tier="0">전체 <b>21</b></button>
       <button type="button" class="tab" data-tier="1">1군 정규 <b>9</b></button>
-      <button type="button" class="tab" data-tier="2">2군 퓨처스 <b>11</b></button>
+      <button type="button" class="tab" data-tier="2">2군 퓨처스 <b>12</b></button>
     </div>
 
     <div class="step-lbl">2. 구단 · 경기장 선택 <span class="sub">골라서 바로 보기</span></div>
@@ -1957,7 +2022,7 @@
         <a class="lnk ghost" href="https://ticket.giantsclub.com">롯데 자이언츠</a>
         <a class="lnk ghost" href="https://www.ncdinos.com">NC 다이노스</a>
       </div>
-      <div class="note">2군(퓨처스)은 고양 주말 경기만 현장 매표하며, 나머지 10곳은 무료 현장 입장입니다.</div>
+      <div class="note">2군(퓨처스)은 고양 주말 경기와 울산 웨일즈 홈 경기만 유료(예매·현장 매표)이고, 나머지 10곳은 무료 현장 입장입니다.</div>
     </div>
     </div></div>
   </section>
@@ -1965,7 +2030,7 @@
   <section class="sec acc" id="staticStoreLinks" data-acc="more:store" data-acc-dflt="0">
     <button type="button" class="acc-h" aria-expanded="false" aria-controls="accb-more-store">
       <span class="ico"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 4l3 1.8L15 4l4 2.6-2 2.9V20H7V9.5L5 6.6z"/><path d="M9 4a3 3 0 0 0 6 0"/></svg></span>
-      <span class="acc-tt"><span class="acc-title">구단 공식 온라인 스토어 바로가기</span><span class="acc-sum">10개 구단 공식 온라인 스토어 링크</span></span>
+      <span class="acc-tt"><span class="acc-title">구단 공식 온라인 스토어 바로가기</span><span class="acc-sum">11개 구단(2군 울산 웨일즈 포함) 공식 온라인 스토어 링크</span></span>
       <span class="sub">TEAM STORE</span>
       <span class="acc-chev" aria-hidden="true">▾</span>
     </button>
@@ -1982,8 +2047,9 @@
         <a class="lnk ghost" href="https://www.lotteon.com/p/display/seller/sellerShop/lottegiants">롯데 자이언츠 (롯데온)</a>
         <a class="lnk ghost" href="https://store.ncdinos.com/">NC 다이노스 (팀스토어)</a>
         <a class="lnk ghost" href="https://teamstore.tigers.co.kr/">KIA 타이거즈 (팀스토어)</a>
+        <a class="lnk ghost" href="https://uswhales.com">울산 웨일즈 (공식 홈페이지)</a>
       </div>
-      <div class="note">10개 구단은 판매처 구조가 제각각이에요(구단 홈페이지 안 샵·단독 몰·대형 쇼핑몰 입점·통합몰 코너). 주소는 2026년 12월 확인 기준이고, 주문·배송 문의는 산 쇼핑몰 고객센터로 하면 빨라요.</div>
+      <div class="note">10개 구단은 판매처 구조가 제각각이에요(구단 홈페이지 안 샵·단독 몰·대형 쇼핑몰 입점·통합몰 코너). 울산 웨일즈는 구단 홈페이지(uswhales.com)와 스파이더코리아에서 굿즈를 팔고, 문수야구장 1층 <b>웨일즈 스토어</b>도 열어요. 주소는 2026년 12월 확인 기준이고, 주문·배송 문의는 산 쇼핑몰 고객센터로 하면 빨라요.</div>
     </div>
     </div></div>
   </section>
@@ -2026,7 +2092,7 @@
   </section>
 
 <div class="foot">
-    <b>수록</b> 1군 9개 구장 · 2군 11개 구장<br>
+    <b>수록</b> 1군 9개 구장 · 2군 12개 구장<br>
     교통·보관함·관광안내소 정보는 2026년 12월 공개 자료 기준, 입장료는 2026 시즌 각 구단 공식 요금표 기준입니다. 요금·운영시간은 현장 안내가 우선이에요. 구단 로고·엠블럼은 쓰지 않았습니다.
     <div class="foot-legal" id="footLegal"><b>⚖️ 비공식 팬 앱 안내</b> 본 앱은 KBO(한국야구위원회) 및 각 프로야구 구단과 공식 제휴·승인 관계가 없는 비공식 팬 앱입니다. 구단명·경기 일정 등 제3자의 상표 및 데이터 권리는 각 권리자에게 있으며, 공개된 공식 발표 정보를 바탕으로 팬 편의를 위해 무료로 제공됩니다.</div>
     <div class="made-by">Made with ⚾ by yu · <b>제작자 by yu</b></div>
@@ -2072,6 +2138,23 @@
       <button type="button" class="rnk-x" data-sc-close="1" aria-label="닫기">✕</button>
     </div>
     <div class="s27-sheetbody" id="schedSheetBody"></div>
+  </div>
+</div>
+
+
+<!-- 🧲 구장 직관 카드 — 자석 지도에서 구장을 누르면 바로 뜬다 (자석 지도 × 직관 승률) -->
+<div class="rnk-sheet magrec-sheet" id="magRecSheet" hidden>
+  <div class="rnk-back" data-magrec-close="1"></div>
+  <div class="rnk-panel magrec-panel" role="dialog" aria-modal="true" aria-label="구장 직관 전적">
+    <div class="rnk-grip"></div>
+    <div class="rnk-head">
+      <div>
+        <div class="rnk-title" id="magRecTitle">🧲 구장 직관 카드</div>
+        <div class="rnk-sub" id="magRecSub">자석을 누르면 이 구장의 직관 전적 · 승률 · 최근 메모가 바로 떠요</div>
+      </div>
+      <button type="button" class="rnk-x" data-magrec-close="1" aria-label="닫기">✕</button>
+    </div>
+    <div class="magrec-body" id="magRecBody"></div>
   </div>
 </div>
 
@@ -3132,12 +3215,51 @@ const STADIUMS = [
   ]},
   tip:'군부대 안 구장이라 신분증이 필수. 점촌터미널에서 택시 10분이 가장 확실해요.',
   ticket:{ head:'퓨처스리그', free:true, sum:'무료', freeCap:'관람 무료 · 위병소 출입 절차 필요', book:'현장 입장 (예매 없음)', note:'위병소 행정안전실에서 출입 신고 후 신분증 제출·보안서약서 작성, 방문증을 받아야 들어갈 수 있어요. 관람석은 100여 석이에요.'}
+},
+{
+  id:'ulsan', tier:2, name:'울산 문수야구장', team:'울산 웨일즈', color:'#c70000',
+  city:'울산 남구', addr:'울산 남구 문수로 44 (울산체육공원)',
+  tags:['KTX 울산역 5004번','구장 앞 134·426번','수용 약 1.2만 석'],
+  rail:{items:[
+    {t:'KTX 울산역 → 문수야구장', d:'울산역에서 <b>5004번</b>을 타고 <b>문수경기장</b> 하차, 약 <b>33분</b>(5정거장) 뒤 도보 약 <b>800m·14분</b>. <b>543번</b>도 울산역과 문수경기장을 지나요.'},
+    {t:'태화강역 → 문수야구장', d:'<b>134번</b>(율리 방면)을 타면 구장 바로 앞 <b>울산야구장</b> 정류장에 내려요. 또는 <b>743·753·1154·순환31번</b>으로 문수경기장 하차 후 도보 약 800m(버스 약 35분+도보).'},
+    {t:'부산 노포역에서', d:'<b>2100·2300·1154번</b> → 문수경기장 하차 후 도보 약 800m. 노포역에서 2100번으로 약 <b>73분</b>·요금 2,050원 수준(Google 지도 기준).'}
+  ]},
+  bus:{items:[
+    {t:'시외·고속버스터미널 → 구장', d:'<b>134번</b>(율리 방면) → <b>울산야구장</b> 하차. 또는 <b>2100·2300·743·753·1154·417·순환31번</b>으로 문수경기장·문수국제양궁장 하차 후 도보 8~14분(터미널에서 약 43분).'},
+    {t:'신복환승센터에서', d:'시외버스가 신복환승센터를 지나면 울산터미널까지 가지 말고 여기서 하차. 구장까지 직선 약 2km라 <b>택시로 금방</b>이고, 신복교차로 정류장에서 시내버스로 갈아타도 돼요.'},
+    {t:'구장 앞 정류장', d:'<b>울산야구장</b> 정류장에 <b>134·426번</b>. 축구장 쪽 <b>문수경기장</b> 정류장에는 414·423·543·743·753·918·1154·1413·2100·2300·5004·순환31번이 서요(도보 약 800m).'}
+  ]},
+  night:{items:[
+    {t:'막차', d:'구장 앞 <b>134번</b> 막차는 <b>22:40</b>경(율리·꽃바위 방향 모두), <b>426번</b>은 21:15경이에요. 문수경기장 쪽 743·753번도 22:30경(기점 기준)이라 늦게 끝나면 택시를 염두에 두세요.'},
+    {t:'주말·공휴일 무료 셔틀', d:'울산 웨일즈는 2026 개막 시리즈에서 법원 공영주차장·울주군청·울산교육청을 잇는 <b>무료 셔틀 3개 노선</b>(10~20분 간격)을 운행했어요. 2027 시즌 운행 여부는 구단 공지에서 확인하세요.'},
+    {t:'주차', d:'문수야구장 주차장은 <b>257대</b> 규모라 경기 시작 1~2시간 전에 만차가 돼요. 만차면 경기장 주변 갓길 주차를 해야 해요.'}
+  ]},
+  lock:{items:[
+    {t:'구장 내 보관함', d:'문수야구장 물품보관함 정보는 공개 자료에서 확인되지 않았어요. 짐은 최소로 가져가세요.'}
+  ]},
+  photo:{items:[
+    {t:'외야 잔디 언덕', d:'외야 자유석은 돗자리를 펴고 볼 수 있는 잔디 언덕이에요. 풀밭에서 그라운드를 배경으로 찍기 좋아요.'},
+    {t:'1루 홈 · 3루 원정 응원석', d:'1루가 홈, 3루가 원정 응원석이에요. 문수축구경기장과 함께 울산체육공원 안에 있어요.'}
+  ]},
+  tip:'2026년 창단한 울산광역시 시민구단의 홈. 구장 앞 울산야구장 정류장엔 134·426번, KTX 울산역에선 5004번이 한 번에 와요.',
+  ticket:{ head:'2026 시즌 · 성인 기준', cols:['성인','청소년·어린이'], sum:'내야 지정석 5,000원~ · 스카이박스 18만 원', seats:[
+    {n:'내야 지정석', w:'5,000원', e:'1,000원'},
+    {n:'외야 자유석', w:'4,000원', e:'1,000원'},
+    {n:'스탠딩석', w:'4,000원', e:'1,000원'},
+    {n:'장애인 동반석(휠체어석)', w:'3,000원', e:'1,000원'},
+    {n:'중앙탁자석', w:'12,000원', e:'-'},
+    {n:'프리미엄석', w:'20,000원', e:'-'},
+    {n:'커플석(2인)', w:'20,000원', e:'-'},
+    {n:'바베큐석(6인)', w:'60,000원', e:'-'},
+    {n:'스카이박스(6인)', w:'180,000원', e:'-'}
+  ], book:'티켓링크 · 경기 7일 전 14:00 오픈(1인 8매) · 현장 매표 경기 시작 2시간 전~6회말', note:'2026 시즌 기준이에요. 울산페이 결제 시 전 좌석(청소년 이하 제외) 2,000원 페이백, 20인 이상 단체 20% 할인. 2026년 경기 시작은 평일 18:30, 주말·공휴일 13:00(6월은 17:00, 여름리그 평일은 18:00)이었어요.', links:[{n:'티켓링크',u:'https://www.ticketlink.co.kr/sports/baseball'},{n:'울산 웨일즈 공식 홈페이지',u:'https://uswhales.com'}]}
 }
 ];
 
 const PHOTO_META = {"jamsil": {"src": "photos/jamsil.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Cyberdoomslayer)"}, "gocheok": {"src": "photos/gocheok.jpg", "cap": "공개 사진 · CC BY-SA 2.0 (redlegsfan21 from Vandalia, OH, United States)"}, "incheon": {"src": "photos/incheon.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Alvis Jean)"}, "suwon": {"src": "photos/suwon.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Jpbarrass)"}, "daejeon": {"src": "photos/daejeon.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Seohae1999)"}, "daegu": {"src": "photos/daegu.jpg", "cap": "공개 사진 · CC BY-SA 3.0 (한림)"}, "sajik": {"src": "photos/sajik.jpg", "cap": "공개 사진 · CC0"}, "changwon": {"src": "photos/changwon.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Rienzi)"}, "gwangju": {"src": "photos/gwangju.jpg", "cap": "공개 사진 · CC BY-SA 4.0 (Kastrot)"}, "masan": {"src": "photos/masan.jpg", "cap": "공개 사진 · CC0"}, "seosan": {"src": "photos/seosan.jpg", "cap": "공개 사진 · CC BY-SA 3.0 (Khshim)"}};
-const RECOMMENDED_FOOD = {"jamsil": {"name": "잠실야구장", "items": [{"name": "24시장수설렁탕", "kind": "착한가격업소", "address": "서울 송파구 백제고분로 148", "distance_m": 1349, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "설렁탕", "price": "6,000원", "solo_ok": true, "solo_note": "설렁탕 한 그릇 메뉴라 1인 식사에 맞아요.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "설렁탕"}, {"name": "옥이네 김밥&라면", "kind": "착한가격업소", "address": "서울 송파구 백제고분로14길 3 (잠실동) 103호", "distance_m": 1381, "walk_min_est": 23, "distance_note": "구장에서 직선 약 1.4km · 도보 약 23분(추정)", "menu": "라면", "price": "4,000원", "solo_ok": true, "solo_note": "라면·김밥 위주 분식집이라 혼자 들르기 좋아요.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "라면"}, {"name": "긴밀", "kind": "착한가격업소", "address": "서울 송파구 삼전로9길 19 (잠실동) 1층 102호", "distance_m": 1475, "walk_min_est": 25, "distance_note": "구장에서 직선 약 1.5km · 도보 약 25분(추정)", "menu": "오일파스타", "price": "13,000원", "solo_ok": true, "solo_note": "파스타 단품 위주 매장.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "오일파스타"}]}, "gocheok": {"name": "고척스카이돔", "items": [{"name": "동명", "kind": "착한가격업소", "address": "서울 구로구 경인로47길 6 1층", "distance_m": 203, "walk_min_est": 3, "distance_note": "구장에서 직선 약 203m · 도보 약 3분(추정)", "menu": "등심카츠", "price": "6,900원", "solo_ok": true, "solo_note": "돈카츠 정식 단품이라 혼밥 가능.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "등심카츠"}, {"name": "해피분식", "kind": "착한가격업소", "address": "서울 구로구 중앙로1길 18-19 (고척동)", "distance_m": 385, "walk_min_est": 6, "distance_note": "구장에서 직선 약 385m · 도보 약 6분(추정)", "menu": "백반", "price": "7,000원", "solo_ok": true, "solo_note": "백반·분식집.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "백반"}, {"name": "고척칼국수", "kind": "착한가격업소", "address": "서울 구로구 경인로47가길 5 (고척동)", "distance_m": 410, "walk_min_est": 7, "distance_note": "구장에서 직선 약 410m · 도보 약 7분(추정)", "menu": "멸치칼국수", "price": "7,000원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "멸치칼국수"}]}, "incheon": {"name": "인천 SSG랜더스필드", "items": [{"name": "김밥나라 문학점", "kind": "착한가격업소", "address": "인천 미추홀구 소성로350번길 17 (문학동)", "distance_m": 443, "walk_min_est": 7, "distance_note": "구장에서 직선 약 443m · 도보 약 7분(추정)", "menu": "원조김밥", "price": "2,500원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "원조김밥"}, {"name": "삼팔뚝배기", "kind": "착한가격업소", "address": "인천 미추홀구 매소홀로576번길 16 (문학동)", "distance_m": 515, "walk_min_est": 9, "distance_note": "구장에서 직선 약 515m · 도보 약 9분(추정)", "menu": "소고기미역국", "price": "6,800원", "solo_ok": true, "solo_note": "뚝배기 단품 메뉴.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "소고기미역국"}, {"name": "청해루", "kind": "착한가격업소", "address": "인천 미추홀구 학익소로61번길 21-19 (학익동)", "distance_m": 1953, "walk_min_est": 33, "distance_note": "구장에서 직선 약 2.0km · 도보 약 33분(추정)", "menu": "짬뽕", "price": "6,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "짬뽕"}]}, "suwon": {"name": "수원 KT위즈파크", "items": [{"name": "신화춘", "kind": "착한가격업소", "address": "경기 수원시 장안구 송원로 83 (조원동) B동 108호", "distance_m": 301, "walk_min_est": 5, "distance_note": "구장에서 직선 약 301m · 도보 약 5분(추정)", "menu": "짬뽕", "price": "8,500원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "짬뽕"}, {"name": "사랑이네 베트남쌀국수", "kind": "착한가격업소", "address": "경기 수원시 장안구 조원로89번길 44-2 (조원동)", "distance_m": 381, "walk_min_est": 6, "distance_note": "구장에서 직선 약 381m · 도보 약 6분(추정)", "menu": "쌀국수", "price": "5,000원", "solo_ok": true, "solo_note": "쌀국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "쌀국수"}, {"name": "고향순대국", "kind": "백년가게", "address": "경기 수원시 장안구 수성로370번길 52 (영화동)", "distance_m": 979, "walk_min_est": 16, "distance_note": "구장에서 직선 약 979m · 도보 약 16분(추정)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(순대국). 육수·순대를 직접 만들어요.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "순대국", "reco_price": "10,000원"}]}, "daejeon": {"name": "대전 한화생명 볼파크", "items": [{"name": "한우엄니곰탕", "kind": "착한가격업소", "address": "대전 중구 충무로 102-1 (대사동)", "distance_m": 71, "walk_min_est": 1, "distance_note": "구장에서 직선 약 71m · 도보 약 1분(추정)", "menu": "곰탕", "price": "7,000원", "solo_ok": true, "solo_note": "곰탕 한 그릇. 구장 바로 옆.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "곰탕"}, {"name": "맷돌가마솥추어탕", "kind": "착한가격업소", "address": "대전 중구 사득로 7 (부사동)", "distance_m": 799, "walk_min_est": 13, "distance_note": "구장에서 직선 약 799m · 도보 약 13분(추정)", "menu": "추어탕", "price": "7,000원", "solo_ok": true, "solo_note": "추어탕 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "추어탕"}, {"name": "고려회관", "kind": "백년가게·착한가격업소", "address": "대전 중구 중앙로109번길 30 (선화동) 2층", "distance_m": 1383, "walk_min_est": 23, "distance_note": "구장에서 직선 약 1.4km · 도보 약 23분(추정)", "menu": "백반정식", "price": "10,000원", "solo_ok": true, "solo_note": "백년가게이면서 착한가격업소로도 등록된 곳.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "백반정식"}]}, "daegu": {"name": "대구 삼성라이온즈파크", "items": [{"name": "전주식콩나물해장국", "kind": "착한가격업소", "address": "대구 수성구 시지로3길 62 (시지동)", "distance_m": 1331, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "해장국", "price": "7,000원", "solo_ok": true, "solo_note": "해장국 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "해장국"}, {"name": "조양숙보리밥", "kind": "착한가격업소", "address": "대구 수성구 신매로16길 76 (신매동) 1층 102호", "distance_m": 2638, "walk_min_est": 44, "distance_note": "구장에서 직선 약 2.6km · 차량·버스 이용 권장(도보 약 44분)", "menu": "보리밥정식(무한리필)", "price": "6,000원", "solo_ok": true, "solo_note": "보리밥 정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "보리밥정식(무한리필)"}, {"name": "욱수정", "kind": "착한가격업소", "address": "대구 수성구 욱수천로 91 (신매동)", "distance_m": 2865, "walk_min_est": 48, "distance_note": "구장에서 직선 약 2.9km · 차량·버스 이용 권장(도보 약 48분)", "menu": "갈비탕", "price": "10,000원", "solo_ok": true, "solo_note": "갈비탕 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "갈비탕"}]}, "sajik": {"name": "부산 사직야구장", "items": [{"name": "서울칼국수", "kind": "착한가격업소", "address": "부산 동래구 사직북로 23-3 (사직동) 1층", "distance_m": 393, "walk_min_est": 7, "distance_note": "구장에서 직선 약 393m · 도보 약 7분(추정)", "menu": "칼국수", "price": "4,500원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "칼국수"}, {"name": "이수밀면", "kind": "착한가격업소", "address": "부산 동래구 여고로 13 (사직동) 1층", "distance_m": 519, "walk_min_est": 9, "distance_note": "구장에서 직선 약 519m · 도보 약 9분(추정)", "menu": "물밀면", "price": "8,000원", "solo_ok": true, "solo_note": "밀면 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "물밀면"}, {"name": "부원돼지국밥", "kind": "착한가격업소", "address": "부산 동래구 여고로91번길 90 (사직동) 1층", "distance_m": 1333, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "돼지국밥", "price": "8,000원", "solo_ok": true, "solo_note": "돼지국밥.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "돼지국밥"}]}, "changwon": {"name": "창원 NC파크", "items": [{"name": "함안갈비&곱창(백년전골)", "kind": "백년가게", "address": "경남 창원시 마산회원구 봉양로 15 (양덕동) 2층", "distance_m": 609, "walk_min_est": 10, "distance_note": "구장에서 직선 약 609m · 도보 약 10분(추정)", "menu": null, "price": null, "solo_ok": false, "solo_note": "백년가게 지정 업소(갈비·곱창 전골).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "백년가게전골", "reco_price": "14,000원"}, {"name": "행복손칼국수", "kind": "착한가격업소", "address": "경남 창원시 마산회원구 삼호로 185 (석전동) 101호", "distance_m": 1057, "walk_min_est": 18, "distance_note": "구장에서 직선 약 1.1km · 도보 약 18분(추정)", "menu": "칼국수", "price": "6,500원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "칼국수"}, {"name": "우정분식식당", "kind": "착한가격업소", "address": "경남 창원시 마산회원구 양덕북3길 14 (양덕동)", "distance_m": 1286, "walk_min_est": 21, "distance_note": "구장에서 직선 약 1.3km · 도보 약 21분(추정)", "menu": "김치찌개", "price": "6,000원", "solo_ok": true, "solo_note": "김치찌개·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김치찌개"}]}, "gwangju": {"name": "광주 기아챔피언스필드", "items": [{"name": "백련옥", "kind": "백년가게", "address": "광주 북구 용봉로 30 (신안동) 1층", "distance_m": 1059, "walk_min_est": 18, "distance_note": "구장에서 직선 약 1.1km · 도보 약 18분(추정)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(생선조림 한식).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "갈치조림"}, {"name": "소중대", "kind": "착한가격업소", "address": "광주 북구 자미로66번길 15 (신안동) 1층", "distance_m": 1534, "walk_min_est": 26, "distance_note": "구장에서 직선 약 1.5km · 도보 약 26분(추정)", "menu": "짜장면", "price": "6,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "짜장면"}, {"name": "그여자의 밥상", "kind": "착한가격업소", "address": "광주 북구 설죽로214번길 123 (용봉동) 1층", "distance_m": 1701, "walk_min_est": 28, "distance_note": "구장에서 직선 약 1.7km · 도보 약 28분(추정)", "menu": "돈부리", "price": "6,900원", "solo_ok": true, "solo_note": "덮밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "돈부리"}]}, "icheon-doosan": {"name": "이천 두산베어스파크", "items": [{"name": "천안문", "kind": "착한가격업소", "address": "경기 이천시 백사면 이여로 269", "distance_m": 1907, "walk_min_est": 32, "distance_note": "구장에서 직선 약 1.9km · 도보 약 32분(추정)", "menu": "짜장면", "price": "5,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "짜장면"}, {"name": "덕분분식", "kind": "착한가격업소", "address": "경기 이천시 백사면 청백리로 58", "distance_m": 3536, "walk_min_est": 59, "distance_note": "구장에서 직선 약 3.5km · 차량·버스 이용 권장(도보 약 59분)", "menu": "김밥", "price": "3,000원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김밥"}, {"name": "오모가리해물순두부", "kind": "착한가격업소", "address": "경기 이천시 신둔면 원적로 4 1층", "distance_m": 5288, "walk_min_est": 88, "distance_note": "구장에서 직선 약 5.3km · 차량·버스 이용 권장(도보 약 88분)", "menu": "해물순두부", "price": "10,000원", "solo_ok": true, "solo_note": "순두부 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "해물순두부"}]}, "icheon-lg": {"name": "이천 LG챔피언스파크", "items": [{"name": "김성래피자", "kind": "백년가게", "address": "경기 이천시 부발읍 경충대로2041번길 52 1층", "distance_m": 2407, "walk_min_est": 40, "distance_note": "구장에서 직선 약 2.4km · 차량·버스 이용 권장(도보 약 40분)", "menu": "피자", "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(흑미찹쌀 도우 피자).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "스윗맵닭피자", "reco_price": "31,000원"}, {"name": "현대식당 이천신하점", "kind": "착한가격업소", "address": "경기 이천시 부발읍 신아로 1", "distance_m": 3932, "walk_min_est": 66, "distance_note": "구장에서 직선 약 3.9km · 차량·버스 이용 권장(도보 약 66분)", "menu": "순댓국", "price": "9,000원", "solo_ok": true, "solo_note": "순댓국.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "순댓국"}, {"name": "이천원칼국수", "kind": "착한가격업소", "address": "경기 이천시 부발읍 대산로 524", "distance_m": 4313, "walk_min_est": 72, "distance_note": "구장에서 직선 약 4.3km · 차량·버스 이용 권장(도보 약 72분)", "menu": "손칼국수", "price": "5,000원", "solo_ok": true, "solo_note": "손칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "손칼국수"}]}, "goyang": {"name": "고양 국가대표야구훈련장", "items": [{"name": "기분좋은집", "kind": "착한가격업소", "address": "경기 고양시 일산서구 중앙로 1547 (대화동) 109호", "distance_m": 682, "walk_min_est": 11, "distance_note": "구장에서 직선 약 682m · 도보 약 11분(추정)", "menu": "김밥", "price": "3,500원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김밥"}, {"name": "오늘은 바다", "kind": "착한가격업소", "address": "경기 고양시 일산서구 대화로 136 (대화동) 103호", "distance_m": 908, "walk_min_est": 15, "distance_note": "구장에서 직선 약 908m · 도보 약 15분(추정)", "menu": "연어초밥", "price": "16,000원", "solo_ok": true, "solo_note": "초밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "연어초밥"}, {"name": "먹거리마당", "kind": "백년가게", "address": "경기 고양시 일산서구 일청로12번길 10 (일산동)", "distance_m": 2711, "walk_min_est": 45, "distance_note": "구장에서 직선 약 2.7km · 차량·버스 이용 권장(도보 약 45분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(전·빈대떡).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "모둠전"}]}, "ganghwa": {"name": "강화 SSG퓨처스필드", "items": [{"name": "장흥리식당", "kind": "착한가격업소", "address": "인천 강화군 길상면 길상로 236-1 1층", "distance_m": 170, "walk_min_est": 3, "distance_note": "구장에서 직선 약 170m · 도보 약 3분(추정)", "menu": "쭈꾸미정식", "price": "11,000원", "solo_ok": true, "solo_note": "쭈꾸미정식 1인. 구장에서 가장 가까운 식당.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "쭈꾸미정식"}, {"name": "잔잔한 식탁", "kind": "착한가격업소", "address": "인천 강화군 길상면 삼랑성길 7 1층", "distance_m": 724, "walk_min_est": 12, "distance_note": "구장에서 직선 약 724m · 도보 약 12분(추정)", "menu": "김치찜(1인분)", "price": "10,000원", "solo_ok": true, "solo_note": "김치찜 1인분 메뉴.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김치찜(1인분)"}]}, "seosan": {"name": "서산 한화이글스파크", "items": [{"name": "경양돈가스", "kind": "착한가격업소", "address": "충남 서산시 성연면 성연5로 92-7 상가동 1층 114호", "distance_m": 826, "walk_min_est": 14, "distance_note": "구장에서 직선 약 826m · 도보 약 14분(추정)", "menu": "돈가스", "price": "8,500원", "solo_ok": true, "solo_note": "돈가스 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "돈가스"}, {"name": "명성식당", "kind": "착한가격업소", "address": "충남 서산시 관아문길 19 (읍내동)", "distance_m": 4605, "walk_min_est": 77, "distance_note": "구장에서 직선 약 4.6km · 차량·버스 이용 권장(도보 약 77분)", "menu": "된장찌개", "price": "8,000원", "solo_ok": true, "solo_note": "된장찌개 백반.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "된장찌개"}, {"name": "동문칼국수", "kind": "착한가격업소", "address": "충남 서산시 시장1로 4-6 (동문동)", "distance_m": 4691, "walk_min_est": 78, "distance_note": "구장에서 직선 약 4.7km · 차량·버스 이용 권장(도보 약 78분)", "menu": "칼국수", "price": "7,000원", "solo_ok": true, "solo_note": "칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "칼국수"}]}, "iksan": {"name": "익산 국가대표야구장", "items": [{"name": "아리울정육식당", "kind": "착한가격업소", "address": "전북특별자치도 익산시 무왕로 1247", "distance_m": 1537, "walk_min_est": 26, "distance_note": "구장에서 직선 약 1.5km · 도보 약 26분(추정)", "menu": "한우버섯불고기(점심)", "price": "9,000원", "solo_ok": true, "solo_note": "점심 불고기 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한우버섯불고기(점심)"}, {"name": "밥하지마", "kind": "착한가격업소", "address": "전북특별자치도 익산시 하나로6길 27 (어양동)", "distance_m": 2609, "walk_min_est": 43, "distance_note": "구장에서 직선 약 2.6km · 차량·버스 이용 권장(도보 약 43분)", "menu": "한우 소고기무국밥", "price": "6,500원", "solo_ok": true, "solo_note": "국밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한우 소고기무국밥"}, {"name": "배불뚝집 어양본점", "kind": "백년가게", "address": "전북특별자치도 익산시 하나로6길 19 (어양동)", "distance_m": 2654, "walk_min_est": 44, "distance_note": "구장에서 직선 약 2.7km · 차량·버스 이용 권장(도보 약 44분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(부대찌개·곱창전골).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "부대찌개", "reco_price": "2인 24,000원"}]}, "gyeongsan": {"name": "삼성라이온즈 볼파크", "items": [{"name": "선화소곰탕", "kind": "백년가게", "address": "경북 경산시 진량읍 동자길 65 1층", "distance_m": 1013, "walk_min_est": 17, "distance_note": "구장에서 직선 약 1.0km · 도보 약 17분(추정)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(곰탕·수육).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "곰탕", "reco_price": "14,000원"}, {"name": "토속정", "kind": "착한가격업소", "address": "경북 경산시 진량읍 낙산길 29", "distance_m": 1434, "walk_min_est": 24, "distance_note": "구장에서 직선 약 1.4km · 도보 약 24분(추정)", "menu": "정식", "price": "7,000원", "solo_ok": true, "solo_note": "한정식 정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "정식"}, {"name": "간식촌", "kind": "착한가격업소", "address": "경북 경산시 진량읍 공단2로 25 1층", "distance_m": 1631, "walk_min_est": 27, "distance_note": "구장에서 직선 약 1.6km · 도보 약 27분(추정)", "menu": "떡볶이", "price": "4,500원", "solo_ok": true, "solo_note": "분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "떡볶이"}]}, "hampyeong": {"name": "함평 기아챌린저스필드", "items": [{"name": "장터해장국", "kind": "착한가격업소", "address": "전남광주통합특별시 함평군 함평읍 함평천우길 32", "distance_m": 8590, "walk_min_est": 143, "distance_note": "구장에서 직선 약 8.6km · 차량·버스 이용 권장(도보 약 143분)", "menu": "콩나물해장국", "price": "8,000원", "solo_ok": true, "solo_note": "해장국 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "콩나물해장국"}, {"name": "전통시장국밥", "kind": "착한가격업소", "address": "전남광주통합특별시 함평군 함평읍 시장길 49 1호", "distance_m": 8695, "walk_min_est": 145, "distance_note": "구장에서 직선 약 8.7km · 차량·버스 이용 권장(도보 약 145분)", "menu": "콩나물국밥", "price": "8,000원", "solo_ok": true, "solo_note": "국밥 단품(함평천지전통시장 안).", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "콩나물국밥"}, {"name": "전주식당", "kind": "백년가게", "address": "전남광주통합특별시 함평군 함평읍 신기산길 22", "distance_m": 9058, "walk_min_est": 151, "distance_note": "구장에서 직선 약 9.1km · 차량·버스 이용 권장(도보 약 151분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(함평한우 생고기·육회).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "함평한우 찐생비", "reco_price": "20,000원"}]}, "masan": {"name": "마산야구장", "items": [{"name": "화성갈비", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 오동서7길 36 (중성동)", "distance_m": 1608, "walk_min_est": 27, "distance_note": "구장에서 직선 약 1.6km · 도보 약 27분(추정)", "menu": "한우갈비(250g)", "price": "30,000원", "solo_ok": false, "solo_note": "백년가게이자 착한가격업소. 갈비 단위 메뉴라 1인 식사는 불리.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한우갈비(250g)"}, {"name": "불로식당", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 남성로 137 (동성동)", "distance_m": 1869, "walk_min_est": 31, "distance_note": "구장에서 직선 약 1.9km · 도보 약 31분(추정)", "menu": "한정식 1인", "price": "20,000원", "solo_ok": true, "solo_note": "1인 한정식 가격이 공식 등록돼 있어 혼자도 가능.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한정식 1인"}, {"name": "중앙분식", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 어시장7길 18 (신포동2가) 55호", "distance_m": 2368, "walk_min_est": 39, "distance_note": "구장에서 직선 약 2.4km · 차량·버스 이용 권장(도보 약 39분)", "menu": "김치찌개", "price": "7,000원", "solo_ok": true, "solo_note": "김치찌개·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김치찌개"}]}, "sangdong": {"name": "롯데자이언츠 상동야구장", "items": [{"name": "똘똘이식당", "kind": "백년가게", "address": "경남 김해시 대동면 동남로49번길 7-5", "distance_m": 8976, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(식육식당·소고기구이).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "소고기 모둠구이"}, {"name": "대동할매국수", "kind": "백년가게", "address": "경남 김해시 대동면 동남로45번길 8", "distance_m": 9001, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(멸치국수).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "멸치국수", "reco_price": "6,000원"}, {"name": "서울분식", "kind": "착한가격업소", "address": "경남 김해시 대동면 동남로45번길 12 주2동 1층", "distance_m": 9006, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": "칼국수", "price": "6,000원", "solo_ok": true, "solo_note": "칼국수·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "칼국수"}]}, "mungyeong": {"name": "문경 상무야구장", "items": [{"name": "고향식당", "kind": "착한가격업소", "address": "경북 문경시 호서로 61 (점촌동)", "distance_m": 6345, "walk_min_est": 106, "distance_note": "구장에서 직선 약 6.3km · 차량·버스 이용 권장(도보 약 106분)", "menu": "순두부", "price": "8,000원", "solo_ok": true, "solo_note": "순두부 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "순두부"}, {"name": "보릿고개식당", "kind": "착한가격업소", "address": "경북 문경시 신흥시장길 23 (흥덕동)", "distance_m": 6395, "walk_min_est": 107, "distance_note": "구장에서 직선 약 6.4km · 차량·버스 이용 권장(도보 약 107분)", "menu": "정식", "price": "8,000원", "solo_ok": true, "solo_note": "정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "정식"}, {"name": "창조식당", "kind": "착한가격업소", "address": "경북 문경시 상신로 20 (점촌동)", "distance_m": 6587, "walk_min_est": 110, "distance_note": "구장에서 직선 약 6.6km · 차량·버스 이용 권장(도보 약 110분)", "menu": "해물칼국수", "price": "6,000원", "solo_ok": true, "solo_note": "칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "해물칼국수"}]}};
-const RECOMMENDED_CAFES = {"jamsil": [{"name": "HOWS Seoul", "address": "서울 송파구 백제고분로9길 5", "note": "구장에서 직선 약 750m · 도보 약 11분(추정). 백제고분로9길 골목 카페. 경기 전 일찍 도착해 앉아 있기 좋은 구장 서편 동선이에요."}, {"name": "로즈베이", "address": "서울 송파구 백제고분로9길 8", "note": "구장에서 직선 약 780m · 도보 약 11분(추정). HOWS Seoul과 같은 골목의 작은 카페. 앞 곳이 붐비면 바로 옆으로 옮겨 앉기 좋아요."}], "gocheok": [{"name": "메가MGC커피 고척중앙점", "address": "서울 구로구 경인로 403", "note": "구장에서 직선 약 240m · 도보 약 3분(추정). 경인로 대로변 저가 커피 체인. 테이크아웃해 들고 입장하기 좋아요."}, {"name": "캘리클럽 고척점", "address": "서울 구로구 경인로43길 49 아이파크몰 고척점 C동 1층", "note": "구장에서 직선 약 510m · 도보 약 7분(추정). 아이파크몰 고척점 1층 카페. 몰 안이라 비 오는 날에도 경기 전후로 들르기 편해요."}], "incheon": [{"name": "투썸플레이스 인천문학점", "address": "인천 미추홀구 매소홀로 590", "note": "구장에서 직선 약 520m · 도보 약 7분(추정). 매소홀로 대로변 투썸플레이스. 문학경기장역 방향이라 대중교통으로 오갈 때 들르기 좋아요."}, {"name": "텐퍼센트커피 문학큰나무점", "address": "인천 미추홀구 문학길 9-9", "note": "구장에서 직선 약 1070m · 도보 약 15분(추정). 문학길 쪽 커피 전문점. 경기 전 문학동 쪽으로 걸어가며 한잔하기 좋아요."}], "suwon": [{"name": "카페디아즈 수원종합운동장점", "address": "경기 수원시 장안구 경수대로 910", "note": "구장에서 직선 약 160m · 도보 약 2분(추정). 수원종합운동장 단지 안쪽 카페. 야구장과 같은 단지라 경기 전 들르기 가장 쉬워요."}, {"name": "카페 혜시", "address": "경기 수원시 장안구 조원로89번길 46 4층", "note": "구장에서 직선 약 350m · 도보 약 5분(추정). 조원로89번길 건물 4층 카페. 조원동 주택가 안쪽이라 한산한 편이에요."}], "daejeon": [{"name": "라이즈커피로스터즈", "address": "대전 중구 부사동 94-30", "note": "구장에서 직선 약 160m · 도보 약 2분(추정). 볼파크 담장 바로 옆 부사동 로스터리. 경기 직전 마지막 커피로 동선이 가장 짧아요."}, {"name": "점선면", "address": "대전 중구 부용로 44", "note": "구장에서 직선 약 730m · 도보 약 10분(추정). 부용로 쪽 카페. 구장 앞 혼잡을 피해 앉고 싶을 때 좋아요."}], "daegu": [{"name": "PACEPOPO", "address": "대구 수성구 시지동 196-2", "note": "구장에서 직선 약 610m · 도보 약 9분(추정). 시지동 쪽 카페. 라이온즈파크와 시지 생활권 사이에 있어요."}, {"name": "아로케 대구시지점", "address": "대구 수성구 달구벌대로 3058", "note": "구장에서 직선 약 910m · 도보 약 13분(추정). 달구벌대로변 카페. 경기 전후로 들르기 좋은 대로변 위치예요."}], "sajik": [{"name": "스타벅스 사직구장점", "address": "부산 동래구 사직북로 4", "note": "구장에서 직선 약 230m · 도보 약 3분(추정). 사직야구장 담장 앞 스타벅스. 경기 전 사람 만나기 좋은 지표 같은 자리예요."}, {"name": "카페히타로", "address": "부산 동래구 사직북로 42", "note": "구장에서 직선 약 630m · 도보 약 9분(추정). 사직북로 42의 동네 카페. 사직동 주택가 쪽이에요."}], "changwon": [{"name": "사랑해베이글 마산양덕점", "address": "경남 창원시 마산회원구 양덕서8길 56", "note": "구장에서 직선 약 880m · 도보 약 13분(추정). 양덕서8길 베이글 카페. NC파크에서 양덕동 시가지 쪽으로 걸어가며 들르기 좋아요."}, {"name": "로프트커피", "address": "경남 창원시 마산회원구 양덕북4길 44", "note": "구장에서 직선 약 1.5km · 도보 약 22분(추정). 양덕동 주택가 쪽 카페. 구장에서 걸어가기에는 조금 있는 편이에요."}], "gwangju": [{"name": "인크커피 광주기아챔피언스필드점", "address": "전남광주통합특별시 북구 서림로 10", "note": "구장에서 직선 약 110m · 도보 약 2분(추정). 챔피언스필드 서림로 쪽에 붙은 카페. 경기 전 가장 가까운 선택지예요."}, {"name": "필로스팅하우스", "address": "전남광주통합특별시 북구 무등로 20-1 2층", "note": "구장에서 직선 약 310m · 도보 약 4분(추정). 무등로 2층 로스터리 카페. 구장에서 금방 닿는 거리예요."}], "icheon-doosan": [{"name": "렛뚜로스터리", "address": "경기 이천시 백사면 원적로 751-10", "note": "구장에서 직선 약 980m · 도보 약 14분(추정). 원적로 로스터리 카페. 베어스파크에서 원적로를 따라 내려오면 나와요."}, {"name": "카페&갤러리 가인", "address": "경기 이천시 백사면 원적로780번길 103-12", "note": "구장에서 직선 약 1090m · 도보 약 16분(추정). 원적로780번길 갤러리 카페. 카페 안에 전시 공간이 함께 있는 형태예요."}], "icheon-lg": [{"name": "작은뜰카페", "address": "경기 이천시 대월면 대평로 217-13", "note": "구장에서 직선 약 820m · 도보 약 12분(추정). 대평로 쪽 카페. 챔피언스파크에서 대월면 방향이에요."}, {"name": "오슬로우 이천대월점", "address": "경기 이천시 대월면 대월로 816", "note": "구장에서 직선 약 960m · 도보 약 14분(추정). 대월로 로스터리 카페. 챔피언스파크에서 대월면 시가지 방향이에요."}], "goyang": [{"name": "앙트레누스", "address": "경기 고양시 일산서구 대화동 2133-11", "note": "구장에서 직선 약 1100m · 도보 약 16분(추정). 대화동 카페. 훈련장에서 대화동 시가지 쪽이에요."}, {"name": "Chaudi", "address": "경기 고양시 일산서구 호수로856번길 37-19", "note": "구장에서 직선 약 1150m · 도보 약 16분(추정). 호수로856번길 카페. 일산 호수공원 방향이라 경기 전 산책 겸 들르기 좋아요."}], "ganghwa": [{"name": "카페이림", "address": "인천 강화군 길상면 장흥리 497-5", "note": "구장에서 직선 약 280m · 도보 약 4분(추정). 장흥리 카페. SSG퓨처스필드에서 가장 가까운 카페예요."}, {"name": "우트우트", "address": "인천 강화군 길상면 마니산로 12", "note": "구장에서 직선 약 990m · 도보 약 14분(추정). 마니산로 초입 카페. 구장에서 마니산 방향으로 조금 걸어가면 나와요."}], "seosan": [{"name": "브리이에", "address": "충남 서산시 성연면 성연4로 27-8", "note": "구장에서 직선 약 400m · 도보 약 6분(추정). 성연4로 카페. 이글스파크에서 가장 가까운 카페 중 하나예요."}, {"name": "이디야커피 서산테크노밸리점", "address": "충남 서산시 성연면 성연1로 21 1층 103호", "note": "구장에서 직선 약 930m · 도보 약 13분(추정). 테크노밸리 쪽 이디야. 성연1로 21 건물 1층이에요."}], "iksan": [{"name": "커피플라워", "address": "전북특별자치도 익산시 부송동 414-12", "note": "구장에서 직선 약 1.3km · 도보 약 18분(추정). 부송동 시가지 쪽 카페. 익산야구장에서 가장 가까운 카페예요."}, {"name": "바닐라크림", "address": "전북특별자치도 익산시 무왕로25길 9", "note": "구장에서 직선 약 1.4km · 도보 약 20분(추정). 무왕로25길 카페. 부송동에서 야구장으로 오는 길목이에요."}], "gyeongsan": [{"name": "Cafe View", "address": "경북 경산시 진량읍 선화리 407", "note": "구장에서 직선 약 850m · 도보 약 12분(추정). 진량읍 선화리 카페. 볼파크에서 진량 시가지 방향이에요."}, {"name": "CAFE 돌코롱", "address": "경북 경산시 진량읍 황제1길 98-5", "note": "구장에서 직선 약 1.2km · 도보 약 17분(추정). 진량읍 황제1길 카페. 진량 공단 쪽에서 볼파크로 오는 길목이에요."}], "hampyeong": [{"name": "건강드림카페", "address": "전남광주통합특별시 함평군 학교면 학다리길 316", "note": "구장에서 직선 약 3.4km · 차량·버스 이용 권장. 학교면 학다리길 카페. 구장에서 3km 넘어 차량으로 움직이는 편이 좋아요."}, {"name": "함평천지몽베르", "address": "전남광주통합특별시 함평군 학교면 둔기길 59-26", "note": "구장에서 직선 약 3.8km · 차량·버스 이용 권장. 학교면 죽정리 쪽 카페. 차량으로 4km 안쪽이라 경기 전 들렀다 오기 괜찮아요."}], "masan": [{"name": "메가MGC커피 마산롯데캐슬골드점", "address": "경남 창원시 마산회원구 양덕로 48", "note": "구장에서 직선 약 1110m · 도보 약 16분(추정). 양덕로 48 저가 커피 체인. 아파트 단지 상가라 주차가 편해요."}, {"name": "카페인중독 창원양덕점", "address": "경남 창원시 마산회원구 양덕로 140", "note": "구장에서 직선 약 1160m · 도보 약 17분(추정). 양덕로 카페인중독. NC파크와 마산야구장 사이 양덕동 쪽이에요."}], "sangdong": [{"name": "카페노바", "address": "경남 김해시 상동면 상동로543번길 32", "note": "구장에서 직선 약 1.4km · 도보 약 20분(추정). 상동로543번길 카페. 상동면 시가지 방향이에요."}, {"name": "금란다원", "address": "경남 김해시 상동면 장척로 150", "note": "구장에서 직선 약 3.3km · 차량·버스 이용 권장. 장척로 150의 다원 카페. 3km 넘어 차량 이동이 편해요."}], "mungyeong": [{"name": "Vietnam Coffee Mungyeong", "address": "경북 문경시 호계면 태봉1길 3", "note": "구장에서 직선 약 1100m · 도보 약 16분(추정). 호계면 카페. 상무야구장에서 호계면 방향이에요."}, {"name": "더블유비알", "address": "경북 문경시 호계면 대학길 1", "note": "구장에서 직선 약 2.2km · 도보 약 32분(추정). 호계면 대학길 카페. 문경대 방향이라 경기 전 들르기 좋아요."}]};
+const RECOMMENDED_FOOD = {"jamsil": {"name": "잠실야구장", "items": [{"name": "24시장수설렁탕", "kind": "착한가격업소", "address": "서울 송파구 백제고분로 148", "distance_m": 1349, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "설렁탕", "price": "6,000원", "solo_ok": true, "solo_note": "설렁탕 한 그릇 메뉴라 1인 식사에 맞아요.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "설렁탕"}, {"name": "옥이네 김밥&라면", "kind": "착한가격업소", "address": "서울 송파구 백제고분로14길 3 (잠실동) 103호", "distance_m": 1381, "walk_min_est": 23, "distance_note": "구장에서 직선 약 1.4km · 도보 약 23분(추정)", "menu": "라면", "price": "4,000원", "solo_ok": true, "solo_note": "라면·김밥 위주 분식집이라 혼자 들르기 좋아요.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "라면"}, {"name": "긴밀", "kind": "착한가격업소", "address": "서울 송파구 삼전로9길 19 (잠실동) 1층 102호", "distance_m": 1475, "walk_min_est": 25, "distance_note": "구장에서 직선 약 1.5km · 도보 약 25분(추정)", "menu": "오일파스타", "price": "13,000원", "solo_ok": true, "solo_note": "파스타 단품 위주 매장.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "오일파스타"}]}, "gocheok": {"name": "고척스카이돔", "items": [{"name": "동명", "kind": "착한가격업소", "address": "서울 구로구 경인로47길 6 1층", "distance_m": 203, "walk_min_est": 3, "distance_note": "구장에서 직선 약 203m · 도보 약 3분(추정)", "menu": "등심카츠", "price": "6,900원", "solo_ok": true, "solo_note": "돈카츠 정식 단품이라 혼밥 가능.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "등심카츠"}, {"name": "해피분식", "kind": "착한가격업소", "address": "서울 구로구 중앙로1길 18-19 (고척동)", "distance_m": 385, "walk_min_est": 6, "distance_note": "구장에서 직선 약 385m · 도보 약 6분(추정)", "menu": "백반", "price": "7,000원", "solo_ok": true, "solo_note": "백반·분식집.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "백반"}, {"name": "고척칼국수", "kind": "착한가격업소", "address": "서울 구로구 경인로47가길 5 (고척동)", "distance_m": 410, "walk_min_est": 7, "distance_note": "구장에서 직선 약 410m · 도보 약 7분(추정)", "menu": "멸치칼국수", "price": "7,000원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "멸치칼국수"}]}, "incheon": {"name": "인천 SSG랜더스필드", "items": [{"name": "김밥나라 문학점", "kind": "착한가격업소", "address": "인천 미추홀구 소성로350번길 17 (문학동)", "distance_m": 443, "walk_min_est": 7, "distance_note": "구장에서 직선 약 443m · 도보 약 7분(추정)", "menu": "원조김밥", "price": "2,500원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "원조김밥"}, {"name": "삼팔뚝배기", "kind": "착한가격업소", "address": "인천 미추홀구 매소홀로576번길 16 (문학동)", "distance_m": 515, "walk_min_est": 9, "distance_note": "구장에서 직선 약 515m · 도보 약 9분(추정)", "menu": "소고기미역국", "price": "6,800원", "solo_ok": true, "solo_note": "뚝배기 단품 메뉴.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "소고기미역국"}, {"name": "청해루", "kind": "착한가격업소", "address": "인천 미추홀구 학익소로61번길 21-19 (학익동)", "distance_m": 1953, "walk_min_est": 33, "distance_note": "구장에서 직선 약 2.0km · 도보 약 33분(추정)", "menu": "짬뽕", "price": "6,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "짬뽕"}]}, "suwon": {"name": "수원 KT위즈파크", "items": [{"name": "신화춘", "kind": "착한가격업소", "address": "경기 수원시 장안구 송원로 83 (조원동) B동 108호", "distance_m": 301, "walk_min_est": 5, "distance_note": "구장에서 직선 약 301m · 도보 약 5분(추정)", "menu": "짬뽕", "price": "8,500원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "짬뽕"}, {"name": "사랑이네 베트남쌀국수", "kind": "착한가격업소", "address": "경기 수원시 장안구 조원로89번길 44-2 (조원동)", "distance_m": 381, "walk_min_est": 6, "distance_note": "구장에서 직선 약 381m · 도보 약 6분(추정)", "menu": "쌀국수", "price": "5,000원", "solo_ok": true, "solo_note": "쌀국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "쌀국수"}, {"name": "고향순대국", "kind": "백년가게", "address": "경기 수원시 장안구 수성로370번길 52 (영화동)", "distance_m": 979, "walk_min_est": 16, "distance_note": "구장에서 직선 약 979m · 도보 약 16분(추정)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(순대국). 육수·순대를 직접 만들어요.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "순대국", "reco_price": "10,000원"}]}, "daejeon": {"name": "대전 한화생명 볼파크", "items": [{"name": "한우엄니곰탕", "kind": "착한가격업소", "address": "대전 중구 충무로 102-1 (대사동)", "distance_m": 71, "walk_min_est": 1, "distance_note": "구장에서 직선 약 71m · 도보 약 1분(추정)", "menu": "곰탕", "price": "7,000원", "solo_ok": true, "solo_note": "곰탕 한 그릇. 구장 바로 옆.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "곰탕"}, {"name": "맷돌가마솥추어탕", "kind": "착한가격업소", "address": "대전 중구 사득로 7 (부사동)", "distance_m": 799, "walk_min_est": 13, "distance_note": "구장에서 직선 약 799m · 도보 약 13분(추정)", "menu": "추어탕", "price": "7,000원", "solo_ok": true, "solo_note": "추어탕 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "추어탕"}, {"name": "고려회관", "kind": "백년가게·착한가격업소", "address": "대전 중구 중앙로109번길 30 (선화동) 2층", "distance_m": 1383, "walk_min_est": 23, "distance_note": "구장에서 직선 약 1.4km · 도보 약 23분(추정)", "menu": "백반정식", "price": "10,000원", "solo_ok": true, "solo_note": "백년가게이면서 착한가격업소로도 등록된 곳.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "백반정식"}]}, "daegu": {"name": "대구 삼성라이온즈파크", "items": [{"name": "전주식콩나물해장국", "kind": "착한가격업소", "address": "대구 수성구 시지로3길 62 (시지동)", "distance_m": 1331, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "해장국", "price": "7,000원", "solo_ok": true, "solo_note": "해장국 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "해장국"}, {"name": "조양숙보리밥", "kind": "착한가격업소", "address": "대구 수성구 신매로16길 76 (신매동) 1층 102호", "distance_m": 2638, "walk_min_est": 44, "distance_note": "구장에서 직선 약 2.6km · 차량·버스 이용 권장(도보 약 44분)", "menu": "보리밥정식(무한리필)", "price": "6,000원", "solo_ok": true, "solo_note": "보리밥 정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "보리밥정식(무한리필)"}, {"name": "욱수정", "kind": "착한가격업소", "address": "대구 수성구 욱수천로 91 (신매동)", "distance_m": 2865, "walk_min_est": 48, "distance_note": "구장에서 직선 약 2.9km · 차량·버스 이용 권장(도보 약 48분)", "menu": "갈비탕", "price": "10,000원", "solo_ok": true, "solo_note": "갈비탕 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "갈비탕"}]}, "sajik": {"name": "부산 사직야구장", "items": [{"name": "서울칼국수", "kind": "착한가격업소", "address": "부산 동래구 사직북로 23-3 (사직동) 1층", "distance_m": 393, "walk_min_est": 7, "distance_note": "구장에서 직선 약 393m · 도보 약 7분(추정)", "menu": "칼국수", "price": "4,500원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "칼국수"}, {"name": "이수밀면", "kind": "착한가격업소", "address": "부산 동래구 여고로 13 (사직동) 1층", "distance_m": 519, "walk_min_est": 9, "distance_note": "구장에서 직선 약 519m · 도보 약 9분(추정)", "menu": "물밀면", "price": "8,000원", "solo_ok": true, "solo_note": "밀면 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "물밀면"}, {"name": "부원돼지국밥", "kind": "착한가격업소", "address": "부산 동래구 여고로91번길 90 (사직동) 1층", "distance_m": 1333, "walk_min_est": 22, "distance_note": "구장에서 직선 약 1.3km · 도보 약 22분(추정)", "menu": "돼지국밥", "price": "8,000원", "solo_ok": true, "solo_note": "돼지국밥.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "돼지국밥"}]}, "changwon": {"name": "창원 NC파크", "items": [{"name": "함안갈비&곱창(백년전골)", "kind": "백년가게", "address": "경남 창원시 마산회원구 봉양로 15 (양덕동) 2층", "distance_m": 609, "walk_min_est": 10, "distance_note": "구장에서 직선 약 609m · 도보 약 10분(추정)", "menu": null, "price": null, "solo_ok": false, "solo_note": "백년가게 지정 업소(갈비·곱창 전골).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "백년가게전골", "reco_price": "14,000원"}, {"name": "행복손칼국수", "kind": "착한가격업소", "address": "경남 창원시 마산회원구 삼호로 185 (석전동) 101호", "distance_m": 1057, "walk_min_est": 18, "distance_note": "구장에서 직선 약 1.1km · 도보 약 18분(추정)", "menu": "칼국수", "price": "6,500원", "solo_ok": true, "solo_note": "칼국수 한 그릇.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "칼국수"}, {"name": "우정분식식당", "kind": "착한가격업소", "address": "경남 창원시 마산회원구 양덕북3길 14 (양덕동)", "distance_m": 1286, "walk_min_est": 21, "distance_note": "구장에서 직선 약 1.3km · 도보 약 21분(추정)", "menu": "김치찌개", "price": "6,000원", "solo_ok": true, "solo_note": "김치찌개·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김치찌개"}]}, "gwangju": {"name": "광주 기아챔피언스필드", "items": [{"name": "백련옥", "kind": "백년가게", "address": "광주 북구 용봉로 30 (신안동) 1층", "distance_m": 1059, "walk_min_est": 18, "distance_note": "구장에서 직선 약 1.1km · 도보 약 18분(추정)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(생선조림 한식).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "갈치조림"}, {"name": "소중대", "kind": "착한가격업소", "address": "광주 북구 자미로66번길 15 (신안동) 1층", "distance_m": 1534, "walk_min_est": 26, "distance_note": "구장에서 직선 약 1.5km · 도보 약 26분(추정)", "menu": "짜장면", "price": "6,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "짜장면"}, {"name": "그여자의 밥상", "kind": "착한가격업소", "address": "광주 북구 설죽로214번길 123 (용봉동) 1층", "distance_m": 1701, "walk_min_est": 28, "distance_note": "구장에서 직선 약 1.7km · 도보 약 28분(추정)", "menu": "돈부리", "price": "6,900원", "solo_ok": true, "solo_note": "덮밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "돈부리"}]}, "icheon-doosan": {"name": "이천 두산베어스파크", "items": [{"name": "천안문", "kind": "착한가격업소", "address": "경기 이천시 백사면 이여로 269", "distance_m": 1907, "walk_min_est": 32, "distance_note": "구장에서 직선 약 1.9km · 도보 약 32분(추정)", "menu": "짜장면", "price": "5,000원", "solo_ok": true, "solo_note": "중식 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "짜장면"}, {"name": "덕분분식", "kind": "착한가격업소", "address": "경기 이천시 백사면 청백리로 58", "distance_m": 3536, "walk_min_est": 59, "distance_note": "구장에서 직선 약 3.5km · 차량·버스 이용 권장(도보 약 59분)", "menu": "김밥", "price": "3,000원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김밥"}, {"name": "오모가리해물순두부", "kind": "착한가격업소", "address": "경기 이천시 신둔면 원적로 4 1층", "distance_m": 5288, "walk_min_est": 88, "distance_note": "구장에서 직선 약 5.3km · 차량·버스 이용 권장(도보 약 88분)", "menu": "해물순두부", "price": "10,000원", "solo_ok": true, "solo_note": "순두부 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "해물순두부"}]}, "icheon-lg": {"name": "이천 LG챔피언스파크", "items": [{"name": "김성래피자", "kind": "백년가게", "address": "경기 이천시 부발읍 경충대로2041번길 52 1층", "distance_m": 2407, "walk_min_est": 40, "distance_note": "구장에서 직선 약 2.4km · 차량·버스 이용 권장(도보 약 40분)", "menu": "피자", "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(흑미찹쌀 도우 피자).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "스윗맵닭피자", "reco_price": "31,000원"}, {"name": "현대식당 이천신하점", "kind": "착한가격업소", "address": "경기 이천시 부발읍 신아로 1", "distance_m": 3932, "walk_min_est": 66, "distance_note": "구장에서 직선 약 3.9km · 차량·버스 이용 권장(도보 약 66분)", "menu": "순댓국", "price": "9,000원", "solo_ok": true, "solo_note": "순댓국.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "순댓국"}, {"name": "이천원칼국수", "kind": "착한가격업소", "address": "경기 이천시 부발읍 대산로 524", "distance_m": 4313, "walk_min_est": 72, "distance_note": "구장에서 직선 약 4.3km · 차량·버스 이용 권장(도보 약 72분)", "menu": "손칼국수", "price": "5,000원", "solo_ok": true, "solo_note": "손칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "손칼국수"}]}, "goyang": {"name": "고양 국가대표야구훈련장", "items": [{"name": "기분좋은집", "kind": "착한가격업소", "address": "경기 고양시 일산서구 중앙로 1547 (대화동) 109호", "distance_m": 682, "walk_min_est": 11, "distance_note": "구장에서 직선 약 682m · 도보 약 11분(추정)", "menu": "김밥", "price": "3,500원", "solo_ok": true, "solo_note": "김밥·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김밥"}, {"name": "오늘은 바다", "kind": "착한가격업소", "address": "경기 고양시 일산서구 대화로 136 (대화동) 103호", "distance_m": 908, "walk_min_est": 15, "distance_note": "구장에서 직선 약 908m · 도보 약 15분(추정)", "menu": "연어초밥", "price": "16,000원", "solo_ok": true, "solo_note": "초밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "연어초밥"}, {"name": "먹거리마당", "kind": "백년가게", "address": "경기 고양시 일산서구 일청로12번길 10 (일산동)", "distance_m": 2711, "walk_min_est": 45, "distance_note": "구장에서 직선 약 2.7km · 차량·버스 이용 권장(도보 약 45분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(전·빈대떡).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "모둠전"}]}, "ganghwa": {"name": "강화 SSG퓨처스필드", "items": [{"name": "장흥리식당", "kind": "착한가격업소", "address": "인천 강화군 길상면 길상로 236-1 1층", "distance_m": 170, "walk_min_est": 3, "distance_note": "구장에서 직선 약 170m · 도보 약 3분(추정)", "menu": "쭈꾸미정식", "price": "11,000원", "solo_ok": true, "solo_note": "쭈꾸미정식 1인. 구장에서 가장 가까운 식당.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "쭈꾸미정식"}, {"name": "잔잔한 식탁", "kind": "착한가격업소", "address": "인천 강화군 길상면 삼랑성길 7 1층", "distance_m": 724, "walk_min_est": 12, "distance_note": "구장에서 직선 약 724m · 도보 약 12분(추정)", "menu": "김치찜(1인분)", "price": "10,000원", "solo_ok": true, "solo_note": "김치찜 1인분 메뉴.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김치찜(1인분)"}]}, "seosan": {"name": "서산 한화이글스파크", "items": [{"name": "경양돈가스", "kind": "착한가격업소", "address": "충남 서산시 성연면 성연5로 92-7 상가동 1층 114호", "distance_m": 826, "walk_min_est": 14, "distance_note": "구장에서 직선 약 826m · 도보 약 14분(추정)", "menu": "돈가스", "price": "8,500원", "solo_ok": true, "solo_note": "돈가스 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "돈가스"}, {"name": "명성식당", "kind": "착한가격업소", "address": "충남 서산시 관아문길 19 (읍내동)", "distance_m": 4605, "walk_min_est": 77, "distance_note": "구장에서 직선 약 4.6km · 차량·버스 이용 권장(도보 약 77분)", "menu": "된장찌개", "price": "8,000원", "solo_ok": true, "solo_note": "된장찌개 백반.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "된장찌개"}, {"name": "동문칼국수", "kind": "착한가격업소", "address": "충남 서산시 시장1로 4-6 (동문동)", "distance_m": 4691, "walk_min_est": 78, "distance_note": "구장에서 직선 약 4.7km · 차량·버스 이용 권장(도보 약 78분)", "menu": "칼국수", "price": "7,000원", "solo_ok": true, "solo_note": "칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "칼국수"}]}, "iksan": {"name": "익산 국가대표야구장", "items": [{"name": "아리울정육식당", "kind": "착한가격업소", "address": "전북특별자치도 익산시 무왕로 1247", "distance_m": 1537, "walk_min_est": 26, "distance_note": "구장에서 직선 약 1.5km · 도보 약 26분(추정)", "menu": "한우버섯불고기(점심)", "price": "9,000원", "solo_ok": true, "solo_note": "점심 불고기 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한우버섯불고기(점심)"}, {"name": "밥하지마", "kind": "착한가격업소", "address": "전북특별자치도 익산시 하나로6길 27 (어양동)", "distance_m": 2609, "walk_min_est": 43, "distance_note": "구장에서 직선 약 2.6km · 차량·버스 이용 권장(도보 약 43분)", "menu": "한우 소고기무국밥", "price": "6,500원", "solo_ok": true, "solo_note": "국밥 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한우 소고기무국밥"}, {"name": "배불뚝집 어양본점", "kind": "백년가게", "address": "전북특별자치도 익산시 하나로6길 19 (어양동)", "distance_m": 2654, "walk_min_est": 44, "distance_note": "구장에서 직선 약 2.7km · 차량·버스 이용 권장(도보 약 44분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(부대찌개·곱창전골).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "부대찌개", "reco_price": "2인 24,000원"}]}, "gyeongsan": {"name": "삼성라이온즈 볼파크", "items": [{"name": "선화소곰탕", "kind": "백년가게", "address": "경북 경산시 진량읍 동자길 65 1층", "distance_m": 1013, "walk_min_est": 17, "distance_note": "구장에서 직선 약 1.0km · 도보 약 17분(추정)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(곰탕·수육).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "곰탕", "reco_price": "14,000원"}, {"name": "토속정", "kind": "착한가격업소", "address": "경북 경산시 진량읍 낙산길 29", "distance_m": 1434, "walk_min_est": 24, "distance_note": "구장에서 직선 약 1.4km · 도보 약 24분(추정)", "menu": "정식", "price": "7,000원", "solo_ok": true, "solo_note": "한정식 정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "정식"}, {"name": "간식촌", "kind": "착한가격업소", "address": "경북 경산시 진량읍 공단2로 25 1층", "distance_m": 1631, "walk_min_est": 27, "distance_note": "구장에서 직선 약 1.6km · 도보 약 27분(추정)", "menu": "떡볶이", "price": "4,500원", "solo_ok": true, "solo_note": "분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "떡볶이"}]}, "hampyeong": {"name": "함평 기아챌린저스필드", "items": [{"name": "장터해장국", "kind": "착한가격업소", "address": "전남광주통합특별시 함평군 함평읍 함평천우길 32", "distance_m": 8590, "walk_min_est": 143, "distance_note": "구장에서 직선 약 8.6km · 차량·버스 이용 권장(도보 약 143분)", "menu": "콩나물해장국", "price": "8,000원", "solo_ok": true, "solo_note": "해장국 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "콩나물해장국"}, {"name": "전통시장국밥", "kind": "착한가격업소", "address": "전남광주통합특별시 함평군 함평읍 시장길 49 1호", "distance_m": 8695, "walk_min_est": 145, "distance_note": "구장에서 직선 약 8.7km · 차량·버스 이용 권장(도보 약 145분)", "menu": "콩나물국밥", "price": "8,000원", "solo_ok": true, "solo_note": "국밥 단품(함평천지전통시장 안).", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "콩나물국밥"}, {"name": "전주식당", "kind": "백년가게", "address": "전남광주통합특별시 함평군 함평읍 신기산길 22", "distance_m": 9058, "walk_min_est": 151, "distance_note": "구장에서 직선 약 9.1km · 차량·버스 이용 권장(도보 약 151분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(함평한우 생고기·육회).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "함평한우 찐생비", "reco_price": "20,000원"}]}, "masan": {"name": "마산야구장", "items": [{"name": "화성갈비", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 오동서7길 36 (중성동)", "distance_m": 1608, "walk_min_est": 27, "distance_note": "구장에서 직선 약 1.6km · 도보 약 27분(추정)", "menu": "한우갈비(250g)", "price": "30,000원", "solo_ok": false, "solo_note": "백년가게이자 착한가격업소. 갈비 단위 메뉴라 1인 식사는 불리.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한우갈비(250g)"}, {"name": "불로식당", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 남성로 137 (동성동)", "distance_m": 1869, "walk_min_est": 31, "distance_note": "구장에서 직선 약 1.9km · 도보 약 31분(추정)", "menu": "한정식 1인", "price": "20,000원", "solo_ok": true, "solo_note": "1인 한정식 가격이 공식 등록돼 있어 혼자도 가능.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한정식 1인"}, {"name": "중앙분식", "kind": "백년가게·착한가격업소", "address": "경남 창원시 마산합포구 어시장7길 18 (신포동2가) 55호", "distance_m": 2368, "walk_min_est": 39, "distance_note": "구장에서 직선 약 2.4km · 차량·버스 이용 권장(도보 약 39분)", "menu": "김치찌개", "price": "7,000원", "solo_ok": true, "solo_note": "김치찌개·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "김치찌개"}]}, "sangdong": {"name": "롯데자이언츠 상동야구장", "items": [{"name": "똘똘이식당", "kind": "백년가게", "address": "경남 김해시 대동면 동남로49번길 7-5", "distance_m": 8976, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": null, "price": null, "solo_ok": null, "solo_note": "백년가게 지정 업소(식육식당·소고기구이).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "소고기 모둠구이"}, {"name": "대동할매국수", "kind": "백년가게", "address": "경남 김해시 대동면 동남로45번길 8", "distance_m": 9001, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(멸치국수).", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "멸치국수", "reco_price": "6,000원"}, {"name": "서울분식", "kind": "착한가격업소", "address": "경남 김해시 대동면 동남로45번길 12 주2동 1층", "distance_m": 9006, "walk_min_est": 150, "distance_note": "구장에서 직선 약 9.0km · 차량·버스 이용 권장(도보 약 150분)", "menu": "칼국수", "price": "6,000원", "solo_ok": true, "solo_note": "칼국수·분식.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "칼국수"}]}, "mungyeong": {"name": "문경 상무야구장", "items": [{"name": "고향식당", "kind": "착한가격업소", "address": "경북 문경시 호서로 61 (점촌동)", "distance_m": 6345, "walk_min_est": 106, "distance_note": "구장에서 직선 약 6.3km · 차량·버스 이용 권장(도보 약 106분)", "menu": "순두부", "price": "8,000원", "solo_ok": true, "solo_note": "순두부 단품.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "순두부"}, {"name": "보릿고개식당", "kind": "착한가격업소", "address": "경북 문경시 신흥시장길 23 (흥덕동)", "distance_m": 6395, "walk_min_est": 107, "distance_note": "구장에서 직선 약 6.4km · 차량·버스 이용 권장(도보 약 107분)", "menu": "정식", "price": "8,000원", "solo_ok": true, "solo_note": "정식 1인.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "정식"}, {"name": "창조식당", "kind": "착한가격업소", "address": "경북 문경시 상신로 20 (점촌동)", "distance_m": 6587, "walk_min_est": 110, "distance_note": "구장에서 직선 약 6.6km · 차량·버스 이용 권장(도보 약 110분)", "menu": "해물칼국수", "price": "6,000원", "solo_ok": true, "solo_note": "칼국수.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "해물칼국수"}]}, "ulsan": {"name": "울산 문수야구장", "items": [{"name": "채사랑", "kind": "착한가격업소", "address": "울산 울주군 청량읍 남부순환도로 240 1층", "distance_m": 480, "walk_min_est": 24, "distance_note": "구장에서 직선 약 0.5km · 도보 약 24분(카카오 길찾기 1.4km)", "menu": "한식뷔페", "price": "9,000원", "solo_ok": true, "solo_note": "한식뷔페 한 상. 구장에서 가장 가까운 착한가격업소예요.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "한식뷔페"}, {"name": "덤", "kind": "착한가격업소", "address": "울산 남구 대학로84번길 5-5 2층 (무거동)", "distance_m": 1250, "walk_min_est": 31, "distance_note": "구장에서 직선 약 1.3km · 도보 약 31분(카카오 길찾기 1.8km)", "menu": "냉칼국수", "price": "8,500원", "solo_ok": true, "solo_note": "국수 한 그릇 메뉴라 혼자 들르기 좋아요.", "source_url": "https://www.goodprice.go.kr/bssh/bsshList.do", "reco": "냉칼국수"}, {"name": "가무댕댕", "kind": "백년가게", "address": "울산 남구 대학로94번길 11 (무거동)", "distance_m": 1270, "walk_min_est": 30, "distance_note": "구장에서 직선 약 1.3km · 도보 약 30분(카카오 길찾기 1.8km)", "menu": null, "price": null, "solo_ok": true, "solo_note": "백년가게 지정 업소(돈까스·우동). 1995년부터 이어 온 가게예요.", "source_url": "https://www.data.go.kr/data/15132695/fileData.do", "reco": "가무댕댕돈까스", "reco_price": "11,000원"}]}};
+const RECOMMENDED_CAFES = {"jamsil": [{"name": "HOWS Seoul", "address": "서울 송파구 백제고분로9길 5", "note": "구장에서 직선 약 750m · 도보 약 11분(추정). 백제고분로9길 골목 카페. 경기 전 일찍 도착해 앉아 있기 좋은 구장 서편 동선이에요."}, {"name": "로즈베이", "address": "서울 송파구 백제고분로9길 8", "note": "구장에서 직선 약 780m · 도보 약 11분(추정). HOWS Seoul과 같은 골목의 작은 카페. 앞 곳이 붐비면 바로 옆으로 옮겨 앉기 좋아요."}], "gocheok": [{"name": "메가MGC커피 고척중앙점", "address": "서울 구로구 경인로 403", "note": "구장에서 직선 약 240m · 도보 약 3분(추정). 경인로 대로변 저가 커피 체인. 테이크아웃해 들고 입장하기 좋아요."}, {"name": "캘리클럽 고척점", "address": "서울 구로구 경인로43길 49 아이파크몰 고척점 C동 1층", "note": "구장에서 직선 약 510m · 도보 약 7분(추정). 아이파크몰 고척점 1층 카페. 몰 안이라 비 오는 날에도 경기 전후로 들르기 편해요."}], "incheon": [{"name": "투썸플레이스 인천문학점", "address": "인천 미추홀구 매소홀로 590", "note": "구장에서 직선 약 520m · 도보 약 7분(추정). 매소홀로 대로변 투썸플레이스. 문학경기장역 방향이라 대중교통으로 오갈 때 들르기 좋아요."}, {"name": "텐퍼센트커피 문학큰나무점", "address": "인천 미추홀구 문학길 9-9", "note": "구장에서 직선 약 1070m · 도보 약 15분(추정). 문학길 쪽 커피 전문점. 경기 전 문학동 쪽으로 걸어가며 한잔하기 좋아요."}], "suwon": [{"name": "카페디아즈 수원종합운동장점", "address": "경기 수원시 장안구 경수대로 910", "note": "구장에서 직선 약 160m · 도보 약 2분(추정). 수원종합운동장 단지 안쪽 카페. 야구장과 같은 단지라 경기 전 들르기 가장 쉬워요."}, {"name": "카페 혜시", "address": "경기 수원시 장안구 조원로89번길 46 4층", "note": "구장에서 직선 약 350m · 도보 약 5분(추정). 조원로89번길 건물 4층 카페. 조원동 주택가 안쪽이라 한산한 편이에요."}], "daejeon": [{"name": "라이즈커피로스터즈", "address": "대전 중구 부사동 94-30", "note": "구장에서 직선 약 160m · 도보 약 2분(추정). 볼파크 담장 바로 옆 부사동 로스터리. 경기 직전 마지막 커피로 동선이 가장 짧아요."}, {"name": "점선면", "address": "대전 중구 부용로 44", "note": "구장에서 직선 약 730m · 도보 약 10분(추정). 부용로 쪽 카페. 구장 앞 혼잡을 피해 앉고 싶을 때 좋아요."}], "daegu": [{"name": "PACEPOPO", "address": "대구 수성구 시지동 196-2", "note": "구장에서 직선 약 610m · 도보 약 9분(추정). 시지동 쪽 카페. 라이온즈파크와 시지 생활권 사이에 있어요."}, {"name": "아로케 대구시지점", "address": "대구 수성구 달구벌대로 3058", "note": "구장에서 직선 약 910m · 도보 약 13분(추정). 달구벌대로변 카페. 경기 전후로 들르기 좋은 대로변 위치예요."}], "sajik": [{"name": "스타벅스 사직구장점", "address": "부산 동래구 사직북로 4", "note": "구장에서 직선 약 230m · 도보 약 3분(추정). 사직야구장 담장 앞 스타벅스. 경기 전 사람 만나기 좋은 지표 같은 자리예요."}, {"name": "카페히타로", "address": "부산 동래구 사직북로 42", "note": "구장에서 직선 약 630m · 도보 약 9분(추정). 사직북로 42의 동네 카페. 사직동 주택가 쪽이에요."}], "changwon": [{"name": "사랑해베이글 마산양덕점", "address": "경남 창원시 마산회원구 양덕서8길 56", "note": "구장에서 직선 약 880m · 도보 약 13분(추정). 양덕서8길 베이글 카페. NC파크에서 양덕동 시가지 쪽으로 걸어가며 들르기 좋아요."}, {"name": "로프트커피", "address": "경남 창원시 마산회원구 양덕북4길 44", "note": "구장에서 직선 약 1.5km · 도보 약 22분(추정). 양덕동 주택가 쪽 카페. 구장에서 걸어가기에는 조금 있는 편이에요."}], "gwangju": [{"name": "인크커피 광주기아챔피언스필드점", "address": "전남광주통합특별시 북구 서림로 10", "note": "구장에서 직선 약 110m · 도보 약 2분(추정). 챔피언스필드 서림로 쪽에 붙은 카페. 경기 전 가장 가까운 선택지예요."}, {"name": "필로스팅하우스", "address": "전남광주통합특별시 북구 무등로 20-1 2층", "note": "구장에서 직선 약 310m · 도보 약 4분(추정). 무등로 2층 로스터리 카페. 구장에서 금방 닿는 거리예요."}], "icheon-doosan": [{"name": "렛뚜로스터리", "address": "경기 이천시 백사면 원적로 751-10", "note": "구장에서 직선 약 980m · 도보 약 14분(추정). 원적로 로스터리 카페. 베어스파크에서 원적로를 따라 내려오면 나와요."}, {"name": "카페&갤러리 가인", "address": "경기 이천시 백사면 원적로780번길 103-12", "note": "구장에서 직선 약 1090m · 도보 약 16분(추정). 원적로780번길 갤러리 카페. 카페 안에 전시 공간이 함께 있는 형태예요."}], "icheon-lg": [{"name": "작은뜰카페", "address": "경기 이천시 대월면 대평로 217-13", "note": "구장에서 직선 약 820m · 도보 약 12분(추정). 대평로 쪽 카페. 챔피언스파크에서 대월면 방향이에요."}, {"name": "오슬로우 이천대월점", "address": "경기 이천시 대월면 대월로 816", "note": "구장에서 직선 약 960m · 도보 약 14분(추정). 대월로 로스터리 카페. 챔피언스파크에서 대월면 시가지 방향이에요."}], "goyang": [{"name": "앙트레누스", "address": "경기 고양시 일산서구 대화동 2133-11", "note": "구장에서 직선 약 1100m · 도보 약 16분(추정). 대화동 카페. 훈련장에서 대화동 시가지 쪽이에요."}, {"name": "Chaudi", "address": "경기 고양시 일산서구 호수로856번길 37-19", "note": "구장에서 직선 약 1150m · 도보 약 16분(추정). 호수로856번길 카페. 일산 호수공원 방향이라 경기 전 산책 겸 들르기 좋아요."}], "ganghwa": [{"name": "카페이림", "address": "인천 강화군 길상면 장흥리 497-5", "note": "구장에서 직선 약 280m · 도보 약 4분(추정). 장흥리 카페. SSG퓨처스필드에서 가장 가까운 카페예요."}, {"name": "우트우트", "address": "인천 강화군 길상면 마니산로 12", "note": "구장에서 직선 약 990m · 도보 약 14분(추정). 마니산로 초입 카페. 구장에서 마니산 방향으로 조금 걸어가면 나와요."}], "seosan": [{"name": "브리이에", "address": "충남 서산시 성연면 성연4로 27-8", "note": "구장에서 직선 약 400m · 도보 약 6분(추정). 성연4로 카페. 이글스파크에서 가장 가까운 카페 중 하나예요."}, {"name": "이디야커피 서산테크노밸리점", "address": "충남 서산시 성연면 성연1로 21 1층 103호", "note": "구장에서 직선 약 930m · 도보 약 13분(추정). 테크노밸리 쪽 이디야. 성연1로 21 건물 1층이에요."}], "iksan": [{"name": "커피플라워", "address": "전북특별자치도 익산시 부송동 414-12", "note": "구장에서 직선 약 1.3km · 도보 약 18분(추정). 부송동 시가지 쪽 카페. 익산야구장에서 가장 가까운 카페예요."}, {"name": "바닐라크림", "address": "전북특별자치도 익산시 무왕로25길 9", "note": "구장에서 직선 약 1.4km · 도보 약 20분(추정). 무왕로25길 카페. 부송동에서 야구장으로 오는 길목이에요."}], "gyeongsan": [{"name": "Cafe View", "address": "경북 경산시 진량읍 선화리 407", "note": "구장에서 직선 약 850m · 도보 약 12분(추정). 진량읍 선화리 카페. 볼파크에서 진량 시가지 방향이에요."}, {"name": "CAFE 돌코롱", "address": "경북 경산시 진량읍 황제1길 98-5", "note": "구장에서 직선 약 1.2km · 도보 약 17분(추정). 진량읍 황제1길 카페. 진량 공단 쪽에서 볼파크로 오는 길목이에요."}], "hampyeong": [{"name": "건강드림카페", "address": "전남광주통합특별시 함평군 학교면 학다리길 316", "note": "구장에서 직선 약 3.4km · 차량·버스 이용 권장. 학교면 학다리길 카페. 구장에서 3km 넘어 차량으로 움직이는 편이 좋아요."}, {"name": "함평천지몽베르", "address": "전남광주통합특별시 함평군 학교면 둔기길 59-26", "note": "구장에서 직선 약 3.8km · 차량·버스 이용 권장. 학교면 죽정리 쪽 카페. 차량으로 4km 안쪽이라 경기 전 들렀다 오기 괜찮아요."}], "masan": [{"name": "메가MGC커피 마산롯데캐슬골드점", "address": "경남 창원시 마산회원구 양덕로 48", "note": "구장에서 직선 약 1110m · 도보 약 16분(추정). 양덕로 48 저가 커피 체인. 아파트 단지 상가라 주차가 편해요."}, {"name": "카페인중독 창원양덕점", "address": "경남 창원시 마산회원구 양덕로 140", "note": "구장에서 직선 약 1160m · 도보 약 17분(추정). 양덕로 카페인중독. NC파크와 마산야구장 사이 양덕동 쪽이에요."}], "sangdong": [{"name": "카페노바", "address": "경남 김해시 상동면 상동로543번길 32", "note": "구장에서 직선 약 1.4km · 도보 약 20분(추정). 상동로543번길 카페. 상동면 시가지 방향이에요."}, {"name": "금란다원", "address": "경남 김해시 상동면 장척로 150", "note": "구장에서 직선 약 3.3km · 차량·버스 이용 권장. 장척로 150의 다원 카페. 3km 넘어 차량 이동이 편해요."}], "mungyeong": [{"name": "Vietnam Coffee Mungyeong", "address": "경북 문경시 호계면 태봉1길 3", "note": "구장에서 직선 약 1100m · 도보 약 16분(추정). 호계면 카페. 상무야구장에서 호계면 방향이에요."}, {"name": "더블유비알", "address": "경북 문경시 호계면 대학길 1", "note": "구장에서 직선 약 2.2km · 도보 약 32분(추정). 호계면 대학길 카페. 문경대 방향이라 경기 전 들르기 좋아요."}], "ulsan": [{"name": "전통찻집 담소", "address": "울산 남구 문수로75번길 4-14", "note": "구장에서 직선 약 780m · 도보 약 23분(카카오 길찾기 1.4km). 무거동 문수로75번길 골목의 전통찻집. 경기 전 차 한 잔 하기 좋아요."}, {"name": "톡시커피로스터즈", "address": "울산 남구 문수로75번길 4-9", "note": "구장에서 직선 약 850m · 도보 약 24분(카카오 길찾기 1.5km). 담소 바로 옆 골목의 로스터리 카페. 커피를 들고 입장하기 좋아요."}]};
 let mainTab = 'transit';
 
 function escHtml(v){
@@ -3165,7 +3287,8 @@ var CHEER_SEATS = {
   daegu:    '홈 3루 블루존(3-1~3-7)·5층 SKY 블루존(U20~U24) / 원정 1루 원정응원석(1-1~1-5)',
   sajik:    '홈 1루 내야필드·응원단상(111~115·121~125·131)·외야응원단상 / 원정 3루 내야필드석 · 📌2028~2030 재건축 예정',
   changwon: '홈 1루 내야(104~110)·2026 외야 응원단상(133구역, 지정경기) / 원정 3루(119~121)',
-  gwangju:  '홈 3루 응원특별석(120~122블록) / 원정 1루 단상 앞(108~109블록)'
+  gwangju:  '홈 3루 응원특별석(120~122블록) / 원정 1루 단상 앞(108~109블록)',
+  ulsan:    '홈 1루 내야 지정석·외야 자유석 / 원정 3루 원정 응원석'
 };
 function cheerSeatLine(s){
   return CHEER_SEATS[s.id] || '내야 자유석 / 지정석 (별도 응원단석 없음)';
@@ -3228,7 +3351,8 @@ const TEAMS = [
   {id:'hanwha', name:'한화 이글스', color:'#f37321', ids:['daejeon','seosan']},
   {id:'nc', name:'NC 다이노스', color:'#315288', ids:['changwon','masan']},
   {id:'kiwoom', name:'키움 히어로즈', color:'#570514', ids:['gocheok','goyang']},
-  {id:'sangmu', name:'상무 피닉스', color:'#4b5320', ids:['mungyeong']}
+  {id:'sangmu', name:'상무 피닉스', color:'#4b5320', ids:['mungyeong']},
+  {id:'ulsan', name:'울산 웨일즈', color:'#c70000', ids:['ulsan']}
 ];
 
 const K = id => 'fav:' + id;
@@ -3340,6 +3464,7 @@ function nearText(s){
   if (s.id==='masan') return '마산역 택시 6분';
   if (s.id==='sangdong') return '경전철 가야대역 72번·택시 12분';
   if (s.id==='mungyeong') return '점촌터미널 택시 10분';
+  if (s.id==='ulsan') return 'KTX 울산역 5004번 · 문수경기장 도보 14분 · 구장 앞 134번';
   return '';
 }
 
@@ -3360,7 +3485,7 @@ function setTier(t){
   });
   const help = document.getElementById('tierHelp');
   if (tier === 1) help.innerHTML = '<b>1군 정규리그(9개 구장):</b> 프로야구 메인 경기들이 열리는 대형 구장들이에요.';
-  else if (tier === 2) help.innerHTML = '<b>2군 퓨처스(11개 구장):</b> 주로 낮 경기가 열리고, 버스가 드문 곳이 많아 택시 팁이 중요해요.';
+  else if (tier === 2) help.innerHTML = '<b>2군 퓨처스(12개 구장):</b> 주로 낮 경기가 열리고, 버스가 드문 곳이 많아 택시 팁이 중요해요. 울산 웨일즈 홈(문수야구장)은 유료 예매예요.';
   else help.innerHTML = '<b>야구 초보 안내:</b> <b>1군</b>은 TV에 나오는 메인 프로야구 구장, <b>2군(퓨처스)</b>은 낮 경기 위주의 소규모 구장이에요.';
   renderAll();
 }
@@ -3680,6 +3805,13 @@ const STORES = {
     hours:'홈경기 있는 날만. 평일은 경기 시작 2시간 30분 전, 주말·공휴일은 3시간 전에 열어 종료 후 30분까지.',
     feat:'온라인과 매장 재고가 따로라 온라인 품절이어도 매장에 있을 수 있어요. 마킹은 현역 선수만, 자수는 어센틱만 가능해요.',
     links:[{n:'기아 팀스토어', u:'https://teamstore.tigers.co.kr/'}]
+  },
+  ulsan:{
+    where:'1루 1층 <b>웨일즈 스토어</b>(구장 안)에 팀 굿즈 매장이 있어요.',
+    hours:'2026년 3월 20일 홈 개막전 날 문을 열었어요. 경기일 중심 운영이고 비경기일 시간은 공개 자료로 확인되지 않았어요.',
+    feat:'공식 마스코트 <b>오르카</b> 인형 키링·머리띠·파우치와 스파이더 어센틱 의류를 팔고, 현장에서 이름·배번을 새기는 <b>마킹존</b>도 운영해요.',
+    links:[{n:'울산 웨일즈 공식 홈페이지', u:'https://uswhales.com'},{n:'스파이더 울산 웨일즈 컬렉션', u:'https://www.spyder.co.kr'}],
+    note:'구장 안 매장이라 티켓이 있어야 들어갈 수 있어요. 온라인에서도 굿즈를 팔아요.'
   }
 };
 
@@ -4246,7 +4378,7 @@ function rnkMine(){
   return {
     client_id: rnkCid(),
     nickname: rnkNick(),
-    visited_count: Math.max(0, Math.min(20, rnkVisits())),
+    visited_count: Math.max(0, Math.min(21, rnkVisits())),
     pang_best: Math.max(0, Math.min(999999, best)),
     level: Math.max(1, Math.min(50, Number(lv) || 1)),
     coins: Math.max(0, Math.min(9999999, coins))
@@ -7227,6 +7359,7 @@ function pullDubiCard(){
 /* ══════════════ 직관 일지 & 승률 ══════════════ */
 const DIARY_PREFIX = 'diary:';
 let diaryDraftRes = 'W';
+let diaryDraftStadId = '';   // 자석 직관 카드의 [기록 추가]로 들어오면 그 구장을 미리 골라 둔다
 let diaryFilterStad = 'all';
 let diaryDelConfirmId = '';
 
@@ -7275,7 +7408,7 @@ function diaryGrade(pct, total){
 const MAG_PREFIX = 'dubi_stadium_magnets:';
 /* 핀 좌표 = 실제 구장 위·경도를 지도 좌표로 옮긴 값 (지도 viewBox 452×818 기준)
    x = 119.1439 × 경도 − 14892.974 ,  y = −146.9515 × 위도 + 5679.672
-   구장 20곳 위치는 공개 지도 좌표로 확인했고, 지도 경계는 같은 좌표계예요.
+   구장 21곳 위치는 공개 지도 좌표로 확인했고, 지도 경계는 같은 좌표계예요.
    배열의 세 번째 값은 전국 지도에서 이름표를 다는 방향(r·l·t·b). */
 const MAG_GEO = {
   jamsil:        [247.0, 167.2, 'r'],
@@ -7297,7 +7430,8 @@ const MAG_GEO = {
   masan:         [426.6, 503.9, 'b'],
   sangdong:      [468.3, 492.4, 't'],
   sajik:         [483.9, 507.8, 'r'],
-  hampyeong:     [185.4, 537.5, 'l']
+  hampyeong:     [185.4, 537.5, 'l'],
+  ulsan:         [508.2, 458.2, 'l']
 };
 /* 창원NC파크와 마산야구장은 담장을 맞댄 거리라 지도에서 겹쳐요. 살짝 밀어 놓고
    실제 자리에서 끌어오는 선을 그립니다. */
@@ -7313,13 +7447,13 @@ const MAG_PROV = {
   daejeon:'대전', seosan:'충남', iksan:'전북',
   gwangju:'광주', hampyeong:'전남',
   daegu:'대구', gyeongsan:'경북', mungyeong:'경북',
-  sajik:'부산', changwon:'경남', masan:'경남', sangdong:'경남'
+  sajik:'부산', changwon:'경남', masan:'경남', sangdong:'경남', ulsan:'울산'
 };
 const MAG_MIX = { jamsil:['#c30452', '#131230'] };   // LG 트윈스 레드 + 두산 네이비
 const MAG_VIEWS = {
   all:   { vb: [102, 1.5, 448.5, 691], name: '전국', ids: null },
   metro: { vb: [150, 116, 186, 122], name: '수도권', ids: ['jamsil','gocheok','incheon','suwon','icheon-doosan','icheon-lg','goyang','ganghwa'], },
-  yeong: { vb: [352, 276, 176, 258], name: '영남', ids: ['daegu','gyeongsan','sajik','changwon','masan','sangdong','mungyeong'], },
+  yeong: { vb: [352, 276, 176, 258], name: '영남', ids: ['daegu','gyeongsan','sajik','changwon','masan','sangdong','mungyeong','ulsan'], },
   honam: { vb: [152, 248, 176, 308], name: '호남·충청', ids: ['daejeon','seosan','gwangju','hampyeong','iksan'], }
 };
 /* 지도 이름표 — 위줄 city(도시), 아래줄 park(구장 이름). short는 이름표가 아주 좁아졌을 때
@@ -7344,7 +7478,8 @@ const MAG_META = {
   hampyeong:{city:'함평', park:'챌린저스', short:'챌린저스', mark:'KIA'},
   masan:{city:'마산', park:'야구장', short:'야구장', mark:'NC'},
   sangdong:{city:'김해', park:'상동야구장', short:'상동', mark:'롯데'},
-  mungyeong:{city:'문경', park:'상무', short:'상무', mark:'상무'}
+  mungyeong:{city:'문경', park:'상무', short:'상무', mark:'상무'},
+  ulsan:{city:'울산', park:'문수야구장', short:'문수', mark:'웨일즈'}
 };
 let magFilter = 'tier1';   // tier1 | all
 let magView = 'all';
@@ -7398,8 +7533,8 @@ function magMsgText(p){
   if (p.done === 0) return '지도의 구장 핀을 톡톡 누르면 팀 색 자석이 <b>착!</b> 붙고, 그 구단 땅이 <b>팀 색</b>으로 물들어요.';
   if (p.done === p.total) {
     return magFilter === 'all'
-      ? '🎉 전국 20개 구장 완전 정복! 진짜 뚜벅이의 정석이에요.'
-      : '🎉 1군 9개 구장 완전 정복! 위에서 <b>전체 20구장</b>을 눌러 2군까지 채워 볼까요?';
+      ? '🎉 전국 21개 구장 완전 정복! 진짜 뚜벅이의 정석이에요.'
+      : '🎉 1군 9개 구장 완전 정복! 위에서 <b>전체 21구장</b>을 눌러 2군까지 채워 볼까요?';
   }
   return (p.total - p.done) + '곳 남았어요. 한 곳 더 붙이면 ' + Math.round((p.done + 1) / p.total * 100) + '%!';
 }
@@ -7468,9 +7603,9 @@ function magVisitedStadiums(){
    지도에 이미 그려져 있는 시·도 행정구역 <path>에 팀 색을 그대로 입힙니다. 경계선 밖으로
    1px도 삐져나오지 않아요. 한 시·도에 자석이 둘 이상이면 그 시·도 모양으로 잘라 낸
    (clipPath) 안에서만 나눠 칠하므로, 나뉘는 선도 시·도 경계 안에서 끝납니다.
-   연고 구단이 없는 강원·충북·울산은 어떤 팀 색과도 겹치지 않는 은은한 청록(포레스트 틸)으로
+   연고 구단이 없는 강원·충북은 어떤 팀 색과도 겹치지 않는 은은한 청록(포레스트 틸)으로
    조용히 채워 두어 지도에 빈 구멍처럼 보이지 않게 했습니다. */
-const MAG_EMPTY_PROV = { '강원':1, '충북':1, '울산':1 };   // 연고 구단이 없는 땅
+const MAG_EMPTY_PROV = { '강원':1, '충북':1 };   // 연고 구단이 없는 땅 (울산은 2026 울산 웨일즈 연고)
 const MAG_PROV_MERGE = { '세종':'충남' };   // 충남 안에 들어앉은 세종은 충남 색으로 이어 칠합니다
 const MAG_EMPTY_COLOR = {c:'#2f7d70', l:0.62, s:0.42, a:0.6};      // 어떤 팀 색과도 안 겹치는 은은한 청록
 let __magProvGeo = null;
@@ -7612,7 +7747,7 @@ function magLandTintHtml(visited){
   __magDefs = [];
   var cells = '', oi = 0;
 
-  /* 0) 연고 구단이 없는 강원·충북·울산 — 쓰이지 않는 은은한 청록으로 늘 조용히 채워 둡니다 */
+  /* 0) 연고 구단이 없는 강원·충북 — 쓰이지 않는 은은한 청록으로 늘 조용히 채워 둡니다 */
   for (var en in MAG_EMPTY_PROV) {
     var eg = geo[en];
     if (!eg || paint[en] || MAG_PROV_MERGE[en]) continue;
@@ -7694,6 +7829,7 @@ function magPinHtml(s, p){
     + (magSnapId === s.id ? ' snap' : '');
   var label = s.name + ' · ' + (st.on ? '자석 붙음' : (st.diary ? '일지 기록 있음' : '자석 없음'))
     + (st.diary ? ' · 직관 ' + st.diary + '회' : '');
+  try { var ds0 = diaryStadiumStats(s.id); if (ds0.total) label += ' · ' + ds0.w + '승 ' + ds0.l + '패' + (ds0.d ? ' ' + ds0.d + '무' : '') + ' 승률 ' + ds0.rate; } catch(e){}
   return '<button type="button" class="' + cls + '" data-mag="' + s.id + '" data-lb="' + g[2] + '"'
     + ' style="left:' + left + '%;top:' + top + '%;--tc:' + s.color + '"'
     + ' aria-pressed="' + (st.on ? 'true' : 'false') + '" aria-label="' + escHtml(label) + '">'
@@ -7707,7 +7843,7 @@ function magPinHtml(s, p){
 }
 /* ── 자석·이름표 겹침 정리 ────────────────────────────────────────
    이름표는 위줄에 도시, 아래줄에 구장 이름을 두 줄로 적습니다. 두 줄이 되면서
-   1군 이름표는 세로로 길어졌고, 전국 지도에서는 2군 11곳의 이름표까지 늘 떠 있어요.
+   1군 이름표는 세로로 길어졌고, 전국 지도에서는 2군 12곳의 이름표까지 늘 떠 있어요.
    지도는 화면 폭에 맞춰 줄어들기 때문에 좁은 화면에서는 이름표가 서로 겹치기 쉬워서,
    그릴 때마다 실제 화면 좌표로 이렇게 자리를 잡습니다.
      1) 자석(도트)·이름표 크기를 지도 배율에 맞춰 정하고,
@@ -7945,7 +8081,7 @@ function magBoardHtml(){
   }
   var sub = magFilter === 'all'
     ? '1군 ' + p.t1 + '곳 · 2군 ' + p.t2 + '곳' + (p.diaryN ? ' · 일지 기록 ' + p.diaryN + '곳' : '')
-    : '전체 20곳 중 ' + (p.t1 + p.t2) + '곳' + (p.diaryN ? ' · 일지 기록 ' + p.diaryN + '곳' : '');
+    : '전체 21곳 중 ' + (p.t1 + p.t2) + '곳' + (p.diaryN ? ' · 일지 기록 ' + p.diaryN + '곳' : '');
   var zoomBar = '';
   for (var key in MAG_VIEWS) {
     zoomBar += '<button type="button" class="mag-fbtn' + (magView === key ? ' on' : '') + '" data-magview="' + key + '">' + MAG_VIEWS[key].name + '</button>';
@@ -7956,7 +8092,7 @@ function magBoardHtml(){
     + '<span class="mag-sub">' + sub + '</span>'
     + '</div><div class="mag-filters">'
     + '<button type="button" class="mag-fbtn' + (magFilter === 'tier1' ? ' on' : '') + '" data-magfilter="tier1">1군 9구장</button>'
-    + '<button type="button" class="mag-fbtn' + (magFilter === 'all' ? ' on' : '') + '" data-magfilter="all">전체 20구장</button>'
+    + '<button type="button" class="mag-fbtn' + (magFilter === 'all' ? ' on' : '') + '" data-magfilter="all">전체 21구장</button>'
     + '</div></div>'
     + '<div class="mag-bar"><i style="width:' + pct + '%"></i></div>'
     + '<div class="mag-tools">'
@@ -7973,7 +8109,7 @@ function magBoardHtml(){
     + '</div>'
     + '<div class="mag-zooms">' + zoomBar + '</div>'
     + '<div class="mag-legend"><span><i class="k1"></i>붙인 자석</span><span><i class="k2"></i>빈 자리</span><span><i class="k3"></i>일지에만 기록</span><span><b>숫자</b> 직관 횟수</span><span><i class="k4"></i>연고 구단 없음</span></div>'
-    + '<p class="mag-hint"><b>자석이나 구장 이름표</b>를 누르면 자석이 붙고, 다시 누르면 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.'
+    + '<p class="mag-hint"><b>자석이나 구장 이름표</b>를 누르면 자석이 붙고, 그 구장의 <b>직관 전적·승률(무승부 제외)</b>과 <b>최근 직관 메모</b>가 바로 떠요. 다시 누르면 자석이 떼어져요. <b>수도권·영남·호남</b>을 누르면 그 지역만 크게 볼 수 있어요. <b>🔄 자석 초기화</b>로 한 번에 비울 수 있고, 직관 일지 기록은 그대로 남아요.'
     + (magView === 'all' && magFilter === 'all' ? ' 전국 지도에서는 1군 이름표가 크고, 2군 이름표는 작게 함께 떠요 — 지역을 누르면 더 크게 볼 수 있어요.' : '')
     + '</p>'
     + '<p class="mag-credit">Made with ⚾ by yu · <b>제작자 by yu</b></p>'
@@ -7984,6 +8120,137 @@ function magRender(){
   if (!host) return;
   host.innerHTML = magBoardHtml();
   bindMagEvents();
+}
+/* ── 🧲 자석 지도 × 직관 승률 (1.0.5) ────────────────────────────
+   구장 자석을 누르면 그 구장의 직관 전적·승률(프로야구 공식: 무승부 제외)과
+   최근 직관 메모가 시트로 바로 뜬다. 승률 = 승 ÷ (승 + 패), 무승부는 분모에서 뺀다. */
+function diaryStadiumStats(sid){
+  var logs = loadDiaryLogs();
+  var w = 0, l = 0, d = 0, list = [];
+  for (var i = 0; i < logs.length; i++){
+    if (logs[i].stadiumId !== sid) continue;
+    list.push(logs[i]);
+    if (logs[i].res === 'W') w++;
+    else if (logs[i].res === 'L') l++;
+    else d++;
+  }
+  var decided = w + l;
+  return { w:w, l:l, d:d, total:list.length, decided:decided,
+    pct: decided ? (w / decided * 100) : 0,
+    rate: decided ? (w / decided).toFixed(3).replace(/^0/, '') : '.000',
+    logs:list };
+}
+function magRecHtml(sid){
+  var s = null;
+  for (var i = 0; i < STADIUMS.length; i++) if (STADIUMS[i].id === sid) s = STADIUMS[i];
+  if (!s) return '';
+  var st = diaryStadiumStats(sid);
+  var meta = MAG_META[sid] || {};
+  var on = false; try { on = magIsOn(sid); } catch(e){}
+  var head = '<div class="magrec-top" style="--tc:' + s.color + '">'
+    + '<span class="magrec-tier">' + s.tier + '군</span>'
+    + '<b class="magrec-name">' + escHtml(s.name) + '</b>'
+    + '<span class="magrec-mag' + (on ? ' on' : '') + '">' + (on ? '🧲 자석 붙음' : '🧲 자석 없음') + '</span>'
+    + '<span class="magrec-team">' + escHtml(s.team) + ' · ' + escHtml(s.city) + (meta.park ? ' · ' + escHtml(meta.park) : '') + '</span>'
+    + '</div>';
+  if (!st.total){
+    return head
+      + '<div class="magrec-empty">아직 <b>' + escHtml(s.name) + '</b>에서의 직관 기록이 없어요.<br>다녀오셨다면 첫 직관을 남겨 보세요!</div>'
+      + '<div class="magrec-acts"><button type="button" class="main" data-magrec-add="' + sid + '">✍️ 첫 직관 기록 남기기</button>'
+      + '<button type="button" data-magrec-close="1">닫기</button></div>';
+  }
+  var pctStr = st.pct.toFixed(1) + '%';
+  var memos = '';
+  var shown = st.logs.slice(0, 3);
+  for (var k = 0; k < shown.length; k++){
+    var it = shown[k];
+    var rl = it.res === 'W' ? '승리' : (it.res === 'L' ? '패배' : '무승부');
+    var rc = it.res === 'W' ? 'W' : (it.res === 'L' ? 'L' : 'D');
+    memos += '<div class="magrec-memo">'
+      + '<div class="magrec-memo-top"><span class="d-tag ' + rc + '">' + rl + '</span><time>' + escHtml(it.date || '') + '</time></div>'
+      + (it.memo ? '<p>' + escHtml(it.memo) + '</p>' : '<p class="none">메모 없이 남긴 직관 기록이에요</p>')
+      + '</div>';
+  }
+  return head
+    + '<div class="magrec-stats">'
+    +   '<div class="magrec-rate"><b>' + st.rate + '</b><small>프로야구식 승률</small></div>'
+    +   '<div class="magrec-side"><div class="magrec-pct">' + pctStr + '</div>'
+    +     '<div class="magrec-wld">총 ' + st.total + '경기 · <span class="w">' + st.w + '승</span> <span class="l">' + st.l + '패</span> <span class="d">' + st.d + '무</span></div>'
+    +     '<div class="magrec-note">' + (st.d ? '무승부 ' + st.d + '회는 승률에서 제외했어요(승 ÷ (승+패)).' : '프로야구 공식 방식대로 무승부는 승률에서 빼요.') + '</div>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="magrec-h">📝 최근 직관 메모 <small>' + (st.total > 3 ? '최근 3건 · 전체 ' + st.total + '건' : '전체 ' + st.total + '건') + '</small></div>'
+    + memos
+    + '<div class="magrec-acts">'
+    +   '<button type="button" class="main" data-magrec-filter="' + sid + '">📓 이 구장 기록 보기' + (st.total > 3 ? ' (' + st.total + ')' : '') + '</button>'
+    +   '<button type="button" data-magrec-add="' + sid + '">✍️ 기록 추가</button>'
+    + '</div>';
+}
+function magRecOpen(sid){
+  var sh = document.getElementById('magRecSheet');
+  if (!sh) return;
+  var body = document.getElementById('magRecBody');
+  var title = document.getElementById('magRecTitle');
+  var sub = document.getElementById('magRecSub');
+  var s = null;
+  for (var i = 0; i < STADIUMS.length; i++) if (STADIUMS[i].id === sid) s = STADIUMS[i];
+  if (!s) return;
+  if (title) title.textContent = '🧲 ' + s.name + ' 직관 카드';
+  if (sub) sub.textContent = '자석을 누르면 이 구장의 직관 전적 · 승률 · 최근 메모가 바로 떠요';
+  if (body) body.innerHTML = magRecHtml(sid);
+  try { if (typeof rnkOpen !== 'undefined' && rnkOpen) rnkCloseSheet(); } catch(e){}
+  try { schedCloseSheet(); } catch(e){}
+  sh.hidden = false;
+  try { lockScroll(); } catch(e){}
+  try { if (body) body.scrollTop = 0; } catch(e){}
+}
+function magRecClose(){
+  var sh = document.getElementById('magRecSheet');
+  if (!sh || sh.hidden) return;
+  sh.hidden = true;
+  try { unlockScroll(); } catch(e){}
+}
+function magRecAct(kind, sid){
+  if (kind === 'add'){
+    diaryDraftStadId = sid || '';
+    magRecClose();
+    accSetOpen('diary:add', true);
+    renderDetail();
+    setTimeout(function(){
+      var sec = document.querySelector('.acc[data-acc="diary:add"]');
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'start' });
+      var el = document.getElementById('diaryStad');
+      if (el && sid) { try { el.value = sid; } catch(e){} }
+    }, 80);
+    return;
+  }
+  if (kind === 'filter'){
+    diaryFilterStad = sid || 'all';
+    diaryDelConfirmId = '';
+    magRecClose();
+    accSetOpen('diary:list', true);
+    renderDetail();
+    setTimeout(function(){
+      var sec = document.querySelector('.acc[data-acc="diary:list"]');
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ block: 'start' });
+    }, 80);
+  }
+}
+var magRecBooted = false;
+function magRecBoot(){
+  if (magRecBooted) return;
+  magRecBooted = true;
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    if (!el || !el.closest) return;
+    var c = el.closest('[data-magrec-close]');
+    if (c) { if (e.preventDefault) e.preventDefault(); magRecClose(); return; }
+    var a = el.closest('[data-magrec-add]');
+    if (a) { if (e.preventDefault) e.preventDefault(); magRecAct('add', a.getAttribute('data-magrec-add')); return; }
+    var f = el.closest('[data-magrec-filter]');
+    if (f) { if (e.preventDefault) e.preventDefault(); magRecAct('filter', f.getAttribute('data-magrec-filter')); return; }
+  }, false);
+  document.addEventListener('keydown', function(e){ if (e && e.key === 'Escape') magRecClose(); });
 }
 function magTap(sid){
   var s = null;
@@ -7999,6 +8266,7 @@ function magTap(sid){
     ? (s.name + ' 자석을 떼었어요.' + (n ? ' 직관 일지 기록은 그대로 남아 있어요.' : ''))
     : (s.name + '에 자석을 붙였어요!' + (n ? ' 직관 일지 ' + n + '회 기록도 함께 있어요.' : ''));
   magRender();
+  magRecOpen(sid);   // 🧲 구장 직관 카드 — 이 구장의 직관 전적·승률·최근 메모
   setTimeout(function(){
     magSnapId = '';
     /* 붙는 애니메이션이 끝나면 표시를 거두고 이름표 자리를 다시 잡아요 */
@@ -8228,7 +8496,8 @@ const TEAM_SLOGAN = {
   samsung: {txt:'푸른 사자들의 힘찬 함성', sub:'대구 홈 · 대구'},
   lotte:   {txt:'바다의 도시, 부산의 자랑', sub:'사직 홈 · 부산'},
   nc:      {txt:'창원의 푸른 물결, 승리를 향해', sub:'창원 홈 · 경남'},
-  kia:     {txt:'광주의 함성이 오늘도 울려라', sub:'광주 홈 · 광주'}
+  kia:     {txt:'광주의 함성이 오늘도 울려라', sub:'광주 홈 · 광주'},
+  ulsan:   {txt:'고래의 도시, 파도처럼 밀려와', sub:'문수 홈 · 울산'}
 };
 /* 구장 → 구단(슬로건·티켓 안내에 씀). 잠실은 LG·두산 두 팀. */
 const CLUB_BY_STADIUM = {
@@ -8236,7 +8505,7 @@ const CLUB_BY_STADIUM = {
   daejeon:['hanwha'], daegu:['samsung'], sajik:['lotte'], changwon:['nc'], gwangju:['kia'],
   'icheon-doosan':['doosan'], 'icheon-lg':['lg'], goyang:['kiwoom'], ganghwa:['ssg'],
   seosan:['hanwha'], iksan:['kt'], gyeongsan:['samsung'], hampyeong:['kia'],
-  masan:['nc'], sangdong:['lotte']
+  masan:['nc'], sangdong:['lotte'], ulsan:['ulsan']
 };
 function slogansForStadium(sid){
   var ids = CLUB_BY_STADIUM[sid] || [];
@@ -8493,7 +8762,7 @@ function diarySec(){
   const kboRate = decided ? (w / decided).toFixed(3).replace(/^0/, '') : '.000';
   const grade = diaryGrade(pct, decided);
 
-  const stadOpts = STADIUMS.map(s => `<option value="${s.id}">${s.name} (${s.team})</option>`).join('');
+  const stadOpts = STADIUMS.map(s => `<option value="${s.id}"${s.id===diaryDraftStadId?' selected':''}>${s.name} (${s.team})</option>`).join('');
   const stadChips = Object.keys(byStad).map(sid => {
     const st = byStad[sid];
     const sd = st.w + st.l;
@@ -8599,6 +8868,7 @@ function bindDiaryEvents(){
       try { if (!magIsOn(st.id)) magStore(st.id, true); } catch(e){}
       try { rnkPushSoon(500); } catch(e){}
       diaryDelConfirmId = '';
+      diaryDraftStadId = '';
       renderDetail();
     });
   }
@@ -9163,8 +9433,9 @@ function shcInit() {
 shcInit();
 
 /* ────────── 🎲 부루마불 — 야구 테마 보드게임 ──────────
-   28칸 정사각 보드: ⚾ 개막전(출발)에서 반시계로 돌며 1군 9구장 · 2군 11구장 ·
-   황금 구단 2곳(미국 리그·일본 리그) · 특수 칸 5개(황금열쇠×2 · 우천 취소 · 원정 전세기 · 연봉 협상).
+   28칸 정사각 보드: ⚾ 개막전(출발)에서 반시계로 돌며 1군 9구장 · 2군 12구장 ·
+   황금 구단 2곳(미국 리그·일본 리그) · 특수 칸 4개(황금열쇠 · 우천 취소 · 원정 전세기 · 연봉 협상).
+   1.0.5: 2군 12번째 구장 울산 문수야구장이 들어오며, 28칸 정사각 보드를 그대로 지키려고 황금열쇠 두 칸 중 한 칸을 울산 칸으로 바꿨다.
    모드: 혼자(vs 뚜비 AI) · 같이(2인 한 화면) · 온라인(방 코드, Supabase).
    게임 안의 돈은 '시즌 예산'이며 실제 현금·상품과 무관하다. */
 const BM_N = 28;
@@ -9175,7 +9446,7 @@ const BM_SHORT = {
   sajik:'사직', changwon:'창원', gwangju:'광주',
   'icheon-doosan':'이천 두산', 'icheon-lg':'이천 LG', goyang:'고양', ganghwa:'강화',
   seosan:'서산', gyeongsan:'경산', hampyeong:'함평', masan:'마산', iksan:'익산',
-  mungyeong:'문경', sangdong:'상동'
+  mungyeong:'문경', sangdong:'상동', ulsan:'울산'
 };
 /* 칸 이름 아래 작게 띄우는 경기장 이름(도시 → 구장) */
 const BM_PARK = {
@@ -9184,7 +9455,7 @@ const BM_PARK = {
   changwon:'NC파크',
   'icheon-doosan':'베어스파크', 'icheon-lg':'챔피언스파크', goyang:'국가대표구장',
   ganghwa:'퓨처스필드', seosan:'서산구장', gyeongsan:'볼파크', hampyeong:'챌린저스',
-  masan:'마산구장', iksan:'익산구장', mungyeong:'상무구장', sangdong:'상동구장',
+  masan:'마산구장', iksan:'익산구장', mungyeong:'상무구장', sangdong:'상동구장', ulsan:'문수구장',
   dodgers:'선셋파크', softbank:'골드돔'
 };
 const BM_T1 = {
@@ -9196,7 +9467,7 @@ const BM_T2 = {
   'icheon-doosan':[320000,48000], 'icheon-lg':[300000,45000], goyang:[260000,40000],
   ganghwa:[240000,36000], seosan:[260000,40000], gyeongsan:[250000,38000],
   hampyeong:[230000,35000], masan:[240000,36000], iksan:[250000,38000],
-  mungyeong:[200000,30000], sangdong:[220000,33000]
+  mungyeong:[200000,30000], sangdong:[220000,33000], ulsan:[280000,42000]
 };
 const BM_GOLD = {
   dodgers:{nm:'LA 블루', flag:'🇺🇸', tag:'미국 리그', color:'#005a9c', price:3200000, toll:1200000},
@@ -9217,7 +9488,7 @@ const BM_AI_RESERVE = 1000000;
 const BM_DEF = [
   {t:'start'}, {t:'st', s:'jamsil'}, {t:'st', s:'icheon-doosan'}, {t:'key'},
   {t:'st', s:'gocheok'}, {t:'st', s:'icheon-lg'}, {t:'st', s:'incheon'}, {t:'rain'},
-  {t:'st', s:'goyang'}, {t:'st', s:'suwon'}, {t:'st', s:'ganghwa'}, {t:'key'},
+  {t:'st', s:'goyang'}, {t:'st', s:'suwon'}, {t:'st', s:'ganghwa'}, {t:'st', s:'ulsan'},
   {t:'st', s:'daejeon'}, {t:'st', s:'seosan'}, {t:'plane'},
   {t:'st', s:'daegu'}, {t:'st', s:'gyeongsan'}, {t:'gold', s:'dodgers'},
   {t:'st', s:'gwangju'}, {t:'st', s:'hampyeong'}, {t:'st', s:'sajik'}, {t:'salary'},
@@ -10069,7 +10340,7 @@ function bmSetupHtml(){
       + '</button>';
   }).join('');
   var resumed = (bm.phase === 'play') ? '' : '';
-  return '<p class="bm-lead">1군 9구장 · 2군 11구장 · 황금 구단 2곳을 도는 야구 보드게임이에요. 구장을 사고 증축해서 통행료를 받고, 상대를 파산시키면 이겨요.</p>'
+  return '<p class="bm-lead">1군 9구장 · 2군 12구장 · 황금 구단 2곳을 도는 야구 보드게임이에요. 구장을 사고 증축해서 통행료를 받고, 상대를 파산시키면 이겨요.</p>'
     + '<div class="bm-modes">' + cards + '</div>'
     + resumed
     + '<div class="bm-rules"><ul>'
@@ -11525,14 +11796,138 @@ function s27HeroHtml(){
     + '<span class="s27-bd second">후반기 개막 7.8</span>'
     + '</div></div>';
 }
-function schedPanelHtml(){
+/* ────────────── 🚀 2027 개막 준비 — 시범경기·올스타전 발표 슬롯 + 구단별 원정 이동 꿀팁 ──────────────
+   · 2026-12-27 확인: 2027 시범경기 일정·입장료는 발표 전, 올스타전은 7.3(토) 확정·개최지 미정.
+     KBO가 발표하면 PREP27_SLOTS 의 status 만 'done'으로 바꾸고 facts 를 확정 내용으로 채운다.
+   · 원정 팁은 각 구단 홈구장의 교통·원정 응원석 안내(STADIUMS·CHEER_SEATS)을 한 줄로 줄인 것. */
+const PREP27_OPEN = '2027-03-20';
+const PREP27_SLOTS = [
+  { key:'exhibition', icon:'🌱', title:'2027 시범경기', status:'pending', statusText:'발표 전',
+    facts:[
+      '일정·대진·개최 구장·입장료 <b>아직 발표 전</b>(2026.12.27 확인)',
+      '2026년은 2월 4일 발표 · 3월 12~24일 · 팀당 12경기(총 60경기) · 전 경기 13시 · 연장·더블헤더 없음'
+    ],
+    note:'KBO가 발표하면 이 칸을 확정 일정으로 채워요.' },
+  { key:'allstar', icon:'⭐', title:'2027 프로야구 올스타전', status:'pending', statusText:'날짜 확정 · 개최지 발표 전',
+    facts:[
+      '<b>7월 3일(토)</b> 개최 · 올스타 휴식기 7.2(금)~7.7(수) · 후반기 7.8(목) 4연전 개막',
+      '개최 구장은 <b>아직 미정</b> — 발표되면 이 칸에 구장·예매 안내를 채워요'
+    ],
+    note:'KBO 2026.12.18 정규시즌 일정 발표 기준이에요.' }
+];
+const PREP27_TIPS = [
+  {team:'KIA 타이거즈', stad:'gwangju', park:'광주 챔피언스필드', color:'#ea0029',
+   tip:'KTX 광주송정역 → 1호선 금남로4가역 + 51번(약 52분) 또는 송정98번으로 무등야구장 하차. 유스퀘어 터미널에선 매월16번으로 12분.',
+   seat:'원정 1루 단상 앞(108~109블록)'},
+  {team:'삼성 라이온즈', stad:'daegu', park:'대구 삼성라이온즈파크', color:'#074ca1',
+   tip:'KTX 동대구역에서 399·909·937번 → 수성알파시티역(26~35분), 또는 1호선→2호선 환승. 역에서 구장까지 50m.',
+   seat:'원정 1루 원정응원석(1-1~1-5)'},
+  {team:'LG 트윈스', stad:'jamsil', park:'잠실(2027~31 올림픽주경기장)', color:'#c30452',
+   tip:'KTX 수서역 5번 출구 6900번 직행(19분) 또는 서울역에서 2호선. 종합운동장역 5·6번 출구 168m. 2027~2031년은 잠실 올림픽주경기장.',
+   seat:'원정 3루 오렌지석(2층 219~222)'},
+  {team:'두산 베어스', stad:'jamsil', park:'잠실(2027~31 올림픽주경기장)', color:'#131230',
+   tip:'같은 잠실이라도 LG 홈은 티켓링크, 두산 홈은 NOL 티켓이에요. 수서역 6900번·종합운동장역 5·6번 출구는 그대로예요.',
+   seat:'원정 3루 오렌지석(2층 219~222)'},
+  {team:'KT 위즈', stad:'suwon', park:'수원 KT위즈파크', color:'#231f20',
+   tip:'KTX 수원역 7번 출구 7770번(사당역 출발) → 수원KT위즈파크(약 23분). 화서역에선 택시 10분.',
+   seat:'원정 3루 응원지정석'},
+  {team:'SSG 랜더스', stad:'incheon', park:'인천 SSG랜더스필드', color:'#ce0e2d',
+   tip:'인천1호선 문학경기장역 2번 출구 도보 5분. 인천종합터미널에선 1호선 한 정거장. 2027 시즌이 문학 마지막 해예요.',
+   seat:'원정 3루 원정응원석(27~32블록)'},
+  {team:'롯데 자이언츠', stad:'sajik', park:'부산 사직야구장', color:'#041e42',
+   tip:'3호선 사직역(내야) · 종합운동장역 9번 출구(외야). KTX 부산역에선 1호선→연산역 54번으로 약 46분.',
+   seat:'원정 3루 내야필드석'},
+  {team:'한화 이글스', stad:'daejeon', park:'대전 한화생명 볼파크', color:'#f37321',
+   tip:'KTX 대전역에서 급행4번 → 한밭종합운동장(약 12분) 하차 도보 3분. 짐은 대전역 트래블라운지에 무료 보관.',
+   seat:'원정 3루 원정응원단석(117~119블록)'},
+  {team:'NC 다이노스', stad:'changwon', park:'창원 NC파크', color:'#315288',
+   tip:'KTX 마산역에서 택시 6분 또는 540-1번 순환버스. 창원중앙역은 211·506·703번. 지하철이 없어 복귀는 택시를 염두에 두세요.',
+   seat:'원정 3루(119~121)'},
+  {team:'키움 히어로즈', stad:'gocheok', park:'고척스카이돔', color:'#7b1f2b',
+   tip:'KTX 서울역에서 1호선 직통 구일역(20~25분), 2번 출구 도보 3분. 돔이라 비 오는 날 원정도 그대로 열려요.',
+   seat:'원정 3루 버건디석(110~114·208~210)'},
+  {team:'울산 웨일즈 · 2군', stad:'ulsan', park:'울산 문수야구장', color:'#c70000',
+   tip:'KTX 울산역 5004번 → 문수경기장 + 도보 14분. 구장 앞 울산야구장 정류장엔 134·426번. 2026 시즌 내야 지정석 5,000원(유료).',
+   seat:'1루 홈 · 3루 원정 응원석'}
+];
+function prep27Dday(){
+  var n = new Date();
+  var t0 = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  var open = new Date(2027, 2, 20);
+  var d = Math.round((open - t0) / 86400000);
+  if (d > 0) return 'D-' + d;
+  if (d === 0) return 'D-DAY';
+  return '개막 +' + (-d) + '일';
+}
+function prep27SlotsHtml(){
+  var h = '';
+  for (var i = 0; i < PREP27_SLOTS.length; i++){
+    var sl = PREP27_SLOTS[i];
+    var facts = '';
+    for (var j = 0; j < sl.facts.length; j++) facts += '<li>' + sl.facts[j] + '</li>';
+    h += '<div class="p27-slot ' + (sl.status === 'done' ? 'done' : 'pending') + '">'
+      + '<div class="p27-slot-h"><span aria-hidden="true">' + sl.icon + '</span><b>' + escHtml(sl.title) + '</b>'
+      + '<em class="p27-st ' + (sl.status === 'done' ? 'done' : 'pending') + '">' + escHtml(sl.statusText) + '</em></div>'
+      + '<ul>' + facts + '</ul>'
+      + (sl.note ? '<div class="p27-snote">' + sl.note + '</div>' : '')
+      + '</div>';
+  }
+  return '<div class="p27-slots">' + h + '</div>';
+}
+function prep27TipsHtml(){
+  var h = '';
+  for (var i = 0; i < PREP27_TIPS.length; i++){
+    var t = PREP27_TIPS[i];
+    h += '<button type="button" class="p27-tip" data-prep-stad="' + t.stad + '" style="--tc:' + t.color + '">'
+      + '<span class="p27-ct"><i></i><b>' + escHtml(t.team) + '</b><em>' + escHtml(t.park) + '</em><em class="go">구장 정보 →</em></span>'
+      + '<span class="p27-tx">' + escHtml(t.tip) + '</span>'
+      + '<span class="p27-seat">📣 ' + escHtml(t.seat) + '</span>'
+      + '</button>';
+  }
+  return '<div class="p27-h2">🧭 구단별 원정 이동 꿀팁 <small>각 구단 홈구장 기준 · 원정 응원석 포함 · 누르면 구장 정보로</small></div>'
+    + '<div class="p27-tips">' + h + '</div>';
+}
+function prep27BodyHtml(){
+  return prep27SlotsHtml() + prep27TipsHtml()
+    + '<div class="note" style="margin-top:9px">2026.12.27 확인 기준이에요. 시범경기·올스타전 개최지가 발표되면 위 <b>발표 슬롯</b>이 확정 내용으로 바뀌어요.</div>';
+}
+function prep27CardHtml(){
+  return accSecHtml({ key:'main:prep27', dflt:0, iconHtml:'🚀',
+    title:'2027 개막 준비 · 원정 이동 꿀팁', sub:'2027 READY',
+    sum:'개막 ' + prep27Dday() + ' · 시범경기·올스타전 발표 슬롯 · 원정 팁 11곳',
+    body: prep27BodyHtml() });
+}
+var prep27Booted = false;
+function prep27Boot(){
+  if (prep27Booted) return;
+  prep27Booted = true;
+  document.addEventListener('click', function(e){
+    var el = e.target;
+    if (!el || !el.closest) return;
+    var t = el.closest('[data-prep-stad]');
+    if (!t) return;
+    if (e.preventDefault) e.preventDefault();
+    var sid = t.getAttribute('data-prep-stad');
+    try { schedCloseSheet(); } catch(err){}
+    try { magRecClose(); } catch(err){}
+    appMode = 'stadium';
+    mainTab = 'transit';
+    selectStadium(sid);
+    setTimeout(function(){
+      var p = document.querySelector('.pass');
+      if (p && p.scrollIntoView) p.scrollIntoView({ block: 'start' });
+    }, 80);
+  }, false);
+}
+function schedPanelHtml(withPrep){
   var st = S27_STATE;
   var games = s27Filtered(st.team, st.stad, st.month);
   return s27HeroHtml()
     + s27FiltersHtml(st.team, st.stad, st.month)
     + s27ResultHeadHtml(games, st.team, st.stad, st.month)
     + '<div class="s27-list">' + s27ListHtml(games, {team:st.team, month:st.month, special:true}) + '</div>'
-    + '<p class="note">※ 대진은 왼쪽이 원정 · 오른쪽이 홈이에요. 6월~9월 12일 주말·공휴일은 18시 시작(창원은 3~5월 토요일도 18시, 공휴일 제외). 잠실 홈 경기(LG·두산)는 2027~2031 잠실 올림픽주경기장에서 열려요.<br>올스타전 7.3(토)은 개최지가 추후 결정이에요. 2027 시범경기 일정과 구단별 입장료는 아직 발표 전이에요(2026.12.26 확인).<br>⚖️ 이 앱은 KBO(한국야구위원회) 및 각 구단과 공식 제휴·승인 관계가 없는 비공식 팬 앱이에요. 일정은 공개된 공식 발표 자료를 바탕으로 제공합니다.</p>';
+    + (withPrep ? '<div class="p27-in-sheet">' + prep27BodyHtml() + '</div>' : '')
+    + '<p class="note">※ 대진은 왼쪽이 원정 · 오른쪽이 홈이에요. 6월~9월 12일 주말·공휴일은 18시 시작(창원은 3~5월 토요일도 18시, 공휴일 제외). 잠실 홈 경기(LG·두산)는 2027~2031 잠실 올림픽주경기장에서 열려요.<br>올스타전 7.3(토)은 개최지가 추후 결정이에요. 2027 시범경기 일정과 구단별 입장료는 아직 발표 전이에요(2026.12.27 확인).<br>⚖️ 이 앱은 KBO(한국야구위원회) 및 각 구단과 공식 제휴·승인 관계가 없는 비공식 팬 앱이에요. 일정은 공개된 공식 발표 자료를 바탕으로 제공합니다.</p>';
 }
 function schedCardHtml(){
   var gs = s27Filtered(S27_STATE.team, S27_STATE.stad, S27_STATE.month);
@@ -11617,7 +12012,7 @@ function schedOpenSheet(){
   if (!sh) return;
   try { if (typeof rnkOpen !== 'undefined' && rnkOpen) rnkCloseSheet(); } catch(e){}
   var b = document.getElementById('schedSheetBody');
-  if (b) b.innerHTML = schedPanelHtml();
+  if (b) b.innerHTML = schedPanelHtml(true);
   sh.hidden = false;
   try { lockScroll(); } catch(e){}
   try { if (b) b.scrollTop = 0; } catch(e){}
@@ -11630,9 +12025,9 @@ function schedCloseSheet(){
 }
 function schedSyncViews(){
   var w = document.getElementById('schedWrap');
-  if (w) { w.innerHTML = schedCardHtml(); try { accHydrate(w); } catch(e){} }
+  if (w) { w.innerHTML = schedCardHtml() + prep27CardHtml(); try { accHydrate(w); } catch(e){} }
   var sh = document.getElementById('schedSheet');
-  if (sh && !sh.hidden) { var b = document.getElementById('schedSheetBody'); if (b) b.innerHTML = schedPanelHtml(); }
+  if (sh && !sh.hidden) { var b = document.getElementById('schedSheetBody'); if (b) b.innerHTML = schedPanelHtml(true); }
   var sw = document.getElementById('stadSchedWrap');
   if (sw) { sw.innerHTML = stadSchedInner(sw.getAttribute('data-stad') || ''); try { accHydrate(sw); } catch(e){} }
 }
@@ -12023,7 +12418,7 @@ function renderDetail(){
       </div>
       <div id="sbWrap">${sbCardHtml()}</div>
       <p class="sb-welcome-hint">👇 구단·경기장을 고르면 전광판 아래에 교통·요금·맛집이 펼쳐져요. 미니게임은 위 <b style="color:#ffd282">⚾ 미니게임</b> 탭에 있고, <b style="color:#ffd282">🎲 부루마불</b> 보드게임도 생겼어요.</p>
-      <div id="schedWrap">${schedCardHtml()}</div>
+      <div id="schedWrap">${schedCardHtml()}${prep27CardHtml()}</div>
     `;
     accHydrate(area);
     try { sbFetch(false); } catch(e){}
@@ -12483,6 +12878,8 @@ function boot(){
   try { nickBoot(); } catch(e){}   // 닉네임이 없으면 첫 입장 모달
   try { rnkBoot(); } catch(e){}    // 🏆 실시간 순위 단추·시트
   try { schedBoot(); } catch(e){}   // 📅 2027 정규시즌 일정 (구단별·구장별·월별)
+  try { prep27Boot(); } catch(e){}  // 🚀 2027 개막 준비 (원정 팁 → 구장 정보)
+  try { magRecBoot(); } catch(e){}  // 🧲 구장 직관 카드 시트
   try { sbFetch(true); } catch(e){}
   try {
     document.addEventListener('click', function(e){
@@ -12853,34 +13250,34 @@ if (document.readyState === 'loading') {
   </div>
 </div>
 
-<!-- ══════════ 📢 1.0.4 업데이트 공지 (버전마다 한 번) ══════════ -->
+<!-- ══════════ 📢 1.0.5 업데이트 공지 (버전마다 한 번) ══════════ -->
 <div class="upd-ov" id="updNotice" hidden role="dialog" aria-modal="true" aria-labelledby="updNoticeTitle">
   <div class="upd-card">
     <div class="upd-top">
       <span class="upd-badge">공지</span>
-      <b class="upd-title" id="updNoticeTitle">📢 뚜벅이 야구장 1.0.4 업데이트</b>
+      <b class="upd-title" id="updNoticeTitle">📢 뚜벅이 야구장 1.0.5 업데이트</b>
       <button type="button" class="upd-x" id="updNoticeX" aria-label="공지 닫기">✕</button>
     </div>
-    <p class="upd-lead">식당·빵집마다 <b>★ 추천메뉴</b>를 하나씩 넣었어요.</p>
+    <p class="upd-lead">2군 신생 구단 <b>울산 웨일즈</b>가 들어오고, 자석 지도에서 <b>직관 승률</b>이 바로 떠요.</p>
     <ul class="upd-list">
-      <li><b>🍽️ 추천 맛집 59곳</b> — 카드마다 <b>★ 추천메뉴</b>와 확인된 가격을 금색 띠로 보여 줘요. (예: 24시장수설렁탕 → 설렁탕)</li>
-      <li><b>🥐 야구도시 유명 빵집 18곳</b> — 빵집마다 대표 빵 하나를 <b>★ 추천메뉴</b>로 골랐어요. (예: 궁전제과 → 공룡알빵)</li>
-      <li><b>🗓️ 2027 최신화</b> — 인천 SSG랜더스필드는 <b>2027 시즌이 마지막</b>(2028 시즌부터 청라 돔)이라는 안내를 더했어요.</li>
-      <li><b>📅 확인한 것</b> — 2027 개막 3.20(토)·올스타전 7.3(토)·잠실 올림픽주경기장 이전은 그대로예요. 올스타전 개최지, 2027 시범경기 일정·입장료는 아직 발표 전이에요.</li>
+      <li><b>🐋 울산 웨일즈 · 문수야구장</b> — 2군 12개 구단·전체 <b>21구장</b>으로 늘었어요. KTX 울산역 5004번과 구장 앞 134·426번, 2026 입장료(내야 5,000원), 주변 착한가격·백년가게와 카페까지 담았어요.</li>
+      <li><b>🧲 자석 지도 × 직관 승률</b> — 구장 자석을 누르면 그 구장의 <b>직관 전적·승률(무승부 제외)</b>과 <b>최근 직관 메모</b>가 바로 떠요.</li>
+      <li><b>🚀 2027 개막 준비</b> — 구단별 <b>원정 이동 꿀팁</b>과 시범경기·올스타전 <b>발표 대기 슬롯</b>을 정리했어요.</li>
+      <li><b>🎲 부루마불</b> — 28칸 보드에 <b>울산 문수야구장</b> 칸이 들어갔어요.</li>
     </ul>
-    <p class="upd-note">★ 추천메뉴는 공식 등록 대표메뉴와 공개 자료로 확인된 메뉴만 넣었어요.</p>
+    <p class="upd-note">※ 비공식 팬 앱이에요. 일정·요금은 2026.12.27 확인 기준으로, 현장 안내가 우선입니다.</p>
     <button type="button" class="upd-ok" id="updNoticeOk">확인</button>
   </div>
 </div>
 <script>
 /* ─────────────────────────────────────────────────────────────
-   📢 업데이트 공지 — 버전마다 한 번만 뜬다 (2026-12-26 · 1.0.4)
+   📢 업데이트 공지 — 버전마다 한 번만 뜬다 (2026-12-27 · 1.0.5)
    · 닫으면 localStorage 에 기억해 다음부터는 뜨지 않는다.
    · 웹(GitHub Pages·스토어 빌드)·미니앱 모두에서 같은 방식으로 뜬다.
    ───────────────────────────────────────────────────────────── */
 (function () {
   'use strict';
-  var KEY = 'dubi.updateNotice.v1_0_4';
+  var KEY = 'dubi.updateNotice.v1_0_5';
   var ov = document.getElementById('updNotice');
   if (!ov) return;
   var done = false;
