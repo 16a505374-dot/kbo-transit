@@ -85,6 +85,8 @@ button:disabled{cursor:default}
 .evbadge.peak{background:rgba(120,70,16,.6);border-color:rgba(255,190,90,.45);color:#ffe6b8}
 .evbadge.game{background:rgba(20,60,110,.62);border-color:rgba(120,200,255,.45);color:#d8f0ff}
 .evbadge.live{background:rgba(110,24,34,.68);border-color:rgba(255,130,130,.5);color:#ffe0e0}
+.evbadge.rail{background:rgba(14,64,92,.72);border-color:rgba(120,220,255,.55);color:#d8f4ff}
+.perk.on .pk{color:var(--good)}
 
 /* ---------- 사이드 버튼 ---------- */
 #sideBtns{position:fixed;right:9px;bottom:calc(170px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;gap:7px}
@@ -587,7 +589,8 @@ const CFG = {
      외곽 스포츠 단지(야구장·축구장, z 62~86)를 기존 부지 A~G 와 겹치지 않게 배치했다.
      4차 확장: 좌우(x0/x1)를 ±150으로 넓혀 섬 외곽에 초대형 랜드마크 4곳(워터파크·대관람차·
      옥상 헬기장·골프장)을 기존 시설과 겹치지 않는 별도 구역에 배치했다. */
-  ISLAND: { x0: -150, x1: 150, z0: -42, z1: 86 },
+  /* 5차: 북쪽(z0 -42 → -76)으로 섬을 넓혀 복선 철로·KTX 기차역 구역을 기존 시설과 겹치지 않게 배치했다. */
+  ISLAND: { x0: -150, x1: 150, z0: -76, z1: 86 },
   /* 오프라인 방치형 수익 (앱을 꺼도 호텔이 운영돼 수익이 쌓임) */
   OFFLINE: {
     MIN_SEC: 15,             // 15초 이상 자리를 비웠을 때부터 정산 (짧게 나갔다 와도 소액이라도 체감)
@@ -740,6 +743,20 @@ const INFRA_DEFS = {
         desc: '지붕 캐노피·LED 리본·조명 쇼 · 최고의 홈 경기' },
     ],
   },
+  /* 5차: KTX 고속철도 기차역 — 섬 북쪽 확장 구역(z -46~-72)의 복선 철로 위. 실제 3D 고속열차가 주기적으로 정차한다. */
+  rail: {
+    key: 'rail', name: 'KTX 기차역', icon: '🚄', cx: 0, cz: -59, w: 76, d: 26, kind: 'rail', openH: 6, closeH: 24,
+    desc: '섬 북쪽 복선 철로 위 고속철도 역사 — 실제 3D KTX 열차가 주기적으로 감속 정차해 승객이 연결통로를 따라 호텔로 걸어옵니다',
+    levels: [
+      null,
+      { name: '일반 기차역', icon: '🚆', cost: 12000, reqStars: 3, hourIncome: 110, demand: 0.30, sat: 3, appeal: 4.5, upkeep: 26, pax: 4, fare: 16, dwell: 7,
+        desc: '복선 철로·승강장·역사 · 열차 정차 시 승객 4명 하차 · 철도 매출 ₩110/시간 · 수요 +30% · 만족도 +3 · 등급 +4.5' },
+      { name: 'KTX역', icon: '🚄', cost: 24000, reqStars: 4, hourIncome: 240, demand: 0.55, sat: 5, appeal: 7.5, upkeep: 42, pax: 7, fare: 26, dwell: 8,
+        desc: '아치형 유리 대합실·2번 승강장·전광판 · 승객 7명 하차 · 철도 매출 ₩240/시간 · 수요 +55% · 만족도 +5 · 등급 +7.5' },
+      { name: '국제 환승 허브', icon: '🌐', cost: 42000, reqStars: 5, hourIncome: 480, demand: 0.90, sat: 8, appeal: 11.5, upkeep: 68, pax: 11, fare: 40, dwell: 9,
+        desc: '국제 환승 돔·스카이 라운지·전 노선 환승 · 승객 11명 하차 · 철도 매출 ₩480/시간 · 수요 +90% · 만족도 +8 · 등급 +11.5' },
+    ],
+  },
   soccer: {
     key: 'soccer', name: '축구장', icon: '⚽', cx: 25.5, cz: 74, w: 35, d: 24, kind: 'stadium', every: 3, phase: 2, startH: 14, endH: 23,
     desc: '외곽 스포츠 단지 · 3일마다 축구 홈 경기(빅매치)가 열려 응원 팬이 대거 몰려와요',
@@ -754,7 +771,7 @@ const INFRA_DEFS = {
     ],
   },
 };
-const INFRA_ORDER = ['parking', 'subway', 'shuttle', 'baseball', 'soccer'];
+const INFRA_ORDER = ['parking', 'subway', 'shuttle', 'baseball', 'soccer', 'rail'];
 const INFRA_STADIUMS = ['baseball', 'soccer'];
 function infraRec(key) { const inf = state.infra || {}; return inf[key] || { lvl: 0, invested: 0 }; }
 function infraLvl(key) { return clamp(infraRec(key).lvl | 0, 0, 3); }
@@ -769,7 +786,10 @@ function gameRateBonus() { return activeGames().reduce((a, g) => a + g.lv.rate, 
 function gameDemandBonus() { return activeGames().reduce((a, g) => a + g.lv.demand, 0); }
 function infraUpkeepTotal() { let u = 0; INFRA_ORDER.forEach(k => { const d = infraLevelDef(k); if (d) u += d.upkeep || 0; }); return u; }
 /* 접근성(대중교통 + 주차장) 수요 배수 */
-function accessDemand() { let m = 1; ['subway', 'shuttle', 'parking'].forEach(k => { const d = infraLevelDef(k); if (d) m += d.demand || 0; }); return m; }
+function accessDemand() { let m = 1; ['subway', 'shuttle', 'parking', 'rail'].forEach(k => { const d = infraLevelDef(k); if (d) m += d.demand || 0; }); return m; }
+/* 5차: 랜드마크·연결통로가 손님을 끌어오는 수요 배율 */
+function landmarkDemand() { let m = 1; LANDMARK_ORDER.forEach(k => { const l = landmarkLvl(k); if (l > 0) m += 0.06 * l; }); return m; }
+function corridorDemand() { let m = 1; CORRIDOR_ORDER.forEach(k => { if (corridorLvl(k) > 0) m += 0.02 * corridorLvl(k); }); return m; }
 /* 주차면 월드 좌표: idx 0~13 지상 1열, 14~29 타워 2층 데크, 30~45 VIP 3층 데크. 차 앞쪽은 +z 기준 */
 function parkingSlotPos(idx) {
   if (idx < 14) return { x: -42.5 + idx * 2.35, y: 0.06, z: 47.6, ry: Math.PI };
@@ -846,6 +866,54 @@ function landmarkReviewLine(key) {
   };
   return pick(lines[key] || lines.waterpark);
 }
+
+/* ---------- 5차: 연결통로 (호텔 ↔ 교통시설 · 스포츠 단지 · 랜드마크) ---------- */
+/* 각 시설이 지어지면 그 시설의 레벨만큼 연결통로(글래스 스카이워크·무빙워크)가 자동으로 놓인다.
+   pts 는 호텔 정문 허브(-4, 9.2)에서 시설 입구까지의 월드 (x, z) 폴리라인. 손님 아바타가 이 길을 따라 걷는다. */
+const CORRIDOR_HUB = [-4, 9.2];
+const CORRIDOR_DEFS = {
+  parking:   { name: '주차장 스카이워크', icon: '🅿️', src: 'infra', key: 'parking',   pts: [[-4,9.2],[-4,44],[-8,47.5],[-11.5,52.2],[-13.5,53.8]] },
+  subway:    { name: '지하철 연결통로',   icon: '🚇', src: 'infra', key: 'subway',    pts: [[-4,9.2],[-4,44],[-4,50],[-3.2,53.2],[4,54.4],[10.5,54.4],[10.5,53.3]] },
+  shuttle:   { name: '셔틀 라운지 통로',  icon: '🚌', src: 'infra', key: 'shuttle',   pts: [[-4,9.2],[-4,44],[-4,50],[-3.2,53.2],[4,54.4],[18,54.4],[30.6,54.3],[31.5,55.0]] },
+  rail:      { name: 'KTX 기차역 스카이워크', icon: '🚄', src: 'infra', key: 'rail',  pts: [[-4,9.2],[-8,7.6],[-13.5,7],[-13.5,-47],[-4,-50.5],[0,-51.5]] },
+  baseball:  { name: '야구장 연결통로',   icon: '⚾', src: 'infra', key: 'baseball',  pts: [[-4,9.2],[-4,44],[-4,54],[-4.2,58],[-4.6,62],[-4.6,78],[-7.0,82]] },
+  soccer:    { name: '축구장 연결통로',   icon: '⚽', src: 'infra', key: 'soccer',    pts: [[-4,9.2],[-4,44],[-4,54],[4,54.5],[4.6,58],[4.6,62],[4.6,78],[7.0,82]] },
+  waterpark: { name: '워터파크 스카이워크', icon: '🌊', src: 'landmark', key: 'waterpark', pts: [[-4,9.2],[-10.5,9.2],[-13.2,4],[-13.2,-1.5],[-50,-1.5],[-52,12],[-63,17],[-77,17],[-90,14],[-104,12],[-108,10.8]] },
+  ferris:    { name: '대관람차 스카이워크', icon: '🎡', src: 'landmark', key: 'ferris',    pts: [[-4,9.2],[-10.5,9.2],[-13.2,4],[-13.2,-1.5],[-50,-1.5],[-52,12],[-63,17],[-77,17],[-77,46],[-90,56],[-104,64],[-108,70.8]] },
+  golf:      { name: '골프장 스카이워크',  icon: '⛳', src: 'landmark', key: 'golf',      pts: [[-4,9.2],[10.5,9.2],[13.2,4],[13.2,-1.5],[50,-1.5],[52,12],[63,17],[77,17],[90,13],[102,10.8]] },
+  helipad:   { name: '헬기장 스카이워크',  icon: '🚁', src: 'landmark', key: 'helipad',   pts: [[-4,9.2],[10.5,9.2],[13.2,4],[13.2,-1.5],[50,-1.5],[52,12],[63,17],[77,17],[77,46],[92,52],[104,56],[108,57.5]] },
+};
+const CORRIDOR_ORDER = ['parking', 'subway', 'shuttle', 'rail', 'baseball', 'soccer', 'waterpark', 'ferris', 'golf', 'helipad'];
+function corridorLvl(key) {
+  const C = CORRIDOR_DEFS[key]; if (!C) return 0;
+  return C.src === 'infra' ? infraLvl(C.key) : landmarkLvl(C.key);
+}
+function corridorBuilt(key) { return corridorLvl(key) > 0; }
+function corridorCount() { return CORRIDOR_ORDER.filter(corridorBuilt).length; }
+function corridorAppealTotal() { let s = 0; CORRIDOR_ORDER.forEach(k => { const l = corridorLvl(k); if (l > 0) s += 0.6 * l; }); return s; }
+function corridorPath(key) { const C = CORRIDOR_DEFS[key]; return C ? C.pts.map(p => [p[0], p[1]]) : [[-4, 9.2]]; }
+/* 연결통로를 따라 걷는 손님의 이동 속도 배율 (무빙워크) */
+function corridorSpeedMult(key) { const l = corridorLvl(key); return l >= 3 ? 1.7 : l >= 2 ? 1.45 : 1.2; }
+
+/* ---------- 5차: 제국 마일스톤 (업적 · 컬렉션 보드) ---------- */
+const EMPIRE_DEFS = [
+  { id: 'rooms40',  icon: '🛏', name: '객실 40실',            desc: '객실을 40실까지 확장',                  target: 40,      reward: 20000,  fame: 10, cur: () => countRooms() },
+  { id: 'rooms80',  icon: '🛏', name: '객실 80실',            desc: '객실을 80실까지 확장',                  target: 80,      reward: 40000,  fame: 20, cur: () => countRooms() },
+  { id: 'rooms120', icon: '🛏', name: '객실 120실',           desc: '객실을 120실까지 확장',                 target: 120,     reward: 80000,  fame: 30, cur: () => countRooms() },
+  { id: 'rooms200', icon: '🏨', name: '객실 200실',           desc: '객실을 200실까지 확장 — 세계 최대 규모', target: 200,     reward: 150000, fame: 50, cur: () => countRooms() },
+  { id: 'staff30',  icon: '👥', name: '직원 30명',            desc: '직원을 30명까지 고용',                  target: 30,      reward: 30000,  fame: 15, cur: () => staffTotal() },
+  { id: 'staff50',  icon: '👥', name: '직원 50명',            desc: '직원을 50명까지 고용',                  target: 50,      reward: 60000,  fame: 25, cur: () => staffTotal() },
+  { id: 'rail3',    icon: '🚄', name: 'KTX 국제 환승 허브 완공', desc: '기차역을 Lv.3 국제 환승 허브까지 업그레이드', target: 3,   reward: 50000,  fame: 25, cur: () => infraLvl('rail') },
+  { id: 'corridors', icon: '🌉', name: '연결통로 컬렉션',     desc: '10개 연결통로 모두 연결',               target: 10,      reward: 40000,  fame: 20, cur: () => corridorCount() },
+  { id: 'lm3all',   icon: '🎡', name: '랜드마크 마스터',      desc: '랜드마크 4종을 모두 Lv.3으로',           target: 4,       reward: 120000, fame: 40, cur: () => LANDMARK_ORDER.filter(k => landmarkLvl(k) >= 3).length },
+  { id: 'ma5',      icon: '🤝', name: '경쟁사 5곳 전부 M&A',  desc: '경쟁 호텔 5곳을 모두 인수',             target: 5,       reward: 100000, fame: 40, cur: () => acquiredCount() },
+  { id: 'rev1m',    icon: '💰', name: '누적 매출 ₩1,000,000', desc: '누적 매출 100만 원 달성',                target: 1000000, reward: 50000,  fame: 20, cur: () => Math.floor(state.totalRev || 0) },
+  { id: 'star8',    icon: '🌟', name: '★8 월드 아이콘',       desc: '호텔 등급 ★8 달성',                     target: 8,       reward: 80000,  fame: 30, cur: () => starCount() },
+  { id: 'star10',   icon: '👑', name: '★10 글로벌 제국',      desc: '호텔 등급 ★10 달성',                    target: 10,      reward: 200000, fame: 60, cur: () => starCount() },
+];
+function empireClaimed(id) { return !!(state.empire && state.empire.claimed && state.empire.claimed[id]); }
+function empireCount() { return EMPIRE_DEFS.filter(m => empireClaimed(m.id)).length; }
+function empireProgress(m) { return Math.min(m.target, Math.max(0, Math.floor(m.cur()))); }
 
 /* ---------- 4차: 시장 · 경쟁 호텔 주식 · M&A ---------- */
 /* shares = 발행 주식 수, base = 기준 주가(₩), yield = 일일 배당률(보유 지분 기준), acqIncome = 인수 후 자회사 일일 수익 */
@@ -941,22 +1009,32 @@ function missionNowAbs() { return (state.day * 24) + state.hour; }
 function missionRemainH(m) { return Math.max(0, missionAbsHour(m) - missionNowAbs()); }
 
 /* ---------- 직원 ---------- */
+/* 5차: 직군별 최대 인원을 대폭 확대했다 (프런트 8 · 하우스키퍼 16 · 셰프 12 · 벨보이 10 · 엔지니어 8 · GM 5).
+   3D 로 표시되는 캐릭터 수(visual)는 성능 보호를 위해 캡을 두고, 능력치·급여·효과는 고용한 전체 인원을 반영한다. */
 const STAFF_TYPES = {
-  reception:    { name: '프런트 리셉셔니스트', icon: '🛎️', wage: 24, max: 2, desc: '체크인 속도 향상' },
-  housekeeping: { name: '하우스키퍼', icon: '🧹', wage: 18, max: 5, desc: '객실 청소 인원·속도 향상 (3D 청소부 수 반영)' },
-  chef:         { name: '셰프', icon: '👨‍🍳', wage: 30, max: 2, desc: '레스토랑·카페 매출·만족도 상승' },
-  bellboy:      { name: '벨보이', icon: '🧳', wage: 16, max: 2, desc: 'VIP·객실 첫인상 만족도 상승' },
-  engineer:     { name: '엔지니어', icon: '🔧', wage: 28, max: 2, desc: '유지비 절감 · 고장·컴플레인 방지' },
-  gm:           { name: '총지배인 (GM)', icon: '🤵', wage: 60, max: 1, desc: '경영 자동화 해금 · 전 직원 효율·만족도 상승' },
+  reception:    { name: '프런트 리셉셔니스트', icon: '🛎️', wage: 24, max: 8,  visual: 8, desc: '체크인 창구 수·체크인 속도 향상' },
+  housekeeping: { name: '하우스키퍼', icon: '🧹', wage: 18, max: 16, visual: 8, desc: '객실 청소 인원·속도 향상 (3D 청소부 최대 8명 표시 · 청소력은 전체 인원 반영)' },
+  chef:         { name: '셰프', icon: '👨‍🍳', wage: 30, max: 12, visual: 8, desc: '레스토랑·카페 매출·만족도 상승 (인원수 비례)' },
+  bellboy:      { name: '벨보이', icon: '🧳', wage: 16, max: 10, visual: 8, desc: 'VIP·객실 첫인상 만족도 상승 (인원수 비례)' },
+  engineer:     { name: '엔지니어', icon: '🔧', wage: 28, max: 8,  visual: 6, desc: '유지비 절감 · 고장·컴플레인 방지 (최대 8명)' },
+  gm:           { name: '총지배인 (GM)', icon: '🤵', wage: 60, max: 5,  visual: 5, desc: '경영 자동화 해금 · 전 직원 효율·만족도 상승 (최대 5명)' },
 };
 const STAFF_ORDER = ['reception', 'housekeeping', 'chef', 'bellboy', 'engineer', 'gm'];
+function staffTotal() { return STAFF_ORDER.reduce((a, r) => a + ((state.staff && state.staff[r]) ? state.staff[r].count : 0), 0); }
 function staffDailyWages() { return STAFF_ORDER.reduce((a, r) => a + ((state.staff && state.staff[r]) ? state.staff[r].count * STAFF_TYPES[r].wage : 0), 0); }
-/* 엔지니어: 유지비 절감(최대 42%) + 고장/컴플레인 방지 */
-function engineerUpkeepMult() { const e = state.staff && state.staff.engineer; if (!e || !e.count) return 1; return Math.max(0.58, 1 - 0.07 * e.count * e.skill); }
+/* 엔지니어: 1명당 숙련도×7% 유지비 절감 (전체 인원 반영 · 최대 60% 절감, 최소 배율 0.40) */
+function engineerUpkeepMult() { const e = state.staff && state.staff.engineer; if (!e || !e.count) return 1; return Math.max(0.40, 1 - 0.07 * e.count * e.skill); }
 function solarUpkeepMult() { return rndOn('solar') ? 0.8 : 1; }
 function upkeepMultTotal() { return engineerUpkeepMult() * solarUpkeepMult(); }
-function gmEfficiency() { return gmHired() ? 1.1 : 1; }   // 총지배인: 전 직원 효율 +10%
-function starRevBonus() { const s = starCount(); return s >= 7 ? 0.25 : s >= 6 ? 0.15 : 0; }
+/* 총지배인: 1명당 전 직원 효율 +10%, 추가 1명마다 +3% (최대 5명 → +22%) */
+function gmEfficiency() { const g = state.staff && state.staff.gm; if (!g || !g.count) return 1; return 1 + 0.10 + 0.03 * Math.min(4, g.count - 1); }
+/* 셰프: 레스토랑·카페 매출 배율 (숙련도·전체 인원 반영) */
+function chefFeeMult() { const c = state.staff && state.staff.chef; if (!c || !c.count) return 1; return 1 + (0.06 * (c.skill - 1) + 0.025 * c.count) * gmEfficiency(); }
+/* 벨보이: 첫인상 만족 보너스 (전체 인원 반영, 최대 +24) */
+function bellboyBonusVal() { const b = state.staff && state.staff.bellboy; if (!b || !b.count) return 0; return Math.min(24, 3 * b.skill + 1.2 * b.skill * (b.count - 1)); }
+/* 5차: ★8(월드 아이콘)·★9(레전더리 체인)·★10(글로벌 제국)까지 매출 보너스 확장 */
+function starRevBonus() { const s = starCount(); return s >= 10 ? 0.85 : s >= 9 ? 0.60 : s >= 8 ? 0.40 : s >= 7 ? 0.25 : s >= 6 ? 0.15 : 0; }
+function starBonusPct() { return Math.round(starRevBonus() * 100); }
 
 function optionsForPlot() {
   // 'annex'(그랜드 별관)는 이제 다층 신관 건물(뼈대 선택)로 짓기 때문에 야외 시설 목록에서는 빠진다
@@ -976,15 +1054,18 @@ const PRICE_LEVELS = [
 
 /* ---------- 성급 ---------- */
 /* 4차: ★6(로열 그랜드)·★7(글로벌 엠파이어)까지 확장 — 랜드마크·M&A 자회사·연구소로 등급 점수를 쌓아 승급 */
-const STAR_AT = [0, 8, 18, 34, 54, 90, 135];
+const STAR_AT = [0, 8, 18, 34, 54, 90, 135, 190, 270, 380];
 const STAR_PERKS = [
   '',
   '★2 : 온돌 패밀리 · 로열 스위트 · 스파 · 신관(다동) · 워터파크 · 골프장 · 스키장 해금, 3F 증축 가능, 손님 증가',
-  '★3 : 4F 일반 층 증축 · 최상층 옥상에 인피니티 풀·스카이바 건설 가능, 5F 고층 타워 증축 가능, 손님 증가',
-  '★4 : 6F~10F 고층 타워 증축 가능, 객실 요금 +5%, 초대형 랜드마크 4종 건설 해금, 최고급 손님 유치',
-  '★5 : 11F~12F 최고층 증축 가능! 그랜드 리조트 완성 — 모든 매출 +10%, 손님 최대',
-  '★6 : 로열 그랜드 — 랜드마크 Lv.2 업그레이드·로열 클럽 라운지 해금, 모든 매출 +15%, 최고급 VIP 의전',
-  '★7 : 글로벌 엠파이어 — 랜드마크 Lv.3·글로벌 시가총액 1위 도전 완성, 모든 매출 +25%, 최고 명성',
+  '★3 : 4F 일반 층 증축 · 최상층 옥상에 인피니티 풀·스카이바 건설 가능, 5F 고층 타워 증축 가능, KTX 기차역 건설 해금, 손님 증가',
+  '★4 : 6F~10F 고층 타워 증축 가능, 객실 요금 +5%, 초대형 랜드마크 4종 건설 해금, KTX역 업그레이드, 최고급 손님 유치',
+  '★5 : 11F~12F 최고층 증축 가능! 그랜드 리조트 완성 — 모든 매출 +10%, 국제 환승 허브 건설, 손님 최대',
+  '★6 : 로열 그랜드 — 13F~14F 증축·랜드마크 Lv.2 업그레이드·로열 클럽 라운지 해금, 모든 매출 +15%, 최고급 VIP 의전',
+  '★7 : 글로벌 엠파이어 — 15F~16F 증축·랜드마크 Lv.3·글로벌 시가총액 1위 도전 완성, 모든 매출 +25%, 최고 명성',
+  '★8 : 월드 아이콘 — 17F~18F 증축·최고층 스카이 타워 개방, 모든 매출 +40%, 세계가 찾는 아이콘 호텔',
+  '★9 : 레전더리 체인 — 모든 매출 +60%, 명성·만족도 보너스 강화, 전 세계 5성급 체인 완성',
+  '★10 : 글로벌 제국 — 모든 매출 +85%, 제국 마일스톤 완성 · 세계 1위 호텔 제국 등극 👑',
 ];
 /* STAR_AT[0]=0 은 ★1 기준값이므로 별 최대 개수는 STAR_AT.length (★7 = 7) */
 const MAX_STARS = STAR_AT.length;
@@ -1007,16 +1088,17 @@ const DAY_EVENTS = [
 /* 본관 최대 12층(1F~12F). 1~4층은 기존 구조·비용 그대로, 5F~12F 는 고층 타워 확장 구간.
    4F 는 일반 객실/시설 층(5슬롯)이고, 인피니티 풀·스카이바 같은 루프탑 시설은
    "그 건물의 현재 최상층(옥상)" 슬롯에서만 지을 수 있다(위에 층을 올리면 새 옥상으로 자동 이사). */
-const MAX_FLOORS = 12;
-/* 신관(다동) : 동당 최대 8층, 최대 4동. 층 레벨 ID = ANNEX_BASE + (동번호-1)*ANNEX_FLOORS + (층인덱스) */
-const ANNEX_BASE = 12;
-const ANNEX_FLOORS = 8;
-const ANNEX_MAX = 4;
+const MAX_FLOORS = 18;
+/* 신관(다동) : 동당 최대 12층, 최대 6동. 층 레벨 ID = ANNEX_BASE + (동번호-1)*ANNEX_FLOORS + (층인덱스)
+   5차: 본관 12→18층, 신관 4→6동 × 8→12층 확장. 구 세이브(4동×8층 시절)의 신관 층은 hydrateState 가 자동 이관한다. */
+const ANNEX_BASE = 18;
+const ANNEX_FLOORS = 12;
+const ANNEX_MAX = 6;
 const ANNEX_HALF_W = 9.9, ANNEX_HALF_D = 5.1;      // 신관 발자국 19.8 × 10.2m (슬롯 4곳 + 복도 앞 중앙 포털)
 const ANNEX_SLOT_X = [-7.7, -3.3, 3.3, 7.7];
 const ANNEX_BUILD_COST = 3200;                      // 신관 1동 신축(1F 포함) 기본 비용
-const ANNEX_FLOOR_COSTS = [0, 1500, 2200, 3000, 4000, 5200, 6600, 8400];  // 신관 2F~8F 증축 비용
-const ANNEX_FLOOR_STARS = [0, 1, 2, 2, 3, 3, 4, 4];
+const ANNEX_FLOOR_COSTS = [0, 1500, 2200, 3000, 4000, 5200, 6600, 8400, 10500, 13000, 16000, 19500];  // 신관 2F~12F 증축 비용
+const ANNEX_FLOOR_STARS = [0, 1, 2, 2, 3, 3, 4, 4, 4, 5, 5, 5];
 const ANNEX_REMODEL_COST = 2200;                    // 신관 외관 리모델링 기본 비용
 const MAIN_REMODEL_COST = 4200;                     // 본관 외관 리모델링 기본 비용
 const BRIDGE_COST = [2600, 4200, 6800];             // 스카이브리지 Lv1 신설 · Lv2 · Lv3 업그레이드
@@ -1057,6 +1139,12 @@ function getFloorDefs() {
     { cost: 11200, reqStars: 4 },  // 10F
     { cost: 13500, reqStars: 5 },  // 11F
     { cost: 16000, reqStars: 5 },  // 12F
+    { cost: 19000, reqStars: 6 },  // 13F (5차 확장)
+    { cost: 23000, reqStars: 6 },  // 14F
+    { cost: 27000, reqStars: 7 },  // 15F
+    { cost: 31000, reqStars: 7 },  // 16F
+    { cost: 36000, reqStars: 8 },  // 17F
+    { cost: 42000, reqStars: 8 },  // 18F
   ];
   for (let i = 0; i < upper.length && 4 + i < MAX_FLOORS; i++) {
     const lv = 4 + i;
@@ -1076,6 +1164,122 @@ function getFloorDefs() {
   return defs;
 }
 let FLOOR_DEFS = getFloorDefs();
+
+/* =====================================================================
+   5차 추가요청: 건물 평면 레이아웃(I/L/U/＋) · 가로 날개 증축(좌·우)
+   - 모든 슬롯은 tag 로 식별한다 (c0~c4 코어 · 블록 슬롯 · e*·w* 날개).
+   - FLOOR_DEFS[lv].slots 는 상태(레이아웃·날개)에 맞춰 다시 만들어진다.
+   ===================================================================== */
+const LAYOUT_DEFS = {
+  line:   { key: 'line',   name: '일자형 (I형)',        icon: '▬', cost: 2500, spire: false, blocks: { 0: [], 1: [] },
+    desc: '기본 직사각형 타워 — 본관 슬롯 5개/층 · 신관 4개/층' },
+  lshape: { key: 'lshape', name: 'ㄱ자형 (L형)',        icon: '⌐', cost: 3500, spire: false, blocks: { 0: ['W1'], 1: ['aE'] },
+    desc: '측면 뒤로 ㄱ자 날개가 뻗은 건물 — 슬롯 +2개/층' },
+  ushape: { key: 'ushape', name: 'ㄷ자형 (U형)',        icon: '⊔', cost: 5000, spire: false, blocks: { 0: ['W1', 'E1'], 1: ['aE', 'aW'] },
+    desc: '양쪽 뒤로 두 날개가 뻗은 ㄷ자형 — 슬롯 +4개/층' },
+  cross:  { key: 'cross',  name: '십자형 (＋ 중앙타워)', icon: '✚', cost: 5500, spire: true, blocks: { 0: ['C', 'FC'], 1: ['aE', 'aW'] },
+    desc: '중앙 타워가 앞뒤로 뻗은 십자형 · 중앙 첨탑 — 슬롯 +4개/층' },
+};
+const LAYOUT_ORDER = ['line', 'lshape', 'ushape', 'cross'];
+const WING_COSTS = [1500, 2800];      // 날개 1단계(2슬롯) · 2단계(2슬롯) 기본 비용(층별 가산)
+const WING_STARS = [2, 5];            // 날개 1단계 ★2 · 2단계 ★5
+function wingCost(lv, step) { return Math.round(WING_COSTS[step] * (1 + 0.1 * lv)); }
+function layoutOfBuilding(b) {
+  if (!b) return LAYOUT_DEFS[state.mainLayout] ? state.mainLayout : 'line';
+  const a = annexRecord(b);
+  return (a && LAYOUT_DEFS[a.layout]) ? a.layout : 'line';
+}
+function layoutOfLevel(lv) { return layoutOfBuilding(bldgOf(lv)); }
+function wingsOfLevel(lv) { const f = state.floors && state.floors[lv]; return (f && f.wings) ? f.wings : { e: 0, w: 0 }; }
+/* 블록 기하(건물 로컬 좌표). slabs = 바닥 판 · front = 유리난간이 열리는 앞쪽 가장자리 · portalGap = 앞쪽 난간에 통로 개구부 */
+function blockGeo(bldg, id) {
+  if (!bldg) {
+    const westLink = cx => [[-11.0, 2.9], [-13.3, 2.9], [-13.3, -6.25], [cx, -6.25]];
+    if (id === 'W1') return { id: 'W1', slots: [[-21.9, -10.3], [-17.5, -10.3]], link: westLink,
+      slabs: [{ x0: -24.9, x1: -14.5, z0: -13.4, z1: -5.1 }], strips: [{ side: 'w', x0: -14.5, x1: -12.1, z0: -7.4, z1: 5.1 }], front: [{ x0: -14.5, x1: -12.1, z: 5.1 }] };
+    if (id === 'E1') return { id: 'E1', slots: [[-9.1, -10.3], [-4.7, -10.3]], link: westLink,
+      slabs: [{ x0: -12.1, x1: -1.7, z0: -13.4, z1: -5.1 }], front: [{ x0: -12.1, x1: -1.7, z: -13.4, back: true }] };
+    if (id === 'C') return { id: 'C', slots: [[-2.2, -10.3], [2.2, -10.3]], link: westLink,
+      slabs: [{ x0: -12.1, x1: -5.2, z0: -7.4, z1: -5.1 }, { x0: -5.2, x1: 5.2, z0: -13.4, z1: -5.1 }], strips: [{ side: 'w', x0: -14.5, x1: -12.1, z0: -7.4, z1: 5.1 }], front: [] };
+    if (id === 'FC') return { id: 'FC', slots: [[-2.2, 8.4], [2.2, 8.4]], link: cx => [[0, 2.9], [0, 5.7], [0, 12.45], [cx, 12.45]],
+      slabs: [{ x0: -5.2, x1: 5.2, z0: 4.9, z1: 13.6 }], front: [{ x0: -5.2, x1: 5.2, z: 13.6 }], portalGap: true };
+    return null;
+  }
+  const pass = [[0, 2.9], [0, -6.25]];
+  if (id === 'aE') return { id: 'aE', slots: [[4.1, -10.3], [8.5, -10.3]], link: cx => [[8.4, 2.9], [11.0, 2.9], [11.0, -6.25], [cx, -6.25]],
+    slabs: [{ x0: 1.1, x1: 11.5, z0: -13.4, z1: -5.1 }], strips: [{ side: 'e', x0: 9.9, x1: 12.1, z0: -7.4, z1: 5.1 }], front: [{ x0: 1.1, x1: 11.5, z: -13.4, back: true }] };
+  if (id === 'aW') return { id: 'aW', slots: [[-8.5, -10.3], [-4.1, -10.3]], link: cx => [[-8.4, 2.9], [-11.0, 2.9], [-11.0, -6.25], [cx, -6.25]],
+    slabs: [{ x0: -11.5, x1: -1.1, z0: -13.4, z1: -5.1 }], strips: [{ side: 'w', x0: -12.1, x1: -9.9, z0: -7.4, z1: 5.1 }], front: [{ x0: -11.5, x1: -1.1, z: -13.4, back: true }] };
+  return null;
+}
+function layoutBlockGeos(bldg, layoutKey) {
+  const L = LAYOUT_DEFS[layoutKey]; if (!L) return [];
+  const ids = L.blocks[bldg ? 1 : 0] || []; const out = [];
+  for (const id of ids) { const g = blockGeo(bldg, id); if (g) out.push(g); }
+  return out;
+}
+/* 날개 슬롯 x 좌표 · 바닥 판 범위 (건물 로컬 좌표) — 본관 서쪽은 뒤쪽 스파인(x -14.5..-12.1)을 피해 -17.0부터 시작 */
+function wingSlotXs(bldg) {
+  return bldg ? { e: [[15.6, 20.0], [24.4, 28.8]], w: [[-15.6, -20.0], [-24.4, -28.8]] }
+              : { e: [[13.15, 17.55], [21.95, 26.35]], w: [[-17.0, -21.4], [-25.8, -30.2]] };
+}
+function wingSlabRects(bldg, wings) {
+  const out = []; const w = wings || {}; const e = clamp(w.e | 0, 0, 2), ww = clamp(w.w | 0, 0, 2);
+  const half = bldg ? 9.9 : 12.1, xs = wingSlotXs(bldg); const pad = bldg ? 0.6 : 0.8;
+  const e1 = xs.e[0][1] + 2.2 + pad, e2 = xs.e[1][1] + 2.2 + pad;
+  const w1 = xs.w[0][1] - 2.2 - pad, w2 = xs.w[1][1] - 2.2 - pad;
+  if (e >= 1) out.push({ x0: half, x1: e1, z0: -5.1, z1: 5.1 });
+  if (e >= 2) out.push({ x0: e1, x1: e2, z0: -5.1, z1: 5.1 });
+  if (ww >= 1) out.push({ x0: w1, x1: -half, z0: -5.1, z1: 5.1 });
+  if (ww >= 2) out.push({ x0: w2, x1: w1, z0: -5.1, z1: 5.1 });
+  return out;
+}
+/* 한 층의 모든 확장 바닥 판 (블록 + 날개). 같은 쪽 가로 날개가 있으면 블록 연결 통로 띠는 뒤쪽(-7.4..-5.1)만 덮어 바닥이 겹치지 않는다. */
+function floorExtSlabs(lv) {
+  const bldg = bldgOf(lv); if (lv === 0) return [];
+  const wings = wingsOfLevel(lv); const out = [];
+  layoutBlockGeos(bldg, layoutOfLevel(lv)).forEach(g => {
+    g.slabs.forEach(s => out.push(s));
+    (g.strips || []).forEach(st => {
+      const hasWing = st.side === 'e' ? ((wings.e | 0) > 0) : ((wings.w | 0) > 0);
+      out.push({ x0: st.x0, x1: st.x1, z0: st.z0, z1: hasWing ? -5.1 : st.z1, stripSide: st.side });
+    });
+  });
+  wingSlabRects(bldg, wings).forEach(s => out.push(s));
+  return out;
+}
+function floorExtFronts(lv) {
+  const bldg = bldgOf(lv); if (lv === 0) return [];
+  const out = [];
+  layoutBlockGeos(bldg, layoutOfLevel(lv)).forEach(g => { (g.front || []).forEach(f => out.push(f)); });
+  return out;
+}
+/* 슬롯 정의 목록 생성 (태그 포함) */
+function buildTaggedSlotDefs(lv, layoutKey, wings) {
+  const d = FLOOR_DEFS[lv]; const bldg = d.bldg || 0;
+  const out = [];
+  const push = (tag, cx, cz, link, extra) => out.push(Object.assign({ kind: 'std', w: 4.4, d: 5.8, cx: cx, cz: cz, tag: tag, link: link }, extra || {}));
+  if (lv === 0) {
+    push('c0', 4.6, -2.0, [[4.6, 2.35]]); push('c1', 9.0, -2.0, [[9.0, 2.35]]);
+    return out;
+  }
+  const coreX = bldg ? ANNEX_SLOT_X : [-9.1, -4.7, -0.3, 4.1, 8.5];
+  coreX.forEach((cx, i) => push('c' + i, cx, -2.0, [[cx, 2.35]]));
+  const geos = layoutBlockGeos(bldg, layoutKey);
+  geos.forEach((g, gi) => {
+    g.slots.forEach((p, j) => push('b' + gi + '_' + j, p[0], p[1], g.link(p[0]), { block: g.id, blockIndex: gi }));
+  });
+  const w = { e: clamp((wings && wings.e) | 0, 0, 2), w: clamp((wings && wings.w) | 0, 0, 2) };
+  const xs = wingSlotXs(bldg);
+  for (let s = 0; s < 2; s++) if (w.e > s) xs.e[s].forEach((cx, j) => push('e' + (s * 2 + j), cx, -2.0, [[cx, 2.35]], { wing: 'e', step: s }));
+  for (let s = 0; s < 2; s++) if (w.w > s) xs.w[s].forEach((cx, j) => push('w' + (s * 2 + j), cx, -2.0, [[cx, 2.35]], { wing: 'w', step: s }));
+  return out;
+}
+/* 초기(기본값): 모든 층을 일자형·날개 없음으로 채운다 */
+function resetFloorDefsToBase() {
+  for (let lv = 0; lv < FLOOR_DEFS.length; lv++) FLOOR_DEFS[lv].slots = buildTaggedSlotDefs(lv, 'line', null);
+}
+resetFloorDefsToBase();
 
 /* ---------- 건물 · 층 도우미 ---------- */
 function isAnnexLevel(lv) { return lv >= ANNEX_BASE; }
@@ -1273,9 +1477,10 @@ function defaultState() {
     satisfaction: 72,
     sandbox: false,
     mainSkel: 'glass',      // 본관 외관 뼈대 키 (ANNEX_SKELETONS)
+    mainLayout: 'line',     // 5차 추가요청: 본관 평면 레이아웃 ('line' | 'lshape' | 'ushape' | 'cross')
     annexes: new Array(ANNEX_MAX).fill(null),   // 신관 동 1..ANNEX_MAX (null = 아직 없음)
     bridges: [],            // 스카이브리지 [{ a, b, f, lvl }]
-    floors: FLOOR_DEFS.map(f => ({ unlocked: f.unlocked, slots: f.slots.map(() => ({ built: null })) })),
+    floors: FLOOR_DEFS.map(f => ({ unlocked: f.unlocked, wings: { e: 0, w: 0 }, slots: f.slots.map(d => ({ tag: d.tag, built: null })) })),
     plots: PLOT_DEFS.map(() => ({ built: null })),
     staff: {
       reception: { count: 1, skill: 1 },
@@ -1285,7 +1490,7 @@ function defaultState() {
       engineer: { count: 0, skill: 1 },
       gm: { count: 0, skill: 1 },
     },
-    ledger: { roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, wageCost: 0 },
+    ledger: { roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, railRev: 0, wageCost: 0 },
     /* 4차: 초대형 랜드마크 (lvl 0~3) */
     landmarks: { waterpark: { lvl: 0, invested: 0 }, ferris: { lvl: 0, invested: 0 }, helipad: { lvl: 0, invested: 0 }, golf: { lvl: 0, invested: 0 } },
     /* 4차: 연구소 기술 (0/1) */
@@ -1297,8 +1502,11 @@ function defaultState() {
     /* 인프라 (주차장 · 지하철 · 셔틀 · 야구장 · 축구장) */
     infra: {
       parking: { lvl: 0, invested: 0 }, subway: { lvl: 0, invested: 0 }, shuttle: { lvl: 0, invested: 0 },
-      baseball: { lvl: 0, invested: 0 }, soccer: { lvl: 0, invested: 0 },
+      baseball: { lvl: 0, invested: 0 }, soccer: { lvl: 0, invested: 0 }, rail: { lvl: 0, invested: 0 },
     },
+    /* 5차: 제국 마일스톤(업적) 달성 기록 · 누적 매출 */
+    empire: { claimed: {} },
+    totalRev: 0,
     history: [],
     reviews: [],
     dayEvent: null,
@@ -1323,18 +1531,48 @@ function hydrateState(raw) {
   if (!raw || raw.v !== 1) return def;
   const st = Object.assign(def, raw);
   /* 층 배열 마이그레이션 (하위 호환):
-     예전 4층 시절 세이브(= floors 길이 4)도 그대로 로드하고, 새로 생긴 5F~12F 는
-     "잠긴 빈 슬롯"으로 채워 넣는다. 기존 층의 해금 상태·건설 내용은 손대지 않는다. */
+     - 4차 이하 세이브(본관 12층 · 신관 4동×8층 = 44개 층)의 신관 층 인덱스를
+       5차 레이아웃(본관 18층 · 신관 6동×8층 = 66개 층)으로 옮긴다. 기존 해금·건설 내용은 그대로.
+     - 태그 기반 슬롯 매핑: 평면 레이아웃(I/L/U/＋)·가로 날개 상태에 맞춰 슬롯 정의를 다시 만들고
+       세이브의 건설 내용을 태그(또는 기존 순서)로 정확히 옮긴다. */
   const oldFloors = Array.isArray(raw.floors) ? raw.floors : [];
-  st.floors = FLOOR_DEFS.map((fd, i) => {
-    const src = oldFloors[i];
-    const slots = fd.slots.map((_, j) => {
-      const sb = src && Array.isArray(src.slots) && src.slots[j] && src.slots[j].built;
-      return { built: sb ? sb : null };
+  const LEGACY_TOTAL = 12 + 4 * 8;                     // 4차 이하: 44
+  const isLegacyLayout = oldFloors.length > 0 && oldFloors.length <= LEGACY_TOTAL;
+  const srcFor = (i) => {
+    if (!isLegacyLayout) return oldFloors[i];
+    if (i < 12) return oldFloors[i];                   // 본관 1~12F는 그대로
+    // 구 신관: 동당 8층 stride → 새 신관: 동당 ANNEX_FLOORS(12)층 stride
+    const k = Math.floor((i - 18) / ANNEX_FLOORS), j = (i - 18) % ANNEX_FLOORS;
+    if (k < 0 || k >= 4 || j >= 8) return undefined;
+    return oldFloors[12 + k * 8 + j];                  // 4차 신관 층
+  };
+  const rawLayoutOf = (b) => {
+    if (!b) return LAYOUT_DEFS[raw.mainLayout] ? raw.mainLayout : 'line';
+    const ax = Array.isArray(raw.annexes) ? raw.annexes[b - 1] : null;
+    return (ax && LAYOUT_DEFS[ax.layout]) ? ax.layout : 'line';
+  };
+  st.mainLayout = LAYOUT_DEFS[raw.mainLayout] ? raw.mainLayout : 'line';
+  st.floors = [];
+  for (let i = 0; i < FLOOR_DEFS.length; i++) {
+    const fd = FLOOR_DEFS[i]; const src = srcFor(i);
+    const lay = rawLayoutOf(fd.bldg || 0);
+    const wsrc = src && src.wings ? src.wings : null;
+    const wings = { e: clamp((wsrc && wsrc.e) | 0, 0, 2), w: clamp((wsrc && wsrc.w) | 0, 0, 2) };
+    const newDefs = buildTaggedSlotDefs(i, lay, wings);
+    FLOOR_DEFS[i].slots = newDefs;
+    const savedSlots = (src && Array.isArray(src.slots)) ? src.slots : [];
+    const baseDefs = buildTaggedSlotDefs(i, 'line', null);
+    const byTag = {}; const leftovers = [];
+    savedSlots.forEach((s, j) => {
+      const sb = s && s.built; if (!sb) return;
+      if (s.tag) byTag[s.tag] = sb;
+      else if (baseDefs[j]) byTag[baseDefs[j].tag] = sb;
+      else leftovers.push(sb);
     });
-    const unlocked = src ? !!src.unlocked : !!fd.unlocked;
-    return { unlocked: unlocked, slots: slots };
-  });
+    const slots = newDefs.map(d => ({ tag: d.tag, built: byTag[d.tag] || null }));
+    leftovers.forEach(sb => { const e = slots.find(x => !x.built); if (e) e.built = sb; });
+    st.floors.push({ unlocked: src ? !!src.unlocked : !!fd.unlocked, wings: wings, slots: slots });
+  }
   if (!Array.isArray(raw.plots) || raw.plots.length !== PLOT_DEFS.length) {
     st.plots = PLOT_DEFS.map((_, j) => ({ built: (raw.plots && raw.plots[j] && raw.plots[j].built) || null }));
   } else {
@@ -1350,7 +1588,9 @@ function hydrateState(raw) {
       skill: src ? clamp(src.skill | 0, 1, 3) : d.skill,
     };
   });
-  st.ledger = Object.assign({ roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, wageCost: 0 }, raw.ledger || {});
+  st.ledger = Object.assign({ roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, railRev: 0, wageCost: 0 }, raw.ledger || {});
+  st.empire = { claimed: (raw.empire && raw.empire.claimed && typeof raw.empire.claimed === 'object') ? Object.assign({}, raw.empire.claimed) : {} };
+  st.totalRev = raw.totalRev > 0 ? +raw.totalRev : 0;
   /* 4차 마이그레이션: 예전 세이브에는 없는 필드 → 기본값(랜드마크 0 · 연구소 0 · 주식 기본가)으로 안전하게 채움 */
   st.landmarks = {};
   LANDMARK_ORDER.forEach(k => {
@@ -1391,7 +1631,7 @@ function hydrateState(raw) {
     raw.annexes.forEach(a => {
       if (!a || !(a.id >= 1 && a.id <= ANNEX_MAX) || st.annexes[a.id - 1]) return;
       if (!(a.plot >= 0 && a.plot < PLOT_DEFS.length)) return;
-      st.annexes[a.id - 1] = { id: a.id, plot: a.plot, skel: ANNEX_SKELETONS[a.skel] ? a.skel : 'glass', invested: a.invested || ANNEX_BUILD_COST, remodelCount: a.remodelCount || 0 };
+      st.annexes[a.id - 1] = { id: a.id, plot: a.plot, skel: ANNEX_SKELETONS[a.skel] ? a.skel : 'glass', layout: LAYOUT_DEFS[a.layout] ? a.layout : 'line', invested: a.invested || ANNEX_BUILD_COST, remodelCount: a.remodelCount || 0 };
     });
   }
   st.bridges = [];
@@ -1415,7 +1655,7 @@ function hydrateState(raw) {
     let id = 0; for (let k = 1; k <= ANNEX_MAX; k++) if (!st.annexes[k - 1]) { id = k; break; }
     if (!id) return;
     const oldLvl = Math.max(1, Math.min(3, b.lvl || 1));
-    st.annexes[id - 1] = { id, plot: pi, skel: 'stone', invested: b.invested || 4200, remodelCount: 0 };
+    st.annexes[id - 1] = { id, plot: pi, skel: 'stone', layout: 'line', invested: b.invested || 4200, remodelCount: 0 };
     p.built = { type: 'annex', annexId: id, lvl: 1, invested: b.invested || 4200 };
     const nFl = Math.min(ANNEX_FLOORS, oldLvl);
     for (let i = 0; i < nFl; i++) st.floors[annexLevelOf(id, i)].unlocked = true;
@@ -1434,7 +1674,9 @@ function hydrateState(raw) {
 function serializeState() {
   const floors = state.floors.map(f => ({
     unlocked: f.unlocked,
+    wings: { e: (f.wings && f.wings.e) | 0, w: (f.wings && f.wings.w) | 0 },
     slots: f.slots.map(s => ({
+      tag: s.tag,
       built: s.built ? {
         type: s.built.type, key: s.built.key, lvl: s.built.lvl, style: s.built.style,
         priceAdj: s.built.priceAdj, invested: s.built.invested,
@@ -1451,7 +1693,7 @@ function serializeState() {
         cleanliness: p.built.cleanliness, dirty: p.built.dirty,
       }) : null,
   }));
-  const annexes = (state.annexes || []).map(a => a ? { id: a.id, plot: a.plot, skel: a.skel, invested: a.invested || 0, remodelCount: a.remodelCount || 0 } : null);
+  const annexes = (state.annexes || []).map(a => a ? { id: a.id, plot: a.plot, skel: a.skel, layout: a.layout || 'line', invested: a.invested || 0, remodelCount: a.remodelCount || 0 } : null);
   const bridges = (state.bridges || []).map(br => ({ a: br.a, b: br.b, f: br.f, lvl: br.lvl || 1 }));
   const infra = {};
   INFRA_ORDER.forEach(k => { const r = infraRec(k); infra[k] = { lvl: r.lvl | 0, invested: r.invested || 0 }; });
@@ -1464,8 +1706,9 @@ function serializeState() {
   return {
     v: 1, theme: state.theme, money: state.money, day: state.day, hour: state.hour,
     priceLevel: state.priceLevel, speed: state.speed, satisfaction: state.satisfaction,
-    sandbox: state.sandbox, mainSkel: state.mainSkel || 'glass', annexes, bridges, infra,
+    sandbox: state.sandbox, mainSkel: state.mainSkel || 'glass', mainLayout: state.mainLayout || 'line', annexes, bridges, infra,
     landmarks, rnd, stocks, mission: state.mission || null, lastMissionDay: state.lastMissionDay | 0, lastMissionKey: state.lastMissionKey || null, fame: state.fame || 0,
+    empire: { claimed: (state.empire && state.empire.claimed) ? state.empire.claimed : {} }, totalRev: state.totalRev || 0,
     floors, plots, staff: state.staff, ledger: state.ledger,
     history: state.history.slice(-10), reviews: state.reviews.slice(-30),
     dayEvent: state.dayEvent, totalGuests: state.totalGuests, totalStays: state.totalStays, seeded: state.seeded,
@@ -3181,6 +3424,9 @@ let parkedCarsRoot = null;
 /* 4차: 초대형 랜드마크 루트 · 그룹 · 동적 연출(대관람차 회전 · 헬기 착륙/이륙) */
 let landmarkRoot = null, landmarkGroups = {};
 let landmarkFx = { ferris: null, helipad: null };
+/* 5차: 연결통로 루트 · 그룹 · 복선 철로 베이스 · 평면 레이아웃 첨탑 */
+let corridorRoot = null, corridorGroups = {}, corridorSig = '';
+let railBaseRoot = null;
 
 const G = {};
 const TEX = {};
@@ -4041,14 +4287,17 @@ function rebuildInfra(key) {
     lab.position.set(0, 1.05, 0); plus.add(lab);
     glowSprite(g, 0xffcf7a, 5.0, 0, 2.4, 0, 0.42);
     slotMarkerPulse.push({ group: g, plus, baseY: 2.4 });
+    if (typeof syncCorridorWorld === 'function') syncCorridorWorld();
     return;
   }
   buildInfraContent(g, D, { key, lvl }, key, lvl);
+  if (typeof syncCorridorWorld === 'function') syncCorridorWorld();   // 5차: 인프라 레벨에 맞춰 연결통로 갱신
 }
 function syncInfraWorld() {
   if (!infraRoot) return;
   for (const key of INFRA_ORDER) rebuildInfra(key);
   if (typeof renderParkedCars === 'function') renderParkedCars();
+  syncCorridorWorld();
   if (window.__ht2dDirty) window.__ht2dDirty();
 }
 /* 주차된 차량(정적): sim 의 parkedSlotColors 를 그대로 그린다 */
@@ -4133,14 +4382,17 @@ function rebuildLandmark(key) {
     lab.position.set(0, 2.4, 0); plus.add(lab);
     glowSprite(g, 0xffcf7a, 12.0, 0, 5.0, 0, 0.42);
     slotMarkerPulse.push({ group: g, plus, baseY: 5.0 });
+    if (typeof syncCorridorWorld === 'function') syncCorridorWorld();
     return;
   }
   buildLandmarkContent(g, D, lvl);
+  if (typeof syncCorridorWorld === 'function') syncCorridorWorld();   // 5차: 랜드마크 레벨에 맞춰 연결통로 갱신
   if (window.__ht2dDirty) window.__ht2dDirty();
 }
 function syncLandmarkWorld() {
   if (!landmarkRoot) return;
   for (const key of LANDMARK_ORDER) rebuildLandmark(key);
+  syncCorridorWorld();
   if (window.__ht2dDirty) window.__ht2dDirty();
 }
 /* 헬기 착륙/이륙 연출 (18초 주기): 접근→착륙→대기→이륙→복귀 */
@@ -4173,6 +4425,67 @@ function animateLandmarkFx(dt, now) {
   }
   const h = landmarkFx.helipad;
   if (h && h.heli) animateHelicopter(h, now, dt);
+}
+
+/* ---------- 5차: 복선 철로 베이스(정적 배경) · 연결통로 월드 ---------- */
+function buildRailBase() {
+  railBaseRoot = new THREE.Group(); railBaseRoot.userData.railBase = true; scene.add(railBaseRoot);
+  const g = railBaseRoot;
+  // 섬 북쪽 철로 구역 바닥 (자갈)
+  addBox(g, 300, 0.1, 11.0, M(0x7a7365, 0.95), 0, 0.02, -65.2, { ns: true });
+  // 침목 텍스처 띠 (단일 평면 · 캔버스 패턴 반복)
+  const sleeperTex = canvasTex(64, 64, (c, W, H) => {
+    c.fillStyle = '#5c5548'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#3a342c'; c.fillRect(0, 0, W, 22); c.fillRect(0, 40, W, 22);
+  }, 90, 4);
+  addPlane(g, 300, 10.2, M(0xffffff, 0.95, 0, { map: sleeperTex }), 0, 0.085, -65.2, { rx: -Math.PI / 2, receive: true });
+  // 4개의 레일 (복선: A선 z -62.4/-64.0 · B선 z -66.4/-68.0)
+  [-62.4, -64.0, -66.4, -68.0].forEach(z => {
+    addBox(g, 300, 0.1, 0.12, M(0xb8c0cc, 0.35, 0.8), 0, 0.16, z, { ns: true });
+  });
+  // 전철주 (15m 간격) + 가선
+  for (let x = -135; x <= 135; x += 15) {
+    addCyl(g, 0.14, 6.2, MAT.steelDark, x, 3.1, -70.0, { low: true });
+    addBox(g, 0.14, 0.14, 8.4, MAT.steelDark, x, 5.9, -66.0, { ns: true });
+    addBox(g, 0.5, 0.14, 0.5, MAT.warmLamp, x, 5.9, -63.2, { ns: true });
+    if (Math.abs(x) % 30 === 0) glowSprite(g, 0xffd08a, 3.0, x, 5.8, -63.2, 0.34);
+  }
+  addBox(g, 300, 0.035, 0.045, MAT.steelDark, 0, 5.72, -63.2, { ns: true });
+  addBox(g, 300, 0.035, 0.045, MAT.steelDark, 0, 5.72, -67.2, { ns: true });
+  // 북쪽 펜스 (섬 가장자리)
+  addBox(g, 300, 0.9, 0.08, MAT.railGlass, 0, 0.5, -71.2, { ns: true });
+  addBox(g, 300, 0.08, 0.12, MAT.gold, 0, 1.0, -71.2, { ns: true });
+  for (let x = -145; x <= 145; x += 10) addBox(g, 0.12, 1.1, 0.12, MAT.goldDark, x, 0.55, -71.2);
+  // 역 앞 연결 보도 (호텔 뒤 → 기차역 광장 · 서쪽 통로)
+  addBox(g, 3.4, 0.04, 44, MAT.pave, -13.3, 0.02, -28, { ns: true });
+  if (window.__ht2dDirty) window.__ht2dDirty();
+}
+/* 연결통로 월드 동기화: 시설 레벨(1~3)에 따라 자동으로 놓이고 업그레이드된다 */
+function syncCorridorWorld() {
+  if (!corridorRoot) return;
+  const sig = CORRIDOR_ORDER.map(k => (corridorBuilt(k) ? corridorLvl(k) : 0)).join(',');
+  if (sig === corridorSig) return;
+  corridorSig = sig;
+  if (window.__ht2dDirty) window.__ht2dDirty();
+  const glows = [];
+  corridorRoot.traverse(o => { if (o.userData && o.userData.glow) glows.push(o); });
+  if (glows.length) nightGlows = nightGlows.filter(g => glows.indexOf(g.sp) < 0);
+  while (corridorRoot.children.length) corridorRoot.remove(corridorRoot.children[0]);
+  corridorGroups = {};
+  for (const key of CORRIDOR_ORDER) {
+    const lvl = corridorLvl(key); if (lvl <= 0) continue;
+    const g = buildCorridorVisual(key, lvl);
+    if (g) { corridorRoot.add(g); corridorGroups[key] = g; }
+  }
+  if (window.__ht2dDirty) window.__ht2dDirty();
+}
+function clearCorridorWorld() {
+  if (!corridorRoot) return;
+  const glows = [];
+  corridorRoot.traverse(o => { if (o.userData && o.userData.glow) glows.push(o); });
+  if (glows.length) nightGlows = nightGlows.filter(g => glows.indexOf(g.sp) < 0);
+  while (corridorRoot.children.length) corridorRoot.remove(corridorRoot.children[0]);
+  corridorGroups = {}; corridorSig = '';
 }
 
 /* ---------- 배경 테마: 도심 ---------- */
@@ -4229,19 +4542,19 @@ function buildThemeCity() {
   // 스카이라인 빌딩들
   const rng = mulberry(20261229);
   let bi = 0;
-  [{ z: -68, minH: 12, maxH: 24, n: 7 }, { z: -92, minH: 18, maxH: 36, n: 7 }, { z: -120, minH: 24, maxH: 50, n: 7 }].forEach((r, ri) => {
-    for (let i = 0; i < r.n; i++) {
-      const x = -78 + i * 26 + (rng() - 0.5) * 6 + (ri % 2) * 10;
-      addCityBuilding(g, x, r.z + (rng() - 0.5) * 7, 10 + rng() * 6, r.minH + rng() * (r.maxH - r.minH), 10 + rng() * 6, bi++);
-    }
-  });
-  // 4차: 섬 좌우가 ±150으로 넓어져 좌우 스카이라인 빌딩을 섬 바깥(±176·±206)으로 옮겼다
   [-176, -206].forEach((xb, ci) => {
     for (let i = 0; i < 3; i++) {
       const z = -40 + i * 32 + (rng() - 0.5) * 6;
       addCityBuilding(g, xb + (rng() - 0.5) * 6, z, 10 + rng() * 5, 14 + rng() * 22 + ci * 8, 10 + rng() * 5, bi++);
       const z2 = -40 + i * 32 + (rng() - 0.5) * 6;
       addCityBuilding(g, -xb + (rng() - 0.5) * 6, z2, 10 + rng() * 5, 14 + rng() * 22 + ci * 8, 10 + rng() * 5, bi++);
+    }
+  });
+  // 5차: 섬 북쪽(z0 -76) 철도 구역이 생겨 북쪽 스카이라인은 더 북쪽(-106/-136/-166)으로 옮긴다
+  [{ z: -106, minH: 12, maxH: 24, n: 7 }, { z: -136, minH: 18, maxH: 36, n: 7 }, { z: -166, minH: 24, maxH: 50, n: 7 }].forEach((r, ri) => {
+    for (let i = 0; i < r.n; i++) {
+      const x = -78 + i * 26 + (rng() - 0.5) * 6 + (ri % 2) * 10;
+      addCityBuilding(g, x, r.z + (rng() - 0.5) * 7, 10 + rng() * 6, r.minH + rng() * (r.maxH - r.minH), 10 + rng() * 6, bi++);
     }
   });
   // 4차: 랜드마크 지구 뒤쪽(북쪽 x ±88·±120)도 채워 스카이라인을 이어 준다
@@ -4513,17 +4826,26 @@ function buildFloorShell(level) {
   // 유리 난간 (앞쪽) — 스카이브리지 포털 자리는 갈라 둔다
   const portal = portalOpen(level);
   const gx0 = MAIN_PORTAL_X - ANNEX_PORTAL_HALF_W, gx1 = MAIN_PORTAL_X + ANNEX_PORTAL_HALF_W;
+  const fcGap = (layoutOfLevel(level) === 'cross');   // 5차: 십자형 정면 중앙 블록 통로 개구부
   const railSeg = (xa, xb) => {
     if (xb - xa < 0.25) return;
     addBox(root, xb - xa, 0.9, 0.035, MAT.railGlass, (xa + xb) / 2, 0.5, 4.92, { ns: true });
     addBox(root, xb - xa + 0.05, 0.06, 0.1, MAT.gold, (xa + xb) / 2, 0.99, 4.92);
   };
-  if (portal) { railSeg(-11.7, gx0); railSeg(gx1, 9.2); } else railSeg(-11.7, 9.2);
+  const gaps = [];
+  if (portal) gaps.push([gx0, gx1]);
+  if (fcGap) gaps.push([-1.1, 1.1]);
+  gaps.sort((a, b) => a[0] - b[0]);
+  let curRail = -11.7;
+  for (const gp of gaps) { if (gp[0] > curRail) railSeg(curRail, gp[0]); curRail = Math.max(curRail, gp[1]); }
+  if (curRail < 9.2) railSeg(curRail, 9.2);
   for (let x = -11.5; x <= 9.1; x += 2.6) {
     if (portal && x > gx0 - 0.15 && x < gx1 + 0.15) continue;
+    if (fcGap && x > -1.25 && x < 1.25) continue;
     addBox(root, 0.06, 1.0, 0.06, MAT.gold, x, 0.5, 4.92);
   }
   if (portal) addPortalFrame(root, MAIN_PORTAL_X, 4.96, true);
+  if (fcGap) addPortalFrame(root, 0, 4.96, true);
   // 좌우 유리칸막이
   addBox(root, 0.035, 0.9, 4.0, MAT.railGlass, -11.72, 0.5, 2.9, { ns: true });
   addBox(root, 0.1, 0.06, 4.05, MAT.gold, -11.72, 0.99, 2.9);
@@ -4539,6 +4861,8 @@ function buildFloorShell(level) {
   lab.position.set(0, -0.08, 5.16); root.add(lab);
   // 본관 외관 뼈대 장식 (리모델링으로 교체)
   decorateSkeletonFacade(root, level, 12.1, 5.12, gx0, gx1, false);
+  // 5차 추가요청: 평면 레이아웃 블록 · 가로 날개 확장 껍데기
+  buildFloorExtShell(root, level);
 }
 
 /* ---------- 신관(다동) 층 껍데기 : 4슬롯 + 복도 앞 중앙 스카이브리지 포털 + 뼈대별 외관 ---------- */
@@ -4589,6 +4913,8 @@ function buildAnnexFloorShell(level) {
   }
   // 뼈대별 외관 장식
   decorateSkeletonFacade(root, level, HW, HD + 0.02, gx0, gx1, true);
+  // 5차 추가요청: 평면 레이아웃 블록 · 가로 날개 확장 껍데기
+  buildFloorExtShell(root, level);
 }
 
 /* ---------- 신관 지붕 · 옥상 사인 (뼈대별) ---------- */
@@ -4640,6 +4966,17 @@ function updateAnnexRoof(b) {
   addBox(g, 6.4, 0.07, 0.1, MAT.gold, 4.2, y0 + 1.27, HD + 0.2);
   addBox(g, 6.4, 0.07, 0.1, MAT.gold, 4.2, y0 + 0.23, HD + 0.2);
   glowSprite(g, 0xffd590, 5.5, 4.2, y0 + 0.8, HD - 0.1, 0.3);
+  // 5차 추가요청: 신관 확장 바닥(평면 블록 · 가로 날개) 지붕 마감 + 중앙타워 첨탑
+  const topLvA = annexLevelOf(b, ti);
+  floorExtSlabs(topLvA).forEach(s => {
+    const w = s.x1 - s.x0, d = s.z1 - s.z0, cx = (s.x0 + s.x1) / 2, cz = (s.z0 + s.z1) / 2;
+    addBox(g, w + 0.1, 0.24, d + 0.1, MAT.roof, cx, y0 - 0.12, cz);
+    addBox(g, w + 0.14, 0.45, 0.18, MAT.goldDark, cx, y0 + 0.22, s.z1 + 0.02);
+    addBox(g, w + 0.14, 0.45, 0.18, MAT.goldDark, cx, y0 + 0.22, s.z0 - 0.02);
+    addBox(g, 0.18, 0.45, d, MAT.goldDark, s.x0 - 0.02, y0 + 0.22, cz);
+    addBox(g, 0.18, 0.45, d, MAT.goldDark, s.x1 + 0.02, y0 + 0.22, cz);
+  });
+  if (LAYOUT_DEFS[layoutOfBuilding(b)] && LAYOUT_DEFS[layoutOfBuilding(b)].spire) addLayoutSpire(g, y0, 0, 0);
 }
 
 /* ---------- 신관 엘리베이터 (복도 뒤쪽 중앙, 문은 앞(+z)쪽) ---------- */
@@ -4813,6 +5150,7 @@ function resetAllShells() {
   }
   if (bridgeRoot) while (bridgeRoot.children.length) bridgeRoot.remove(bridgeRoot.children[0]);
   bridgeGroups = [];
+  clearCorridorWorld();
   // 3차: 인프라 월드(주차장·대중교통·경기장·주차 차량)도 처음 상태로
   for (const key of INFRA_ORDER) clearInfraVisual(key);
   if (parkedCarsRoot && parkedCarsRoot.parent) parkedCarsRoot.parent.remove(parkedCarsRoot);
@@ -4905,6 +5243,26 @@ function updateRoofCap() {
   addBox(g, 6.4, 0.07, 0.1, MAT.gold, -1.8, y0 + 0.9, 5.05);
   [-4.8, 1.2].forEach(x => addBox(g, 0.09, 1.2, 0.09, MAT.gold, x, y0 + 1.45, 5.05));
   glowSprite(g, 0xffd590, 6.8, -1.8, y0 + 1.5, 4.85, 0.32);
+  // 5차 추가요청: 확장 바닥(평면 블록 · 가로 날개) 지붕 마감 + 십자형 중앙 첨탑
+  floorExtSlabs(top).forEach(s => {
+    const w = s.x1 - s.x0, d = s.z1 - s.z0, cx = (s.x0 + s.x1) / 2, cz = (s.z0 + s.z1) / 2;
+    addBox(g, w + 0.1, 0.24, d + 0.1, MAT.roof, cx, y0 - 0.12, cz);
+    addBox(g, w + 0.14, 0.45, 0.18, MAT.goldDark, cx, y0 + 0.22, s.z1 + 0.02);
+    addBox(g, w + 0.14, 0.45, 0.18, MAT.goldDark, cx, y0 + 0.22, s.z0 - 0.02);
+    addBox(g, 0.18, 0.45, d, MAT.goldDark, s.x0 - 0.02, y0 + 0.22, cz);
+    addBox(g, 0.18, 0.45, d, MAT.goldDark, s.x1 + 0.02, y0 + 0.22, cz);
+  });
+  if (LAYOUT_DEFS[layoutOfBuilding(0)] && LAYOUT_DEFS[layoutOfBuilding(0)].spire) addLayoutSpire(g, y0, 0, -10.3);
+}
+/* 평면 레이아웃 중앙 타워 첨탑 (십자형) */
+function addLayoutSpire(g, y0, cx, cz) {
+  addCyl(g, 2.0, 6.2, M(0x27304e, 0.5, 0.45), cx, y0 + 3.1, cz, { low: true });
+  addCyl(g, 2.5, 0.24, MAT.gold, cx, y0 + 6.2, cz, { low: true });
+  addCyl(g, 1.4, 2.2, MAT.glassBlue, cx, y0 + 7.4, cz, { ns: true });
+  addCone(g, 1.9, 3.4, MAT.goldDark, cx, y0 + 10.2, cz);
+  addCyl(g, 0.08, 2.4, MAT.gold, cx, y0 + 13.0, cz, { low: true });
+  addSph(g, 0.3, MAT.warmLamp, cx, y0 + 14.3, cz, { ns: true, low: true });
+  glowSprite(g, 0xffd590, 7.0, cx, y0 + 7.8, cz, 0.34);
 }
 function topUnlockedLevel() {
   let top = 0;
@@ -5146,6 +5504,8 @@ async function initWorld(canvas) {
   infraRoot = new THREE.Group(); scene.add(infraRoot);
   landmarkRoot = new THREE.Group(); scene.add(landmarkRoot);
   buildLandmarkPaths();
+  corridorRoot = new THREE.Group(); scene.add(corridorRoot);
+  buildRailBase();
 
   // 신관 동 그룹 + 스카이브리지 루트
   annexGroups = []; annexRoofGroups = []; annexElevs = [];
@@ -6543,6 +6903,7 @@ function buildInfraContent(g, D, b, key, lvl) {
     case 'shuttle': buildInfraShuttle(g, D, lvl); break;
     case 'baseball': buildInfraBaseball(g, D, lvl); break;
     case 'soccer': buildInfraSoccer(g, D, lvl); break;
+    case 'rail': buildInfraRail(g, D, lvl); break;
   }
 }
 /* 경기 중 관중석에 나타나는 관중 (2D Canvas 에서도 확실히 보이게 색색의 작은 박스로) */
@@ -7420,6 +7781,264 @@ function buildLandmarkContent(g, D, lvl) {
   }
 }
 
+/* =====================================================================
+   5차: 🚄 KTX 고속철도 기차역 · 3D 열차 · 🌉 연결통로 · 평면 레이아웃/날개 확장 껍데기
+   ===================================================================== */
+
+/* ---------- 🚄 KTX 고속열차 (복선 철로 위 · +x 방향이 기수) ---------- */
+function makeTrainMesh(o = {}) {
+  const g = new THREE.Group();
+  const cars = o.cars || 6;
+  const CL = 4.9, GAP = 0.35, W = 2.3, H = 2.55;
+  const bodyMat = M(o.body || 0xeef1f5, 0.35, 0.35);
+  const blueMat = M(o.stripe || 0x1f4f9e, 0.4, 0.2);
+  const redMat = M(o.accent || 0xc0392b, 0.4, 0.2);
+  const darkMat = M(0x2b3140, 0.5, 0.3);
+  const winMat = makeLampMat('trainwin', 0xbfe4f5, 0x8fd0f0, 0.55, 0.2);
+  const total = cars * CL + (cars - 1) * GAP;
+  for (let i = 0; i < cars; i++) {
+    const cx = -total / 2 + CL / 2 + i * (CL + GAP);
+    const car = new THREE.Group(); car.position.set(cx, 0, 0); g.add(car);
+    // 차체 · 창띠 · KTX 스트라이프
+    addBox(car, CL, H - 0.9, W, bodyMat, 0, 0.9 + (H - 0.9) / 2, 0);
+    addBox(car, CL - 0.55, 0.52, W + 0.04, winMat, 0, 2.02, 0, { ns: true });
+    addBox(car, CL, 0.2, W + 0.05, blueMat, 0, 1.3, 0, { ns: true });
+    addBox(car, CL, 0.09, W + 0.06, redMat, 0, 1.13, 0, { ns: true });
+    addBox(car, CL - 0.8, 0.14, W - 0.5, darkMat, 0, H + 0.07, 0);
+    // 대차 · 차륜
+    [-CL / 2 + 1.0, CL / 2 - 1.0].forEach(wx => {
+      addBox(car, 1.5, 0.3, W - 0.3, darkMat, wx, 0.44, 0);
+      [-1, 1].forEach(s => addCyl(car, 0.3, 0.12, MAT.black, wx, 0.3, s * (W / 2 - 0.12), { rx: Math.PI / 2, low: true }));
+    });
+    // 도어
+    [-1.35, 1.35].forEach(dx => addBox(car, 0.85, 1.7, W + 0.06, darkMat, dx, 1.38, 0, { ns: true }));
+    // 기수 (가장 앞 차량 = +x 쪽)
+    if (i === cars - 1) {
+      addBox(car, 0.7, 0.34, 0.86, winMat, CL / 2 + 0.12, 2.02, 0, { ns: true });
+      addCone(car, 0.72, 1.6, bodyMat, CL / 2 + 0.55, 1.38, 0, { rz: -Math.PI / 2 });
+      [-0.62, 0.62].forEach(z => addBox(car, 0.12, 0.26, 0.42, makeLampMat('trainhead', 0xfff2c0, 0xffe090, 1.3), CL / 2 + 0.34, 0.98, z, { ns: true }));
+      addBox(car, 0.7, 0.16, W + 0.02, redMat, CL / 2 - 0.1, 1.32, 0, { ns: true });
+    }
+    if (i === 0) addBox(car, 0.4, 0.3, 0.7, makeLampMat('tail', 0xff5a4a, 0xff3020, 1.1), -CL / 2 - 0.1, 0.98, 0, { ns: true });
+  }
+  return g;
+}
+
+/* ---------- 🚄 KTX 기차역 (일반 기차역 → KTX역 → 국제 환승 허브) ---------- */
+function buildInfraRail(g, D, lvl) {
+  // g 는 (0, 0.06, -59) 에 위치 — 로컬 z = 월드 z + 59
+  //   플랫폼  : 로컬 z -2.8..0.0  (월드 -61.8..-59)
+  //   역사    : 로컬 z  0.8..7.2  (월드 -58.2..-53.8)
+  //   앞 광장 : 로컬 z  7.2..12.6 (월드 -52..-46.4)
+  const PZ = -1.4;            // 플랫폼 중심
+  const HZ = 4.0;             // 역사 중심
+  // 1) 앞 광장 포장 + 중앙 레드카펫
+  addBox(g, 28, 0.04, 5.6, MAT.pave, 0, 0.01, 9.6, { ns: true });
+  addBox(g, 3.0, 0.03, 5.4, MAT.redFabric, 0, 0.035, 9.8, { ns: true });
+  addBox(g, 3.2, 0.03, 0.12, MAT.gold, 0, 0.05, 7.25, { ns: true });
+  // 2) 승강장 (x -26..26)
+  addBox(g, 52, 0.08, 2.8, M(0xd8d2c6, 0.85), 0, 0.03, PZ, { ns: true });
+  addBox(g, 52, 0.03, 0.12, M(0xf0c04c, 0.7), 0, 0.08, PZ - 1.28, { ns: true });     // 안전선 (노랑)
+  addBox(g, 52, 0.03, 0.08, MAT.white, 0, 0.08, PZ - 1.38, { ns: true });             // 플랫폼 끝선
+  // 3) 역사 건물 (유리 대합실)
+  const hallH = 4.2;
+  addBox(g, 22, 1.1, 6.2, MAT.wallCream, 0, 0.55, HZ);
+  addBox(g, 22, hallH - 1.1, 6.05, MAT.glassFrost, 0, 0.55 + (hallH - 1.1) / 2 + 0.55, HZ, { ns: true });
+  addBox(g, 23, 0.26, 7.3, MAT.roof, 0, hallH + 0.25, HZ);
+  addBox(g, 23.3, 0.08, 0.14, MAT.gold, 0, hallH + 0.42, HZ + 3.66, { ns: true });
+  addBox(g, 23.3, 0.08, 0.14, MAT.gold, 0, hallH + 0.42, HZ - 3.66, { ns: true });
+  addBox(g, 0.14, 0.08, 7.3, MAT.gold, -11.58, hallH + 0.42, HZ, { ns: true });
+  addBox(g, 0.14, 0.08, 7.3, MAT.gold, 11.58, hallH + 0.42, HZ, { ns: true });
+  // 기둥
+  for (let i = 0; i < 6; i++) addBox(g, 0.22, hallH, 0.22, MAT.gold, -11 + i * 4.4, hallH / 2 + 0.05, HZ + 3.05);
+  // 정면(남쪽) 유리문 3짝 + 캐노피
+  [-4.2, 0, 4.2].forEach(x => {
+    addBox(g, 2.4, 2.7, 0.1, makeLampMat('raildoor', 0xffe9c0, 0xffc878, 0.9), x, 1.4, HZ + 3.08, { ns: true });
+    addBox(g, 0.08, 2.8, 0.14, MAT.goldDark, x - 1.25, 1.45, HZ + 3.1);
+    addBox(g, 0.08, 2.8, 0.14, MAT.goldDark, x + 1.25, 1.45, HZ + 3.1);
+  });
+  addBox(g, 15, 0.26, 3.0, MAT.wallDark, 0, 3.55, HZ + 4.4);
+  addBox(g, 15.3, 0.1, 0.14, MAT.gold, 0, 3.72, HZ + 5.86, { ns: true });
+  [-6.8, -2.4, 2.4, 6.8].forEach(x => { addCyl(g, 0.14, 3.4, MAT.gold, x, 1.7, HZ + 5.7); glowSprite(g, 0xffd08a, 3.0, x, 3.3, HZ + 5.7, 0.4); });
+  // 역명 간판
+  const stName = lvl >= 3 ? 'GRAND INT’L HUB' : (lvl >= 2 ? 'KTX GRAND STATION' : 'GRAND RAIL STATION');
+  const stSub = lvl >= 3 ? '국제 환승 허브 · KTX · 전 노선' : (lvl >= 2 ? 'KTX역 · 고속철도' : '일반 기차역 · 고속철도');
+  const railSign = makeSign(stName, 13, 1.35, { sub: stSub, color: '#ffe9b0', subColor: '#9fd8f5', fs: 60, tw: 1024, th: 150 });
+  railSign.position.set(0, 5.15, HZ + 3.72); g.add(railSign);
+  glowSprite(g, 0xffd28a, 8.0, 0, 5.1, HZ + 4.0, 0.36);
+  // 4) 플랫폼 캐노피 (기둥 + 지붕 + 조명)
+  addBox(g, 48, 0.14, 2.5, MAT.roof, 0, 4.15, PZ + 0.55);
+  addBox(g, 48.4, 0.07, 0.12, MAT.gold, 0, 4.28, PZ + 1.76, { ns: true });
+  addBox(g, 48.4, 0.07, 0.12, MAT.gold, 0, 4.28, PZ - 0.66, { ns: true });
+  for (let x = -22; x <= 22; x += 5.5) {
+    addCyl(g, 0.12, 4.0, MAT.gold, x, 2.0, PZ + 0.5);
+    addBox(g, 0.6, 0.05, 0.6, MAT.warmLampS, x, 4.05, PZ + 0.5, { ns: true });
+    if (Math.abs(x) % 11 < 5.5) glowSprite(g, 0xffd28a, 2.4, x, 3.8, PZ + 0.5, 0.34);
+  }
+  // 플랫폼 벤치 · 안내판 · 출발 전광판
+  makeBench(g, -10, PZ + 0.9, Math.PI); makeBench(g, 0, PZ + 0.9, Math.PI); makeBench(g, 10, PZ + 0.9, Math.PI);
+  const platSign = makeSign('1  KTX · 고속열차', 5.0, 0.62, { color: '#ffe9b0', fs: 60, tw: 512, th: 96 });
+  platSign.position.set(-16, 3.3, PZ + 0.75); g.add(platSign);
+  addBox(g, 4.6, 0.95, 0.14, MAT.wallDark, 16, 2.6, PZ + 0.85);
+  addBox(g, 4.4, 0.75, 0.04, MAT.tvScreen, 16, 2.6, PZ + 0.93, { ns: true });
+  glowSprite(g, 0x7feaff, 4.4, 16, 2.6, PZ + 1.0, 0.36);
+  // 역사 ↔ 플랫폼 개찰구
+  [-3.2, -1.1, 1.1, 3.2].forEach(x => { addBox(g, 0.5, 1.3, 0.7, MAT.steelDark, x, 0.7, HZ - 3.15); addBox(g, 0.54, 0.12, 0.74, MAT.gold, x, 1.4, HZ - 3.15, { ns: true }); });
+  const gate = makeSign('승강장 ▶ PLATFORM 1', 6.2, 0.6, { color: '#dff0ff', fs: 56, tw: 640, th: 96 });
+  gate.position.set(0, 3.5, HZ - 3.2); g.add(gate);
+  // 자동발매기 · 대기 벤치
+  [6.6, 7.6, 8.6].forEach(x => { addBox(g, 0.8, 1.9, 0.7, MAT.wallDark, x, 0.95, HZ + 2.2); addBox(g, 0.62, 0.8, 0.04, MAT.tvScreen, x, 1.3, HZ + 1.84, { ns: true }); });
+  makeBench(g, -6.5, HZ - 2.2, 0); makeBench(g, -6.5, HZ - 0.6, 0);
+  // 5) Lv.2 KTX역: 아치형 유리 지붕 · KTX 색띠 · 시계 · 2번 승강장 확장
+  if (lvl >= 2) {
+    const arch = addCyl(g, 3.3, 21.6, MAT.glassBlue, 0, 4.3, HZ, { rz: Math.PI / 2, ns: true });
+    for (let i = 0; i < 7; i++) {
+      const x = -10.5 + i * 3.5;
+      const rib = new THREE.Mesh(new THREE.TorusGeometry(3.36, 0.07, 6, 22, Math.PI), MAT.gold);
+      rib.position.set(x, 4.3, HZ); rib.rotation.y = Math.PI / 2; rib.rotation.z = 0; g.add(rib);
+    }
+    addBox(g, 22.4, 0.24, 0.16, makeLampMat('linektx', 0xc0392b, 0xa02d22, 1.0), 0, hallH + 0.15, HZ + 3.62, { ns: true });
+    addBox(g, 22.4, 0.16, 0.18, makeLampMat('linektx2', 0x1f4f9e, 0x1a3f82, 1.0), 0, hallH - 0.12, HZ + 3.62, { ns: true });
+    addCyl(g, 0.95, 0.16, MAT.white, 0, 6.25, HZ + 3.75, { rx: Math.PI / 2, low: false });
+    addCyl(g, 0.82, 0.18, M(0x1f2430, 0.5), 0, 6.25, HZ + 3.76, { rx: Math.PI / 2, low: true });
+    addCyl(g, 0.06, 0.5, MAT.white, 0, 6.42, HZ + 3.88, { low: true });
+    addCyl(g, 0.05, 0.36, MAT.white, 0.1, 6.32, HZ + 3.88, { low: true, rz: Math.PI / 2 });
+    // 계단 (플랫폼 양 끝)
+    [-23.5, 23.5].forEach(x => { for (let s = 0; s < 4; s++) addBox(g, 1.6, 0.12, 1.2, MAT.plaza, x, 0.06 + s * 0.02, PZ - 2.0 - s * 0.9, { ns: true }); });
+    // 에스컬레이터 (역사 → 플랫폼)
+    [-7.5, 7.5].forEach(x => addBox(g, 1.3, 0.2, 3.6, MAT.steelDark, x, 1.2, HZ - 4.4, { rx: 0.42, ns: true }));
+  }
+  // 6) Lv.3 국제 환승 허브: 유리 돔 타워 · 스파이어 · 국제 깃발 · 스카이 라운지
+  if (lvl >= 3) {
+    addCyl(g, 5.6, 3.4, MAT.glassBlue, 0, hallH + 1.6, HZ, { ns: true });
+    addCyl(g, 5.9, 0.24, MAT.gold, 0, hallH + 3.34, HZ);
+    addSph(g, 5.6, MAT.gold, 0, hallH + 3.5, HZ, { sy: 0.5, low: true });
+    addCyl(g, 0.5, 5.0, MAT.gold, 0, hallH + 6.6, HZ, { low: true });
+    addSph(g, 0.5, MAT.warmLamp, 0, hallH + 9.3, HZ, { ns: true, low: true });
+    const domeSign = makeSign('INTERNATIONAL HUB', 12, 1.2, { sub: '국제 환승 허브 · GLOBAL RAIL', color: '#dff0ff', subColor: '#9fd8f5', fs: 58, tw: 1024, th: 128 });
+    domeSign.position.set(0, hallH + 2.1, HZ + 5.7); g.add(domeSign);
+    glowSprite(g, 0x9fe8ff, 12.0, 0, hallH + 2.6, HZ + 5.6, 0.4);
+    // 스카이 라운지 (플랫폼 동쪽 끝 유리 박스)
+    addBox(g, 8.5, 3.0, 4.2, MAT.glassFrost, 18.5, 2.2, PZ + 0.2, { ns: true });
+    addBox(g, 9.0, 0.22, 4.6, MAT.roof, 18.5, 3.8, PZ + 0.2);
+    addBox(g, 9.1, 0.08, 0.12, MAT.gold, 18.5, 3.95, PZ + 2.36, { ns: true });
+    const skyLab = makeSign('SKY LOUNGE', 4.6, 0.5, { color: '#ffe9b0', fs: 60, tw: 512, th: 80 });
+    skyLab.position.set(18.5, 4.3, PZ + 2.38); g.add(skyLab);
+    glowSprite(g, 0xffd28a, 5.0, 18.5, 3.0, PZ + 2.4, 0.36);
+    // 국제 깃발 깃대 (앞 광장)
+    [0xb03a3a, 0x2f6fd0, 0x3f9a55, 0xe8c33c, 0x7a5aa8, 0xe0704a].forEach((c, i) => {
+      const fx = -10 + i * 4;
+      addCyl(g, 0.06, 4.6, MAT.steelDark, fx, 2.3, HZ + 6.8, { low: true });
+      addBox(g, 1.2, 0.7, 0.05, M(c, 0.7), fx + 0.62, 3.95, HZ + 6.8, { ns: true });
+    });
+    // LED 플랫폼 라인
+    addBox(g, 50, 0.04, 0.08, MAT.neonCyan, 0, 0.09, PZ - 1.2, { ns: true });
+  }
+}
+
+/* ---------- 🌉 연결통로 (호텔 ↔ 교통시설 · 스포츠 · 랜드마크) ---------- */
+function buildCorridorVisual(key, lvl) {
+  const C = CORRIDOR_DEFS[key]; if (!C) return null;
+  const pts = C.pts; const g = new THREE.Group(); g.userData.corridorKey = key;
+  const beltMat = M(0x2c3242, 0.7);
+  const deckMat = M(0xe9e2d2, 0.8);
+  const ledMat = makeLampMat('corrled', 0x6fe8ff, 0x39c8f0, 1.1);
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const p = pts[i], q = pts[i + 1];
+    const dx = q[0] - p[0], dz = q[1] - p[1], L = Math.hypot(dx, dz); if (L < 0.05) continue;
+    const seg = new THREE.Group(); seg.position.set((p[0] + q[0]) / 2, 0, (p[1] + q[1]) / 2); seg.rotation.y = Math.atan2(-dz, dx); g.add(seg);
+    const ext = (i === 0 || i + 2 === pts.length) ? 0.9 : 0.45;
+    addBox(seg, L + ext, 0.06, 2.7, deckMat, 0, 0.03, 0, { ns: true });
+    addBox(seg, L + ext, 0.03, 0.98, beltMat, 0, 0.075, 0, { ns: true });                 // 무빙워크 벨트
+    addBox(seg, L + ext, 0.04, 0.08, MAT.gold, 0, 0.085, 0.52, { ns: true });
+    addBox(seg, L + ext, 0.04, 0.08, MAT.gold, 0, 0.085, -0.52, { ns: true });
+    addBox(seg, L + ext, 1.15, 0.05, MAT.glassBlue, 0, 0.62, 1.32, { ns: true });          // 유리 측벽
+    addBox(seg, L + ext, 1.15, 0.05, MAT.glassBlue, 0, 0.62, -1.32, { ns: true });
+    addBox(seg, L + ext, 0.06, 0.08, MAT.gold, 0, 1.21, 1.32, { ns: true });
+    addBox(seg, L + ext, 0.06, 0.08, MAT.gold, 0, 1.21, -1.32, { ns: true });
+    addBox(seg, L + ext, 0.08, 3.0, MAT.glassBlue, 0, 2.72, 0, { ns: true });              // 유리 지붕
+    addBox(seg, L + ext, 0.07, 0.1, MAT.gold, 0, 2.79, 1.44, { ns: true });
+    addBox(seg, L + ext, 0.07, 0.1, MAT.gold, 0, 2.79, -1.44, { ns: true });
+    addBox(seg, L + ext, 0.07, 0.08, MAT.gold, 0, 2.79, 0, { ns: true });
+    const n = Math.max(1, Math.round(L / 6));
+    for (let k = 0; k <= n; k++) {
+      const x = -L / 2 + L * k / n;
+      if (k > 0 && k < n) { addBox(seg, 0.14, 2.72, 0.14, MAT.gold, x, 1.36, 1.42, { ns: true }); addBox(seg, 0.14, 2.72, 0.14, MAT.gold, x, 1.36, -1.42, { ns: true }); }
+      addBox(seg, 0.55, 0.04, 0.7, MAT.warmLampS, x, 2.66, 0, { ns: true });
+      if (k % 2 === 0) glowSprite(seg, 0xffd28a, 2.2, x, 2.5, 0, 0.3);
+    }
+    if (lvl >= 2) {   // 무빙워크 LED 레일 + 방향 화살표
+      addBox(seg, L + ext, 0.035, 0.06, ledMat, 0, 0.095, 0.6, { ns: true });
+      addBox(seg, L + ext, 0.035, 0.06, ledMat, 0, 0.095, -0.6, { ns: true });
+      const na = Math.max(1, Math.round(L / 4.5));
+      for (let k = 0; k < na; k++) addBox(seg, 0.34, 0.02, 0.5, MAT.cyanLed, -L / 2 + (k + 0.5) * L / na, 0.095, 0, { ns: true, ry: 0.6 });
+    }
+    if (lvl >= 3) {   // 금빛 아치 게이트
+      const ng = Math.max(1, Math.round(L / 10));
+      for (let k = 1; k < ng; k++) {
+        const x = -L / 2 + k * L / ng;
+        addBox(seg, 0.16, 3.0, 0.16, MAT.gold, x, 1.5, 1.42, { ns: true });
+        addBox(seg, 0.16, 3.0, 0.16, MAT.gold, x, 1.5, -1.42, { ns: true });
+        addBox(seg, 0.18, 0.16, 3.1, MAT.gold, x, 2.96, 0, { ns: true });
+      }
+    }
+  }
+  // 양 끝 입구 포탈 아치 + 연결통로 이름 사인
+  const ends = [[pts[0], pts[1]], [pts[pts.length - 1], pts[pts.length - 2]]];
+  ends.forEach(([a, b]) => {
+    const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1;
+    const s = new THREE.Group(); s.position.set(a[0] + dx / L * 1.6, 0, a[1] + dz / L * 1.6); s.rotation.y = Math.atan2(dx, dz); g.add(s);
+    addBox(s, 0.26, 3.3, 0.26, MAT.gold, -1.5, 1.65, 0);
+    addBox(s, 0.26, 3.3, 0.26, MAT.gold, 1.5, 1.65, 0);
+    addBox(s, 3.4, 0.28, 0.34, MAT.goldDark, 0, 3.36, 0);
+    const lab = makeSign(`${C.icon} ${C.name}`, 3.1, 0.42, { color: '#ffe9b0', fs: 54, tw: 512, th: 96 });
+    lab.position.set(0, 3.78, 0); s.add(lab);
+    glowSprite(s, 0xffd28a, 3.6, 0, 3.4, 0, 0.32);
+  });
+  return g;
+}
+
+/* ---------- 5차 추가요청: 평면 레이아웃 블록 · 가로 날개 층 껍데기 확장 ---------- */
+function buildFloorExtShell(root, lv) {
+  if (window.__ht2dDirty) window.__ht2dDirty();
+  const slabs = floorExtSlabs(lv); if (!slabs.length) return;
+  const bldg = bldgOf(lv);
+  // 1) 확장 바닥 판 · 금테
+  slabs.forEach(s => {
+    const w = s.x1 - s.x0, d = s.z1 - s.z0, cx = (s.x0 + s.x1) / 2, cz = (s.z0 + s.z1) / 2;
+    addBox(root, w, 0.22, d, MAT.slab, cx, -0.11, cz);
+    addBox(root, w + 0.04, 0.08, 0.06, MAT.gold, cx, -0.08, s.z1 + 0.02, { ns: true });
+    addBox(root, w + 0.04, 0.08, 0.06, MAT.gold, cx, -0.08, s.z0 - 0.02, { ns: true });
+    addBox(root, 0.06, 0.08, d, MAT.gold, s.x0 - 0.02, -0.08, cz, { ns: true });
+    addBox(root, 0.06, 0.08, d, MAT.gold, s.x1 + 0.02, -0.08, cz, { ns: true });
+  });
+  // 2) 앞쪽 유리 난간 (열린 앞 가장자리)
+  floorExtFronts(lv).forEach(f => {
+    if (f.back) return;
+    const w = f.x1 - f.x0, cx = (f.x0 + f.x1) / 2;
+    addBox(root, w, 0.9, 0.035, MAT.railGlass, cx, 0.5, f.z - 0.06, { ns: true });
+    addBox(root, w + 0.05, 0.06, 0.1, MAT.gold, cx, 0.99, f.z - 0.06);
+    for (let x = f.x0 + 0.6; x <= f.x1 - 0.4; x += 2.6) addBox(root, 0.06, 1.0, 0.06, MAT.gold, x, 0.5, f.z - 0.06);
+  });
+  // 3) 블록 방 앞 복도 러너 (문 쪽 z = cz + d/2 + 0.7)
+  layoutBlockGeos(bldg, layoutOfLevel(lv)).forEach(g => {
+    g.slots.forEach(p => addPlane(root, 4.0, 1.7, MAT.carpetRunner, p[0], 0.014, p[1] + 2.9 + 0.75, { rx: -Math.PI / 2, receive: true }));
+  });
+  // 4) 날개 복도 러너 · 난간 · 조명
+  const wings = wingsOfLevel(lv);
+  wingSlabRects(bldg, wings).forEach(s => {
+    const w = s.x1 - s.x0, cx = (s.x0 + s.x1) / 2;
+    addPlane(root, w - 0.5, 2.4, MAT.carpetRunner, cx, 0.014, 2.85, { rx: -Math.PI / 2, receive: true });
+    addBox(root, w, 0.9, 0.035, MAT.railGlass, cx, 0.5, 4.92, { ns: true });
+    addBox(root, w + 0.05, 0.06, 0.1, MAT.gold, cx, 0.99, 4.92);
+    for (let x = s.x0 + 0.5; x <= s.x1 - 0.3; x += 2.6) addBox(root, 0.06, 1.0, 0.06, MAT.gold, x, 0.5, 4.92);
+    for (let x = s.x0 + 1.6; x <= s.x1 - 0.8; x += 3.1) {
+      addCyl(root, 0.17, 0.05, MAT.warmLamp, x, CFG.H - 0.29, 2.85, { ns: true, low: true });
+      glowSprite(root, 0xffc97a, 1.5, x, CFG.H - 0.5, 2.85, 0.32);
+    }
+  });
+}
+
 </script>
 <script>window.__htStage&&window.__htStage('sim-loaded');</script>
 <script data-file="sim.js">
@@ -7448,6 +8067,12 @@ const movingCars = [];         // 움직이는 차량 { g, pts, i, speed, onEnd 
 let shuttleBus = null;         // { g, i, dwellT }
 let pendingShuttle = [];       // 셔틀버스를 기다리는(숨겨진) 손님 [{ g, wait }]
 const gameRt = { active: {}, acc: {} };
+/* ---------- 5차 런타임: KTX 열차 · 제국 마일스톤 ---------- */
+const railRt = { trainA: null, trainB: null, t: 0, phase: 'idle', paxDone: false, acc: 0, lvl: 0, paxToday: 0 };
+let empireT = 0;
+/* 열차 한 주기(게임 초): 0~9 접근·감속 → 9~18 정차(승객 하차) → 18~25 재출발 → 25~30 대기 */
+const TRAIN_CYCLE = 30, TRAIN_APPROACH = 9, TRAIN_DWELL_END = 18, TRAIN_DEPART_END = 25;
+const TRAIN_STOP_X = 0, TRAIN_Z_A = -63.2, TRAIN_Z_B = -67.2;
 /* 셔틀버스 순환 경로 (불러바드 z≈57.3 동진 · z≈58.9 서진, 정류장 앞 정차) */
 const BUS_PTS = [
   { x: -4.0, z: 63.5 }, { x: -4.0, z: 59.6 }, { x: -4.0, z: 57.35 }, { x: -9, z: 57.3 }, { x: 24, z: 57.3 },
@@ -7471,12 +8096,33 @@ function syncInfraRuntime() {
     shuttleBus = null; dynBump();
     releaseShuttleRiders();
   }
+  syncRailRuntime();
+}
+/* 5차: KTX 열차 엔티티 생성/제거 (기차역 lvl 1~3) */
+function removeTrainEntity(g) { if (g && g.parent) g.parent.remove(g); }
+function syncRailRuntime() {
+  const lvl = infraLvl('rail');
+  if (lvl > 0 && !railRt.trainA) {
+    const a = makeTrainMesh({ cars: 6, body: 0xeef1f5, stripe: 0x1f4f9e, accent: 0xc0392b });
+    a.userData.dyn = true; a.position.set(-190, 0.22, TRAIN_Z_A); a.visible = false; scene.add(a);
+    const b = makeTrainMesh({ cars: 5, body: 0xdfe6ee, stripe: 0x2f6fd0, accent: 0xe8a33c });
+    b.userData.dyn = true; b.position.set(210, 0.22, TRAIN_Z_B); b.rotation.y = Math.PI; b.visible = false; scene.add(b);
+    railRt.trainA = a; railRt.trainB = b; railRt.t = 0; railRt.phase = 'approach'; railRt.paxDone = false; railRt.acc = 0; railRt.lvl = lvl;
+    dynBump();
+  } else if (lvl <= 0 && railRt.trainA) {
+    removeTrainEntity(railRt.trainA); removeTrainEntity(railRt.trainB);
+    railRt.trainA = null; railRt.trainB = null; railRt.phase = 'idle'; railRt.t = 0;
+    dynBump();
+  }
+  if (lvl > 0) railRt.lvl = lvl;
 }
 function clearVehicles() {
   for (let i = movingCars.length - 1; i >= 0; i--) { const c = movingCars[i]; if (c.g && c.g.parent) c.g.parent.remove(c.g); }
   movingCars.length = 0;
   if (shuttleBus) { if (shuttleBus.g.parent) shuttleBus.g.parent.remove(shuttleBus.g); shuttleBus = null; }
   pendingShuttle.length = 0;
+  if (railRt.trainA) { removeTrainEntity(railRt.trainA); removeTrainEntity(railRt.trainB); railRt.trainA = null; railRt.trainB = null; }
+  railRt.t = 0; railRt.phase = 'idle'; railRt.paxDone = false; railRt.acc = 0; railRt.lvl = 0;
   for (const k in parkedSlotColors) delete parkedSlotColors[k];
   gameRt.active = {}; gameRt.acc = {};
   dynBump();
@@ -7485,9 +8131,29 @@ function clearVehicles() {
 }
 
 /* ---------- 건물 간 이동 도우미 (본관 ↔ 신관 · 신관 ↔ 신관 : 스카이브리지 경유) ---------- */
-function corridorClampX(x, lv) { return isAnnexLevel(lv) ? Math.max(-9.4, Math.min(9.4, x)) : Math.max(-11, Math.min(8.5, x)); }
+function corridorClampX(x, lv) { return isAnnexLevel(lv) ? Math.max(-31.6, Math.min(31.6, x)) : Math.max(-33.2, Math.min(29.4, x)); }
 function liftHallX(lv) { return isAnnexLevel(lv) ? 0 : 8.55; }   // 엘리베이터 문 앞 복도 지점
 function liftCabX(lv) { return isAnnexLevel(lv) ? 0 : 10.3; }    // 캡 안 지점
+/* 5차: 슬롯 접근/이탈 경로 도우미 — 코어 · 평면 블록 · 가로 날개 슬롯 모두 공통 */
+function slotApproachPts(lv, def) {
+  const out = [];
+  const link = (def && def.link && def.link.length) ? def.link : [[def.cx, 2.35]];
+  for (let i = 0; i < link.length; i++) out.push([link[i][0], link[i][1]]);
+  out.push([def.cx, def.cz + def.d / 2 - 0.7]);
+  return out;
+}
+function slotLeavePts(lv, def) {
+  const link = (def && def.link && def.link.length) ? def.link : [[def.cx, 2.35]];
+  const out = [[def.cx, def.cz + def.d / 2 - 1.2], [def.cx, def.cz + def.d / 2 + 0.45]];
+  for (let i = link.length - 1; i >= 0; i--) out.push([link[i][0], link[i][1]]);
+  out.push([liftHallX(lv), 2.9]);
+  return out;
+}
+/* 5차: 연결통로 경로 — 허브(호텔 정문 앞)에서 시설 입구까지의 월드 폴리라인을 손님 이동용으로 돌려준다 */
+function corridorWalk(key, reverse) {
+  const pts = corridorPath(key).map(p => [p[0], p[1]]);
+  return reverse ? pts.reverse() : pts;
+}
 function parentFor(level) { const b = bldgOf(level); return b === 0 ? scene : (annexGroups[b] || scene); }
 function setBuilding(e, level, lx, lz) {
   e.floor = level;
@@ -7692,7 +8358,7 @@ function spawnGuest(opts = {}) {
     servedBy: -1, queueId: 0, totalWait: 0, warned: false, cleanAtCheckin: 100, bellBoyBonus: 0,
     visitFac: null, visitSpot: null, visitPath: null, timer: 0, inRoomPhase: 'enter', checkoutFlag: false, lying: false,
     waveT: 0, cleanT: 0,
-    arriveMode: opts.mode || 'walk', fanKind: fan, carSlot: null, parkFee: 0,
+    arriveMode: opts.mode || 'walk', fanKind: fan, carSlot: null, parkFee: 0, lmVisited: false, lmKey: null,
   };
   ch.g.position.set(opts.x !== undefined ? opts.x : -4, e.floor * CFG.H + 0.02, opts.z !== undefined ? opts.z : 42.2);
   guests.push(e);
@@ -7703,19 +8369,21 @@ function despawnGuest(e) {
   if (e.g.parent) e.g.parent.remove(e.g);
   if (typeof removeBubble === 'function') removeBubble(e);
 }
-function startGuestArrive(e, leadPts) {
+function startGuestArrive(e, leadPts, direct) {
   e.state = 'arrive';
   if (e.vip) showBubble(e, '👑', 'VIP 투숙객!', 2.6);
-  const tail = [[-4, 32], [-4, 12], [-4, 8.2], [-4, 5.1], [-4, 3.4], [-4, 1.9]];
+  // direct=true: 이미 연결통로를 타고 호텔 정문 허브(-4, 9.2) 앞에 도착한 상태 (앞 광장을 되돌아가지 않는다)
+  const tail = direct ? [[-4, 8.2], [-4, 5.1], [-4, 3.4], [-4, 1.9]] : [[-4, 32], [-4, 12], [-4, 8.2], [-4, 5.1], [-4, 3.4], [-4, 1.9]];
   const pts = (leadPts && leadPts.length ? leadPts.slice() : []).concat(tail);
   walkTo(e, pts, () => enterQueue(e));
 }
 function enterQueue(e) {
   e.state = 'queue'; e.queueId = ++queueSeq; queue.push(e);
-  // 벨보이 환영
+  // 벨보이 환영 (5차: 전체 벨보이 인원 반영)
   const bb = state.staff.bellboy;
-  if (bb.count > 0) {
-    e.happiness += 3 * bb.skill; e.bellBoyBonus = 3 * bb.skill;
+  const bbBonus = bellboyBonusVal();
+  if (bb && bb.count > 0) {
+    e.happiness += bbBonus; e.bellBoyBonus = bbBonus;
     const be = STAFF_ENTITIES.bellboy[0];
     if (be) { be.waveT = 2.2; showBubble(be, '🧳', '환영합니다, 고객님!', 2.2); }
   } else {
@@ -7760,7 +8428,9 @@ function updateQueue(sdt) {
       if (Math.abs(g.g.position.x + 3.25) < 0.2 && Math.abs(g.g.position.z - queueSpotZ(i)) < 0.2) {
         g.servedBy = ri; r.busyGuest = g;
         // 4차: 초고속 체크인(연구소) = 체크인 시간 ×0.55 · 총지배인 = 전 직원 효율 +10%
-        r.busyT = (2.0 / (1 + 0.35 * (skill - 1))) * (g.vip ? 1.25 : 1) * (rndOn('express') ? 0.55 : 1) / gmEfficiency();
+        // 5차: 프런트 전체 인원 반영 — 인원이 많을수록 창구 처리 속도가 빨라진다
+        const recCount = Math.max(1, state.staff.reception.count);
+        r.busyT = (2.0 / (1 + 0.35 * (skill - 1)) / (1 + 0.07 * (recCount - 1))) * (g.vip ? 1.25 : 1) * (rndOn('express') ? 0.55 : 1) / gmEfficiency();
         r.g.rotation.y = Math.atan2(g.g.position.x - r.g.position.x, g.g.position.z - r.g.position.z);
       }
       break;
@@ -7781,7 +8451,7 @@ function rejectGuest(g) {
   addReview({ name: g.name, vip: g.vip, score: 28, full: true });
   state.satisfaction = clamp(state.satisfaction * 0.94 + 28 * 0.06, 10, 100);
   g.state = 'leave';
-  walkTo(g, [[-2.2, 0.6], [-4.0, 1.9], [-4.0, 5.2], [-4.0, 42.5]], () => finishDeparture(g));
+  walkTo(g, [[-2.2, 0.6], [-4.0, 1.9], [-4.0, 5.2], [-4.0, 9.2]], () => finishDeparture(g));
 }
 function applyCheckin(g, c) {
   const room = c.b; const def = c.def || FLOOR_DEFS[c.lv].slots[c.si];
@@ -7808,7 +8478,7 @@ function applyCheckin(g, c) {
   g.state = 'toRoom';
   walkTo(g, [[-2.0, -1.5], [-0.5, 0.9], [2.2, 2.5], [4.4, 2.9], [8.55, 2.9], [10.3, 2.9]], () => {
     travelTo(g, 0, g.roomLevel, () => {
-      walkTo(g, [[liftHallX(g.roomLevel), 2.9], [def.cx, 2.35], [def.cx, def.cz + def.d / 2 - 0.7]], () => beginInRoom(g));
+      walkTo(g, [[liftHallX(g.roomLevel), 2.9]].concat(slotApproachPts(g.roomLevel, def)), () => beginInRoom(g));
     });
   });
 }
@@ -7883,6 +8553,14 @@ function roomDecide(g) {
   if (g.checkoutFlag || g.stayLeft <= 5) { startCheckout(g); return; }
   const def = FLOOR_DEFS[g.roomLevel].slots[g.roomSlot];
   const R = def._room || {};
+  // 5차: 연결통로로 이어진 랜드마크에 나들이 — 손님 아바타가 호텔과 랜드마크 사이를 실제로 오간다
+  if (!g.lmVisited) {
+    const lmKeys = LANDMARK_ORDER.filter(k => landmarkLvl(k) > 0 && corridorBuilt(k));
+    if (lmKeys.length && Math.random() < Math.min(0.5, 0.22 + 0.06 * lmKeys.length)) {
+      g.lmVisited = true;
+      if (guestVisitLandmark(g, pick(lmKeys))) return;
+    }
+  }
   const r = Math.random();
   // 스카이브리지가 있으면 이동이 편해져 시설을 더 자주 이용한다 (시설 이용률 ↑)
   const pVisit = 0.56 + 0.03 * maxBridgeLvl();
@@ -7922,7 +8600,7 @@ function leaveRoom(g, toLevel, cb) {
   const def = FLOOR_DEFS[g.roomLevel].slots[g.roomSlot];
   g.g.position.y = floorY(g.roomLevel) + 0.02;
   const hx = liftHallX(g.roomLevel), cx = liftCabX(g.roomLevel);
-  const base = [[def.cx, def.cz + def.d / 2 - 1.2], [def.cx, def.cz + def.d / 2 + 0.45], [def.cx, 2.35], [hx, 2.9]];
+  const base = slotLeavePts(g.roomLevel, def);
   if (toLevel === g.roomLevel) { g.state = 'walk'; walkTo(g, base, cb); return; }
   base.push([cx, 2.9]); g.state = 'walk'; walkTo(g, base, () => travelTo(g, g.roomLevel, toLevel, cb));
 }
@@ -8009,9 +8687,9 @@ function guestVisitFacility(g, fac) {
 }
 function backToRoomFromElev(g) {
   const def = FLOOR_DEFS[g.roomLevel].slots[g.roomSlot];
-  const toRoom = () => walkTo(g, [[liftHallX(g.roomLevel), 2.9], [def.cx, 2.35], [def.cx, def.cz + def.d / 2 - 0.7]], () => beginInRoom(g));
+  const toRoom = () => walkTo(g, [[liftHallX(g.roomLevel), 2.9]].concat(slotApproachPts(g.roomLevel, def)), () => beginInRoom(g));
   if (g.floor !== g.roomLevel) travelTo(g, g.floor, g.roomLevel, toRoom);
-  else walkTo(g, [[def.cx, 2.35], [def.cx, def.cz + def.d / 2 - 0.7]], () => beginInRoom(g));
+  else walkTo(g, slotApproachPts(g.roomLevel, def), () => beginInRoom(g));
 }
 function arriveAtFacility(g, fac, spot) {
   if (g.lying) { g.g.quaternion.identity(); g.lying = false; }
@@ -8029,13 +8707,13 @@ function arriveAtFacility(g, fac, spot) {
     fee = Math.round(fee * sk.facFee);
     happy += sk.happy;
   }
-  if ((fac.built.key === 'restaurant' || fac.built.key === 'cafe') && state.staff.chef.count > 0) fee = Math.round(fee * (1 + 0.12 * (state.staff.chef.skill - 1) * gmEfficiency()));
+  if ((fac.built.key === 'restaurant' || fac.built.key === 'cafe') && state.staff.chef.count > 0) fee = Math.round(fee * chefFeeMult());
   state.money += fee; state.ledger.facRev += fee;
   const wp = bldgToWorld(fac.isOutdoor ? 0 : bldgOf(fac.level), g.g.position.x, g.g.position.z);
   floatTextWorld(wp.x, g.g.position.y + 2.0, wp.z, '＋' + fmtW(fee), '#ffe08a');
   if (typeof hudIncome === 'function') hudIncome(fee);
   Sound.coin();
-  if ((fac.built.key === 'restaurant' || fac.built.key === 'cafe') && state.staff.chef.count > 0) happy += 2 * state.staff.chef.skill;
+  if ((fac.built.key === 'restaurant' || fac.built.key === 'cafe') && state.staff.chef.count > 0) happy += 2 * state.staff.chef.skill + Math.min(6, state.staff.chef.count - 1);
   // 4차: 시즌 이벤트 미션 — 기간 내 시설 이용 건수 누적
   if (state.mission && state.mission.status === 'active') state.mission.serve = (state.mission.serve || 0) + 1;
   g.visited.push({ key: fac.built.key, name: fac.T.name, happy });
@@ -8053,11 +8731,49 @@ function leaveFacility(g) {
   pts.push([liftCabX(g.floor), 2.9]);
   walkTo(g, pts, () => travelTo(g, g.floor, g.roomLevel, () => {
     const def = FLOOR_DEFS[g.roomLevel].slots[g.roomSlot];
-    walkTo(g, [[liftHallX(g.roomLevel), 2.9], [def.cx, 2.35], [def.cx, def.cz + def.d / 2 - 0.7]], () => beginInRoom(g));
+    walkTo(g, [[liftHallX(g.roomLevel), 2.9]].concat(slotApproachPts(g.roomLevel, def)), () => beginInRoom(g));
   }));
 }
 
 /* ---------- 체크아웃 / 리뷰 ---------- */
+/* 5차: 손님이 연결통로를 따라 랜드마크에 나들이 (호텔 ↔ 랜드마크를 손님 아바타가 오간다) */
+function guestVisitLandmark(g, key) {
+  const D = LANDMARK_DEFS[key]; if (!D || landmarkLvl(key) <= 0 || !corridorBuilt(key)) return false;
+  g.state = 'toLm'; g.lmKey = key;
+  leaveRoom(g, 0, () => {
+    const toHub = [[8.55, 2.9], [4.0, 2.9], [0.5, 2.1], [-2.0, 3.1], [-4.0, 4.5], [-4.0, 5.2], [-4.0, 9.2]];
+    const path = corridorWalk(key, false);
+    walkTo(g, toHub.concat(path.slice(1)), () => arriveAtLandmark(g, key));
+  });
+  return true;
+}
+function arriveAtLandmark(g, key) {
+  const D = LANDMARK_DEFS[key]; const lvl = landmarkLvl(key); const L = D.levels[lvl];
+  if (!L) { backToRoomFromElev(g); return; }
+  g.state = 'atLm'; g.timer = rand(7, 11);
+  const fee = Math.round((28 + 14 * lvl) * (1 + starRevBonus()));
+  state.money += fee; state.ledger.landmarkRev = (state.ledger.landmarkRev || 0) + fee;
+  floatTextWorld(D.cx, 16, D.cz, `${D.icon} 입장료 +${fmtW(fee)}`, '#ffe08a');
+  if (typeof hudIncome === 'function') hudIncome(fee);
+  Sound.coin();
+  const happy = 4 + (L.sat || 0);
+  g.happiness += happy;
+  g.visited.push({ key: 'lm_' + key, name: D.name, happy });
+  if (state.mission && state.mission.status === 'active') state.mission.serve = (state.mission.serve || 0) + 1;
+  showBubble(g, D.icon, pick(['최고!!', '또 오고 싶어요', '와… 대박']), 2.4);
+}
+function leaveLandmark(g) {
+  const key = g.lmKey; g.lmKey = null;
+  g.state = 'returnLm';
+  const back = corridorWalk(key, true).concat([[-4, 8.2], [-4, 5.1], [-4, 3.4], [-4, 1.9], [-2.0, -1.5], [-0.5, 0.9], [2.2, 2.5], [4.4, 2.9], [8.55, 2.9], [10.3, 2.9]]);
+  walkTo(g, back, () => {
+    travelTo(g, 0, g.roomLevel, () => {
+      const def = FLOOR_DEFS[g.roomLevel].slots[g.roomSlot];
+      walkTo(g, [[liftHallX(g.roomLevel), 2.9]].concat(slotApproachPts(g.roomLevel, def)), () => { g.lmVisited = false; beginInRoom(g); });
+    });
+  });
+}
+
 function computeScore(g) {
   const room = g.room; if (!room) return 70;
   const T = ROOM_TYPES[room.key];
@@ -8087,7 +8803,7 @@ function computeScore(g) {
   s += landmarkSatBonus();
   if (rndOn('concierge')) s += 4;
   if (rndOn('express')) s += 1;
-  if (gmHired()) s += 2 + (state.staff.gm.skill || 1);
+  if (gmHired()) s += 2 + (state.staff.gm.skill || 1) + Math.min(4, state.staff.gm.count - 1);
   const eng = state.staff.engineer; if (eng && eng.count > 0) s += 1.5 * eng.count * (eng.skill || 1);   // 고장·불만 방지
   return clamp(Math.round(s), 15, 100);
 }
@@ -8111,7 +8827,7 @@ function startCheckout(g) {
   finalizeStay(g);
   g.state = 'checkout';
   leaveRoom(g, 0, () => {
-    walkTo(g, [[8.55, 2.9], [4.0, 2.9], [0.5, 2.1], [-2.0, 3.1], [-4.0, 4.5], [-4.0, 5.4], [-4.0, 8.2], [-4.0, 42.5]], () => finishDeparture(g));
+    walkTo(g, [[8.55, 2.9], [4.0, 2.9], [0.5, 2.1], [-2.0, 3.1], [-4.0, 4.5], [-4.0, 5.4], [-4.0, 8.2], [-4.0, 9.2]], () => finishDeparture(g));
   });
 }
 function checkoutFromFacility(g) {
@@ -8119,10 +8835,10 @@ function checkoutFromFacility(g) {
   finalizeStay(g);
   g.state = 'checkout';
   g.g.position.y = floorY(g.floor) + 0.02;
-  const exitWalk = () => walkTo(g, [[8.55, 2.9], [4.0, 2.9], [0.5, 2.1], [-2.0, 3.1], [-4.0, 4.5], [-4.0, 5.4], [-4.0, 8.2], [-4.0, 42.5]], () => finishDeparture(g));
+  const exitWalk = () => walkTo(g, [[8.55, 2.9], [4.0, 2.9], [0.5, 2.1], [-2.0, 3.1], [-4.0, 4.5], [-4.0, 5.4], [-4.0, 8.2], [-4.0, 9.2]], () => finishDeparture(g));
   if (g.floor === 0) {
     const pts = g.visitPath.slice().reverse();
-    pts.push([4.0, 2.9], [0.5, 2.1], [-2.0, 3.1], [-4.0, 4.5], [-4.0, 5.4], [-4.0, 8.2], [-4.0, 42.5]);
+    pts.push([4.0, 2.9], [0.5, 2.1], [-2.0, 3.1], [-4.0, 4.5], [-4.0, 5.4], [-4.0, 8.2], [-4.0, 9.2]);
     walkTo(g, pts, () => finishDeparture(g));
     return;
   }
@@ -8131,15 +8847,12 @@ function checkoutFromFacility(g) {
   rev.push([liftCabX(g.floor), 2.9]);
   walkTo(g, rev, () => travelTo(g, g.floor, 0, exitWalk));
 }
-/* 퇴장 마무리: 손님이 (어디로) 돌아가는지 — 자차→주차장, 지하철→출구, 셔틀→정류장, 직관→경기장, 도보→그대로 사라짐 */
+/* 퇴장 마무리: 손님이 (어디로) 돌아가는지 — 5차부터는 모두 연결통로를 따라 각 시설로 돌아간다 */
 function finishDeparture(g) {
   const mode = g.arriveMode || 'walk';
   if (mode === 'car' && g.carSlot != null) {
     const slotIdx = g.carSlot; const slot = parkingSlotPos(slotIdx);
-    const lead = slot.y > 0.2
-      ? [[-4, 46], [-12, 54.8], [-13.5, 52.5]]
-      : [[-4, 46], [-12, 54.8], [slot.x + 1.05, 51.2], [slot.x + 1.05, 48.4]];
-    walkTo(g, lead, () => {
+    walkTo(g, corridorWalk('parking', false), () => {
       const color = parkedSlotColors[slotIdx] !== undefined ? parkedSlotColors[slotIdx] : 0x3f6fb0;
       delete parkedSlotColors[slotIdx]; g.carSlot = null;
       if (typeof renderParkedCars === 'function') renderParkedCars();
@@ -8152,15 +8865,14 @@ function finishDeparture(g) {
     });
     return;
   }
-  if (mode === 'subway') { walkTo(g, [[-4, 46], [-3.2, 53.2], [4, 54.6], [10.5, 54.6], [10.5, 53.5]], () => despawnGuest(g)); return; }
-  if (mode === 'shuttle') { walkTo(g, [[-4, 46], [-3.2, 53.2], [6, 54.6], [28, 54.6], [31.5, 55.2]], () => despawnGuest(g)); return; }
+  if (mode === 'subway') { walkTo(g, corridorWalk('subway', false), () => despawnGuest(g)); return; }
+  if (mode === 'shuttle') { walkTo(g, corridorWalk('shuttle', false), () => despawnGuest(g)); return; }
+  if (mode === 'rail') { walkTo(g, corridorWalk('rail', false).concat([[0, -56.5], [0, -60.2]]), () => despawnGuest(g)); return; }
   if (mode === 'stadium' && g.fanKind) {
-    const west = g.fanKind === 'baseball';
-    const mid = west ? -4.6 : 4.6, gate = west ? -7.2 : 7.2;
-    walkTo(g, [[-4, 46], [-4, 57], [mid, 62], [mid, 76], [gate, 82]], () => despawnGuest(g));
+    walkTo(g, corridorWalk(g.fanKind === 'baseball' ? 'baseball' : 'soccer', false), () => despawnGuest(g));
     return;
   }
-  despawnGuest(g);
+  walkTo(g, [[-4, 9.2], [-4, 20], [-4, 30], [-4, 42.5]], () => despawnGuest(g));
 }
 function addReview({ name, vip, score, full, feat, fan, mode, landmark, eventText }) {
   let text;
@@ -8172,6 +8884,7 @@ function addReview({ name, vip, score, full, feat, fan, mode, landmark, eventTex
     ? ['⚾ 홈 경기 직관하고 걸어서 1박! 최고의 주말이었어요', '⚾ 야구장이 코앞이라 경기 끝나고 바로 입실했어요 ㅎㅎ', '⚾ 다이아몬드 뷰 맛집! 다음 홈 경기에도 또 올게요', '⚾ 응원하다 목 쉬었는데 침대가 구름 같아요 ☁️']
     : ['⚽ 축구 홈 경기 보고 1박! 응원하러 온 보람이 있어요', '⚽ 경기장이 호텔 바로 앞이라 걸어서 입실 ㅎㅎ', '⚽ 골 세리머니 보고 호텔에서 잠까지! 최고였어요', '⚽ 직관 끝나고 셔틀 타고 바로 방으로~']);
   // 대중교통 · 주차장 접근성 리뷰
+  else if (mode === 'rail' && score >= 65) text = pick(['🚄 KTX 타고 도착하니 바로 호텔! 스카이워크로 걸어왔어요', '🚄 고속철도역이 호텔과 연결돼 있어 짐 들고 편했어요', `🚄 KTX 타고 1박! ${f}최고였어요`]);
   else if (mode === 'subway' && score >= 65) text = pick(['🚇 지하철역이 호텔 앞이라 짐 들고 오기 편했어요', '🚇 지하철에서 내리자마자 호텔이라 접근성 최고!', `🚇 출구가 바로 앞이라 좋아요. ${f}최고!`]);
   else if (mode === 'shuttle' && score >= 65) text = pick(['🚌 셔틀버스 타고 입구까지 한 번에! 편해요', '🚌 리무진 셔틀덕에 짐 걱정 없이 왔어요', `🚌 셔틀 타고 도착하니 바로 호텔! ${f}좋아요`]);
   else if (mode === 'car' && score >= 65) text = pick(['🅿️ 주차장이 넓어서 차 가져오기 편했어요', '🅿️ 주차하고 바로 로비로! 자가용 여행 편해요', `🅿️ 주차비도 합리적! ${f}좋았어요`]);
@@ -8201,17 +8914,19 @@ function makeStaffEntity(role, index) {
     speed: 3.5, walkPhase: Math.random() * 6, state: 'idle', taskRoom: null, timer: 0, busyGuest: null, busyT: 0,
     lying: false, waveT: 0, cleanT: 0, patrolT: 0, homeZ: 2.8, bubbleT: 0, target: null,
   };
-  if (role === 'reception') { e.floor = 0; ch.g.position.set(-4.05 + index * 1.35, 0.02, -4.15); ch.g.rotation.y = 0; }
+  if (role === 'reception') { e.floor = 0; ch.g.position.set(-5.4 + Math.min(index, 7) * 0.9, 0.02, -4.1); ch.g.rotation.y = 0; }
   else if (role === 'bellboy') { e.floor = 0; ch.g.position.set(-5.9 + index * 0.9, 0.02, 3.85); ch.g.rotation.y = 0.35; }
   else if (role === 'housekeeping') { e.floor = 1; ch.g.position.set(-3.5 + index * 1.5, CFG.H + 0.02, 2.85); ch.g.rotation.y = Math.PI / 2; e.post = [-3.5 + index * 1.5, 2.85]; e.homeFloor = 1; }
   else if (role === 'chef') { e.floor = 0; ch.g.position.set(-1.2, 0.02, -0.8); ch.g.rotation.y = Math.PI; }
   else if (role === 'engineer') { e.floor = 0; ch.g.position.set(-7.6 + index * 1.0, 0.02, 1.6); ch.g.rotation.y = 0.5; }
-  else if (role === 'gm') { e.floor = 0; ch.g.position.set(2.6, 0.02, 1.4); ch.g.rotation.y = -0.4; }
+  else if (role === 'gm') { e.floor = 0; ch.g.position.set(2.6 + (index - 1) * 0.9, 0.02, 1.4); ch.g.rotation.y = -0.4; }
   return e;
 }
+/* 5차: 3D 표시 인원은 직군별 캡(성능 보호)까지만 생성하고, 능력치·급여·효과는 고용한 전체 인원을 따른다 */
 function syncStaff() {
   for (const role of STAFF_ORDER) {
-    const want = state.staff[role].count;
+    const total = state.staff[role].count;
+    const want = Math.min(total, STAFF_TYPES[role].visual || 8);
     const arr = STAFF_ENTITIES[role];
     while (arr.length < want) arr.push(makeStaffEntity(role, arr.length));
     while (arr.length > want) {
@@ -8220,6 +8935,8 @@ function syncStaff() {
     }
   }
 }
+/* 하우스키퍼 팀 전체 인원 / 3D 표시 인원 — 3D 에는 8명까지 보이지만 팀 전체 인원만큼 청소가 빨라진다 */
+function hkTeamMult() { const c = state.staff.housekeeping; if (!c || !c.count) return 1; const vis = Math.max(1, STAFF_ENTITIES.housekeeping.length); return Math.max(1, c.count / vis); }
 function primaryRestaurant() {
   for (let lv = 0; lv < ANNEX_BASE; lv++) {
     const f = state.floors[lv]; if (!f.unlocked) continue;
@@ -8253,13 +8970,14 @@ function updateHK(hk, sdt) {
       const def = FLOOR_DEFS[found.lv].slots[found.si];
       const here = hk.floor, hb = bldgOf(here), tb = bldgOf(found.lv);
       const hxT = liftHallX(found.lv), cxT = liftCabX(found.lv);
-      const inRoomPts = [[hxT, 2.9], [def.cx, 2.35], [def.cx, 0.5], [def.cx, def.cz + def.d / 2 - 1.2]];
+      const inRoomPts = [[hxT, 2.9]].concat(slotApproachPts(found.lv, def), [[def.cx, def.cz + def.d / 2 - 1.2]]);
       const beginClean = () => {
         if (!hk.taskRoom) { hk.state = 'idle'; return; }
         const s2 = state.floors[found.lv].slots[found.si];
         if (!s2.built || s2.built !== found.b) { hk.taskRoom = null; hk.state = 'idle'; return; }
         hk.state = 'clean';
-        hk.cleanT = 4.2 / ((1 + 0.3 * (st.skill - 1)) * gmEfficiency());
+        // 5차: 하우스키퍼 전체 인원 반영 — 3D 에는 최대 8명만 보이지만 팀 전체 인원만큼 청소가 빨라진다
+        hk.cleanT = 4.2 / ((1 + 0.3 * (st.skill - 1)) * gmEfficiency() * hkTeamMult());
         hk.timer = hk.cleanT;
         showBubble(hk, '🧹', '청소 중…', 2.4);
         Sound.click();
@@ -8269,8 +8987,8 @@ function updateHK(hk, sdt) {
         // 1F 로비 객실: 로비 구조에 맞는 경로
         walkTo(hk, [[8.55, 2.9], [8.2, 2.3], [def.cx, 1.55], [def.cx, 0.45], [def.cx, def.cz + def.d / 2 - 1.2]], beginClean);
       } else if (here === found.lv) {
-        // 같은 층이면 엘리베이터까지 빙 돌지 않고 바로 복도로 걸어간다 (고층 타워에서 청소 처리량↑)
-        walkTo(hk, [[corridorClampX(hk.g.position.x, here), 2.85], [def.cx, 2.35], [def.cx, 0.5], [def.cx, def.cz + def.d / 2 - 1.2]], beginClean);
+        // 같은 층이면 엘리베이터까지 빙 돌지 않고 바로 슬롯 복도로 걸어간다 (평면 블록·날개 슬롯도 공통 경로)
+        walkTo(hk, slotApproachPts(found.lv, def).concat([[def.cx, def.cz + def.d / 2 - 1.2]]), beginClean);
       } else {
         const hxH = liftHallX(here), cxH = liftCabX(here);
         const toElev = done => walkTo(hk, [[corridorClampX(hk.g.position.x, here), 2.85], [hxH, 2.9], [cxH, 2.9]], done);
@@ -8303,8 +9021,9 @@ function updateHK(hk, sdt) {
       }
       hk.cleanT = 0; hk.taskRoom = null; hk.state = 'back';
       const def2 = tr ? FLOOR_DEFS[tr.lv].slots[tr.si] : null;
-      const post = def2 ? [def2.cx, 2.85] : [corridorClampX(hk.post[0], hk.floor), 2.85];
-      walkTo(hk, [[(def2 ? def2.cx : 0), 2.2], post], () => { hk.state = 'idle'; hk.timer = 0; });
+      const post = def2 ? [corridorClampX(def2.cx, tr.lv), 2.85] : [corridorClampX(hk.post[0], hk.floor), 2.85];
+      const backPts = def2 ? [[def2.cx, def2.cz + def2.d / 2 - 1.6]].concat(slotApproachPts(tr.lv, def2).reverse(), [post]) : [post];
+      walkTo(hk, backPts, () => { hk.state = 'idle'; hk.timer = 0; });
     }
   }
 }
@@ -8323,8 +9042,9 @@ function updateStaff(sdt) {
     let tx, ty, tz, tryaw, tfloor;
     if (rest) {
       const def = rest.def, K = rest.kitchen;
-      tx = def.cx + K.lx + ci * 0.7; tz = def.cz + K.lz; ty = floorY(rest.lv) + 0.02; tryaw = 0; tfloor = rest.lv;
-    } else { tx = -1.2 + ci * 0.8; tz = -0.8; ty = 0.02; tryaw = Math.PI; tfloor = 0; }
+      const col = ci % 4, row = Math.floor(ci / 4);
+      tx = def.cx + K.lx + (col - 1.5) * 0.72; tz = def.cz + K.lz + row * 0.72; ty = floorY(rest.lv) + 0.02; tryaw = 0; tfloor = rest.lv;
+    } else { tx = -1.2 + (ci % 6) * 0.8; tz = -0.8 + Math.floor(ci / 6) * 0.7; ty = 0.02; tryaw = Math.PI; tfloor = 0; }
     if (c.floor !== tfloor && c.state !== 'ride') {
       if (!c.moving && !c.hidden) {
         walkTo(c, [[Math.max(-11, Math.min(8.5, c.g.position.x)), 2.85], [8.55, 2.9], [10.3, 2.9]], () => {
@@ -8407,13 +9127,30 @@ function scheduleNextArrival() {
   const hour = state.hour;
   const timeF = (hour >= 7 && hour < 22.5) ? 1.0 : 0.14;
   const cap = Math.max(0.45, rooms);
-  const accD = accessDemand();            // 3차: 지하철·셔틀·주차장 접근성 보너스
+  const accD = accessDemand();            // 3차: 지하철·셔틀·주차장 + 5차 기차역 접근성 보너스
   const gameD = 1 + gameDemandBonus();    // 3차: 홈 경기 빅매치
-  const intervalHours = 20 / Math.max(0.12, cap * (1.0 + 0.25 * stars) * priceD * satF * evD * accD * gameD) / timeF;
-  arrivalTimer = clamp(intervalHours * CFG.SEC_PER_HOUR * rand(0.72, 1.3), 1.4, 240);
+  const lmD = landmarkDemand();           // 5차: 랜드마크 수요 배율
+  const coD = corridorDemand();           // 5차: 연결통로 수요 배율
+  // 5차: 높은 성급·자동화에서도 객실이 차도록 수요 배율과 최소 간격을 크게 높였다
+  const intervalHours = 20 / Math.max(0.25, cap * (1.0 + 0.35 * stars) * priceD * satF * evD * accD * gameD * lmD * coD) / timeF;
+  arrivalTimer = clamp(intervalHours * CFG.SEC_PER_HOUR * rand(0.72, 1.3), 0.45, 240);
 }
-/* ---------- 3차: 도착 수단(도보 · 자차 · 지하철 · 셔틀 · 직관 팬) ---------- */
-function maxGuests() { return 46 + (activeGames().length ? 8 : 0); }
+/* ---------- 3차: 도착 수단(도보 · 자차 · 지하철 · 셔틀 · 직관 팬) + 5차 기차역 ---------- */
+/* 5차: 동시 손님 상한 대폭 상향 — 객실이 늘수록 더 많이 차고, 경기일·기차역이면 더 늘어난다 */
+function maxGuests() {
+  const r = countRooms();
+  let cap = Math.min(110, Math.max(60, 46 + Math.floor(r * 0.6)));
+  if (activeGames().length) cap += 12;
+  if (infraLvl('rail') > 0) cap += 4 * infraLvl('rail');
+  return Math.min(126, cap);
+}
+/* 5차: 도착 한 번에 오는 단체 손님 수 — 성급이 높을수록 단체 손님이 몰려온다 */
+function arrivalGroupSize() {
+  const s = starCount();
+  let n = 1 + Math.floor(s / 4);           // ★1~3: 1명 · ★4~7: 2명 · ★8~10: 3명
+  if (Math.random() < 0.45) n += 1;
+  return Math.min(5, n);
+}
 function usedParkingCount() { let n = 0; for (const g of guests) if (g.carSlot != null) n++; return n; }
 function freeParkingCount() { return Math.max(0, parkingCapacity() - usedParkingCount()); }
 function freeParkingSlot() {
@@ -8452,14 +9189,14 @@ function spawnSubwayGuest() {
   const e = spawnGuest({ x: ex[0], z: ex[1], mode: 'subway' });
   state.totalGuests++;
   showBubble(e, '🚇', '지하철 도착!', 2.0);
-  startGuestArrive(e, [[10.5, 54.4], [4, 54.4], [-3.2, 53.2], [-4, 50], [-4, 44]]);
+  startGuestArrive(e, corridorWalk('subway', true), true);   // 5차: 지하철역 → 호텔 정문까지 연결통로로
 }
 function releaseShuttle(e, i) {
   if (!e || !guests.includes(e)) return;
   e.hidden = false; e.g.visible = true;
   e.g.position.set(31.5 - 0.7 + (i % 3) * 0.7, 0.08, 55.0 - Math.floor(i / 3) * 0.55);
   showBubble(e, '🚌', '셔틀버스에서 내렸어요!', 2.2);
-  startGuestArrive(e, [[30.6, 54.2], [6, 54.2], [-3.2, 53.2], [-4, 50], [-4, 44]]);
+  startGuestArrive(e, corridorWalk('shuttle', true), true);  // 5차: 셔틀 정류장 → 호텔 정문까지 연결통로로
 }
 function releaseShuttleRiders() {
   if (!pendingShuttle.length) return;
@@ -8473,14 +9210,29 @@ function spawnShuttleGuest() {
   if (shuttleBus) pendingShuttle.push({ g: e, wait: 12 });
   else releaseShuttle(e, 0);
 }
+/* 5차: KTX 열차에서 내린 승객 — 플랫폼 → 역사 → 연결통로(스카이워크) → 호텔 정문 */
+function spawnTrainGuest(i) {
+  const lvl = infraLvl('rail'); if (lvl <= 0) return;
+  const L = INFRA_DEFS.rail.levels[lvl];
+  const px = -9 + (i % 9) * 2.25 + rand(-0.3, 0.3);
+  const e = spawnGuest({ x: px, z: -60.2, mode: 'rail' });
+  state.totalGuests++;
+  showBubble(e, '🚄', 'KTX 도착!', 2.0);
+  // 열차 운임 수입 → ledger.railRev
+  const fare = Math.round((L.fare || 16) * (1 + starRevBonus()));
+  state.money += fare; state.ledger.railRev = (state.ledger.railRev || 0) + fare;
+  if (typeof hudIncome === 'function') hudIncome(fare);
+  railRt.paxToday = (railRt.paxToday || 0) + 1;
+  const lead = [[px, -60.2], [0, -58.6], [0, -51.5]].concat(corridorWalk('rail', true).slice(1));
+  startGuestArrive(e, lead, true);
+}
 /* 홈 경기 직관 팬: 경기장 입구에서 걸어와 체크인 */
 function spawnGameFan(key) {
   const west = key === 'baseball';
   const e = spawnGuest({ x: west ? -7.0 : 7.0, z: 82.0, fan: key, mode: 'stadium' });
   state.totalGuests++;
   showBubble(e, key === 'baseball' ? '⚾' : '⚽', key === 'baseball' ? '직관 가자!' : '응원 와요!', 2.2);
-  const mid = west ? -4.6 : 4.6;
-  startGuestArrive(e, [[mid, 78], [mid, 62], [-4.2, 58], [-4, 54], [-4, 44]]);
+  startGuestArrive(e, corridorWalk(key, true), true);   // 5차: 경기장 → 호텔 정문까지 연결통로로
 }
 function spawnGameFans(key, n) {
   for (let i = 0; i < n && guests.length < maxGuests(); i++) spawnGameFan(key);
@@ -8502,15 +9254,11 @@ function spawnCarArrival() {
     parkedSlotColors[slotIdx] = color;
     if (typeof renderParkedCars === 'function') renderParkedCars();
     e.hidden = false; e.g.visible = true;
-    if (pos.y > 0.2) {
-      e.g.position.set(-13.5, 0.08, 53.0);
-      showBubble(e, '🚗', '주차 완료!', 2.0);
-      startGuestArrive(e, [[-13.5, 54.8], [-5.6, 54.8], [-4, 52], [-4, 44]]);
-    } else {
-      e.g.position.set(pos.x + 1.05, 0.08, pos.z + 0.2);
-      showBubble(e, '🚗', '주차 완료!', 2.0);
-      startGuestArrive(e, [[pos.x + 1.05, 51.2], [-13, 51.2], [-11.5, 54.6], [-5.6, 54.8], [-4, 52], [-4, 44]]);
-    }
+    if (pos.y > 0.2) { e.g.position.set(-13.5, 0.08, 53.0); }
+    else { e.g.position.set(pos.x + 1.05, 0.08, pos.z + 0.2); }
+    showBubble(e, '🚗', '주차 완료!', 2.0);
+    // 5차: 주차장 → 호텔 정문까지 연결통로(스카이워크)를 따라 걸어온다
+    startGuestArrive(e, corridorWalk('parking', true), true);
   } });
 }
 function trySpawnArrival() {
@@ -8632,12 +9380,15 @@ function endOfDay() {
   const roomRev = Math.round(state.ledger.roomRev), facRev = Math.round(state.ledger.facRev);
   const parkRev = Math.round(state.ledger.parkRev || 0), gameRev = Math.round(state.ledger.gameRev || 0);
   const landmarkRev = Math.round(state.ledger.landmarkRev || 0), divRev = Math.round(state.ledger.divRev || 0), acqRev = Math.round(state.ledger.acqRev || 0);
-  const net = roomRev + facRev + parkRev + gameRev + landmarkRev + divRev + acqRev - wages - upkeep;
+  const railRev = Math.round(state.ledger.railRev || 0);
+  const net = roomRev + facRev + parkRev + gameRev + landmarkRev + divRev + acqRev + railRev - wages - upkeep;
   state.money -= (wages + upkeep);
-  state.history.push({ day: state.day, roomRev, facRev, parkRev, gameRev, landmarkRev, divRev, acqRev, wages, wageCost: wages, upkeep, net });
+  // 5차: 누적 매출(제국 마일스톤용) — 객실·시설·주차·경기·랜드마크·배당·자회사·철도 매출 합계
+  state.totalRev = (state.totalRev || 0) + roomRev + facRev + parkRev + gameRev + landmarkRev + divRev + acqRev + railRev;
+  state.history.push({ day: state.day, roomRev, facRev, parkRev, gameRev, landmarkRev, divRev, acqRev, railRev, wages, wageCost: wages, upkeep, net });
   if (state.history.length > 10) state.history.shift();
   state.day += 1;
-  state.ledger = { roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, wageCost: 0 };
+  state.ledger = { roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, railRev: 0, wageCost: 0 };
   state.dayEvent = null; dayEventShown = false;
   if (state.sandbox) state.money = Math.max(state.money, 999999);
   if (typeof toast === 'function') toast(`🌙 ${state.day - 1}일차 정산 · 순수익 ${net >= 0 ? '+' : ''}${fmtW(net)} (인건비 ${fmtW(wages)} · 유지비 ${fmtW(upkeep)})`);
@@ -8660,6 +9411,7 @@ function hotelScore() {
   acquiredRivals().forEach(() => { sc += 3; });                                             // 4차 M&A 자회사 브랜드 가치
   sc += clamp((state.fame || 0) / 30, 0, 6);                                                // 이벤트로 쌓은 명성
   (state.bridges || []).forEach(br => { if (bridgeReady(br)) sc += 1.2 * (br.lvl || 1); });   // 스카이브리지 시너지: 등급 점수
+  sc += corridorAppealTotal();                                                              // 5차: 연결통로 등급 점수
   sc += clamp((state.satisfaction - 50) / 12, -3, 4);
   return sc;
 }
@@ -8839,8 +9591,7 @@ function updateMissions(sdt) {
   }
 }
 
-/* 경영 자동화: GM 총지배인 + 연구소 기술이 있으면 자동으로 작동 */
-function updateAutomation(sdt) {
+/* 경영 자동화: GM 총지배인 + 연구소 기술이 있으면 자동으로 작동 */function updateAutomation(sdt) {
   if (autoPriceOn()) {
     marketRt.autoPriceT += sdt;
     if (marketRt.autoPriceT >= 6) {
@@ -8872,6 +9623,90 @@ function updateAutomation(sdt) {
 }
 
 /* ---------- 메인 시뮬레이션 스텝 ---------- */
+/* =====================================================================
+   5차: 🚄 KTX 철도 운행·매출 · 🏆 제국 마일스톤
+   ===================================================================== */
+function updateRail(sdt) {
+  const lvl = infraLvl('rail');
+  if (lvl <= 0) {
+    if (railRt.phase !== 'idle') { railRt.phase = 'idle'; }
+    if (railRt.trainA) railRt.trainA.visible = false;
+    if (railRt.trainB) railRt.trainB.visible = false;
+    return;
+  }
+  const D = INFRA_DEFS.rail, L = D.levels[lvl];
+  // 1) 운영 시간(06~24시) 철도·환승 매출: 게임 1시간마다 원장 railRev로 적립
+  const h = state.hour;
+  if (h >= D.openH && h < D.closeH) {
+    railRt.acc += sdt / CFG.SEC_PER_HOUR;
+    let guard = 0;
+    while (railRt.acc >= 1 && guard++ < 4) {
+      railRt.acc -= 1;
+      const inc = Math.round(L.hourIncome * (1 + starRevBonus()));
+      state.money += inc; state.ledger.railRev = (state.ledger.railRev || 0) + inc;
+      floatTextWorld(D.cx, 8.5, D.cz, `${L.icon} ${L.name} 철도 매출 +${fmtW(inc)}`, '#ffe08a');
+      if (typeof hudIncome === 'function') hudIncome(inc);
+      Sound.coin();
+    }
+  }
+  // 2) 열차 운행: A선 정차 열차(감속 → 정차·승객 하차 → 재출발) · B선 반대 방향 통과 열차
+  railRt.t = (railRt.t + sdt) % TRAIN_CYCLE;
+  const t = railRt.t;
+  const A = railRt.trainA, B = railRt.trainB;
+  if (A) {
+    let x, vis = true;
+    if (t < TRAIN_APPROACH) {
+      const k = t / TRAIN_APPROACH, e = 1 - (1 - k) * (1 - k);
+      x = -190 + 190 * e; railRt.phase = 'approach';
+    } else if (t < TRAIN_DWELL_END) {
+      x = TRAIN_STOP_X; railRt.phase = 'dwell';
+      if (!railRt.paxDone && t >= TRAIN_APPROACH + 0.7) {
+        railRt.paxDone = true;
+        const n = L.pax || 4;
+        let spawned = 0;
+        for (let i = 0; i < n; i++) {
+          if (guests.length >= maxGuests()) break;
+          if (!getAvailableRooms().length && Math.random() < 0.7) continue;
+          spawnTrainGuest(spawned + i);
+          spawned++;
+        }
+        if (spawned > 0 && typeof toast === 'function') toast(`🚄 ${L.name} 도착! 승객 ${spawned}명이 연결통로로 호텔에 들어옵니다`);
+        Sound.bell();
+        scheduleNextArrival();
+      }
+    } else if (t < TRAIN_DEPART_END) {
+      const k = (t - TRAIN_DWELL_END) / (TRAIN_DEPART_END - TRAIN_DWELL_END);
+      x = 230 * k * k; railRt.phase = 'depart';
+    } else {
+      vis = false; x = 230; railRt.phase = 'idle'; railRt.paxDone = false;
+    }
+    A.visible = vis; A.position.x = x;
+  }
+  if (B) {
+    const tb = (t + TRAIN_CYCLE - 12) % TRAIN_CYCLE;   // 정차 열차가 떠난 뒤 반대 방향으로 통과
+    if (tb < 9) { B.visible = true; B.position.x = 210 - 420 * (tb / 9); }
+    else B.visible = false;
+  }
+}
+/* 5차: 제국 마일스톤 자동 달성 판정 — 달성하면 보상금 + 명성 + 배지 */
+function checkEmpire() {
+  if (!state.empire) state.empire = { claimed: {} };
+  if (!state.empire.claimed) state.empire.claimed = {};
+  for (let i = 0; i < EMPIRE_DEFS.length; i++) {
+    const m = EMPIRE_DEFS[i];
+    if (state.empire.claimed[m.id]) continue;
+    if (m.cur() >= m.target) {
+      state.empire.claimed[m.id] = state.day || 1;
+      state.money += m.reward; state.fame = (state.fame || 0) + m.fame;
+      if (typeof toast === 'function') toast(`🏆 제국 마일스톤 달성! ${m.icon} ${m.name} — 보상 ${fmtW(m.reward)} · 명성 +${m.fame}`);
+      Sound.starUp();
+      if (typeof missionResultFx === 'function') missionResultFx('empire', m, { reward: m.reward, fame: m.fame });
+      if (typeof openPanel !== 'undefined' && openPanel === 'manage' && manageTab === 'empire' && typeof renderSheet === 'function') renderSheet();
+      if (typeof saveState === 'function') saveState();
+    }
+  }
+}
+
 function updateSim(dtRaw, wallDt) {
   const speed = state.speed;
   const sdt = Math.min(dtRaw, 0.1) * speed;
@@ -8880,9 +9715,13 @@ function updateSim(dtRaw, wallDt) {
     while (state.hour >= 24) { state.hour -= 24; endOfDay(); }
     // 매일 짝수날 09시 이벤트
     if (!dayEventShown && state.dayEvent === null && state.day % 2 === 0 && state.hour >= 9) startDayEvent();
-    // 도착
+    // 도착 (5차: 한 번에 단체 손님이 몰려온다)
     arrivalTimer -= sdt;
-    if (arrivalTimer <= 0) { trySpawnArrival(); scheduleNextArrival(); }
+    if (arrivalTimer <= 0) {
+      const grp = arrivalGroupSize();
+      for (let k = 0; k < grp; k++) trySpawnArrival();
+      scheduleNextArrival();
+    }
     // 손님 업데이트
     for (let i = guests.length - 1; i >= 0; i--) {
       const g = guests[i];
@@ -8899,7 +9738,7 @@ function updateSim(dtRaw, wallDt) {
       }
       updateMove(g, sdt);
       if (g.waveT > 0) g.waveT -= sdt; if (g.cleanT > 0) g.cleanT -= sdt;
-      if (g.room && !g.checkoutFlag && (g.state === 'inRoom' || g.state === 'atFac' || g.state === 'toFac' || g.state === 'returnFac')) {
+      if (g.room && !g.checkoutFlag && (g.state === 'inRoom' || g.state === 'atFac' || g.state === 'toFac' || g.state === 'returnFac' || g.state === 'toLm' || g.state === 'atLm' || g.state === 'returnLm')) {
         g.stayLeft -= sdt;
         if (g.stayLeft <= 0) g.checkoutFlag = true;
       }
@@ -8907,16 +9746,22 @@ function updateSim(dtRaw, wallDt) {
       else if (g.state === 'atFac') {
         g.timer -= sdt;
         if (g.timer <= 0) { if (g.checkoutFlag) checkoutFromFacility(g); else leaveFacility(g); }
+      } else if (g.state === 'atLm') {
+        g.timer -= sdt;
+        if (g.timer <= 0) leaveLandmark(g);
       }
     }
     updateStaff(sdt);
     updateQueue(sdt);
     updateVehicles(sdt);
+    updateRail(sdt);
     updateGameEvents(sdt);
     updateLandmarks(sdt);
     updateMarket(sdt);
     updateMissions(sdt);
     updateAutomation(sdt);
+    empireT += sdt;
+    if (empireT > 0.5) { empireT = 0; checkEmpire(); }
   }
   // 표시 가시성 (층별 보기)
   for (const g of guests) {
@@ -9042,7 +9887,7 @@ function offlineDailyRates() {
   /* 2) 수요: 실제 도착 간격 공식(scheduleNextArrival)과 같은 식으로 하루 기대 투숙 수 → 가동률(fill) */
   const roomsN = roomList.length;
   const cap = Math.max(0.45, roomsN);
-  const arrivalsPerHour = Math.max(0.12, cap * (1 + 0.25 * stars) * priceDemand * satF * accD) / 20 * (1 + gameAvgDem);
+  const arrivalsPerHour = Math.max(0.25, cap * (1 + 0.35 * stars) * priceDemand * satF * accD * landmarkDemand() * corridorDemand()) / 20 * (1 + gameAvgDem);
   const demandStaysDay = O.DAY_WINDOW_H * arrivalsPerHour;
   const fill = capacityStays > 0 ? clamp(demandStaysDay / capacityStays, 0.08, 0.95) : 0;
   const roomDay = roomFullDay * fill;
@@ -9060,7 +9905,7 @@ function offlineDailyRates() {
       if (!b || b.type !== 'facility') return;
       const T = FACILITY_TYPES[b.key]; const lvl = b.lvl || 1;
       let fee = T.fee * (1 + 0.35 * (lvl - 1)) * (1 + starRevBonus());
-      if ((b.key === 'restaurant' || b.key === 'cafe') && state.staff.chef.count > 0) fee *= (1 + 0.12 * (state.staff.chef.skill - 1) * gmEfficiency());
+      if ((b.key === 'restaurant' || b.key === 'cafe') && state.staff.chef.count > 0) fee *= chefFeeMult();
       fee *= offlineStyleBonus(b.style) * skelOfLevel(lv).facFee;
       addW('fac', T.appeal * (1 + 0.3 * (lvl - 1)), fee);
     });
@@ -9083,10 +9928,16 @@ function offlineDailyRates() {
   const pdef = infraLevelDef('parking');
   if (pdef) parkDay = checkinsDay * pdef.carShare * pdef.fee + pdef.fee * (8 + 4 * infraLvl('parking'));
 
-  /* 4차: 랜드마크 일일 매출 · 주식 배당 · M&A 자회사 수익 */
+  /* 4차: 랜드마크 일일 매출 · 주식 배당 · M&A 자회사 수익 / 5차: 철도·환승 매출 */
   const landmarkDay = landmarkDailyIncome() * (1 + starRevBonus());
   const divDay = dailyDividend();
   const acqDay = dailyAcqIncome();
+  let railDay = 0;
+  const rl = infraLevelDef('rail');
+  if (rl) {
+    const RD = INFRA_DEFS.rail;
+    railDay = Math.round(rl.hourIncome * (RD.closeH - RD.openH) * (1 + starRevBonus()) + rl.pax * rl.fare * 32 * (1 + starRevBonus()));
+  }
 
   /* 4) 운영비(인건비 · 유지비) — endOfDay와 같은 공식 */
   const wages = Math.round(staffDailyWages());
@@ -9104,13 +9955,13 @@ function offlineDailyRates() {
   upkeep = Math.round(upkeep * upkeepMultTotal());
   const costDay = wages + upkeep;
 
-  const grossDay = roomDay + facDay + outDay + parkDay + gameDay + landmarkDay + divDay + acqDay;
+  const grossDay = roomDay + facDay + outDay + parkDay + gameDay + landmarkDay + divDay + acqDay + railDay;
   const rawNetDay = grossDay - costDay;
   // 오프라인 적자 방지 + 최소 보정: 총수익의 25%(또는 최소 일 순수익) 이상은 항상 순수익으로 남는다
   const floorNetDay = grossDay > 0 ? Math.max(grossDay * O.MIN_MARGIN, O.MIN_DAY_NET) : 0;
   const netDay = Math.max(rawNetDay, floorNetDay);
 
-  return { stars, fill, roomDay, facDay, outDay, parkDay, gameDay, landmarkDay, divDay, acqDay, grossDay, wages, upkeep, costDay, rawNetDay, floorNetDay, netDay };
+  return { stars, fill, roomDay, facDay, outDay, parkDay, gameDay, landmarkDay, divDay, acqDay, railDay, grossDay, wages, upkeep, costDay, rawNetDay, floorNetDay, netDay };
 }
 
 function fmtOfflineDur(sec) {
@@ -9143,8 +9994,9 @@ function calcOfflineSettlement(nowMs) {
   const landmarkAmt = Math.round((R.landmarkDay || 0) * gameDays);
   const divAmt = Math.round((R.divDay || 0) * gameDays);
   const acqAmt = Math.round((R.acqDay || 0) * gameDays);
+  const railAmt = Math.round((R.railDay || 0) * gameDays);
   const costAmt = Math.round(R.costDay * gameDays);
-  const rawAmt = roomAmt + facAmt + outAmt + parkAmt + gameAmt + landmarkAmt + divAmt + acqAmt - costAmt;
+  const rawAmt = roomAmt + facAmt + outAmt + parkAmt + gameAmt + landmarkAmt + divAmt + acqAmt + railAmt - costAmt;
   const floorAmt = Math.round(R.floorNetDay * gameDays);
   // 최소 보정액은 자리 비운 시간에 비례해 키운다 (15초 같은 짧은 부재에 ₩30을 통째로 주지 않도록)
   const minPay = Math.max(1, Math.round(O.MIN_PAYOUT * Math.min(1, elapsedSec / 60)));
@@ -9153,7 +10005,7 @@ function calcOfflineSettlement(nowMs) {
 
   return {
     elapsedSec, capped, gameDays,
-    roomAmt, facAmt, outAmt, parkAmt, gameAmt, landmarkAmt, divAmt, acqAmt, costAmt, bonusAmt, amount,
+    roomAmt, facAmt, outAmt, parkAmt, gameAmt, landmarkAmt, divAmt, acqAmt, railAmt, costAmt, bonusAmt, amount,
     hourlyNet: Math.round(R.netDay), stars: R.stars, fill: R.fill,
     at: now,
   };
@@ -9163,7 +10015,7 @@ function mergeOfflineSettlement(a, b) {
   if (!a) return b || null;
   if (!b) return a;
   const m = Object.assign({}, a);
-  ['elapsedSec', 'gameDays', 'roomAmt', 'facAmt', 'outAmt', 'parkAmt', 'gameAmt', 'landmarkAmt', 'divAmt', 'acqAmt', 'costAmt', 'bonusAmt', 'amount'].forEach(k => { m[k] = (a[k] || 0) + (b[k] || 0); });
+  ['elapsedSec', 'gameDays', 'roomAmt', 'facAmt', 'outAmt', 'parkAmt', 'gameAmt', 'landmarkAmt', 'divAmt', 'acqAmt', 'railAmt', 'costAmt', 'bonusAmt', 'amount'].forEach(k => { m[k] = (a[k] || 0) + (b[k] || 0); });
   m.capped = !!(a.capped || b.capped);
   m.at = b.at;
   return m;
@@ -9204,12 +10056,13 @@ let marketRefreshT = 0, missionUiT = 0;
 
 function fovNow() { return window.innerWidth / Math.max(1, window.innerHeight) < 0.8 ? 46 : 36; }
 /* 카메라가 올라갈 수 있는 최고 높이(최상층 꼭대기) */
-function camYMax() { return ANNEX_FLOORS * CFG.H + 6; }
+function camYMax() { return Math.max(ANNEX_FLOORS, MAX_FLOORS) * CFG.H + 8; }
 /* 최상층 꼭대기 높이 — 5F 이상을 올리면 옥상 왕관(+첨탑)까지 포함, 신관이 있으면 신관 꼭대기도 */
 function bldgTopY() {
   const top = topUnlockedLevel();
   let y = (top + 1) * CFG.H;
   if (top > 3) y += 7;
+  if (layoutOfBuilding(0) === 'cross') y += 8;   // 5차: 십자형 중앙 타워 첨탑
   for (let k = 1; k <= ANNEX_MAX; k++) {
     if (!annexRecord(k)) continue;
     const ti = annexTopIdx(k);
@@ -9308,6 +10161,11 @@ function presetGoal(name) {
       const isFerris = D.kind === 'ferriswheel';
       return { az: 0.5, el: 0.42, target: new THREE.Vector3(D.cx, isFerris ? 11 : 4.5, D.cz), radius: Math.max(rW(D.w * (narrow ? 0.86 : 1.1)), rH(isFerris ? 42 : 30)) };
     }
+    case 'rail': {
+      // 5차: 섬 북쪽 KTX 역사·승강장·정차 열차를 북동쪽에서 한 화면에 (열차 옆모습 + 돔 역사 + 스카이라인)
+      const narrow = asp < 0.8;
+      return { az: 2.0, el: 0.32, target: new THREE.Vector3(0, 2.5, -62), radius: Math.max(rW(narrow ? 42 : 58), rH(narrow ? 26 : 34)) };
+    }
     default: {
       // 호텔 전경: 건물이 높을수록 카메라를 멀리·높게 잡아 꼭대기(첨탑)까지 한 화면에 담는다.
       // 위쪽은 HUD 뒤로 덜 가리도록 위 여유(0.58)를 좀 더 잡고, 아래쪽은 바닥 광장(0.85)까지 보여 준다.
@@ -9350,7 +10208,7 @@ function updateCameraTween(dt) {
   cam.el = clamp(cam.el, 0.06, 1.42);
   cam.radius = clamp(cam.radius, 4.5, 285);
   cam.target.x = clamp(cam.target.x, -150, 150);
-  cam.target.z = clamp(cam.target.z, -58, 104);
+  cam.target.z = clamp(cam.target.z, -78, 104);   // 5차: 북쪽 KTX 기차역(z≈-59)까지 볼 수 있게 확장
   cam.target.y = clamp(cam.target.y, -1, camYMax());
   if (camera.fov !== fovNow()) { camera.fov = fovNow(); camera.updateProjectionMatrix(); }
   const ce = Math.cos(cam.el), se = Math.sin(cam.el);
@@ -9572,7 +10430,12 @@ function refreshHUD(force) {
   const ev = dayEvent();
   const gToday = gameTodayList();
   const gLive = INFRA_STADIUMS.filter(k => stadiumGameActive(k));
-  if (gLive.length) {
+  const railLvlNow = infraLvl('rail');
+  if (railLvlNow > 0 && railRt.phase === 'dwell') {
+    const RL = INFRA_DEFS.rail.levels[railLvlNow];
+    evb.className = 'evbadge show rail';
+    evb.textContent = `🚄 ${RL.name} 열차 정차 중! 승객이 연결통로로 호텔에 들어옵니다`;
+  } else if (gLive.length) {
     const k = gLive[0]; const D = INFRA_DEFS[k]; const L = D.levels[infraLvl(k)];
     evb.className = 'evbadge show live';
     evb.textContent = `${D.icon} 홈 경기 진행 중! ${L.name} — 직관 팬 몰려오는 중 · 객실 요금 +${Math.round(L.rate * 100)}%`;
@@ -9637,7 +10500,7 @@ function updateSideBtns() {
   const bt2 = document.getElementById('btnTime');
   if (bt2) { bt2.querySelector('span').textContent = PHASE_INFO[ph][0]; bt2.querySelector('small').textContent = PHASE_INFO[ph][1]; }
   const bt3 = document.getElementById('btnCam');
-  if (bt3) bt3.querySelector('small').textContent = { hotel: '호텔', iso: '아이소', cut: '단면', roof: '루프탑', resort: '전체', front: '정문', sports: '경기장', landmark: '랜드마크' }[camPresetName] || '시점';
+  if (bt3) bt3.querySelector('small').textContent = { hotel: '호텔', iso: '아이소', cut: '단면', roof: '루프탑', resort: '전체', front: '정문', sports: '경기장', landmark: '랜드마크', rail: '기차역' }[camPresetName] || '시점';
 }
 function onFloorAll() { Sound.click(); viewFloor = 'all'; applyFloorVisibility(); updateFloorStrip(); camPresetName = 'hotel'; setPreset('hotel'); }
 function onFloorBtn(lv) {
@@ -9657,6 +10520,7 @@ function applyFloorVisibility() {
   if (plotRoot) plotRoot.visible = (viewFloor === 'all');
   if (infraRoot) infraRoot.visible = (viewFloor === 'all');
   if (landmarkRoot) landmarkRoot.visible = (viewFloor === 'all');
+  if (corridorRoot) corridorRoot.visible = (viewFloor === 'all');
   if (elevGroup) elevGroup.visible = true;
   for (let k = 1; k <= ANNEX_MAX; k++) {
     const g = annexGroups[k]; if (!g) continue;
@@ -9769,7 +10633,7 @@ function actBuiltUpgrade() {
 function focusInfra(key) {
   const D = INFRA_DEFS[key]; if (!D) return;
   if (viewFloor !== 'all') { viewFloor = 'all'; applyFloorVisibility(); updateFloorStrip(); }
-  camPresetName = D.kind === 'stadium' ? 'sports' : 'front';
+  camPresetName = D.kind === 'stadium' ? 'sports' : D.kind === 'rail' ? 'rail' : 'front';
   setPreset(camPresetName);
 }
 function actBuildInfra(key) {
@@ -9900,8 +10764,17 @@ function actBuildAnnex(plotIdx, skelKey) {
   const cost = Math.round(ANNEX_BUILD_COST * sk.costMul);
   if (state.money < cost) { Sound.error(); toast(`자금이 부족해요 (${fmtW(cost - state.money)} 부족)`); return; }
   state.money -= cost;
-  state.annexes[id - 1] = { id, plot: plotIdx, skel: skelKey, invested: cost, remodelCount: 0 };
+  const layKey = LAYOUT_DEFS[newAnnexLayout] ? newAnnexLayout : 'line';   // 5차 추가요청: 신관 건축 시 평면 레이아웃 선택
+  state.annexes[id - 1] = { id, plot: plotIdx, skel: skelKey, layout: layKey, invested: cost, remodelCount: 0 };
   state.plots[plotIdx].built = { type: 'annex', annexId: id, lvl: 1, invested: cost };
+  // 새 신관의 모든 층 슬롯 정의를 선택한 평면 레이아웃으로 맞춘다
+  for (let i = 0; i < ANNEX_FLOORS; i++) {
+    const alv = annexLevelOf(id, i);
+    const defs = buildTaggedSlotDefs(alv, layKey, { e: 0, w: 0 });
+    FLOOR_DEFS[alv].slots = defs;
+    state.floors[alv].wings = { e: 0, w: 0 };
+    state.floors[alv].slots = defs.map(d => ({ tag: d.tag, built: null }));
+  }
   const lv0 = annexLevelOf(id, 0);
   state.floors[lv0].unlocked = true;
   syncAnnexWorld();
@@ -9909,10 +10782,10 @@ function actBuildAnnex(plotIdx, skelKey) {
   rebuildPlot(plotIdx);
   viewFloor = 'all'; applyFloorVisibility(); updateFloorStrip();
   Sound.build(); Sound.starUp();
-  toast(`🏗 ${annexName(id)} 신축 완공! (${sk.icon} ${sk.name})`);
+  toast(`🏗 ${annexName(id)} 신축 완공! (${sk.icon} ${sk.name} · ${LAYOUT_DEFS[layKey].icon} ${LAYOUT_DEFS[layKey].name})`);
   selTarget = { kind: 'annex', id };
   camPresetName = 'hotel'; setPreset('hotel');
-  saveState(); checkStarUp(); refreshHUD(true); renderSheet();
+  saveState(); checkStarUp(); checkEmpire(); refreshHUD(true); renderSheet();
 }
 function actBuildBridge(a, b, f) {
   const lo = Math.min(a, b), hi = Math.max(a, b);
@@ -9969,6 +10842,112 @@ function actRemodel(b, skelKey) {
   Sound.build(); Sound.starUp();
   toast(`🎨 ${b === 0 ? '본관' : annexName(b)} 외관 리모델링 완공! (${sk.icon} ${sk.name})`);
   saveState(); checkStarUp(); refreshHUD(true); renderSheet();
+}
+let newAnnexLayout = 'line';     // 5차 추가요청: 신관 신축 시 고르는 평면 레이아웃
+/* =====================================================================
+   5차 추가요청: 평면 레이아웃(I/L/U/＋) 변경 · 가로 날개 증축 액션
+   ===================================================================== */
+function actSetLayout(bldg, key) { Sound.click(); applyLayoutChange(bldg, key); }
+function actPickAnnexLayout(key) { if (!LAYOUT_DEFS[key]) return; newAnnexLayout = key; Sound.click(); renderSheet(); }
+function applyLayoutChange(bldg, newKey) {
+  if (!LAYOUT_DEFS[newKey]) return false;
+  const curKey = layoutOfBuilding(bldg);
+  if (curKey === newKey) { toast('이미 같은 평면이에요'); return false; }
+  const cost = LAYOUT_DEFS[newKey].cost;
+  if (state.money < cost) { Sound.error(); toast(`자금이 부족해요 (${fmtW(cost - state.money)} 부족)`); return false; }
+  const floors = [];
+  for (let lv = 1; lv < FLOOR_DEFS.length; lv++) if ((FLOOR_DEFS[lv].bldg || 0) === bldg) floors.push(lv);
+  // 1단계: 새 슬롯 배치와 이전 계획 검증 (객실·시설은 태그로 자동 이전, 넘치는 것은 빈 슬롯으로)
+  const plans = []; let ok = true;
+  for (const lv of floors) {
+    const f = state.floors[lv]; if (!f) continue;
+    const oldDefs = FLOOR_DEFS[lv].slots;
+    const byTag = {}; oldDefs.forEach((d, i) => { if (f.slots[i] && f.slots[i].built) byTag[d.tag] = f.slots[i].built; });
+    const newDefs = buildTaggedSlotDefs(lv, newKey, f.wings);
+    const newTags = {}; newDefs.forEach(d => { newTags[d.tag] = 1; });
+    const leftovers = Object.keys(byTag).filter(t => !newTags[t]).map(t => byTag[t]);
+    const newSlots = newDefs.map(d => ({ tag: d.tag, built: (newTags[d.tag] && byTag[d.tag]) ? byTag[d.tag] : null }));
+    for (const b of leftovers) { const e = newSlots.find(x => !x.built); if (!e) { ok = false; break; } e.built = b; }
+    if (!ok) break;
+    plans.push({ lv: lv, newDefs: newDefs, newSlots: newSlots });
+  }
+  if (!ok) { Sound.error(); toast('새 평면으로 옮길 빈 슬롯이 부족해요 — 일부 객실·시설을 철거하거나 날개를 먼저 늘려 주세요'); return false; }
+  state.money -= cost;
+  if (bldg === 0) state.mainLayout = newKey; else { const a = annexRecord(bldg); if (a) a.layout = newKey; }
+  for (const p of plans) {
+    FLOOR_DEFS[p.lv].slots = p.newDefs;
+    state.floors[p.lv].slots = p.newSlots;
+    if (state.floors[p.lv].unlocked) rebuildFloorShellAndSlots(p.lv);
+  }
+  if (bldg === 0) { updateRoofCap(); rebuildElevator(); } else { updateAnnexRoof(bldg); syncAnnexWorld(); }
+  applyFloorVisibility();
+  Sound.build(); Sound.starUp();
+  toast(`🧩 ${bldg === 0 ? '본관' : annexName(bldg)} 평면 레이아웃 변경 완공! ${LAYOUT_DEFS[newKey].icon} ${LAYOUT_DEFS[newKey].name} — 슬롯이 새 형태로 재배치됐어요`);
+  saveState(); checkStarUp(); checkEmpire(); refreshHUD(true); renderSheet();
+  return true;
+}
+function actExpandWing(lv, side) {
+  const f = state.floors[lv]; if (!f || !f.unlocked || lv === 0) return;
+  if (!f.wings) f.wings = { e: 0, w: 0 };
+  const cur = (f.wings[side] | 0); if (cur >= 2) return;
+  const step = cur;
+  if (starCount() < WING_STARS[step]) { Sound.error(); toast(`★${WING_STARS[step]} 등급이 필요해요`); return; }
+  const cost = wingCost(lv, step);
+  if (state.money < cost) { Sound.error(); toast(`자금이 부족해요 (${fmtW(cost - state.money)} 부족)`); return; }
+  state.money -= cost;
+  f.wings[side] = cur + 1;
+  const oldDefs = FLOOR_DEFS[lv].slots;
+  const byTag = {}; oldDefs.forEach((d, i) => { if (f.slots[i] && f.slots[i].built) byTag[d.tag] = f.slots[i].built; });
+  const newDefs = buildTaggedSlotDefs(lv, layoutOfLevel(lv), f.wings);
+  FLOOR_DEFS[lv].slots = newDefs;
+  f.slots = newDefs.map(d => ({ tag: d.tag, built: byTag[d.tag] || null }));
+  rebuildFloorShellAndSlots(lv);
+  const b = bldgOf(lv);
+  if (b) { updateAnnexRoof(b); } else { updateRoofCap(); }
+  applyFloorVisibility();
+  Sound.build(); Sound.starUp();
+  toast(`🪟 ${floorLabel(lv)} ${side === 'e' ? '오른쪽(동)' : '왼쪽(서)'} 날개 ${cur + 1}단계 증축 완공! 슬롯 +2개 · 건물이 옆으로 넓어졌어요`);
+  saveState(); checkStarUp(); checkEmpire(); refreshHUD(true); renderSheet();
+}
+function onPickFloor(lv) { openPanel = 'build'; selTarget = { kind: 'floor', level: lv }; demolisAsk = false; Sound.click(); renderSheet(); }
+function renderFloorCard(lv) {
+  const d = FLOOR_DEFS[lv]; const f = state.floors[lv]; const b = d.bldg || 0;
+  if (!f || !f.unlocked) return ['층 관리', '<p class="note">아직 열리지 않은 층이에요.</p>'];
+  const sk = skelOfLevel(lv);
+  let nRoom = 0, nFac = 0, nEmpty = 0, nWing = 0;
+  FLOOR_DEFS[lv].slots.forEach((sd, i) => { const bt = f.slots[i] && f.slots[i].built; if (!bt) nEmpty++; else if (bt.type === 'room') nRoom++; else nFac++; if (sd.wing) nWing++; });
+  const lay = layoutOfLevel(lv);
+  let h = `<div class="rowcard"><div class="rc-top"><span class="opt-ic">🏗</span><b>${b ? annexShort(b) + ' ' : ''}${d.bldg ? (d.aIdx + 1) + 'F' : d.label}</b><span class="lvlbadge">슬롯 ${FLOOR_DEFS[lv].slots.length}개</span></div>
+    <div class="rc-status">${sk.icon} ${sk.name} · ${LAYOUT_DEFS[lay].icon} ${LAYOUT_DEFS[lay].name}${nWing ? ` · 날개 슬롯 ${nWing}개` : ''}</div>
+    <p class="note">객실 ${nRoom} · 시설 ${nFac} · 빈 슬롯 ${nEmpty}</p></div>`;
+  h += `<div class="sec-h">🪟 가로 날개 증축 (옆으로 넓히기 · 단계당 슬롯 +2개)</div>`;
+  [['w', '⬅ 왼쪽(서) 날개'], ['e', '오른쪽(동) 날개 ➡']].forEach(([side, nm]) => {
+    const cur = ((f.wings && f.wings[side]) | 0);
+    if (cur >= 2) { h += `<div class="perk on"><span class="pk">✅</span><span>${nm} 2단계 완성 (슬롯 +4개)</span></div>`; return; }
+    const cost = wingCost(lv, cur); const need = WING_STARS[cur];
+    const ok = starCount() >= need && state.money >= cost;
+    h += `<button class="btn gold" style="margin-top:6px" onclick="actExpandWing(${lv}, '${side}')" ${ok ? '' : 'disabled'}>🪟 ${nm} ${cur + 1}단계 증축 · ${fmtW(cost)}${starCount() < need ? ` (★${need} 필요)` : (state.money < cost ? ` (자금 ${fmtW(cost - state.money)} 부족)` : '')}</button>`;
+  });
+  h += `<p class="note">가로 날개는 그 층의 복도·객실을 좌·우로 이어 붙여 건물 폭과 실제 객실 슬롯을 늘려요. 3D 층도 옆으로 넓어집니다.</p>`;
+  h += `<div class="sec-h">🚪 이 층 슬롯 (${FLOOR_DEFS[lv].slots.length}개)</div>`;
+  FLOOR_DEFS[lv].slots.forEach((sd, i) => {
+    const bt = f.slots[i] && f.slots[i].built; const T = bt ? typeDef(bt) : null;
+    h += `<button class="opt" onclick="onPickSlot(${lv}, ${i})"><span class="opt-ic">${T ? T.icon : '➕'}</span><span class="opt-main"><b>${bt ? T.name : '빈 슬롯'}${sd.wing ? ' · 날개' : (sd.block ? ' · 레이아웃 블록' : '')}</b><small>${bt ? (bt.type === 'room' ? '객실' : '시설') + ' · Lv.' + (bt.lvl || 1) : '탭하여 건설'}</small></span><span class="opt-cost">${bt ? 'Lv.' + (bt.lvl || 1) : '＋'}</span></button>`;
+  });
+  h += `<button class="btn" style="margin-top:8px" onclick="actBuildBack()">← 건설 허브로</button>`;
+  return [`🏗 ${b ? annexShort(b) + ' ' : ''}${d.bldg ? (d.aIdx + 1) + 'F' : d.label} 관리 · 가로 날개 증축`, h];
+}
+/* 평면 레이아웃 선택 그리드 (본관·신관 공용) */
+function layoutGridHtml(bldg) {
+  const cur = layoutOfBuilding(bldg);
+  let h = `<div class="grid2">`;
+  LAYOUT_ORDER.forEach(k => {
+    const L = LAYOUT_DEFS[k]; const on = cur === k;
+    h += `<button class="plvl ${on ? 'on' : ''}" onclick="actSetLayout(${bldg}, '${k}')" ${on ? 'disabled' : ''}><b>${L.icon} ${L.name}</b><small>${on ? '현재 평면' : fmtW(L.cost)}</small></button>`;
+  });
+  h += `</div>`;
+  LAYOUT_ORDER.forEach(k => { const L = LAYOUT_DEFS[k]; h += `<p class="note">${L.icon} <b>${L.name}</b> — ${L.desc}</p>`; });
+  return h;
 }
 function actBuildBack() { selTarget = null; demolisAsk = false; Sound.click(); renderSheet(); }
 function actSetPriceLevel(i) { state.priceLevel = i; Sound.click(); saveState(); refreshHUD(true); renderSheet(); }
@@ -10055,6 +11034,7 @@ function actReset() {
   try { localStorage.removeItem(CFG.SAVE_KEY); } catch (e) {}
   const oldTheme = state.theme;
   // 1) 상태 새로
+  resetFloorDefsToBase();
   state = defaultState();
   state.theme = oldTheme || 'city';
   state.lastActiveAt = Date.now();
@@ -10065,7 +11045,7 @@ function actReset() {
   if (typeof resetAllShells === 'function') resetAllShells();
   if (typeof elevState !== 'undefined' && elevState) { elevState.cabY = 0; elevState.targetY = 0; }
   uiStyle = 0; manageTab = 'price'; _hiddenActiveAt = 0; _offlineBusy = false;
-  landmarkDemolisAsk = false; marketRefreshT = 0; missionUiT = 0;
+  landmarkDemolisAsk = false; marketRefreshT = 0; missionUiT = 0; newAnnexLayout = 'line';
   try { closeMissionModal(); } catch (e) {}
   // 4) 상태 기준으로 월드·시뮬 다시 구축
   saveState(true);
@@ -10119,6 +11099,8 @@ function renderSheet() {
       [title, html] = renderInfraCard(t.key);
     } else if (t && t.kind === 'landmark') {
       [title, html] = renderLandmarkCard(t.key);
+    } else if (t && t.kind === 'floor') {
+      [title, html] = renderFloorCard(t.level);
     } else { title = '🏗 건설'; html = renderBuildHub(); }
   } else if (openPanel === 'manage') {
     [title, html] = renderManagePanel();
@@ -10139,6 +11121,18 @@ function renderSheet() {
 
 function renderBuildHub() {
   let h = '';
+  // 5차 추가요청: 호텔 평면 레이아웃 선택 + 가로 날개 증축
+  h += `<div class="sec-h">🧩 호텔 평면 레이아웃 (본관 · 선택/변경)</div>`;
+  h += layoutGridHtml(0);
+  h += `<div class="sec-h">🪟 층별 가로 날개 증축 (좌·우 확장)</div>`;
+  h += `<p class="note">객실·시설이 있는 층의 슬롯을 탭하고 그 ↓ 나오는 <b>「층 관리 · 가로 날개 증축」</b>에서 좌·우 날개를 증축할 수 있어요. 아래에서 층을 바로 고를 수도 있어요.</p><div class="chips">`;
+  const wingFloors = [];
+  for (let lv = 1; lv < FLOOR_DEFS.length; lv++) if (state.floors[lv].unlocked) wingFloors.push(lv);
+  wingFloors.slice(0, 24).forEach(lv => {
+    const w = wingsOfLevel(lv); const wc = ((w.e | 0) + (w.w | 0));
+    h += `<button class="chip" onclick="onPickFloor(${lv})">${floorLabel(lv)}${wc ? ' 🪟' + wc : ''}</button>`;
+  });
+  h += `</div>`;
   // 본관 외관 리모델링 + 신관(다동)
   const curMain = ANNEX_SKELETONS[state.mainSkel || 'glass'] || ANNEX_SKELETONS.glass;
   h += `<div class="sec-h">🏗 신관 (다동 · 최대 ${ANNEX_MAX}동) · 외관 리모델링</div>`;
@@ -10157,7 +11151,7 @@ function renderBuildHub() {
   const locked = [];
   for (let lv = 0; lv < ANNEX_BASE; lv++) if (!state.floors[lv].unlocked) locked.push(lv);
   if (locked.length) {
-    h += `<div class="sec-h">🏗 본관 층 증축 (최대 12층)</div>`;
+    h += `<div class="sec-h">🏗 본관 층 증축 (최대 ${MAX_FLOORS}층)</div>`;
     for (const lv of locked) {
       const d = FLOOR_DEFS[lv]; const ok = starCount() >= d.reqStars; const afford = state.money >= d.cost;
       const ic = lv >= 4 ? '🏙️' : '🏢';
@@ -10230,6 +11224,12 @@ function renderBuildHub() {
     for (const [lv, si] of empties.slice(0, 16)) h += `<button class="chip" onclick="onPickSlot(${lv},${si})">${floorLabel(lv)} 슬롯 ${si + 1} ＋</button>`;
     h += `</div>`;
   }
+  // 5차: 연결통로 컬렉션 (시설을 지으면 자동으로 연결되는 글래스 스카이워크)
+  h += `<div class="sec-h">🌉 연결통로 (${corridorCount()}/${CORRIDOR_ORDER.length} 연결 · 시설 건설 시 자동 시공)</div>`;
+  CORRIDOR_ORDER.forEach(key => {
+    const C = CORRIDOR_DEFS[key]; const lv = corridorLvl(key);
+    h += `<div class="histrow"><span class="hday">${C.icon}</span><span style="flex:1">${C.name} <small style="color:var(--muted)">${lv > 0 ? '무빙워크 Lv.' + lv + ' · 등급 +' + (0.6 * lv).toFixed(1) : (C.src === 'infra' ? '인프라' : '랜드마크') + ' 건설 시 연결'}</small></span><span class="hnet" style="width:auto;color:${lv > 0 ? 'var(--good)' : 'var(--dim)'}">${lv > 0 ? '🟢 연결됨 Lv.' + lv : '⬜ 미연결'}</span></div>`;
+  });
   h += `<p class="note">3D 화면에서 금빛 <b>＋</b> 가 있는 빈 슬롯·부지를 탭해도 바로 건설할 수 있어요.
   <b>루프탑 시설</b>(인피니티 풀·스카이바)은 그 건물의 <b>현재 최상층(옥상)</b> 슬롯에서만 지을 수 있고, 위에 층을 증축하면 새 옥상으로 자동으로 옮겨져요.</p>`;
   return h;
@@ -10300,6 +11300,8 @@ function renderAnnexSite() {
 function renderAnnexSkel(plotIdx) {
   const P = PLOT_DEFS[plotIdx];
   let h = `<div class="rowcard"><div class="rc-top"><span class="opt-ic">🏗</span><b>${ANNEX_PLOT_NAMES[plotIdx]}</b><span class="lvlbadge">부지 ${P.code}</span></div><p class="note">건물 <b>뼈대(외관 골조)</b>를 먼저 고르세요. 뼈대마다 외관·실루엣·재질은 물론 보너스도 달라요. 짓고 나서 <b>외관 리모델링</b>으로 바꿀 수도 있어요.</p></div>`;
+  // 5차 추가요청: 신관 건축 시 평면 레이아웃 선택
+  h += `<div class="sec-h">🧩 신관 평면 레이아웃 선택</div><div class="chips">${LAYOUT_ORDER.map(k => `<button class="chip ${newAnnexLayout === k ? 'on' : ''}" onclick="actPickAnnexLayout('${k}')">${LAYOUT_DEFS[k].icon} ${LAYOUT_DEFS[k].name}</button>`).join('')}</div><p class="note">${LAYOUT_DEFS[newAnnexLayout].desc} — 짓고 나서도 신관 관리에서 바꿀 수 있어요.</p>`;
   SKEL_ORDER.forEach(k => {
     const s = ANNEX_SKELETONS[k]; const cost = Math.round(ANNEX_BUILD_COST * s.costMul);
     const poor = state.money < cost;
@@ -10375,6 +11377,8 @@ function renderAnnexCard(id) {
   for (let k = 1; k <= ANNEX_MAX; k++) { if (k !== id && annexRecord(k)) h += renderBridgeBlock(Math.min(id, k), Math.max(id, k)); }
   h += `<div class="sec-h">🎨 외관 리모델링 (뼈대 교체)</div><p class="note">층·객실·시설은 그대로 두고 건물 외관 골조만 바꿔요. 현재: ${sk.icon} ${sk.name}</p>`;
   h += skelCardGrid(id, rec.skel, ANNEX_REMODEL_COST);
+  h += `<div class="sec-h">🧩 평면 레이아웃 변경 (${LAYOUT_DEFS[layoutOfBuilding(id)].icon} ${LAYOUT_DEFS[layoutOfBuilding(id)].name})</div>`;
+  h += layoutGridHtml(id);
   h += `<button class="btn" style="margin-top:8px" onclick="actBuildBack()">← 건설 허브로</button>`;
   return [`🏢 ${annexName(id)}`, h];
 }
@@ -10386,6 +11390,7 @@ function renderInfraCard(key) {
   const statLine = (L) => {
     if (key === 'parking') return `<span>주차면</span><b>${L.capacity}면</b><span>주차비</span><b>${fmtW(L.fee)}/박</b><span>자차 손님 비중</span><b>${Math.round(L.carShare * 100)}%</b><span>만족도 보너스</span><b>+${L.sat}</b><span>수요 보너스</span><b>+${Math.round(L.demand * 100)}%</b>`;
     if (D.kind === 'transit') return `<span>손님 유입 (수요)</span><b>+${Math.round(L.demand * 100)}%</b><span>접근성 이용 비중</span><b>${Math.round(L.share * 100)}%</b><span>만족도 보너스</span><b>+${L.sat}</b><span>등급 점수</span><b>+${L.appeal}</b>`;
+    if (D.kind === 'rail') return `<span>철도·환승 매출</span><b>${fmtW(L.hourIncome)}/시간 · 일일 ${fmtW(L.hourIncome * (D.closeH - D.openH))}</b><span>열차 운행</span><b>30초마다 정차 · 승객 ${L.pax}명 하차 (운임 ₩${L.fare}~)</b><span>손님 유입 (수요)</span><b>+${Math.round(L.demand * 100)}%</b><span>만족도 보너스</span><b>+${L.sat}</b><span>등급 점수</span><b>+${L.appeal}</b><span>유지비</span><b>${fmtW(L.upkeep)}/일</b>`;
     const gh = D.endH - D.startH;
     return `<span>홈 경기 주기</span><b>${D.every}일마다</b><span>경기 시간</span><b>${D.startH}:00~${D.endH}:00 (${gh}시간)</b><span>경기 매출</span><b>${fmtW(L.hourIncome)}/시간 · 경기당 ${fmtW(L.hourIncome * gh)}</b><span>경기 중 객실 요금</span><b>+${Math.round(L.rate * 100)}%</b><span>직관 팬 유입</span><b>수요 +${Math.round(L.demand * 100)}%</b><span>등급 점수</span><b>+${L.appeal}</b>`;
   };
@@ -10394,6 +11399,11 @@ function renderInfraCard(key) {
     let status = '';
     if (key === 'parking') { const used = guests.filter(g => g.carSlot != null).length; status = `🟢 운영 중 · 주차 ${used}/${cur.capacity}면`; }
     else if (D.kind === 'transit') { const usedN = guests.filter(g => g.arriveMode === key).length; status = `🟢 운영 중 · 이 길로 들어온 투숙객 ${usedN}명`; }
+    else if (D.kind === 'rail') {
+      const usedN = guests.filter(g => g.arriveMode === 'rail').length;
+      const ph = railRt.phase === 'dwell' ? '🚄 KTX 열차 정차 중!' : (railRt.phase === 'approach' ? '🚄 열차 접근 중…' : '🟢 다음 열차 대기 중');
+      status = `${ph} · 오늘 하차 승객 ${railRt.paxToday || 0}명 · 이 길로 들어온 투숙객 ${usedN}명 · 오늘 철도 매출 ${fmtW(Math.round(state.ledger.railRev || 0))}`;
+    }
     else {
       const live = stadiumGameActive(key); const today = isGameDay(key);
       status = live ? '🔴 홈 경기 진행 중! 직관 팬이 몰려오는 중' : (today ? `🟡 오늘 홈 경기 D-DAY · ${D.startH}:00 플레이볼` : `🟢 다음 홈 경기: ${nextGameDayLabel(key)}`);
@@ -10488,15 +11498,39 @@ function renderBuiltCard(x) {
 }
 
 function renderManagePanel() {
-  const tabs = [['price', '요금'], ['staff', '직원'], ['market', '투자'], ['rnd', '연구소'], ['settle', '정산'], ['grade', '등급']];
+  const tabs = [['price', '요금'], ['staff', '직원'], ['market', '투자'], ['rnd', '연구소'], ['empire', '제국'], ['settle', '정산'], ['grade', '등급']];
   let h = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${manageTab === k ? 'on' : ''}" onclick="actManageTab('${k}')">${n}</button>`).join('')}</div>`;
   if (manageTab === 'price') h += renderPriceTab();
   else if (manageTab === 'staff') h += renderStaffTab();
   else if (manageTab === 'market') h += renderMarketTab();
   else if (manageTab === 'rnd') h += renderRndTab();
+  else if (manageTab === 'empire') h += renderEmpireTab();
   else if (manageTab === 'settle') h += renderSettleTab();
   else h += renderGradeTab();
   return ['📊 경영', h];
+}
+/* 5차: 제국 마일스톤(업적 · 컬렉션) 보드 */
+function renderEmpireTab() {
+  const done = empireCount();
+  let h = `<div class="rowcard"><div class="rc-top"><span class="opt-ic">🏆</span><b>제국 마일스톤 · 업적 컬렉션</b><span class="lvlbadge">${done}/${EMPIRE_DEFS.length} 달성</span></div>
+    <div class="rc-status">조건을 달성하면 <b>자동으로</b> 보상금 + 명성 + 배지가 지급돼요. 누적 매출 ${fmtW(Math.floor(state.totalRev || 0))} · 직원 ${staffTotal()}명 · 객실 ${countRooms()}실 · 연결통로 ${corridorCount()}/${CORRIDOR_ORDER.length}</div>
+    <div class="pbar"><i style="width:${Math.round(done / EMPIRE_DEFS.length * 100)}%"></i></div></div>`;
+  h += `<div class="sec-h">🎖️ 배지 컬렉션</div><div class="chips">`;
+  EMPIRE_DEFS.forEach(m => { const on = empireClaimed(m.id); h += `<span class="chip ${on ? 'on' : ''}" style="pointer-events:none">${on ? '🏅' : '⬜'} ${m.icon} ${m.name}</span>`; });
+  h += `</div>`;
+  h += `<div class="sec-h">📜 마일스톤 목록</div>`;
+  EMPIRE_DEFS.forEach(m => {
+    const on = empireClaimed(m.id); const cur = empireProgress(m);
+    const pct = Math.min(100, cur / m.target * 100);
+    const curTxt = m.id === 'rev1m' ? fmtW(cur) + ' / ' + fmtW(m.target) : cur + ' / ' + m.target;
+    h += `<div class="rndrow ${on ? 'on' : ''}">
+      <div class="rc-top"><span class="opt-ic">${m.icon}</span><b>${m.name}</b>${on ? '<span class="lvlbadge">✅ 달성</span>' : '<span class="lvlbadge">진행 중</span>'}</div>
+      <p class="note">${m.desc} · 보상 ${fmtW(m.reward)} · 명성 +${m.fame}</p>
+      <div class="pbar"><i style="width:${pct.toFixed(0)}%"></i></div>
+      <div class="rc-status">${on ? `🏅 ${state.empire.claimed[m.id]}일차 달성 완료` : `진행 ${curTxt} (${Math.round(pct)}%)`}</div>
+    </div>`;
+  });
+  return h;
 }
 function renderPriceTab() {
   const cur = PRICE_LEVELS[state.priceLevel];
@@ -10522,12 +11556,12 @@ function renderStaffTab() {
   for (const role of STAFF_ORDER) {
     const S = STAFF_TYPES[role]; const st = state.staff[role];
     let extra = '';
-    if (role === 'housekeeping') extra = `실제 3D 청소부 <b>${STAFF_ENTITIES.housekeeping.length}명</b> · 청소 속도 ×${(1 + 0.3 * (st.skill - 1)).toFixed(2)}`;
-    else if (role === 'engineer') extra = `유지비 배율 <b>×${engineerUpkeepMult().toFixed(2)}</b> (절감 ${Math.round((1 - engineerUpkeepMult()) * 100)}%)`;
-    else if (role === 'gm') extra = `자동화 <b>${gmHired() ? ((autoServeOn() || autoPriceOn()) ? '🤖 가동 중' : '기술 해금 대기') : '미고용'}</b>`;
-    else if (role === 'reception') extra = `체크인 시간 <b>×${(1 / (1 + 0.35 * (st.skill - 1))).toFixed(2)}</b>`;
-    else if (role === 'chef') extra = `식당·카페 매출 <b>${st.count > 0 ? '+' + Math.round(12 * (st.skill - 1) * gmEfficiency()) + '%' : '없음'}</b>`;
-    else if (role === 'bellboy') extra = `첫인상 만족 <b>${st.count > 0 ? '+' + (3 * st.skill) : '없음'}</b>`;
+    if (role === 'housekeeping') extra = `3D 청소부 <b>${STAFF_ENTITIES.housekeeping.length}명 표시</b> / 고용 ${st.count}명 · 청소 속도 <b>×${((1 + 0.3 * (st.skill - 1)) * gmEfficiency() * hkTeamMult()).toFixed(2)}</b> (전체 인원 반영)`;
+    else if (role === 'engineer') extra = `유지비 배율 <b>×${engineerUpkeepMult().toFixed(2)}</b> (절감 ${Math.round((1 - engineerUpkeepMult()) * 100)}%) · 3D ${STAFF_ENTITIES.engineer.length}명 표시`;
+    else if (role === 'gm') extra = `자동화 <b>${gmHired() ? ((autoServeOn() || autoPriceOn()) ? '🤖 가동 중' : '기술 해금 대기') : '미고용'}</b> · 전 직원 효율 <b>×${gmEfficiency().toFixed(2)}</b>`;
+    else if (role === 'reception') extra = `창구 처리 속도 <b>×${(1 + 0.07 * Math.max(0, st.count - 1)).toFixed(2)}</b> · 체크인 시간 <b>×${(1 / (1 + 0.35 * (st.skill - 1))).toFixed(2)}</b>`;
+    else if (role === 'chef') extra = `식당·카페 매출 <b>${st.count > 0 ? '+' + Math.round((chefFeeMult() - 1) * 100) + '%' : '없음'}</b> (전체 ${st.count}명 반영)`;
+    else if (role === 'bellboy') extra = `첫인상 만족 <b>${st.count > 0 ? '+' + bellboyBonusVal().toFixed(1) : '없음'}</b> (최대 +24)`;
     h += `<div class="staffrow">
       <span class="s-ic">${S.icon}</span>
       <div class="s-main"><b>${S.name} ×${st.count}</b> <small style="color:var(--muted)">/ 최대 ${S.max}</small><small>${S.desc} · 일급 ${fmtW(S.wage)}</small><div class="skill">${'★'.repeat(st.skill)}${'☆'.repeat(3 - st.skill)}</div></div>
@@ -10536,7 +11570,7 @@ function renderStaffTab() {
       ${extra ? `<div class="s-extra">${extra}</div>` : ''}
     </div>`;
   }
-  h += `<p class="note">채용비는 역할별 첫날 일급(${STAFF_TYPES.reception.wage}~${STAFF_TYPES.gm.wage})만큼이고, 매일 자정에 일급 합계 ${fmtW(wages)}가 인건비로 정산됩니다.</p>`;
+  h += `<p class="note">채용비는 역할별 첫날 일급(${STAFF_TYPES.reception.wage}~${STAFF_TYPES.gm.wage})만큼이고, 매일 자정에 일급 합계 ${fmtW(wages)}가 인건비로 정산됩니다.<br>5차: 직군별 최대 인원 확대 — 프런트 8 · 하우스키퍼 16 · 셰프 12 · 벨보이 10 · 엔지니어 8 · GM 5. 3D 화면에는 성능 보호를 위해 직군별 최대(프런트 8 · 하우스키퍼 8 · 셰프 8 · 벨보이 8 · 엔지니어 6 · GM 5)명만 표시되고, 능력치·급여·효과는 고용한 전체 인원을 반영합니다.</p>`;
   return h;
 }
 function renderSettleTab() {
@@ -10550,8 +11584,9 @@ function renderSettleTab() {
   const rr = Math.round(state.ledger.roomRev), fr = Math.round(state.ledger.facRev);
   const pr = Math.round(state.ledger.parkRev || 0), gr = Math.round(state.ledger.gameRev || 0);
   const lr = Math.round(state.ledger.landmarkRev || 0), dr = Math.round(state.ledger.divRev || 0), ar = Math.round(state.ledger.acqRev || 0);
+  const rlr = Math.round(state.ledger.railRev || 0);
   const wc = Math.round(state.ledger.wageCost || 0);
-  const net = rr + fr + pr + gr + lr + dr + ar - wages - upkeep;
+  const net = rr + fr + pr + gr + lr + dr + ar + rlr - wages - upkeep;
   let h = `<div class="sec-h">📅 ${state.day}일차 실시간 정산</div>
   <div class="ledger">
     <span>🛏 객실 매출</span><b>${fmtW(rr)}</b>
@@ -10559,6 +11594,7 @@ function renderSettleTab() {
     <span>🅿️ 주차장 매출</span><b>${fmtW(pr)}</b>
     <span>🏟️ 경기장 매출</span><b>${fmtW(gr)}</b>
     <span>🎡 랜드마크 매출</span><b>${fmtW(lr)}</b>
+    <span>🚄 철도·환승 매출</span><b>${fmtW(rlr)}</b>
     <span>📈 주식 배당금</span><b>${fmtW(dr)}</b>
     <span>🏢 자회사 인수 수익</span><b>${fmtW(ar)}</b>
     <span>👔 인건비 (오늘 누적 ${fmtW(wc)} / 일 ${fmtW(wages)})</span><b class="neg">-${fmtW(wages)}</b>
@@ -10578,10 +11614,10 @@ function renderSettleTab() {
   const hist = state.history.slice(-7).reverse();
   if (hist.length) {
     h += `<div class="sec-h">📈 지난 정산</div>`;
-    const tot = x => (x.roomRev || 0) + (x.facRev || 0) + (x.parkRev || 0) + (x.gameRev || 0) + (x.landmarkRev || 0) + (x.divRev || 0) + (x.acqRev || 0);
+    const tot = x => (x.roomRev || 0) + (x.facRev || 0) + (x.parkRev || 0) + (x.gameRev || 0) + (x.landmarkRev || 0) + (x.divRev || 0) + (x.acqRev || 0) + (x.railRev || 0);
     const maxV = Math.max(1, ...hist.map(x => Math.max(tot(x), Math.abs(x.net))));
     for (const x of hist) {
-      h += `<div class="histrow"><span class="hday">${x.day}일차</span><div class="hbar"><i style="width:${((x.roomRev || 0) / maxV * 100).toFixed(1)}%"></i><em style="width:${(((x.facRev || 0) + (x.parkRev || 0) + (x.gameRev || 0) + (x.landmarkRev || 0) + (x.divRev || 0) + (x.acqRev || 0)) / maxV * 100).toFixed(1)}%"></em></div><span class="hnet ${x.net >= 0 ? 'pos' : 'neg'}">${x.net >= 0 ? '+' : ''}${fmtW(x.net)}</span></div>`;
+      h += `<div class="histrow"><span class="hday">${x.day}일차</span><div class="hbar"><i style="width:${((x.roomRev || 0) / maxV * 100).toFixed(1)}%"></i><em style="width:${(((x.facRev || 0) + (x.parkRev || 0) + (x.gameRev || 0) + (x.landmarkRev || 0) + (x.railRev || 0) + (x.divRev || 0) + (x.acqRev || 0)) / maxV * 100).toFixed(1)}%"></em></div><span class="hnet ${x.net >= 0 ? 'pos' : 'neg'}">${x.net >= 0 ? '+' : ''}${fmtW(x.net)}</span></div>`;
     }
     h += `<p class="note">🟡 객실 매출 · 🔵 부대시설·주차·경기장·랜드마크·배당·자회사 매출 막대 / 순수익은 인건비·유지비 차감 후</p>`;
   } else h += `<p class="note">아직 정산 내역이 없어요. 첫 자정이 지나면 여기에 기록됩니다.</p>`;
@@ -10601,7 +11637,7 @@ function renderGradeTab() {
   let starStr = '★'.repeat(Math.min(full, maxS)) + (half ? '☆' : '') + '☆'.repeat(Math.max(0, maxS - Math.min(full, maxS) - (half ? 1 : 0)));
   let h = `<div class="gradehero"><div class="gstars">${starStr}</div><div class="gnum">호텔 등급 ★${info.stars} / ★${maxS} · 평점 ${info.rating.toFixed(2)} · 명성 ${state.fame || 0}</div></div>
   <div class="pbar"><i style="width:${Math.round(info.prog * 100)}%"></i></div>
-  <p class="note">${info.nextAt !== null ? `다음 등급(★${info.stars + 1})까지 ${Math.max(0, (info.nextAt - info.score)).toFixed(1)}점 남았어요. (현재 ${info.score.toFixed(1)} / ${info.nextAt})` : `최고 등급 ★${maxS} 글로벌 엠파이어 달성! 세계 1위 호텔 그룹 완성 🎉`}</p>`;
+  <p class="note">${info.nextAt !== null ? `다음 등급(★${info.stars + 1})까지 ${Math.max(0, (info.nextAt - info.score)).toFixed(1)}점 남았어요. (현재 ${info.score.toFixed(1)} / ${info.nextAt})` : `최고 등급 ★${maxS} 글로벌 제국 달성! 세계 1위 호텔 제국 완성 👑`}</p>`;
   // 점수 내역
   let roomPts = 0, facPts = 0, nR = 0, nF = 0;
   const acc = (b, lv) => { if (!b) return; const T = typeDef(b); if (!T) return; let p = (T.appeal || 1) * (1 + 0.3 * ((b.lvl || 1) - 1)); if (lv !== undefined) p *= skelOfLevel(lv).grade; if (b.type === 'room') { roomPts += p; nR++; } else { facPts += p; nF++; } };
@@ -10610,6 +11646,7 @@ function renderGradeTab() {
   let bridgePts = 0; (state.bridges || []).forEach(br => { if (bridgeReady(br)) bridgePts += 1.2 * (br.lvl || 1); });
   const infraPts = INFRA_ORDER.reduce((a, k) => { const d = infraLevelDef(k); return a + (d ? (d.appeal || 0) : 0); }, 0);
   const landmarkPts = landmarkAppealTotal();
+  const corridorPts = corridorAppealTotal();
   const subPts = acquiredCount() * 3;
   const famePts = clamp((state.fame || 0) / 30, 0, 6);
   const satP = clamp((state.satisfaction - 50) / 12, -3, 4);
@@ -10619,6 +11656,7 @@ function renderGradeTab() {
     <span>🍽️ 시설 · 야외 (${nF}곳)</span><b>${facPts.toFixed(1)}점</b>
     <span>🅿️🚇🏟️ 인프라 (주차·교통·경기장)</span><b>${infraPts > 0 ? '+' : ''}${infraPts.toFixed(1)}점</b>
     <span>🎡 초대형 랜드마크 (${LANDMARK_ORDER.filter(k => landmarkLvl(k) > 0).length}곳)</span><b>${landmarkPts > 0 ? '+' : ''}${landmarkPts.toFixed(1)}점</b>
+    <span>🌉 연결통로 (${corridorCount()}개)</span><b>${corridorPts > 0 ? '+' : ''}${corridorPts.toFixed(1)}점</b>
     <span>🤝 M&A 자회사 (${acquiredCount()}곳)</span><b>${subPts > 0 ? '+' : ''}${subPts.toFixed(1)}점</b>
     <span>🎉 명성 보너스</span><b>${famePts > 0 ? '+' : ''}${famePts.toFixed(1)}점</b>
     <span>🌉 스카이브리지 보너스</span><b>${bridgePts > 0 ? '+' : ''}${bridgePts.toFixed(1)}점</b>
@@ -10631,7 +11669,7 @@ function renderGradeTab() {
     const on = info.stars >= s;
     h += `<div class="perk ${on ? 'on' : ''}"><span class="pk">${on ? '✅' : '🔒'}</span><span>${STAR_PERKS[s - 1]}</span></div>`;
   }
-  h += `<p class="note">객실·시설·랜드마크를 더 짓거나 업그레이드하고, M&A 자회사와 명성을 쌓으면 ★6(로열 그랜드)·★7(글로벌 엠파이어)까지 승급합니다. 현재 ★${info.stars} · ${info.score.toFixed(1)}점 / ★6 ${STAR_AT[5]}점 · ★7 ${STAR_AT[6]}점 기준.</p>`;
+  h += `<p class="note">객실·시설·랜드마크를 더 짓거나 업그레이드하고, 연결통로·M&A 자회사·명성을 쌓으면 ★8(월드 아이콘)·★9(레전더리 체인)·★10(글로벌 제국)까지 승급합니다. 현재 ★${info.stars} · ${info.score.toFixed(1)}점 / ★7 ${STAR_AT[6]}점 · ★8 ${STAR_AT[7]}점 · ★9 ${STAR_AT[8]}점 · ★10 ${STAR_AT[9]}점 기준.</p>`;
   return h;
 }
 
@@ -10839,7 +11877,7 @@ function renderRndTab() {
     <span>☀️ 유지비 배율 (태양광)</span><b>×${solarUpkeepMult().toFixed(2)}</b>
     <span>📱 객실 요금 (스마트 객실)</span><b>${rndOn('smartroom') ? '+12% · 스마트 스위트 해금' : '기본'}</b>
     <span>🎩 컨시어지</span><b>${rndOn('concierge') ? '만족도 +4 · 로열 클럽 라운지 해금' : '기본'}</b>
-    <span>🏅 성급 상한</span><b>★${MAX_STARS} (★6 로열 그랜드 · ★7 글로벌 엠파이어)</b>
+    <span>🏅 성급 상한</span><b>★${MAX_STARS} (★8 월드 아이콘 · ★9 레전더리 체인 · ★10 글로벌 제국)</b>
   </div>`;
   return h;
 }
@@ -10913,6 +11951,7 @@ function onMissionEnd(def, ok) {
 function missionResultFx(kind, def, info) {
   const el = document.createElement('div'); el.className = 'starbanner';
   if (kind === 'ma') el.innerHTML = `<b>🤝 M&amp;A 인수 완료!</b><small>${def.name} → ${def.brand} 자회사 편입 · 매일 ${fmtW(def.acqIncome)} 수익</small>`;
+  else if (kind === 'empire') el.innerHTML = `<b>🏆 제국 마일스톤 달성!</b><small>${def.icon} ${def.name} · 보상 ${fmtW(info.reward)} · 명성 +${info.fame}</small>`;
   else if (kind === true) el.innerHTML = `<b>🎉 ${def.name} 성공!</b><small>보상 ${fmtW(info.reward)} · 명성 +${info.fame} · 만족도 +${info.sat}</small>`;
   else el.innerHTML = `<b>😥 ${def.name} 실패…</b><small>만족도 ${info.sat} · 평점 하락</small>`;
   document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
@@ -10928,7 +11967,7 @@ function renderSettingsPanel() {
   h += `<div class="sec-h">🧪 테스트</div>
     <button class="btn" onclick="actSandbox()">${state.sandbox ? '🧪 샌드박스 모드 ON — 끄기' : '🧪 샌드박스 테스트 모드 (자금 +99만)'}</button>
     <p class="note">샌드박스를 켜면 자금이 넉넉해져 모든 시설을 자유롭게 시험해 볼 수 있어요. 등급·해금 조건은 그대로 유지됩니다.</p>`;
-  h += `<div class="sec-h">🎮 조작법</div><p class="note">• 한 손가락 드래그: 시점 회전<br>• 두 손가락 핀치 / 마우스 휠: 확대·축소 (방 안까지 확대!)<br>• 두 손가락 드래그 / 우클릭 드래그: 화면 이동 — <b>위아래로 끌면 고층으로 올라가요</b><br>• 아래 층 스트립(본관 1F~12F · 신관 층별)으로 층별 단면 보기 · 증축<br>• 빈 슬롯·부지·객실·랜드마크 탭: 건설 · 정보 · 업그레이드 · 철거 · 리모델링<br>• <b>건설 탭</b>: 신관(다동) · 스카이브리지 · 외관 리모델링 · 인프라 · <b>초대형 랜드마크</b><br>• <b>경영 탭</b>: 요금 · <b>직원 채용/해고/훈련</b> · <b>주식·M&A</b> · <b>연구소·자동화</b> · 정산 · 등급<br>• HUD의 <b>시즌 이벤트 배지</b>를 탭하면 VIP 의전 미션 진행 상황 모달이 열려요<br>• 오른쪽 버튼: 컨셉(도심/바다/설산) · 시간대(낮/노을/야경) · 카메라 시점</p>`;
+  h += `<div class="sec-h">🎮 조작법</div><p class="note">• 한 손가락 드래그: 시점 회전<br>• 두 손가락 핀치 / 마우스 휠: 확대·축소 (방 안까지 확대!)<br>• 두 손가락 드래그 / 우클릭 드래그: 화면 이동 — <b>위아래로 끌면 고층으로 올라가요</b><br>• 아래 층 스트립(본관 1F~18F · 신관 6동 층별)으로 층별 단면 보기 · 증축<br>• 빈 슬롯·부지·객실·랜드마크·기차역 탭: 건설 · 정보 · 업그레이드 · 철거 · 리모델링<br>• <b>건설 탭</b>: <b>호텔 평면 레이아웃(I/L/U/＋)</b> · <b>층별 가로 날개 증축</b> · 신관(다동) · 스카이브리지 · 외관 리모델링 · 인프라(<b>KTX 기차역</b> 포함) · <b>초대형 랜드마크</b> · <b>연결통로</b><br>• <b>경영 탭</b>: 요금 · 직원 · 주식·M&A · 연구소·자동화 · <b>제국 마일스톤</b> · 정산 · 등급<br>• HUD의 <b>시즌 이벤트 배지</b>를 탭하면 VIP 의전 미션 진행 상황 모달이 열려요<br>• 오른쪽 버튼: 컨셉(도심/바다/설산) · 시간대(낮/노을/야경) · 카메라 시점</p>`;
   h += `<div class="sec-h">♻️ 저장 · 초기화</div><p class="note">진행 상황은 자동 저장됩니다.</p>`;
   if (!resetAsk) h += `<button class="btn danger" style="margin-top:8px" onclick="actResetAsk()">처음부터 다시 시작 (초기화)</button>`;
   else h += `<div class="btnrow"><button class="btn" onclick="actResetCancel()">취소</button><button class="btn danger" onclick="actReset()">정말 초기화</button></div>`;
@@ -10949,6 +11988,7 @@ function renderOfflineModal(st) {
     { label: '🅿️ 주차장 수익', v: st.parkAmt || 0, cls: 'plus' },
     { label: '🏟️ 경기장 수익', v: st.gameAmt || 0, cls: 'plus' },
     { label: '🎡 랜드마크 수익', v: st.landmarkAmt || 0, cls: 'plus' },
+    { label: '🚄 철도·환승 수익', v: st.railAmt || 0, cls: 'plus' },
     { label: '📈 주식 배당금', v: st.divAmt || 0, cls: 'plus' },
     { label: '🏢 자회사 인수 수익', v: st.acqAmt || 0, cls: 'plus' },
     { label: '👥 운영비 (인건비·유지비)', v: -st.costAmt, cls: 'minus' },
