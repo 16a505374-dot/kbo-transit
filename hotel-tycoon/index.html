@@ -313,6 +313,46 @@ button:disabled{cursor:default}
   #toast{bottom:auto;top:calc(116px + env(safe-area-inset-top));left:16px;right:auto;transform:translate(0,-8px);max-width:420px}
   #toast.show{transform:translate(0,0)}
 }
+
+/* ---------- 4차: 시즌 이벤트 배지 · 모달 · 직원/시장/연구소 카드 ---------- */
+.evbadge.mission{background:rgba(26,74,44,.7);border-color:rgba(140,255,170,.5);color:#e2ffe6;pointer-events:auto;cursor:pointer;text-align:left}
+.evbadge.mission.urgent{background:rgba(120,30,36,.75);border-color:rgba(255,140,140,.6);color:#ffe2e2;animation:pulseUrgent 1s ease-in-out infinite}
+@keyframes pulseUrgent{0%,100%{opacity:1}50%{opacity:.72}}
+.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 1 0;min-width:0;padding:0 4px;font-size:12px;white-space:nowrap}
+.staffrow .train{margin-left:auto}
+.s-extra{flex-basis:100%;font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:-2px}
+.s-extra b{color:var(--gold2)}
+.stockcard,.rndrow{padding:11px 12px;border-radius:16px;background:rgba(255,255,255,.05);margin-bottom:8px}
+.rndrow.on{background:rgba(40,90,60,.28);border:1px solid rgba(120,240,160,.25)}
+.rc-status .up,.rchg.up{color:#7ff0a8}.rc-status .down,.rchg.down{color:#ff8c8c}
+.stk-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.lvlbadge.sub{background:rgba(120,220,150,.18);color:#c8ffd8;border-color:rgba(120,240,160,.35)}
+.rankrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.045);margin-bottom:5px;font-size:12.5px}
+.rankrow.me{background:rgba(242,198,109,.16);border:1px solid var(--line)}
+.rankrow .rk{width:22px;height:22px;border-radius:8px;display:grid;place-items:center;font-weight:800;background:rgba(255,255,255,.08);font-size:12px;flex:0 0 auto}
+.rankrow.me .rk{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#231806}
+.rankrow .rname{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rankrow .rname em.sub{font-style:normal;font-size:10px;color:#a8f4c0;margin-left:3px}
+.rankrow .rcap{font-family:var(--f-mono);font-weight:700;font-size:12px;white-space:nowrap}
+.rankrow .rchg{width:62px;text-align:right;font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+#missionModal{position:fixed;inset:0;z-index:66;display:grid;place-items:center;padding:18px;background:rgba(4,7,16,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.ms-card{width:min(430px,94vw);max-height:90dvh;overflow-y:auto;background:linear-gradient(180deg,#182446,#0a1024 72%);border:1px solid var(--line);border-radius:22px;padding:18px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 24px 70px rgba(0,0,0,.6)}
+.ms-card h2{margin:4px 0 8px;font-family:var(--f-title);font-weight:400;font-size:22px;color:var(--gold2)}
+.ms-desc{font-size:13px;color:var(--muted);line-height:1.5;margin:0 0 8px}
+.ms-timer{font-size:13px;color:var(--txt);margin-bottom:10px}
+.ms-timer b{font-family:var(--f-mono);color:var(--gold2)}
+.ms-timer small{color:var(--muted)}
+.ms-goal{padding:8px 10px;border-radius:13px;background:rgba(255,255,255,.05);margin-bottom:7px}
+.ms-goal.ok{background:rgba(40,100,60,.35)}
+.ms-gt{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700}
+.ms-gt b{font-family:var(--f-mono);color:var(--gold2)}
+.ms-goal .pbar{margin:6px 0 0}
+.ms-reward{font-size:12.5px;color:#ffe6b0;background:rgba(242,198,109,.12);border:1px solid var(--line);border-radius:13px;padding:9px 11px;margin:10px 0;line-height:1.5}
+.ms-reward.bad{color:#ffd0d0;background:rgba(150,40,46,.25);border-color:rgba(255,120,120,.35)}
+.ms-line{font-size:14px;line-height:1.55;margin:6px 0 10px;color:var(--txt)}
+.ms-line.ok{color:#c8ffd8}.ms-line.bad{color:#ffd0d0}
 </style>
 </head>
 <body>
@@ -347,6 +387,7 @@ button:disabled{cursor:default}
     <span class="pill">🧹 <b id="pillClean">100%</b></span>
   </div>
   <div class="evbadge" id="evBadge"></div>
+  <div class="evbadge" id="missionBadge" onclick="openMissionModal()" role="button" aria-label="진행 중인 시즌 이벤트 열기"></div>
 </div>
 
 <div id="sideBtns">
@@ -394,6 +435,13 @@ button:disabled{cursor:default}
     <div class="of-total"><span>총 정산 금액</span><b id="offTotal">₩0</b></div>
     <p class="of-note" id="offNote"></p>
     <button id="offlineClaim" class="btn gold" type="button" onclick="actClaimOffline()">💰 수령하기</button>
+  </div>
+</div>
+
+<div id="missionModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="missionTitle">
+  <div class="ms-card">
+    <h2 id="missionTitle">🎉 시즌 이벤트</h2>
+    <div id="missionBody"></div>
   </div>
 </div>
 
@@ -536,8 +584,10 @@ const CFG = {
   START_HOUR: 8.5,
   START_MONEY: 12000,
   /* 3차 확장: 부지 앞쪽(z1)을 86까지 넓혀 주차장·대중교통 광장(z 44~60)과
-     외곽 스포츠 단지(야구장·축구장, z 62~86)를 기존 부지 A~G 와 겹치지 않게 배치했다. */
-  ISLAND: { x0: -50, x1: 50, z0: -42, z1: 86 },
+     외곽 스포츠 단지(야구장·축구장, z 62~86)를 기존 부지 A~G 와 겹치지 않게 배치했다.
+     4차 확장: 좌우(x0/x1)를 ±150으로 넓혀 섬 외곽에 초대형 랜드마크 4곳(워터파크·대관람차·
+     옥상 헬기장·골프장)을 기존 시설과 겹치지 않는 별도 구역에 배치했다. */
+  ISLAND: { x0: -150, x1: 150, z0: -42, z1: 86 },
   /* 오프라인 방치형 수익 (앱을 꺼도 호텔이 운영돼 수익이 쌓임) */
   OFFLINE: {
     MIN_SEC: 15,             // 15초 이상 자리를 비웠을 때부터 정산 (짧게 나갔다 와도 소액이라도 체감)
@@ -588,6 +638,8 @@ const ROOM_TYPES = {
     desc: '따뜻한 온돌 바닥 · 4인 패밀리룸', upgrade: [620, 1150] },
   royal:    { name: '로열 스위트', icon: '👑', cost: 2600, rate: 290, appeal: 3.0, upkeep: 16, cap: 2, reqStars: 2,
     desc: '샴페인 · 월풀 · 샹들리에 스위트', upgrade: [950, 1700] },
+  smart:    { name: '스마트 스위트', icon: '📱', cost: 4200, rate: 420, appeal: 4.2, upkeep: 22, cap: 2, reqStars: 5, reqRnd: 'smartroom',
+    desc: '음성 제어 · 스마트 월 · 프라이빗 시네마 (연구소 「스마트 객실 기술」 해금)', upgrade: [1700, 3100] },
 };
 
 /* ---------- 부대시설 타입 ---------- */
@@ -604,6 +656,8 @@ const FACILITY_TYPES = {
     desc: '전망이 펼쳐진 루프탑 무한 수영장', bubble: ['🏊', '물이 최고!'], sign: 'INFINITY POOL' },
   skybar:     { name: '스카이바', icon: '🍸', cost: 1200, fee: 28, appeal: 2.0, upkeep: 10, dwell: 6, reqStars: 1, roofOnly: true, upgrade: [480, 960],
     desc: '야경과 칵테일을 즐기는 루프탑 바', bubble: ['🍸', '한 잔 할까~'], sign: 'SKYBAR' },
+  club:       { name: '로열 클럽 라운지', icon: '🎩', cost: 5200, fee: 72, appeal: 3.6, upkeep: 26, dwell: 7, reqStars: 6, reqRnd: 'concierge', upgrade: [2000, 3800],
+    desc: '★6 로열 클럽 회원 전용 라운지 · 샴페인 바 · 프라이빗 웨이팅 (연구소 「럭셔리 컨시어지」 해금)', bubble: ['🎩', '품격이 달라요~'], sign: 'ROYAL CLUB' },
 };
 
 /* ---------- 야외 리조트 시설 (부지에 건설) ---------- */
@@ -730,6 +784,180 @@ function parkingSlotPos(idx) {
 }
 function parkingCapacity() { const d = infraLevelDef('parking'); return d ? d.capacity : 0; }
 
+/* ---------- 4차: 초대형 랜드마크 (섬 외곽 확장 부지 · 3D 조형물 + 애니메이션 + 수익/등급) ---------- */
+/* 서쪽(x -142~-74) · 동쪽(x 74~142) 확장 구역에 고정 배치. 기존 본관·신관·주차장·대중교통·경기장과 겹치지 않는다. */
+const LANDMARK_DEFS = {
+  waterpark: {
+    key: 'waterpark', name: '메가 워터파크', icon: '🌊', cx: -108, cz: -12, w: 68, d: 44, kind: 'waterpark', openH: 9, closeH: 21, sign: 'MEGA AQUA PARK',
+    desc: '확장 부지 서북쪽 · 파도 풀·대형 슬라이드 타워·래프팅 리버가 있는 초대형 워터파크 (09~21시 운영)',
+    levels: [
+      null,
+      { name: '메가 워터파크', icon: '🌊', cost: 35000, reqStars: 4, hourIncome: 160, sat: 4, appeal: 10, upkeep: 220, desc: '파도 풀·슬라이드 3종·래프팅 리버 · ₩160/시간 · 만족도 +4 · 등급 +10' },
+      { name: '아쿠아 어드벤처', icon: '🌊', cost: 24000, reqStars: 5, hourIncome: 300, sat: 6, appeal: 15, upkeep: 320, desc: '슬라이드 4종·웨이브 래프팅 확장 · ₩300/시간 · 만족도 +6 · 등급 +15' },
+      { name: '그랜드 아쿠아 월드', icon: '🌊', cost: 42000, reqStars: 6, hourIncome: 520, sat: 8, appeal: 22, upkeep: 460, desc: '초대형 슬라이드 타워·LED 야간 수영 · ₩520/시간 · 만족도 +8 · 등급 +22' },
+    ],
+  },
+  ferris: {
+    key: 'ferris', name: '대관람차', icon: '🎡', cx: -108, cz: 46, w: 56, d: 48, kind: 'ferriswheel', openH: 10, closeH: 23, sign: 'GRAND SKY WHEEL',
+    desc: '확장 부지 서남쪽 · 하늘을 도는 대관람차 — 휠이 실제로 회전하고 야경에 불이 들어와요 (10~23시 운영)',
+    levels: [
+      null,
+      { name: '그랜드 스카이 휠', icon: '🎡', cost: 45000, reqStars: 4, hourIncome: 220, sat: 3, appeal: 9, upkeep: 150, desc: '높이 34m 대관람차 12캐빈 · ₩220/시간 · 만족도 +3 · 등급 +9' },
+      { name: '스타라이트 휠', icon: '🎡', cost: 30000, reqStars: 5, hourIncome: 400, sat: 4, appeal: 13, upkeep: 220, desc: 'LED 조명·16캐빈·스카이 라운지 · ₩400/시간 · 만족도 +4 · 등급 +13' },
+      { name: '골든 선 휠', icon: '🎡', cost: 52000, reqStars: 6, hourIncome: 700, sat: 5, appeal: 18, upkeep: 320, desc: '황금빛 20캐빈·불꽃 LED 쇼 · ₩700/시간 · 만족도 +5 · 등급 +18' },
+    ],
+  },
+  helipad: {
+    key: 'helipad', name: '옥상 헬기장', icon: '🚁', cx: 108, cz: 46, w: 56, d: 48, kind: 'helipad', openH: 0, closeH: 24, sign: 'SKY HELIPORT',
+    desc: '확장 부지 동남쪽 · 옥상 패드에 VIP 헬기가 주기적으로 착륙·이륙하는 스카이 헬기장 (24시간 운영)',
+    levels: [
+      null,
+      { name: '스카이 헬기장', icon: '🚁', cost: 28000, reqStars: 4, hourIncome: 90, sat: 2, appeal: 8, upkeep: 120, desc: '옥상 패드·VIP 헬기 1기 착륙/이륙 연출 · ₩90/시간 · 만족도 +2 · 등급 +8' },
+      { name: 'VIP 헬리포트', icon: '🚁', cost: 20000, reqStars: 5, hourIncome: 160, sat: 3, appeal: 11, upkeep: 180, desc: '2기 패드·관제 타워·라운지 · ₩160/시간 · 만족도 +3 · 등급 +11' },
+      { name: '그랜드 에어 허브', icon: '🚁', cost: 36000, reqStars: 6, hourIncome: 280, sat: 4, appeal: 15, upkeep: 260, desc: '3기 패드·에어 택시·라이트 쇼 · ₩280/시간 · 만족도 +4 · 등급 +15' },
+    ],
+  },
+  golf: {
+    key: 'golf', name: '골프장·드라이빙레인지', icon: '⛳', cx: 108, cz: -12, w: 68, d: 44, kind: 'golfrange', openH: 6, closeH: 20, sign: 'GRAND GOLF LINKS',
+    desc: '확장 부지 동북쪽 · 9홀 그린과 300야드 드라이빙레인지·클럽하우스가 있는 챔피언십 골프장 (06~20시 운영)',
+    levels: [
+      null,
+      { name: '그랜드 골프 링크스', icon: '⛳', cost: 60000, reqStars: 4, hourIncome: 320, sat: 4, appeal: 12, upkeep: 240, desc: '9홀 그린·드라이빙레인지·클럽하우스 · ₩320/시간 · 만족도 +4 · 등급 +12' },
+      { name: '챔피언십 코스', icon: '⛳', cost: 38000, reqStars: 5, hourIncome: 560, sat: 6, appeal: 17, upkeep: 360, desc: '18홀·워터 해저드·나이트 골프 · ₩560/시간 · 만족도 +6 · 등급 +17' },
+      { name: 'PGA 그랜드 코스', icon: '⛳', cost: 68000, reqStars: 6, hourIncome: 950, sat: 8, appeal: 24, upkeep: 520, desc: '챔피언십 27홀·파3 아일랜드 그린·클럽하우스 스파 · ₩950/시간 · 만족도 +8 · 등급 +24' },
+    ],
+  },
+};
+const LANDMARK_ORDER = ['waterpark', 'ferris', 'helipad', 'golf'];
+function landmarkRec(key) { const L = state.landmarks || {}; return L[key] || { lvl: 0, invested: 0 }; }
+function landmarkLvl(key) { return clamp(landmarkRec(key).lvl | 0, 0, 3); }
+function landmarkLevelDef(key, lvl) { const D = LANDMARK_DEFS[key]; if (!D) return null; const l = lvl === undefined ? landmarkLvl(key) : lvl; return l > 0 ? (D.levels[l] || null) : null; }
+function landmarkNext(key) { const l = landmarkLvl(key); return l >= 3 ? null : LANDMARK_DEFS[key].levels[l + 1]; }
+function landmarkUpkeepTotal() { let u = 0; LANDMARK_ORDER.forEach(k => { const d = landmarkLevelDef(k); if (d) u += d.upkeep || 0; }); return u; }
+function landmarkDailyIncome() { let s = 0; LANDMARK_ORDER.forEach(k => { const d = landmarkLevelDef(k); if (d) s += d.hourIncome * (LANDMARK_DEFS[k].closeH - LANDMARK_DEFS[k].openH); }); return s; }
+function landmarkSatBonus() { let s = 0; LANDMARK_ORDER.forEach(k => { const d = landmarkLevelDef(k); if (d) s += d.sat || 0; }); return Math.min(20, s); }
+function landmarkAppealTotal() { let s = 0; LANDMARK_ORDER.forEach(k => { const d = landmarkLevelDef(k); if (d) s += d.appeal || 0; }); return s; }
+function landmarkReviewLine(key) {
+  const lines = {
+    waterpark: ['🌊 메가 워터파크 슬라이드 미쳤어요!! 온종일 놀았어요', '🌊 호텔에 워터파크가 있다니… 파도 풀 최고!!', '🌊 슬라이드 3번 타고 방으로 바로 걸어왔어요'],
+    ferris: ['🎡 대관람차에서 본 호텔 야경이 환상적이었어요', '🎡 저녁에 관람차 한 바퀴! 데이트 코스로 최고', '🎡 하늘에서 내려다본 리조트가 그림 같았어요'],
+    helipad: ['🚁 VIP 헬기가 착륙하는 걸 방에서 다 봤어요!', '🚁 헬기 소리에 깜짝 놀랐는데 진짜 럭셔리하네요', '🚁 옥상 헬기장까지 있는 호텔이라니 스케일이 달라요'],
+    golf: ['⛳ 드라이빙레인지에서 300야드! 골프 치고 바로 입실했어요', '⛳ 그린이 너무 잘 가꿔져 있어요. 나이트 골프 최고', '⛳ 골프장 있는 호텔은 처음인데 클럽하우스까지 완벽'],
+  };
+  return pick(lines[key] || lines.waterpark);
+}
+
+/* ---------- 4차: 시장 · 경쟁 호텔 주식 · M&A ---------- */
+/* shares = 발행 주식 수, base = 기준 주가(₩), yield = 일일 배당률(보유 지분 기준), acqIncome = 인수 후 자회사 일일 수익 */
+const RIVAL_DEFS = [
+  { id: 'azure',    name: '아주르 호텔그룹',        ticker: 'AZR', color: '#4aa8e8', shares: 2000, base: 225, yield: 0.008, acqIncome: 4500,  brand: '아주르', desc: '도심 비즈니스 호텔 체인 — 탄탄한 상용 고객층' },
+  { id: 'lumiere',  name: '뤼미에르 리조트',        ticker: 'LUM', color: '#e8a84a', shares: 1500, base: 400, yield: 0.008, acqIncome: 6000,  brand: '뤼미에르', desc: '해안 리조트 5개 체인 — 높은 성수기 수익' },
+  { id: 'seaside',  name: '씨사이드 인터내셔널',    ticker: 'SEA', color: '#3fc0b0', shares: 3000, base: 133, yield: 0.010, acqIncome: 4000,  brand: '씨사이드', desc: '중저가 비즈니스 호텔 최다 체인 — 배당 수익률 높음' },
+  { id: 'zenith',   name: '제니스 스카이 호텔',      ticker: 'ZNT', color: '#b07ad8', shares: 1200, base: 667, yield: 0.007, acqIncome: 8000,  brand: '제니스', desc: '초고층 랜드마크 호텔 — 시가총액 상위' },
+  { id: 'royal',    name: '로열 크라운 그룹',        ticker: 'RCR', color: '#f2c66d', shares: 1000, base: 1200, yield: 0.006, acqIncome: 12000, brand: '로열 크라운', desc: '글로벌 5성급 그룹 — 최우량주, 시가총액 1위' },
+];
+const RIVAL_ORDER = RIVAL_DEFS.map(r => r.id);
+function rivalDef(id) { return RIVAL_DEFS.find(r => r.id === id) || null; }
+function rivalRec(id) { const S = state.stocks || {}; return S[id] || { price: (rivalDef(id) || {}).base || 100, prev: (rivalDef(id) || {}).base || 100, held: 0, acquired: false }; }
+function rivalPrice(id) { return Math.max(1, rivalRec(id).price || 1); }
+function rivalMarketCap(id) { const d = rivalDef(id); const r = rivalRec(id); return Math.round(d.shares * (r.acquired ? d.base * 1.0 : r.price)); }
+function rivalOwnedPct(id) { const d = rivalDef(id); const r = rivalRec(id); return Math.round((r.acquired ? 1 : (r.held || 0) / d.shares) * 1000) / 10; }
+function acquiredRivals() { return RIVAL_DEFS.filter(d => rivalRec(d.id).acquired); }
+function acquiredCount() { return acquiredRivals().length; }
+function dailyDividend() {
+  let s = 0;
+  RIVAL_DEFS.forEach(d => { const r = rivalRec(d.id); if (!r.acquired && r.held > 0) s += r.held * r.price * d.yield; });
+  return s;
+}
+function dailyAcqIncome() { let s = 0; RIVAL_DEFS.forEach(d => { if (rivalRec(d.id).acquired) s += d.acqIncome; }); return s; }
+/* 우리 호텔 그룹의 시가총액: 투자 자산 × 브랜드 가치 + 보유 현금 + 자회사 시가총액 */
+function playerMarketCap() {
+  let assets = 0;
+  const addB = (b) => { if (!b) return; const T = typeDef(b); if (T) assets += (b.invested || 0) + (T.cost || 0) * 0.5; };
+  state.floors.forEach((f, lv) => { if (f.unlocked) f.slots.forEach(s => addB(s.built)); });
+  state.plots.forEach(p => { if (p.built && p.built.type === 'outdoor') addB(p.built); });
+  INFRA_ORDER.forEach(k => { const r = infraRec(k); if (r.lvl > 0) assets += r.invested || 0; });
+  LANDMARK_ORDER.forEach(k => { const r = landmarkRec(k); if (r.lvl > 0) assets += r.invested || 0; });
+  RND_ORDER.forEach(k => { if (rndOn(k)) assets += RND_DEFS[k].cost; });
+  let subCap = 0;
+  acquiredRivals().forEach(d => { subCap += Math.round(d.shares * Math.max(d.base, rivalPrice(d.id))); });
+  const brandMul = 1 + hotelScore() / 90 + (state.fame || 0) / 300;
+  return Math.round(assets * brandMul + Math.max(0, state.money) * 0.3 + subCap);
+}
+/* 글로벌 시가총액 랭킹 보드 (우리 그룹 + 경쟁 5곳) */
+function globalMarketBoard() {
+  const list = [{ id: 'player', name: '그랜드 호텔 그룹 (우리)', ticker: 'GRD', color: '#f2c66d', cap: playerMarketCap(), player: true }];
+  RIVAL_DEFS.forEach(d => { const r = rivalRec(d.id); list.push({ id: d.id, name: d.name, ticker: d.ticker, color: d.color, cap: rivalMarketCap(d.id), acquired: !!r.acquired, heldPct: rivalOwnedPct(d.id), change: r.prev ? (r.price - r.prev) / r.prev : 0 }); });
+  list.sort((a, b) => b.cap - a.cap);
+  list.forEach((x, i) => { x.rank = i + 1; });
+  return list;
+}
+function playerRank() { const b = globalMarketBoard(); const p = b.find(x => x.player); return p ? p.rank : 6; }
+
+/* ---------- 4차: 연구소(R&D) · 경영 자동화 ---------- */
+const RND_DEFS = {
+  express:   { key: 'express',   name: '초고속 체크인',     icon: '⚡', cost: 18000, reqStars: 4, desc: '셀프 체크인 키오스크 도입 — 체크인 처리 시간 -45%, 대기 불만 완화' },
+  solar:     { key: 'solar',     name: '친환경 태양광',     icon: '☀️', cost: 22000, reqStars: 4, desc: '옥상 태양광 패널 — 모든 시설·랜드마크 유지비 -20%' },
+  smartroom: { key: 'smartroom', name: '스마트 객실 기술', icon: '📱', cost: 30000, reqStars: 4, desc: '객실 요금 +12% · 신규 객실 「📱 스마트 스위트」 해금' },
+  concierge: { key: 'concierge', name: '럭셔리 컨시어지', icon: '🎩', cost: 38000, reqStars: 5, desc: '손님 만족도 +4 · 신규 시설 「🎩 로열 클럽 라운지」 해금 (★6)' },
+  autoserve: { key: 'autoserve', name: '자동 응대 시스템', icon: '🤖', cost: 45000, reqStars: 5, needGM: true, desc: '총지배인(GM) 고용 시 자동 응대 — 이벤트 특별 응대 자동 수행 · 대기 불만 자동 처리' },
+  autoprice: { key: 'autoprice', name: '자동 가격 최적화 AI', icon: '📈', cost: 50000, reqStars: 5, needGM: true, desc: '총지배인(GM) 고용 시 가동률에 맞춰 객실 요금 정책을 자동 조정' },
+};
+const RND_ORDER = ['express', 'solar', 'smartroom', 'concierge', 'autoserve', 'autoprice'];
+function rndOn(k) { return !!(state.rnd && state.rnd[k]); }
+function rndCount() { return RND_ORDER.filter(rndOn).length; }
+function gmHired() { return !!(state.staff && state.staff.gm && state.staff.gm.count > 0); }
+function autoServeOn() { return gmHired() && rndOn('autoserve'); }
+function autoPriceOn() { return gmHired() && rndOn('autoprice'); }
+
+/* ---------- 4차: 시즌 이벤트 & VIP 의전 미션 ---------- */
+/* goals: respond(특별 응대 버튼 횟수) · clean(청결도) · sat(만족도) · rooms(예약 가능한 빈 객실) · serve(기간 내 시설 이용 건수) */
+const MISSION_DEFS = [
+  { key: 'idol', name: '아이돌 콘서트 VIP 의전', icon: '🎤', hours: 8, reward: 2600, fame: 14, sat: 5, fail: -7,
+    desc: '초대형 아이돌 콘서트! 몰려드는 팬과 VIP를 청결하게 맞이하고 특별 응대를 완료하세요.',
+    goals: [{ type: 'respond', target: 3, label: '특별 응대(포토월·팬사인회) 3회' }, { type: 'clean', target: 75, label: '호텔 청결도 75% 이상 유지' }],
+    okLine: '🎤 아이돌 콘서트 의전 대성공! 아이돌이 직접 SNS에 감사 인사를 남겼어요', failLine: '🎤 아이돌 콘서트 의전이 매끄럽지 못했어요… 팬들이 아쉬워해요' },
+  { key: 'statevisit', name: '국빈 방문 의전', icon: '🏛️', hours: 8, reward: 3400, fame: 18, sat: 6, fail: -9,
+    desc: '국빈이 투숙합니다. 최고 수준의 만족도를 유지하고 의전 응대를 완료하세요.',
+    goals: [{ type: 'sat', target: 82, label: '손님 만족도 82 이상 유지' }, { type: 'respond', target: 2, label: '의전 응대 2회' }],
+    okLine: '🏛️ 국빈 방문 의전 대성공! 국빈이 친필 사인이 담긴 감사장을 보내왔어요', failLine: '🏛️ 국빈 방문 응대가 미흡했어요… 평점이 흔들렸습니다' },
+  { key: 'fireworks', name: '불꽃축제', icon: '🎆', hours: 6, reward: 2200, fame: 12, sat: 5, fail: -6,
+    desc: '밤하늘 불꽃축제! 손님이 시설을 많이 찾아오고, 예약 가능한 깨끗한 객실을 넉넉히 확보하세요.',
+    goals: [{ type: 'serve', target: 12, label: '축제 기간 시설 이용 12건' }, { type: 'rooms', target: 3, label: '예약 가능한 빈 객실 3실 이상' }],
+    okLine: '🎆 불꽃축제 대성공! 옥상에서 본 불꽃이 최고였다는 후기가 쏟아져요', failLine: '🎆 불꽃축제를 맞이할 준비가 부족했어요… 손님이 아쉬워해요' },
+  { key: 'convention', name: '기업 컨벤션', icon: '💼', hours: 8, reward: 2800, fame: 10, sat: 4, fail: -6,
+    desc: '대기업 컨벤션 유치! 시설 이용을 활발히 유도하고 만족도를 지켜 주세요.',
+    goals: [{ type: 'serve', target: 10, label: '컨벤션 기간 시설 이용 10건' }, { type: 'sat', target: 75, label: '손님 만족도 75 이상 유지' }],
+    okLine: '💼 기업 컨벤션 성공! 내년 계약까지 문의가 들어왔어요', failLine: '💼 기업 컨벤션 운영이 아쉬웠어요… 담당자가 고개를 저었습니다' },
+  { key: 'gala', name: '크리스마스 갈라', icon: '🎄', hours: 8, reward: 3800, fame: 20, sat: 7, fail: -10,
+    desc: '성탄 갈라 디너 파티! 호텔을 최고 수준으로 반짝이게 유지하세요.',
+    goals: [{ type: 'clean', target: 85, label: '호텔 청결도 85% 이상 유지' }, { type: 'sat', target: 85, label: '손님 만족도 85 이상 유지' }],
+    okLine: '🎄 크리스마스 갈라 대성공! 파티 사진이 다음 날 신문 1면에 실렸어요', failLine: '🎄 크리스마스 갈라가 기대에 못 미쳤어요… 평점이 내려갔습니다' },
+];
+function missionDef(key) { return MISSION_DEFS.find(m => m.key === key) || null; }
+function missionActive() { return !!(state.mission && state.mission.status === 'active'); }
+function missionAbsHour(m) { return (m.endAbs != null) ? m.endAbs : (((m.startDay + 1) * 24) + m.endHour); }   // 절대 시간(일*24+시)
+function missionNowAbs() { return (state.day * 24) + state.hour; }
+function missionRemainH(m) { return Math.max(0, missionAbsHour(m) - missionNowAbs()); }
+
+/* ---------- 직원 ---------- */
+const STAFF_TYPES = {
+  reception:    { name: '프런트 리셉셔니스트', icon: '🛎️', wage: 24, max: 2, desc: '체크인 속도 향상' },
+  housekeeping: { name: '하우스키퍼', icon: '🧹', wage: 18, max: 5, desc: '객실 청소 인원·속도 향상 (3D 청소부 수 반영)' },
+  chef:         { name: '셰프', icon: '👨‍🍳', wage: 30, max: 2, desc: '레스토랑·카페 매출·만족도 상승' },
+  bellboy:      { name: '벨보이', icon: '🧳', wage: 16, max: 2, desc: 'VIP·객실 첫인상 만족도 상승' },
+  engineer:     { name: '엔지니어', icon: '🔧', wage: 28, max: 2, desc: '유지비 절감 · 고장·컴플레인 방지' },
+  gm:           { name: '총지배인 (GM)', icon: '🤵', wage: 60, max: 1, desc: '경영 자동화 해금 · 전 직원 효율·만족도 상승' },
+};
+const STAFF_ORDER = ['reception', 'housekeeping', 'chef', 'bellboy', 'engineer', 'gm'];
+function staffDailyWages() { return STAFF_ORDER.reduce((a, r) => a + ((state.staff && state.staff[r]) ? state.staff[r].count * STAFF_TYPES[r].wage : 0), 0); }
+/* 엔지니어: 유지비 절감(최대 42%) + 고장/컴플레인 방지 */
+function engineerUpkeepMult() { const e = state.staff && state.staff.engineer; if (!e || !e.count) return 1; return Math.max(0.58, 1 - 0.07 * e.count * e.skill); }
+function solarUpkeepMult() { return rndOn('solar') ? 0.8 : 1; }
+function upkeepMultTotal() { return engineerUpkeepMult() * solarUpkeepMult(); }
+function gmEfficiency() { return gmHired() ? 1.1 : 1; }   // 총지배인: 전 직원 효율 +10%
+function starRevBonus() { const s = starCount(); return s >= 7 ? 0.25 : s >= 6 ? 0.15 : 0; }
+
 function optionsForPlot() {
   // 'annex'(그랜드 별관)는 이제 다층 신관 건물(뼈대 선택)로 짓기 때문에 야외 시설 목록에서는 빠진다
   return Object.keys(OUTDOOR_TYPES).filter(k => k !== 'annex').map(k => ({ type: 'outdoor', key: k, def: OUTDOOR_TYPES[k] }));
@@ -737,15 +965,6 @@ function optionsForPlot() {
 function mkBuiltItem(type, key, lvl, style, cost) {
   return { type, key, lvl, style, priceAdj: 1, invested: cost, cleanliness: 100, dirty: false };
 }
-
-/* ---------- 직원 ---------- */
-const STAFF_TYPES = {
-  reception:    { name: '프런트 리셉셔니스트', icon: '🛎️', wage: 24, max: 2, desc: '체크인 속도 향상' },
-  housekeeping: { name: '하우스키퍼', icon: '🧹', wage: 18, max: 5, desc: '객실 청소 속도 향상' },
-  chef:         { name: '셰프', icon: '👨‍🍳', wage: 30, max: 2, desc: '레스토랑 만족도 · 매출 상승' },
-  bellboy:      { name: '벨보이', icon: '🧳', wage: 16, max: 2, desc: '손님 첫인상 만족도 상승' },
-};
-const STAFF_ORDER = ['reception', 'housekeeping', 'chef', 'bellboy'];
 
 /* ---------- 요금 정책 ---------- */
 const PRICE_LEVELS = [
@@ -756,14 +975,19 @@ const PRICE_LEVELS = [
 ];
 
 /* ---------- 성급 ---------- */
-const STAR_AT = [0, 8, 18, 34, 54];
+/* 4차: ★6(로열 그랜드)·★7(글로벌 엠파이어)까지 확장 — 랜드마크·M&A 자회사·연구소로 등급 점수를 쌓아 승급 */
+const STAR_AT = [0, 8, 18, 34, 54, 90, 135];
 const STAR_PERKS = [
   '',
   '★2 : 온돌 패밀리 · 로열 스위트 · 스파 · 신관(다동) · 워터파크 · 골프장 · 스키장 해금, 3F 증축 가능, 손님 증가',
   '★3 : 4F 일반 층 증축 · 최상층 옥상에 인피니티 풀·스카이바 건설 가능, 5F 고층 타워 증축 가능, 손님 증가',
-  '★4 : 6F~10F 고층 타워 증축 가능, 객실 요금 +5%, 최고급 손님 유치',
+  '★4 : 6F~10F 고층 타워 증축 가능, 객실 요금 +5%, 초대형 랜드마크 4종 건설 해금, 최고급 손님 유치',
   '★5 : 11F~12F 최고층 증축 가능! 그랜드 리조트 완성 — 모든 매출 +10%, 손님 최대',
+  '★6 : 로열 그랜드 — 랜드마크 Lv.2 업그레이드·로열 클럽 라운지 해금, 모든 매출 +15%, 최고급 VIP 의전',
+  '★7 : 글로벌 엠파이어 — 랜드마크 Lv.3·글로벌 시가총액 1위 도전 완성, 모든 매출 +25%, 최고 명성',
 ];
+/* STAR_AT[0]=0 은 ★1 기준값이므로 별 최대 개수는 STAR_AT.length (★7 = 7) */
+const MAX_STARS = STAR_AT.length;
 const THEMES = {
   city:   { name: '도심 스카이라인', icon: '🏙', desc: '빌딩 숲 한가운데 5성급 랜드마크 호텔' },
   resort: { name: '오션 리조트', icon: '🏖', desc: '에메랄드 바다에 둘러싸인 해변 휴양지' },
@@ -900,12 +1124,17 @@ function isTopFloorOf(lv) {
 function optionsForSlot(def, level) {
   const out = [];
   if (def.kind === 'std') {
-    for (const k in ROOM_TYPES) out.push({ type: 'room', key: k, def: ROOM_TYPES[k] });
+    for (const k in ROOM_TYPES) {
+      const T = ROOM_TYPES[k];
+      if (T.reqRnd && !rndOn(T.reqRnd)) continue;   // 4차: 연구소 해금 객실
+      out.push({ type: 'room', key: k, def: T });
+    }
   }
   const roofOk = level !== undefined ? isTopFloorOf(level) : (def.kind !== 'std');
   for (const k in FACILITY_TYPES) {
     const f = FACILITY_TYPES[k];
     if (f.roofOnly && !roofOk) continue;
+    if (f.reqRnd && !rndOn(f.reqRnd)) continue;   // 4차: 연구소 해금 시설
     out.push({ type: 'facility', key: k, def: f });
   }
   return out;
@@ -1053,8 +1282,18 @@ function defaultState() {
       housekeeping: { count: 1, skill: 1 },
       chef: { count: 1, skill: 1 },
       bellboy: { count: 0, skill: 1 },
+      engineer: { count: 0, skill: 1 },
+      gm: { count: 0, skill: 1 },
     },
-    ledger: { roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0 },
+    ledger: { roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, wageCost: 0 },
+    /* 4차: 초대형 랜드마크 (lvl 0~3) */
+    landmarks: { waterpark: { lvl: 0, invested: 0 }, ferris: { lvl: 0, invested: 0 }, helipad: { lvl: 0, invested: 0 }, golf: { lvl: 0, invested: 0 } },
+    /* 4차: 연구소 기술 (0/1) */
+    rnd: { express: 0, solar: 0, smartroom: 0, concierge: 0, autoserve: 0, autoprice: 0 },
+    /* 4차: 경쟁 호텔 주식·M&A — id별 현재가·전일가·보유 주식·인수 여부 */
+    stocks: RIVAL_DEFS.reduce((o, d) => { o[d.id] = { price: d.base, prev: d.base, held: 0, acquired: false }; return o; }, {}),
+    /* 4차: 시즌 이벤트·VIP 의전 미션 */
+    mission: null, lastMissionDay: 0, lastMissionKey: null, fame: 0,
     /* 인프라 (주차장 · 지하철 · 셔틀 · 야구장 · 축구장) */
     infra: {
       parking: { lvl: 0, invested: 0 }, subway: { lvl: 0, invested: 0 }, shuttle: { lvl: 0, invested: 0 },
@@ -1101,8 +1340,40 @@ function hydrateState(raw) {
   } else {
     st.plots = PLOT_DEFS.map((_, j) => ({ built: (raw.plots[j] && raw.plots[j].built) || null }));
   }
-  st.staff = Object.assign({ reception: { count: 1, skill: 1 }, housekeeping: { count: 1, skill: 1 }, chef: { count: 1, skill: 1 }, bellboy: { count: 0, skill: 1 } }, raw.staff || {});
-  st.ledger = Object.assign({ roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0 }, raw.ledger || {});
+  /* st === def (Object.assign 이 def 를 그대로 돌려쥐므로) 기본값은 상수에서 따로 가져온다 */
+  const STAFF_DEFAULTS = { reception: { count: 1, skill: 1 }, housekeeping: { count: 1, skill: 1 }, chef: { count: 1, skill: 1 }, bellboy: { count: 0, skill: 1 }, engineer: { count: 0, skill: 1 }, gm: { count: 0, skill: 1 } };
+  st.staff = {};
+  STAFF_ORDER.forEach(r => {
+    const d = STAFF_DEFAULTS[r]; const src = raw.staff && raw.staff[r];
+    st.staff[r] = {
+      count: src ? clamp(src.count | 0, 0, STAFF_TYPES[r].max) : d.count,
+      skill: src ? clamp(src.skill | 0, 1, 3) : d.skill,
+    };
+  });
+  st.ledger = Object.assign({ roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, wageCost: 0 }, raw.ledger || {});
+  /* 4차 마이그레이션: 예전 세이브에는 없는 필드 → 기본값(랜드마크 0 · 연구소 0 · 주식 기본가)으로 안전하게 채움 */
+  st.landmarks = {};
+  LANDMARK_ORDER.forEach(k => {
+    const src = raw.landmarks && raw.landmarks[k];
+    st.landmarks[k] = { lvl: src ? clamp(src.lvl | 0, 0, 3) : 0, invested: src && src.invested ? src.invested : 0 };
+  });
+  st.rnd = {};
+  RND_ORDER.forEach(k => { st.rnd[k] = (raw.rnd && raw.rnd[k]) ? 1 : 0; });
+  st.stocks = {};
+  RIVAL_DEFS.forEach(d => {
+    const src = raw.stocks && raw.stocks[d.id];
+    const price = src && src.price > 0 ? +src.price : d.base;
+    st.stocks[d.id] = {
+      price, prev: src && src.prev > 0 ? +src.prev : d.base,
+      held: src ? clamp(Math.round(src.held || 0), 0, d.shares) : 0,
+      acquired: !!(src && src.acquired),
+    };
+    if (st.stocks[d.id].acquired) st.stocks[d.id].held = d.shares;
+  });
+  st.fame = raw.fame > 0 ? +raw.fame : 0;
+  st.lastMissionDay = raw.lastMissionDay | 0;
+  st.lastMissionKey = (typeof raw.lastMissionKey === 'string') ? raw.lastMissionKey : null;
+  st.mission = (raw.mission && raw.mission.key && missionDef(raw.mission.key)) ? Object.assign({ status: 'active', resp: 0, serve: 0, startDay: 1, endHour: 0 }, raw.mission) : null;
   st.history = raw.history || [];
   st.reviews = raw.reviews || [];
   /* 인프라 마이그레이션 (2차 이전 세이브에는 없음 → 전부 미건설 상태) */
@@ -1184,10 +1455,17 @@ function serializeState() {
   const bridges = (state.bridges || []).map(br => ({ a: br.a, b: br.b, f: br.f, lvl: br.lvl || 1 }));
   const infra = {};
   INFRA_ORDER.forEach(k => { const r = infraRec(k); infra[k] = { lvl: r.lvl | 0, invested: r.invested || 0 }; });
+  const landmarks = {};
+  LANDMARK_ORDER.forEach(k => { const r = landmarkRec(k); landmarks[k] = { lvl: r.lvl | 0, invested: r.invested || 0 }; });
+  const rnd = {};
+  RND_ORDER.forEach(k => { rnd[k] = rndOn(k) ? 1 : 0; });
+  const stocks = {};
+  RIVAL_DEFS.forEach(d => { const r = rivalRec(d.id); stocks[d.id] = { price: r.price, prev: r.prev || r.price, held: r.held || 0, acquired: !!r.acquired }; });
   return {
     v: 1, theme: state.theme, money: state.money, day: state.day, hour: state.hour,
     priceLevel: state.priceLevel, speed: state.speed, satisfaction: state.satisfaction,
     sandbox: state.sandbox, mainSkel: state.mainSkel || 'glass', annexes, bridges, infra,
+    landmarks, rnd, stocks, mission: state.mission || null, lastMissionDay: state.lastMissionDay | 0, lastMissionKey: state.lastMissionKey || null, fame: state.fame || 0,
     floors, plots, staff: state.staff, ledger: state.ledger,
     history: state.history.slice(-10), reviews: state.reviews.slice(-30),
     dayEvent: state.dayEvent, totalGuests: state.totalGuests, totalStays: state.totalStays, seeded: state.seeded,
@@ -2900,6 +3178,9 @@ let clockSim = 0;
 let frontZoneGroup = null;
 let infraRoot = null, infraGroups = {}, stadiumFx = { baseball: null, soccer: null };
 let parkedCarsRoot = null;
+/* 4차: 초대형 랜드마크 루트 · 그룹 · 동적 연출(대관람차 회전 · 헬기 착륙/이륙) */
+let landmarkRoot = null, landmarkGroups = {};
+let landmarkFx = { ferris: null, helipad: null };
 
 const G = {};
 const TEX = {};
@@ -3794,6 +4075,106 @@ function setStadiumGameFx(key, active) {
 }
 function resetStadiumFx() { for (const k of INFRA_STADIUMS) setStadiumGameFx(k, false); }
 
+/* ---------- 4차: 초대형 랜드마크 월드 (섬 좌우 확장 구역) ---------- */
+/* 본관 광장 → 랜드마크 지구 연결 보도 · 가로등 (정적 배경) */
+function buildLandmarkPaths() {
+  const g = new THREE.Group(); g.userData.landmarkPaths = true; scene.add(g);
+  // 기존 섬 가장자리(±50)에서 확장 지구(±74)로 이어지는 보도 (z -12 · 46)
+  [-12, 46].forEach(z => {
+    addBox(g, 26, 0.05, 5.2, MAT.plaza, -63, 0.02, z, { ns: true });
+    addBox(g, 26, 0.05, 5.2, MAT.plaza, 63, 0.02, z, { ns: true });
+    for (let x = -73; x <= 73; x += 10) { if (Math.abs(x) < 52) continue; addBox(g, 1.9, 0.02, 0.14, MAT.gold, x, 0.055, z, { ns: true }); }
+  });
+  // 랜드마크 구역 사이 중앙 보행 광장 (x ±74~±80, z 12~22)
+  [-77, 77].forEach(x => addBox(g, 7, 0.05, 10, MAT.pave, x, 0.02, 17, { ns: true }));
+  [[-52, -12], [-52, 46], [52, -12], [52, 46], [-78, 17], [78, 17], [-142, -12], [142, -12], [-138, 46], [138, 46], [-108, 20], [108, 20], [-108, -36], [108, -36]].forEach(([x, z]) => makeStreetLamp(g, x, z));
+  [[-52, 3], [52, 3], [-52, 31], [52, 31], [-77, 4], [77, 4], [-77, 30], [77, 30]].forEach(([x, z]) => makeTree(g, x, z, 1.05));
+  if (window.__ht2dDirty) window.__ht2dDirty();
+}
+function clearLandmarkVisual(key) {
+  const old = landmarkGroups[key];
+  if (old) {
+    if (old.parent) old.parent.remove(old);
+    old.traverse(o => { if (o.userData && o.userData.glow) nightGlows = nightGlows.filter(g => g.sp !== o); });
+    slotMarkerPulse = slotMarkerPulse.filter(m => m.group !== old);
+  }
+  delete landmarkGroups[key];
+  pickables = pickables.filter(p => !(p.userData && p.userData.pick && p.userData.pick.landmark === key));
+  if (landmarkFx[key]) landmarkFx[key] = null;
+}
+function rebuildLandmark(key) {
+  const D = LANDMARK_DEFS[key]; if (!D || !landmarkRoot) return;
+  if (window.__ht2dDirty) window.__ht2dDirty();
+  clearLandmarkVisual(key);
+  const g = new THREE.Group(); g.position.set(D.cx, 0.02, D.cz); g.userData.landmarkKey = key;
+  landmarkRoot.add(g); landmarkGroups[key] = g;
+  // 3D 탭 선택용 픽 박스
+  const pick = new THREE.Mesh(G.box, MAT.pickInvis);
+  pick.scale.set(D.w, 7.5, D.d); pick.position.set(D.cx, 3.8, D.cz);
+  pick.userData.pick = { landmark: key };
+  landmarkRoot.add(pick); pickables.push(pick);
+  const lvl = landmarkLvl(key);
+  if (lvl <= 0) {
+    // 미건설 랜드마크 부지: 금별 점선 테두리 + ＋ 마커 + 이름 사인
+    const hw = D.w / 2, hd = D.d / 2;
+    const edgeMat = basicMat(0xf3cf7a, { transparent: true, opacity: 0.8, toneMapped: false });
+    addBox(g, D.w - 0.7, 0.05, 0.14, edgeMat, 0, 0.05, -hd + 0.5, { ns: true });
+    addBox(g, D.w - 0.7, 0.05, 0.14, edgeMat, 0, 0.05, hd - 0.5, { ns: true });
+    addBox(g, 0.14, 0.05, D.d - 1.0, edgeMat, -hw + 0.5, 0.05, 0, { ns: true });
+    addBox(g, 0.14, 0.05, D.d - 1.0, edgeMat, hw - 0.5, 0.05, 0, { ns: true });
+    addPlane(g, D.w - 1.4, D.d - 1.4, basicMat(0xf3cf7a, { transparent: true, opacity: 0.06, depthWrite: false, toneMapped: false }), 0, 0.05, 0, { rx: -Math.PI / 2, ns: true });
+    addBox(g, D.w - 1, 0.06, D.d - 1, M(0x8d8778, 0.95), 0, 0.01, 0, { ns: true });
+    const plus = new THREE.Group(); plus.position.set(0, 5.0, 0); plus.userData.dyn = true; g.add(plus);
+    addBox(plus, 2.2, 0.42, 0.42, MAT.signGold, 0, 0, 0, { ns: true });
+    addBox(plus, 0.42, 2.2, 0.42, MAT.signGold, 0, 0, 0, { ns: true });
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.12, 8, 32), basicMat(0xf3cf7a, { transparent: true, opacity: 0.9, toneMapped: false }));
+    plus.add(ring);
+    const lab = makeSign(`${D.icon} ${D.name} · 탭하여 건설`, 12.4, 1.4, { sub: '초대형 랜드마크 · 4차 업데이트', color: '#ffe2a0', subColor: '#e8d9b0', fs: 54, tw: 1024, th: 120 });
+    lab.position.set(0, 2.4, 0); plus.add(lab);
+    glowSprite(g, 0xffcf7a, 12.0, 0, 5.0, 0, 0.42);
+    slotMarkerPulse.push({ group: g, plus, baseY: 5.0 });
+    return;
+  }
+  buildLandmarkContent(g, D, lvl);
+  if (window.__ht2dDirty) window.__ht2dDirty();
+}
+function syncLandmarkWorld() {
+  if (!landmarkRoot) return;
+  for (const key of LANDMARK_ORDER) rebuildLandmark(key);
+  if (window.__ht2dDirty) window.__ht2dDirty();
+}
+/* 헬기 착륙/이륙 연출 (18초 주기): 접근→착륙→대기→이륙→복귀 */
+function animateHelicopter(fx, now, dt) {
+  const t = ((now / 1000) % 18 + 18) % 18;
+  const pad = fx.padY;
+  let x, y, z, vis = true, blade = 1;
+  const P0 = { x: -34, y: pad + 20, z: -16 }, P1 = { x: 0, y: pad + 0.55, z: 0 };
+  if (t < 5) {
+    const k = t / 5, e = k * k * (3 - 2 * k);
+    x = lerp(P0.x, P1.x, e); z = lerp(P0.z, P1.z, e); y = lerp(P0.y, P1.y, e); blade = 1;
+  } else if (t < 8.5) {
+    const k = (t - 5) / 3.5; x = 0; z = 0; y = pad + 0.55 + Math.sin(k * Math.PI) * 0.03; blade = 0.35; vis = true;
+  } else if (t < 13.5) {
+    const k = (t - 8.5) / 5, e = k * k * (3 - 2 * k);
+    x = lerp(P1.x, -P0.x, e); z = lerp(P1.z, -P0.z, e); y = lerp(P1.y, P0.y, e); blade = 1;
+  } else { vis = false; x = 0; y = pad + 0.55; z = 0; blade = 0.2; }
+  fx.heli.visible = vis;
+  if (vis) {
+    fx.heli.position.set(x, y, z);
+    fx.heli.rotation.y = (t < 8.5) ? 0.5 : -2.6;
+    fx.blade.rotation.y += dt * 28 * blade;
+  }
+}
+function animateLandmarkFx(dt, now) {
+  const f = landmarkFx.ferris;
+  if (f && f.rotor) {
+    f.rotor.rotation.z -= dt * 0.32;
+    for (let i = 0; i < f.cabins.length; i++) f.cabins[i].rotation.z = -f.rotor.rotation.z;   // 캐빈은 늘 수평 유지
+  }
+  const h = landmarkFx.helipad;
+  if (h && h.heli) animateHelicopter(h, now, dt);
+}
+
 /* ---------- 배경 테마: 도심 ---------- */
 function makeTaxi(parent, x, z, ry = 0) {
   const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent.add(g);
@@ -3810,13 +4191,13 @@ function buildThemeCity() {
   // 도시 바깥 아스팔트
   addPlane(g, 700, 700, MAT.asphalt, 0, -0.09, 0, { rx: -Math.PI / 2, receive: true });
   // 섬 주변 인도 링
-  const ctr = (I.z0 + I.z1) / 2, depth = I.z1 - I.z0;
-  addBox(g, 124, 0.1, 7, MAT.sidewalk, 0, -0.04, I.z1 + 3.5);
-  addBox(g, 124, 0.1, 7, MAT.sidewalk, 0, -0.04, I.z0 - 3.5);
+  const ctr = (I.z0 + I.z1) / 2, depth = I.z1 - I.z0, iw = I.x1 - I.x0;
+  addBox(g, iw + 24, 0.1, 7, MAT.sidewalk, 0, -0.04, I.z1 + 3.5);
+  addBox(g, iw + 24, 0.1, 7, MAT.sidewalk, 0, -0.04, I.z0 - 3.5);
   addBox(g, 7, 0.1, depth + 14, MAT.sidewalk, I.x0 - 3.5, -0.04, ctr);
   addBox(g, 7, 0.1, depth + 14, MAT.sidewalk, I.x1 + 3.5, -0.04, ctr);
   // 차선 (링로드)
-  for (let x = -110; x <= 110; x += 6) {
+  for (let x = I.x0; x <= I.x1; x += 6) {
     addBox(g, 2.4, 0.02, 0.18, MAT.white, x, -0.06, I.z1 + 7.5, { ns: true });
     addBox(g, 2.4, 0.02, 0.18, MAT.white, x, -0.06, I.z0 - 7.5, { ns: true });
   }
@@ -3854,7 +4235,8 @@ function buildThemeCity() {
       addCityBuilding(g, x, r.z + (rng() - 0.5) * 7, 10 + rng() * 6, r.minH + rng() * (r.maxH - r.minH), 10 + rng() * 6, bi++);
     }
   });
-  [-78, -106].forEach((xb, ci) => {
+  // 4차: 섬 좌우가 ±150으로 넓어져 좌우 스카이라인 빌딩을 섬 바깥(±176·±206)으로 옮겼다
+  [-176, -206].forEach((xb, ci) => {
     for (let i = 0; i < 3; i++) {
       const z = -40 + i * 32 + (rng() - 0.5) * 6;
       addCityBuilding(g, xb + (rng() - 0.5) * 6, z, 10 + rng() * 5, 14 + rng() * 22 + ci * 8, 10 + rng() * 5, bi++);
@@ -3862,6 +4244,8 @@ function buildThemeCity() {
       addCityBuilding(g, -xb + (rng() - 0.5) * 6, z2, 10 + rng() * 5, 14 + rng() * 22 + ci * 8, 10 + rng() * 5, bi++);
     }
   });
+  // 4차: 랜드마크 지구 뒤쪽(북쪽 x ±88·±120)도 채워 스카이라인을 이어 준다
+  [[-88, -78], [88, -78], [-120, -84], [120, -84], [-152, -78], [152, -78]].forEach(([x, z], i) => addCityBuilding(g, x, z, 12 + (i % 3) * 2, 16 + (i % 4) * 6, 11 + (i % 2) * 3, bi++));
   [{ z: 218, minH: 10, maxH: 20 }, { z: 252, minH: 14, maxH: 30 }].forEach((r) => {
     for (let i = 0; i < 6; i++) {
       const x = -80 + i * 32 + (rng() - 0.5) * 5;
@@ -3911,7 +4295,8 @@ function buildThemeResort() {
   addWater(g, 2400, 2400, seaMat, 0, -0.46, -300);
   // 해안 거품
   const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false });
-  [[0, I.z1 + 0.45, 101.5, 1.3], [0, I.z0 - 0.45, 101.5, 1.3], [I.x0 - 0.45, 1, 1.3, 87], [I.x1 + 0.45, 1, 1.3, 87]].forEach(([x, z, w, d]) => {
+  const hwFoam = (I.x1 - I.x0) / 2 + 1.5, dFoam = (I.z1 - I.z0) + 19;
+  [[0, I.z1 + 0.45, hwFoam, 1.3], [0, I.z0 - 0.45, hwFoam, 1.3], [I.x0 - 0.45, 1, 1.3, dFoam], [I.x1 + 0.45, 1, 1.3, dFoam]].forEach(([x, z, w, d]) => {
     const f = addBox(g, w, 0.03, d, foamMat, x, -0.4, z, { ns: true }); f.userData.dyn = true; foamStrips.push(f);
   });
   // 보드워크 진입로
@@ -4759,6 +5144,8 @@ async function initWorld(canvas) {
   buildThemeAlpine();
   plotRoot = new THREE.Group(); scene.add(plotRoot);
   infraRoot = new THREE.Group(); scene.add(infraRoot);
+  landmarkRoot = new THREE.Group(); scene.add(landmarkRoot);
+  buildLandmarkPaths();
 
   // 신관 동 그룹 + 스카이브리지 루트
   annexGroups = []; annexRoofGroups = []; annexElevs = [];
@@ -4971,6 +5358,7 @@ function animateWorld(dt, now, simDt) {
   }
   elevatorTickDoors(now);
   updateElevator(simDt !== undefined ? simDt : dt);
+  animateLandmarkFx(dt, now);
 }
 
 </script>
@@ -5308,6 +5696,7 @@ function buildFacilityContent(g, def, b, level, idx, sm) {
     case 'spa': buildSpa(g, def, b, lvl, sm); break;
     case 'pool': buildPool(g, def, b, lvl, sm); break;
     case 'skybar': buildSkybar(g, def, b, lvl, sm); break;
+    case 'club': buildClub(g, def, b, lvl, sm); break;
     default: buildRestaurant(g, def, b, lvl, sm);
   }
 }
@@ -6587,6 +6976,450 @@ function buildInfraSoccer(g, D, lvl) {
   stadiumFx.soccer = { crowd, gameGlow, active: false };
 }
 
+/* =====================================================================
+   4차: 초대형 랜드마크 (섬 좌우 확장 구역 · 로컬 좌표 중심 = 부지 중심)
+   워터파크 · 대관람차 · 옥상 헬기장 · 골프장/드라이빙레인지
+   ===================================================================== */
+function buildClub(g, def, b, lvl, sm) {
+  const w = def.w, d = def.d, hw = w / 2, hd = d / 2;
+  const back = -hd, front = hd;
+  addBox(g, w - 0.08, 0.04, d - 0.08, M(0x3a2a22, 0.7), 0, 0.022, 0);
+  addBox(g, w - 0.06, 2.95, 0.12, M(0x2a2028, 0.85), 0, 1.475, back + 0.06);
+  addBox(g, 0.08, 2.95, d, sm.wall, -(hw - 0.045), 1.475, 0);
+  addBox(g, 0.08, 2.95, d, sm.wall, (hw - 0.045), 1.475, 0);
+  const sign = makeSign(typeDef(b).sign || 'ROYAL CLUB', Math.min(w * 0.62, 4.0), 0.5, { color: '#ffe0a0', fs: 58 });
+  sign.position.set(0, 2.62, back + 0.14); g.add(sign);
+  glowSprite(g, 0xffc070, 3.0, 0, 2.5, back + 0.4, 0.32);
+  // 샴페인 바
+  addBox(g, 2.4, 0.95, 0.5, M(0x2a2a33, 0.4, 0.3), -0.65, 0.475, back + 0.5);
+  addBox(g, 2.5, 0.07, 0.58, MAT.gold, -0.65, 0.98, back + 0.5);
+  for (let i = 0; i < 6; i++) addCyl(g, 0.045, 0.24, M([0xd4a94c, 0x8e2f34, 0x3a7f6a, 0xe8dcc0][i % 4], 0.25, 0.25), -1.6 + i * 0.38, 1.14, back + 0.42, { low: true });
+  for (let i = 0; i < 3; i++) makeStool(g, M(0x7a2430, 0.8), MAT.goldDark, -1.4 + i * 0.75, 0, back + 1.15, 0.62);
+  // 샴페인 진열장 (벽면)
+  addBox(g, 1.2, 1.9, 0.24, M(0x3a2a22, 0.6), hw - 0.55, 1.05, back + 0.25);
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) addCyl(g, 0.04, 0.22, M(0xe8dcc0, 0.3, 0.3), hw - 0.9 + c * 0.32, 0.5 + r * 0.55, back + 0.3, { low: true });
+  glowSprite(g, 0xffd08a, 1.8, hw - 0.6, 1.3, back + 0.5, 0.35);
+  // 라운지 좌석
+  const sz = 1.4;
+  makeArmchair(g, M(0x3a2a34, 0.85), M(0xd4a94c, 0.7), -1.05, 0.02, sz, 0.4);
+  makeArmchair(g, M(0x3a2a34, 0.85), M(0xd4a94c, 0.7), 1.05, 0.02, sz, -0.4);
+  addCyl(g, 0.42, 0.06, MAT.marbleW, 0, 0.5, sz, { low: true });
+  addCyl(g, 0.05, 0.48, MAT.goldDark, 0, 0.25, sz, { low: true });
+  addCyl(g, 0.05, 0.26, MAT.candle, 0, 0.66, sz, { ns: true, low: true });
+  glowSprite(g, 0xffb060, 1.0, 0, 0.74, sz, 0.35);
+  def._spots.push({ lx: -1.05, lz: sz, ly: 0, ap: [-0.6, sz + 0.85] });
+  def._spots.push({ lx: 1.05, lz: sz, ly: 0, ap: [0.6, sz + 0.85] });
+  def._spots.push({ lx: -0.65, lz: back + 1.7, ly: 0, ap: [-0.4, back + 1.9] });
+  makePlant(g, -hw + 0.42, front - 0.45, { scale: 0.82, pot: 'gold' });
+  makePlant(g, hw - 0.42, front - 0.45, { scale: 0.82, pot: 'gold' });
+  if (lvl >= 3) makeChandelier(g, 0, 2.5, 0.2, 0.42);
+}
+
+/* ---------- 🌊 메가 워터파크 ---------- */
+function buildLandmarkWaterpark(g, D, lvl) {
+  const w = D.w, d = D.d, hw = w / 2, hd = d / 2;
+  addBox(g, w - 0.6, 0.08, d - 0.6, M(0xbfe6ee, 0.6), 0, 0.04, 0);
+  addBox(g, w - 2.2, 0.05, d - 2.2, MAT.deck, 0, 0.095, 0, { ns: true });
+  // 웨이브 풀 (중앙 왼쪽, 대형)
+  const pw = 27, pd = 16, px = -5, pz = 4;
+  addBox(g, pw + 0.6, 0.5, pd + 0.6, MAT.white, px, 0.27, pz, { ns: false });
+  const wm = makeWaterMat({ deep: 0x0c7fb0, shallow: 0x7ff2ee, sky: 0xe0f8ff, fx: 22, fy: 14, alpha: 0.92, spark: 2.4 });
+  addWater(g, pw, pd, wm, px, 0.56, pz);
+  // 풀 테두리 LED
+  addBox(g, pw, 0.06, 0.08, MAT.poolLed, px, 0.54, pz - pd / 2, { ns: true });
+  addBox(g, pw, 0.06, 0.08, MAT.poolLed, px, 0.54, pz + pd / 2, { ns: true });
+  addBox(g, 0.08, 0.06, pd, MAT.poolLed, px - pw / 2, 0.54, pz, { ns: true });
+  addBox(g, 0.08, 0.06, pd, MAT.poolLed, px + pw / 2, 0.54, pz, { ns: true });
+  glowSprite(g, 0x6fe8ff, 18, px, 0.7, pz, 0.32);
+  // 물속 인공 파도 조형 (흰 부표 줄)
+  for (let i = 0; i < 6; i++) addBox(g, 1.4, 0.05, 0.3, MAT.white, px - pw / 2 + 3 + i * (pw - 6) / 5, 0.58, pz + pd / 2 - 1.2, { ns: true });
+  // 슬라이드 타워 (뒤 오른쪽)
+  const tx = 20, tz = -11;
+  const H1 = lvl >= 3 ? 15 : lvl >= 2 ? 13.5 : 12;
+  [[-1.7, -1.7], [1.7, -1.7], [-1.7, 1.7], [1.7, 1.7]].forEach(([dx, dz]) => addBox(g, 0.34, H1, 0.34, MAT.white, tx + dx, H1 / 2, tz + dz));
+  // 층별 계단 플랫폼
+  for (let f = 0; f < 3; f++) addBox(g, 4.2, 0.2, 4.2, MAT.plaza, tx, 3.2 + f * ((H1 - 4.4) / 2), tz + 0.2);
+  addBox(g, 5.0, 0.3, 5.0, M(0xf0b05c, 0.7), tx, H1 + 0.15, tz);
+  addBox(g, 5.2, 0.12, 5.2, MAT.gold, tx, H1 + 0.36, tz);
+  addCone(g, 4.0, 2.2, M(0xe0504a, 0.7), tx, H1 + 1.5, tz);
+  addCyl(g, 0.07, 2.2, MAT.gold, tx, H1 + 3.6, tz, { low: true });
+  // 꼭대기 깃발
+  addBox(g, 1.1, 0.6, 0.05, M(0xf0c33c, 0.7), tx + 0.6, H1 + 4.3, tz, { ns: true });
+  glowSprite(g, 0xffd08a, 8.0, tx, H1 + 0.8, tz, 0.32);
+  // 슬라이드 3~4개: 타워 꼭대기 → 웨이브 풀
+  const slideCols = [0xf07a3c, 0x2fb8c8, 0xf04f8a, 0xf0c33c, 0x7a5ad8];
+  const nSlides = lvl >= 3 ? 5 : lvl >= 2 ? 4 : 3;
+  for (let i = 0; i < nSlides; i++) {
+    const ox = tx + (i - (nSlides - 1) / 2) * 0.9;
+    const endX = px - pw * 0.3 + i * (pw * 0.6 / Math.max(1, nSlides - 1));
+    const pts = [
+      [ox, H1 + 0.1, tz + 0.6], [ox - 0.6, H1 * 0.88, tz + 2.6], [ox - 2.6, H1 * 0.72, tz + 4.0],
+      [ox - 4.6, H1 * 0.56, tz + 5.6], [ox - 5.4, H1 * 0.4, tz + 8.4], [lerp(ox - 5.4, endX, 0.55), H1 * 0.24, lerp(tz + 8.4, pz - pd / 2, 0.5)],
+      [endX, 0.85, pz - pd / 2 - 1.6], [endX, 0.5, pz - pd / 2 + 0.8],
+    ];
+    addSlide(g, pts, 0.42, M(slideCols[i % slideCols.length], 0.3, 0.1));
+  }
+  // 래프팅 리버 (파도 풀을 한 바뀌 감싸는 물길)
+  const ringW = makeWaterMat({ deep: 0x1587a8, shallow: 0x8ff0e8, fx: 26, fy: 12, alpha: 0.9, spark: 1.8 });
+  [[-5, -5.9, 33.4, 2.2, 32.8, 1.9], [-5, 14.3, 33.4, 2.2, 32.8, 1.9], [-20.6, 4.2, 2.2, 22.4, 1.9, 21.8], [10.6, 4.2, 2.2, 22.4, 1.9, 21.8]].forEach(([cx, cz, bw, bd, ww, wd]) => {
+    addBox(g, bw, 0.22, bd, MAT.white, cx, 0.17, cz, { ns: true });
+    addWater(g, ww, wd, ringW, cx, 0.30, cz);
+  });
+  glowSprite(g, 0x6fe8ff, 20, -5, 0.6, 4, 0.22);
+  // 웨이브 스테이지 (뒤쪽 중앙 — 여름밤 파티)
+  addBox(g, 12, 0.5, 4.4, M(0x2f9aa8, 0.8), -6, 0.3, -16.6, { ns: true });
+  addBox(g, 12.6, 0.16, 4.8, MAT.white, -6, 0.62, -16.6);
+  [-11.2, -0.8].forEach(x => addBox(g, 0.5, 2.8, 0.5, MAT.steelDark, x, 2.0, -18.4));
+  addBox(g, 10.8, 0.3, 0.3, MAT.steelDark, -6, 3.55, -18.4);
+  [-10.4, -1.6].forEach(x => addBox(g, 1.4, 0.9, 0.9, MAT.black, x, 1.3, -17.2));
+  glowSprite(g, 0xff7ec8, 6, -6, 2.0, -16.6, 0.32);
+  // 어린이 애니멀 풀 (왼쪽 앞)
+  const kx = -25, kz = 13;
+  addCyl(g, 4.2, 0.24, MAT.white, kx, 0.2, kz);
+  const km = makeWaterMat({ deep: 0x1a9ac8, shallow: 0x9ff4f0, fx: 8, fy: 8, alpha: 0.9, spark: 2.0 });
+  const kdisc = new THREE.Mesh(new THREE.CircleGeometry(3.7, 24), km);
+  kdisc.rotation.x = -Math.PI / 2; kdisc.position.set(kx, 0.34, kz); g.add(kdisc);
+  [0, 2.1, 4.2].forEach((a, i) => {
+    addCyl(g, 0.16, 0.9, MAT.white, kx + Math.cos(a) * 2.6, 0.65, kz + Math.sin(a) * 2.6, { low: true });
+    addSph(g, 0.32, M([0xf07a3c, 0x2fb8c8, 0xf0c33c][i], 0.6), kx + Math.cos(a) * 2.6, 1.2, kz + Math.sin(a) * 2.6);
+  });
+  glowSprite(g, 0x8feaff, 5.0, kx, 0.6, kz, 0.32);
+  // 래프팅 리버 (오른쪽 앞 물길)
+  addBox(g, 10, 0.22, 3.4, MAT.white, 24, 0.19, 13, { ns: true });
+  const rm = makeWaterMat({ deep: 0x1587a8, shallow: 0x8ff0e8, fx: 10, fy: 3, alpha: 0.9, spark: 1.8 });
+  addWater(g, 9.4, 2.8, rm, 24, 0.31, 13);
+  for (let i = 0; i < 4; i++) {
+    const tb = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.17, 9, 20), M([0xf07a3c, 0x2fb8c8, 0xf0c33c, 0xf04f8a][i], 0.5));
+    tb.rotation.x = Math.PI / 2; tb.position.set(20.5 + i * 2.3, 0.42, 13 + (i % 2 ? 0.5 : -0.4)); g.add(tb);
+  }
+  // 입장 아치 + 사인
+  const sgn = makeSign(D.sign, 15, 1.9, { sub: `${D.name} · Lv.${lvl}`, color: '#9feaff', subColor: '#e6fbff', fs: 64, tw: 1024, th: 150 });
+  sgn.position.set(0, 7.2, hd - 0.4); g.add(sgn);
+  [-6.5, 6.5].forEach(x => { addCyl(g, 0.35, 6.8, MAT.white, x, 3.4, hd - 0.4); addSph(g, 0.5, MAT.gold, x, 7.0, hd - 0.4); });
+  addBox(g, 14, 0.35, 0.35, MAT.gold, 0, 8.2, hd - 0.4, { ns: true });
+  glowSprite(g, 0x7feaff, 8.0, 0, 7.2, hd - 0.2, 0.36);
+  // 파라솔 · 선베드 · 야자 · 조명
+  for (let i = 0; i < 6; i++) {
+    const lx = px - pw / 2 + 2 + i * 4.4, lz = pz + pd / 2 + 5.0;
+    addBox(g, 1.5, 0.16, 2.6, MAT.white, lx, 0.28, lz);
+    addBox(g, 1.3, 0.1, 2.3, M([0x2fb8c8, 0xf07a3c][i % 2], 0.75), lx, 0.4, lz, { ns: true });
+    if (i % 2 === 0) { addCyl(g, 0.05, 3.0, MAT.white, lx + 1.2, 1.5, lz, { low: true }); addCone(g, 1.7, 0.8, MAT.umbrella, lx + 1.2, 3.05, lz); }
+  }
+  [[-hw + 2, -hd + 2, 1.3], [-hw + 2, -hd + 7, 1.0], [hw - 2, hd - 2, 1.25], [hw - 2, 0, 1.1], [-hw + 2, hd - 2, 1.15], [10, -hd + 2, 1.1]].forEach(([x, z, s]) => makePalm(g, x, z, s, { lean: 1 }));
+  [[-hw + 1.5, 8], [hw - 1.5, 8], [-hw + 1.5, -6], [hw - 1.5, -6]].forEach(([x, z]) => {
+    addCyl(g, 0.08, 5.5, MAT.steelDark, x, 2.8, z, { low: true });
+    addBox(g, 0.5, 0.2, 0.5, MAT.warmLamp, x, 5.6, z, { ns: true });
+    glowSprite(g, 0xfff0c8, 4.5, x, 5.4, z, 0.45);
+  });
+  if (lvl >= 2) { // 웨이브 래프팅 확장 데크 + 바
+    addBox(g, 9, 2.6, 3.0, M(0x2f9aa8, 0.8), -22, 1.45, -13);
+    addBox(g, 9.6, 0.2, 3.6, MAT.white, -22, 2.85, -13);
+    const bs = makeSign('AQUA BAR', 6.2, 0.9, { color: '#ffe0a0', fs: 70, tw: 512, th: 96 });
+    bs.position.set(-22, 3.5, -11.35); g.add(bs);
+    glowSprite(g, 0xffc97a, 5.0, -22, 2.8, -12.8, 0.4);
+  }
+  if (lvl >= 3) { // LED 야간 수영 조명 아치
+    for (let i = 0; i < 5; i++) {
+      const ax = px - pw / 2 + 2 + i * (pw - 4) / 4;
+      addBox(g, 0.2, 0.2, pd + 1.2, MAT.neonCyan, ax, 0.66, pz, { ns: true, rz: 0 });
+    }
+    glowSprite(g, 0xff7ec8, 12, px, 1.0, pz, 0.25);
+  }
+}
+
+/* ---------- 🎡 대관람차 ---------- */
+function buildLandmarkFerris(g, D, lvl) {
+  const w = D.w, d = D.d, hw = w / 2, hd = d / 2;
+  // 기단 광장
+  addCyl(g, 17, 0.1, M(0xbdb7a8, 0.9), 0, 0.06, 0, { low: false });
+  addCyl(g, 17.4, 0.06, MAT.plaza, 0, 0.04, 0, { ns: true });
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; addBox(g, 2.0, 0.03, 0.16, MAT.gold, Math.cos(a) * 15.6, 0.115, Math.sin(a) * 15.6, { ry: -a, ns: true }); }
+  // 지지대 A-프레임 (앞뒤 두 쌍)
+  const CY = 18, R = 11.2;
+  [-1.7, 1.7].forEach(z => {
+    [-1, 1].forEach(s => {
+      addCylBetween(g, new THREE.Vector3(s * 7.2, 0.1, z), new THREE.Vector3(s * 0.5, CY, z), 0.28, MAT.steel);
+    });
+    addBox(g, 1.2, 0.5, 0.9, MAT.steelDark, -7.2, 0.25, z); addBox(g, 1.2, 0.5, 0.9, MAT.steelDark, 7.2, 0.25, z);
+    addBox(g, 8.5, 0.22, 0.3, MAT.steelDark, 0, 7.6, z, { rz: 0, ns: false });
+  });
+  // 축
+  addCyl(g, 0.45, 4.6, MAT.goldDark, 0, CY, 0, { rx: Math.PI / 2 });
+  // 회전체 (dyn)
+  const rotor = new THREE.Group(); rotor.position.set(0, CY, 0); rotor.userData.dyn = true; g.add(rotor);
+  [-0.75, 0.75].forEach(z => {
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(R, 0.26, 8, 44), MAT.white); rim.position.z = z; rotor.add(rim);
+    const rim2 = new THREE.Mesh(new THREE.TorusGeometry(R * 0.62, 0.14, 8, 36), MAT.gold); rim2.position.z = z; rotor.add(rim2);
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2;
+      addCylBetween(rotor, new THREE.Vector3(0, 0, z), new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, z), 0.085, MAT.steel);
+    }
+  });
+  // 중앙 허브
+  addCyl(rotor, 1.25, 1.7, MAT.gold, 0, 0, 0, { rx: Math.PI / 2 });
+  addSph(rotor, 0.9, M(0xf2c66d, 0.3, 0.8), 0, 0, 0.9);
+  addSph(rotor, 0.9, M(0xf2c66d, 0.3, 0.8), 0, 0, -0.9);
+  // 캐빈 (수평 유지)
+  const nCab = lvl >= 3 ? 16 : lvl >= 2 ? 14 : 12;
+  const cabCols = [0xe0504a, 0x2fb8c8, 0xf0c33c, 0x7a5ad8, 0xf07a3c, 0x4f9a4f, 0xe0708a, 0x3a6ea5];
+  const cabins = [];
+  for (let i = 0; i < nCab; i++) {
+    const a = i / nCab * Math.PI * 2;
+    const cab = new THREE.Group(); cab.position.set(Math.cos(a) * R, Math.sin(a) * R, 0);
+    const col = cabCols[i % cabCols.length];
+    addCyl(cab, 0.06, 0.7, MAT.steelDark, 0, 0.45, 0, { low: true });
+    addBox(cab, 1.9, 0.22, 1.9, M(col, 0.55), 0, 0.05, 0);
+    addBox(cab, 1.7, 1.15, 1.7, MAT.glassBlue, 0, -0.6, 0, { ns: true });
+    addBox(cab, 1.9, 0.16, 1.9, MAT.white, 0, -1.16, 0);
+    addBox(cab, 0.3, 0.8, 1.72, M(col, 0.55), -0.8, -0.6, 0, { ns: true });
+    addBox(cab, 0.3, 0.8, 1.72, M(col, 0.55), 0.8, -0.6, 0, { ns: true });
+    rotor.add(cab); cabins.push(cab);
+  }
+  landmarkFx.ferris = { rotor, cabins, centerY: CY, radius: R };
+  // 조명 장식 (밤에 빛남) — 휠 둘레 점등
+  for (let i = 0; i < 12; i++) {
+    const a = i / 12 * Math.PI * 2;
+    glowSprite(g, i % 2 ? 0xff7ec8 : 0x7feaff, 4.6, Math.cos(a) * (R + 1.3), CY + Math.sin(a) * (R + 1.3), 0.2, 0.42);
+  }
+  glowSprite(g, 0xffe0a0, 16, 0, CY, 0, 0.3);
+  // 매표소 (정문 앞)
+  addBox(g, 5.4, 2.9, 3.4, M(0xf4efe4, 0.8), 0, 1.45, hd - 4.0);
+  addBox(g, 6.0, 0.3, 4.0, M(0x9c2a33, 0.7), 0, 3.05, hd - 4.0);
+  addBox(g, 2.6, 0.95, 0.08, MAT.glassDark, 0, 1.7, hd - 2.28, { ns: true });
+  addBox(g, 2.8, 0.2, 0.3, MAT.gold, 0, 2.4, hd - 2.25, { ns: true });
+  const tsign = makeSign('TICKETS', 3.6, 0.7, { color: '#ffe2a0', fs: 72, tw: 512, th: 96 });
+  tsign.position.set(0, 3.55, hd - 2.05); g.add(tsign);
+  glowSprite(g, 0xffc070, 5.0, 0, 2.4, hd - 2.5, 0.4);
+  // 입구 아치 사인
+  const sgn = makeSign(D.sign, 15, 1.9, { sub: `${D.name} · Lv.${lvl}`, color: '#ffe0a0', subColor: '#fff0d0', fs: 62, tw: 1024, th: 150 });
+  sgn.position.set(0, 7.6, hd - 0.4); g.add(sgn);
+  [-7, 7].forEach(x => { addCyl(g, 0.32, 7.2, MAT.gold, x, 3.6, hd - 0.4); addSph(g, 0.46, MAT.warmLamp, x, 7.4, hd - 0.4, { ns: true }); });
+  addBox(g, 15, 0.32, 0.32, MAT.goldDark, 0, 8.65, hd - 0.4, { ns: true });
+  glowSprite(g, 0xffcf7a, 8.0, 0, 7.6, hd - 0.2, 0.36);
+  // 정원 · 나무 · 벤치 · 조명
+  [[-hw + 2.0, hd - 2.0, 1.2], [hw - 2.0, hd - 2.0, 1.15], [-hw + 2.5, -hd + 3.0, 1.1], [hw - 2.5, -hd + 3.0, 1.05]].forEach(([x, z, s]) => makeTree(g, x, z, s));
+  [[-hw + 1.2, 0], [hw - 1.2, 0], [-12, hd - 8], [12, hd - 8]].forEach(([x, z]) => makeStreetLamp(g, x, z));
+  makeBench(g, -6, hd - 7.5, Math.PI); makeBench(g, 6, hd - 7.5, Math.PI);
+  makePlant(g, 0, hd - 1.6, { scale: 1.0, pot: 'white' });
+  if (lvl >= 2) {  // 스카이 라운지 데크 + LED 띠
+    addCyl(g, 9.0, 0.5, M(0x2c3142, 0.7), 0, 0.3, 0);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; addSph(g, 0.16, i % 2 ? MAT.neonPink : MAT.neonCyan, Math.cos(a) * 16.4, 0.5, Math.sin(a) * 16.4, { ns: true, low: true }); }
+  }
+  if (lvl >= 3) {  // 황금 캐노피 + 불꽃 조명
+    for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; addCone(g, 0.8, 2.4, MAT.gold, Math.cos(a) * 16.4, 1.6, Math.sin(a) * 16.4, { ns: true }); }
+  }
+}
+
+/* ---------- 🚁 옥상 헬기장 ---------- */
+function buildLandmarkHelipad(g, D, lvl) {
+  const w = D.w, d = D.d, hw = w / 2, hd = d / 2;
+  const bh = 30, bd = 20, bx = 0, bz = -2, roofY = 9.2;   // 포디움 30×9×20
+  // 포디움 건물
+  addBox(g, bh, roofY, bd, M(0xd9dee6, 0.7), bx, roofY / 2, bz);
+  addBox(g, bh + 1.2, 0.5, bd + 1.2, M(0x59627a, 0.8), bx, roofY + 0.25, bz);
+  // 유리창 띠 (앞·옆)
+  for (let f = 0; f < 2; f++) {
+    const wy = 2.4 + f * 3.6;
+    addBox(g, bh - 2.0, 1.5, 0.1, makeLampMat('helipadwin', 0x9fd8f0, 0x6fb8e0, 0.5, 0.2), bx, wy, bz + bd / 2 + 0.02, { ns: true });
+    addBox(g, 0.1, 1.5, bd - 2.0, makeLampMat('helipadwin', 0x9fd8f0, 0x6fb8e0, 0.5, 0.2), bx - bh / 2 - 0.02, wy, bz, { ns: true });
+    addBox(g, 0.1, 1.5, bd - 2.0, makeLampMat('helipadwin', 0x9fd8f0, 0x6fb8e0, 0.5, 0.2), bx + bh / 2 + 0.02, wy, bz, { ns: true });
+  }
+  // 로비 캐노피 + 입구
+  addBox(g, 10, 0.3, 4.0, MAT.goldDark, bx, 3.5, bz + bd / 2 + 2.0);
+  [-4.2, 4.2].forEach(x => addCyl(g, 0.18, 3.4, MAT.gold, bx + x, 1.7, bz + bd / 2 + 3.6));
+  addBox(g, 4.2, 2.6, 0.12, MAT.glassDark, bx, 1.35, bz + bd / 2 + 0.02, { ns: true });
+  glowSprite(g, 0xffd08a, 6.0, bx, 2.6, bz + bd / 2 + 1.8, 0.4);
+  // 옥상 헬리패드 (원형 · 지붕 위로 솟은 원형 플랫폼)
+  const padY = roofY + 0.5;
+  addCyl(g, 8.4, 0.55, M(0x93a0ba, 0.8), bx, padY + 0.275, bz, { low: false });
+  addCyl(g, 7.3, 0.1, M(0x4a556d, 0.9), bx, padY + 0.6, bz, { low: false });
+  const edgeRing = new THREE.Mesh(new THREE.TorusGeometry(7.8, 0.22, 6, 40), basicMat(0xf5f7fa, { toneMapped: false }));
+  edgeRing.rotation.x = Math.PI / 2; edgeRing.position.set(bx, padY + 0.6, bz); g.add(edgeRing);
+  // H 마크 (흰 박스 3개) + 원형 링
+  addBox(g, 1.1, 0.1, 5.2, MAT.white, bx - 1.85, padY + 0.68, bz, { ns: true });
+  addBox(g, 1.1, 0.1, 5.2, MAT.white, bx + 1.85, padY + 0.68, bz, { ns: true });
+  addBox(g, 3.7, 0.1, 1.1, MAT.white, bx, padY + 0.68, bz, { ns: true });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(6.3, 0.2, 6, 36), basicMat(0xf3cf7a, { toneMapped: false }));
+  ring.rotation.x = Math.PI / 2; ring.position.set(bx, padY + 0.67, bz); g.add(ring);
+  // 패드 가장자리 등 (시안 LED + 주황 유도등)
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; addSph(g, 0.14, i % 2 ? MAT.cyanLed : MAT.warmLamp, bx + Math.cos(a) * 7.5, padY + 0.76, bz + Math.sin(a) * 7.5, { ns: true, low: true }); }
+  glowSprite(g, 0x7feaff, 13, bx, padY + 1.3, bz, 0.34);
+  // 관제 타워 (뒤 왼쪽)
+  const twx = -18.5, twz = -12;
+  addCyl(g, 1.5, 13, M(0xd9dee6, 0.7), twx, 6.5, twz, { low: false });
+  addCyl(g, 2.6, 2.2, MAT.glassBlue, twx, 14.0, twz, { ns: true });
+  addCyl(g, 3.0, 0.4, MAT.goldDark, twx, 15.3, twz);
+  addCyl(g, 0.08, 3.2, MAT.steelDark, twx, 17.0, twz, { low: true });
+  addSph(g, 0.24, makeLampMat('redbeacon', 0xff6a6a, 0xff2f2f, 1.6), twx, 18.7, twz, { ns: true, low: true });
+  glowSprite(g, 0xff6a6a, 3.2, twx, 18.6, twz, 0.55);
+  // VIP 라운지 익스텐션 (앞 오른쪽)
+  addBox(g, 14, 4.2, 9, M(0xe9dfca, 0.8), 17, 2.1, 14);
+  addBox(g, 14.8, 0.5, 9.8, M(0x9c7a35, 0.5, 0.6), 17, 4.45, 14);
+  addBox(g, 8.0, 1.6, 0.1, makeLampMat('helipadwin', 0x9fd8f0, 0x6fb8e0, 0.5, 0.2), 17, 2.3, 18.52, { ns: true });
+  const vsign = makeSign('VIP HELIPORT', 7.0, 1.0, { color: '#ffe0a0', fs: 72, tw: 512, th: 96 });
+  vsign.position.set(17, 5.15, 18.7); g.add(vsign);
+  glowSprite(g, 0xffcf7a, 6.0, 17, 3.6, 18.8, 0.38);
+  // 메인 사인 (건물 옥상 앞면)
+  const sgn = makeSign(D.sign, 13, 1.7, { sub: `${D.name} · Lv.${lvl}`, color: '#f3cf7a', subColor: '#fff0d0', fs: 62, tw: 1024, th: 150 });
+  sgn.position.set(bx, roofY - 1.4, bz + bd / 2 + 0.6); g.add(sgn);
+  // 헬기 (동적 그룹)
+  const heli = new THREE.Group(); heli.userData.dyn = true; g.add(heli);
+  const hwhite = M(0xf4f6f8, 0.45, 0.25), hdark = M(0x1f2430, 0.5, 0.3), hgold = M(0xd4a94c, 0.3, 0.8);
+  addBox(heli, 3.6, 1.3, 1.7, hwhite, 0, 0, 0);
+  addCone(heli, 0.9, 1.8, hwhite, 1.9, -0.1, 0, { rz: -Math.PI / 2 });      // 기수
+  addBox(heli, 1.2, 0.5, 1.72, hdark, 0.8, 0.35, 0, { ns: true });          // 조종석 유리
+  addBox(heli, 0.35, 0.9, 1.5, hgold, -0.4, 0.1, 0, { ns: true });          // 골드 스트라이프
+  addBox(heli, 3.4, 0.32, 0.32, hwhite, -3.2, 0.25, 0);                     // 테일 붐
+  addBox(heli, 0.7, 1.1, 0.1, hgold, -4.8, 0.8, 0, { ns: true });           // 테일 핀
+  addBox(heli, 0.5, 0.14, 0.9, hdark, -4.4, 0.42, 0, { ns: true });         // 테일 로터
+  addCyl(heli, 0.05, 1.0, hdark, 0, 1.0, 0, { low: true });                 // 로터 마스트
+  const blade = new THREE.Group(); blade.position.set(0, 1.55, 0); heli.add(blade);
+  addBox(blade, 7.4, 0.07, 0.34, hdark, 0, 0, 0, { ns: true });
+  addBox(blade, 7.4, 0.07, 0.34, hdark, 0, 0, 0, { ns: true, ry: Math.PI / 2 });
+  [-1, 1].forEach(s => { addCyl(heli, 0.06, 2.4, hdark, s * 1.0, -0.95, 0.75, { rz: Math.PI / 2, low: true }); addCyl(heli, 0.06, 2.4, hdark, s * 1.0, -0.95, -0.75, { rz: Math.PI / 2, low: true }); addCyl(heli, 0.05, 0.5, hdark, s * 1.0, -0.72, 0.75, { low: true }); addCyl(heli, 0.05, 0.5, hdark, s * 1.0, -0.72, -0.75, { low: true }); });
+  heli.position.set(0, padY + 12, 0); heli.visible = false;
+  landmarkFx.helipad = { heli, blade, padY: padY + 0.66 };
+  // 조경 · 차량 진입로
+  [[-hw + 2.4, hd - 2.2, 1.15], [hw - 2.4, hd - 2.2, 1.15], [hw - 2.0, -hd + 2.4, 1.1], [-hw + 2.2, -hd + 2.4, 1.05], [-22, 12, 1.0], [24, 2, 1.05]].forEach(([x, z, s]) => makePalm(g, x, z, s, { lean: 1 }));
+  [[-10, hd - 1.2], [-14, hd - 1.2], [10, hd - 1.2]].forEach(([x, z]) => makeStreetLamp(g, x, z));
+  addBox(g, 22, 0.05, 8, MAT.asphalt, 0, 0.03, hd - 1.0, { ns: true });
+  for (let i = 0; i < 5; i++) addBox(g, 2.2, 0.02, 0.14, MAT.white, -8 + i * 4, 0.06, hd - 1.0, { ns: true });
+  makeBench(g, -8, 14.5, Math.PI); makeBench(g, 8, 14.5, Math.PI);
+  if (lvl >= 2) {  // VIP 골드 띠 + 제2 패드 마킹
+    addBox(g, bh + 1.4, 0.24, 0.3, MAT.gold, bx, roofY + 0.55, bz + bd / 2 + 0.5, { ns: true });
+    addBox(g, bh + 1.4, 0.24, 0.3, MAT.gold, bx, roofY + 0.55, bz - bd / 2 - 0.5, { ns: true });
+    addBox(g, 0.3, 0.24, bd + 1.2, MAT.gold, bx - bh / 2 - 0.5, roofY + 0.55, bz, { ns: true });
+    addBox(g, 0.3, 0.24, bd + 1.2, MAT.gold, bx + bh / 2 + 0.5, roofY + 0.55, bz, { ns: true });
+    addCyl(g, 4.6, 0.1, M(0x3a4250, 0.85), 14, roofY + 0.55, -8, { low: false });
+    const r2 = new THREE.Mesh(new THREE.TorusGeometry(3.8, 0.12, 6, 28), basicMat(0xf3cf7a, { toneMapped: false }));
+    r2.rotation.x = Math.PI / 2; r2.position.set(14, roofY + 0.62, -8); g.add(r2);
+  }
+  if (lvl >= 3) {  // 에어 택시 데크 + 라이트 쇼
+    addBox(g, 12, 0.3, 3.4, MAT.goldDark, bx, roofY + 0.7, -bd / 2 + 1.2);
+    for (let i = 0; i < 8; i++) addSph(g, 0.16, i % 2 ? MAT.neonCyan : MAT.neonPink, bx - bh / 2 + 1 + i * (bh - 2) / 7, roofY + 0.75, bz + bd / 2 + 0.8, { ns: true, low: true });
+    glowSprite(g, 0xff7ec8, 9, bx, padY + 3, bz, 0.3);
+  }
+}
+
+/* ---------- ⛳ 골프장 · 드라이빙레인지 ---------- */
+function getTurfTex() {
+  if (TEX.turf) return TEX.turf;
+  TEX.turf = canvasTex(256, 256, (c, W, H) => {
+    c.fillStyle = '#4f9a4f'; c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.06)'; c.fillRect(i * W / 8, 0, W / 8, H); }
+  }, 8, 6);
+  return TEX.turf;
+}
+function buildLandmarkGolf(g, D, lvl) {
+  const w = D.w, d = D.d, hw = w / 2, hd = d / 2;
+  addBox(g, w - 0.6, 0.08, d - 0.6, M(0xffffff, 0.95, 0, { map: getTurfTex() }), 0, 0.04, 0);
+  const greenMat = M(0x6fc46a, 0.85), sandMat = M(0xecd9a8, 0.95), teeMat = M(0x63b56a, 0.85), fairM = M(0x7bc46f, 0.9);
+  // 드라이빙레인지 (왼쪽 절반): 타석 z=9 → 필드 z=-19
+  const rx0 = -28, rx1 = -2;
+  addBox(g, rx1 - rx0, 0.03, 28, fairM, (rx0 + rx1) / 2, 0.09, -5, { ns: true });
+  for (let i = 0; i < 5; i++) { // 거리 표시선 50~250야드
+    const z = 9 - (i + 1) * 4.6;
+    addBox(g, rx1 - rx0 - 2, 0.04, 0.24, MAT.white, (rx0 + rx1) / 2, 0.115, z, { ns: true });
+    const ds = makeSign(`${(i + 1) * 50}`, 2.4, 0.7, { color: '#ffffff', fs: 66, tw: 256, th: 80 });
+    ds.position.set(rx0 + 1.4, 0.55, z); ds.rotation.x = -Math.PI / 2; g.add(ds);
+  }
+  // 타석 3~4개 (지붕 캐노피)
+  const nBay = lvl >= 3 ? 4 : 3;
+  const bayW = (rx1 - rx0) / nBay;
+  for (let i = 0; i < nBay; i++) {
+    const bx = rx0 + (i + 0.5) * bayW;
+    addBox(g, bayW - 0.5, 0.12, 3.0, teeMat, bx, 0.14, 10.2, { ns: true });
+    addBox(g, 1.5, 0.06, 1.3, M(0x3a7f4f, 0.9), bx, 0.21, 10.6, { ns: true });
+    addSph(g, 0.07, MAT.white, bx - 0.3, 0.28, 10.6, { low: true, ns: true }); addSph(g, 0.07, MAT.white, bx + 0.3, 0.28, 10.6, { low: true, ns: true });
+    addBox(g, 2.6, 0.06, 0.08, MAT.steelDark, bx, 1.2, 8.9, { ns: true }); // 안전 펜스
+    addBox(g, 0.1, 0.1, 0.1, MAT.warmLamp, bx, 3.1, 10.2, { ns: true });
+  }
+  addBox(g, rx1 - rx0 + 1.6, 0.28, 4.2, M(0xf4efe4, 0.8), (rx0 + rx1) / 2, 4.0, 10.2);
+  addBox(g, rx1 - rx0 + 1.8, 0.14, 4.4, M(0x2f6a4a, 0.7), (rx0 + rx1) / 2, 4.22, 10.2);
+  [-1, 1].forEach(s => addCyl(g, 0.16, 3.9, MAT.steelDark, (rx0 + rx1) / 2 + s * ((rx1 - rx0) / 2 - 0.3), 1.95, 8.6, { low: true }));
+  [-1, 1].forEach(s => addCyl(g, 0.16, 3.9, MAT.steelDark, (rx0 + rx1) / 2 + s * ((rx1 - rx0) / 2 - 0.3), 1.95, 11.8, { low: true }));
+  const rsign = makeSign('DRIVING RANGE', 10, 1.2, { color: '#ffe0a0', fs: 66, tw: 640, th: 100 });
+  rsign.position.set((rx0 + rx1) / 2, 4.9, 12.4); g.add(rsign);
+  glowSprite(g, 0xffcf7a, 9.0, (rx0 + rx1) / 2, 4.0, 12.2, 0.34);
+  // 300야드 타깃 그린
+  [[rx0 + 8, -18.6, 2.4], [rx1 - 8, -18.6, 2.2], [(rx0 + rx1) / 2, -12, 2.6]].forEach(([gx, gz, r], i) => {
+    addCyl(g, r, 0.05, greenMat, gx, 0.115, gz, { ns: true });
+    addCyl(g, 0.03, 2.0, MAT.white, gx, 1.1, gz, { low: true });
+    addBox(g, 0.62, 0.4, 0.04, M(i % 2 ? 0xe0504a : 0xf0c33c, 0.7), gx + 0.32, 1.9, gz, { ns: true });
+  });
+  // 9홀 코스 (오른쪽 절반)
+  const holePos = [[6, 14], [16, 10], [27, 12], [8, 0], [20, -2], [30, -3], [9, -13], [21, -14], [30, -15]];
+  const nHoles = lvl >= 3 ? 9 : lvl >= 2 ? 6 : 4;
+  for (let i = 0; i < nHoles; i++) {
+    const [gx, gz] = holePos[i], r = i % 3 === 0 ? 2.1 : 1.6;
+    addCyl(g, r + 0.2, 0.05, M(0x3f8446, 0.9), gx, 0.11, gz, { ns: true });
+    addCyl(g, r, 0.06, greenMat, gx, 0.125, gz, { ns: true });
+    addCyl(g, 0.16, 0.03, M(0x1a1a1a, 0.9), gx, 0.16, gz, { low: true, ns: true });
+    addCyl(g, 0.03, 2.2, MAT.white, gx, 1.2, gz, { low: true });
+    addBox(g, 0.64, 0.42, 0.04, M(i % 2 ? 0xe0504a : 0xf0c33c, 0.7), gx + 0.34, 2.1, gz, { ns: true });
+    addSph(g, 0.07, MAT.gold, gx, 2.35, gz, { low: true, ns: true });
+    if (i % 2 === 0) addSph(g, 1.15, sandMat, gx + (i % 4 < 2 ? 2.4 : -2.4), 0.14, gz + 1.6, { sy: 0.14, sz: 0.8 });
+  }
+  // 연못 (워터 해저드)
+  const pondX = 17, pondZ = -9;
+  addCyl(g, 4.4, 0.08, M(0x2f7fa8, 0.4), pondX, 0.13, pondZ, { low: true });
+  const pm = makeWaterMat({ deep: 0x1d6f9c, shallow: 0x5fd0e0, fx: 8, fy: 8, alpha: 0.92, spark: 1.6 });
+  const pdisc = new THREE.Mesh(new THREE.CircleGeometry(4.0, 24), pm);
+  pdisc.rotation.x = -Math.PI / 2; pdisc.position.set(pondX, 0.19, pondZ); g.add(pdisc);
+  glowSprite(g, 0x8fe8ff, 5.0, pondX, 0.5, pondZ, 0.28);
+  // 클럽하우스 (앞 오른쪽)
+  const cx = 21, cz = 13.5;
+  addBox(g, 12, 5.0, 8.0, M(0xefe8d8, 0.8), cx, 2.5, cz);
+  addBox(g, 13, 0.5, 9.0, M(0x3d3026, 0.75), cx, 5.25, cz);
+  addBox(g, 8.0, 2.2, 0.12, makeLampMat('helipadwin', 0x9fd8f0, 0x6fb8e0, 0.5, 0.2), cx, 2.4, cz + 4.02, { ns: true });
+  addBox(g, 4.6, 3.0, 0.14, MAT.walnut, cx, 1.5, cz + 4.05);
+  addBox(g, 6.0, 0.3, 3.2, MAT.goldDark, cx, 3.6, cz + 5.4);
+  [-2.6, 2.6].forEach(dx => addCyl(g, 0.16, 3.4, MAT.gold, cx + dx, 1.7, cz + 6.6));
+  const csign = makeSign('CLUBHOUSE', 6.4, 0.95, { color: '#ffe2a0', fs: 70, tw: 512, th: 96 });
+  csign.position.set(cx, 6.1, cz + 4.2); g.add(csign);
+  glowSprite(g, 0xffcf7a, 6.0, cx, 3.0, cz + 5.0, 0.36);
+  // 골프 카트
+  [[-20, 14.5, 0.3], [12, 15.5, -0.2], [28, 2, 1.2]].slice(0, lvl >= 2 ? 3 : 2).forEach(([kx, kz, ry]) => {
+    const c = new THREE.Group(); c.position.set(kx, 0.08, kz); c.rotation.y = ry; g.add(c);
+    addBox(c, 1.3, 0.34, 2.2, MAT.white, 0, 0.45, 0);
+    addBox(c, 1.2, 0.12, 0.62, M(0x2a2e38, 0.7), 0, 0.68, 0.55);
+    addBox(c, 1.2, 0.08, 0.9, M(0x2a2e38, 0.7), 0, 0.68, -0.55);
+    addBox(c, 1.3, 0.08, 2.1, MAT.white, 0, 1.55, 0);
+    [[-0.55, -0.8], [0.55, -0.8], [-0.55, 0.8], [0.55, 0.8]].forEach(([dx, dz]) => addCyl(c, 0.03, 0.9, MAT.steelDark, dx, 1.1, dz, { low: true }));
+    [[-0.62, -0.7], [0.62, -0.7], [-0.62, 0.7], [0.62, 0.7]].forEach(([dx, dz]) => addCyl(c, 0.24, 0.16, MAT.black, dx, 0.24, dz, { rx: Math.PI / 2, low: true }));
+  });
+  // 메인 사인
+  const sgn = makeSign(D.sign, 14, 1.8, { sub: `${D.name} · Lv.${lvl}`, color: '#ffe2a0', subColor: '#fff0d0', fs: 62, tw: 1024, th: 150 });
+  sgn.position.set(-6, 6.0, hd - 0.5); g.add(sgn);
+  [-13, 1].forEach(x => addCyl(g, 0.3, 5.6, MAT.gold, x, 2.8, hd - 0.5));
+  glowSprite(g, 0xffcf7a, 8.0, -6, 6.0, hd - 0.2, 0.34);
+  // 나무 · 덤불 · 조명
+  [[-hw + 1.4, -hd + 1.5, 1.25], [hw - 1.4, -hd + 1.5, 1.15], [-hw + 1.2, 2, 1.0], [hw - 1.2, 6, 1.05], [3, -18, 1.1], [hw - 1.2, 19, 1.05], [2, 18.5, 0.95], [-3, -20, 1.0]].forEach(([x, z, s]) => makePineTree(g, x, z, s));
+  for (let i = 0; i < 8; i++) { addSph(g, 0.5, MAT.hedge, i < 4 ? -hw + 0.5 : hw - 0.5, 0.35, -12 + (i % 4) * 7.5, { low: true, ns: true }); }
+  if (lvl >= 2) [[-hw + 2, -hd + 2], [hw - 2, -hd + 2], [0, hd - 2.4], [rx0 + 4, 12], [rx1 - 4, 12]].forEach(([x, z]) => {
+    addCyl(g, 0.07, 4.2, MAT.steelDark, x, 2.1, z, { low: true });
+    addBox(g, 0.4, 0.16, 0.4, MAT.warmLamp, x, 4.3, z, { ns: true });
+    glowSprite(g, 0xfff0c8, 5.0, x, 4.1, z, 0.45);
+  });
+  if (lvl >= 3) {  // 챔피언십 그랜드스탠드 + 파3 아일랜드 그린
+    addBox(g, 10, 3.0, 4.0, MAT.standGray, 26, 1.6, -19.5);
+    for (let i = 0; i < 3; i++) addBox(g, 10, 0.6, 0.9, MAT.standBlue, 26, 0.7 + i * 0.8, -20.4 + i * 0.9, { ns: true });
+    addCyl(g, 4.4, 0.1, M(0x2f7fa8, 0.4), 30, 0.12, -9, { low: true });
+    addCyl(g, 2.1, 0.16, greenMat, 30, 0.18, -9, { ns: true });
+    addCyl(g, 0.03, 2.0, MAT.white, 30, 1.15, -9, { low: true });
+    addBox(g, 0.6, 0.4, 0.04, M(0xe0504a, 0.7), 30.3, 1.95, -9, { ns: true });
+  }
+}
+
+function buildLandmarkContent(g, D, lvl) {
+  switch (D.kind) {
+    case 'waterpark': buildLandmarkWaterpark(g, D, lvl); break;
+    case 'ferriswheel': buildLandmarkFerris(g, D, lvl); break;
+    case 'helipad': buildLandmarkHelipad(g, D, lvl); break;
+    case 'golfrange': buildLandmarkGolf(g, D, lvl); break;
+  }
+}
+
 </script>
 <script>window.__htStage&&window.__htStage('sim-loaded');</script>
 <script data-file="sim.js">
@@ -6607,7 +7440,9 @@ let autoSaveT = 0;
 let dayEventShown = false;
 let hkSeq = 1;
 
-/* ---------- 3차 인프라 런타임 (차량 · 셔틀버스 · 경기 이벤트) ---------- */
+/* ---------- 4차 런타임: 랜드마크 시간당 수익 · 주식 시세 · 미션 · 자동화 ---------- */
+const landmarkRt = { acc: {} };
+const marketRt = { hourAcc: 0, autoPriceT: 0, autoServeT: 0 };
 const parkedSlotColors = {};   // slotIdx -> 차 색 (주차된 차량, 월드 renderParkedCars 가 그림)
 const movingCars = [];         // 움직이는 차량 { g, pts, i, speed, onEnd }
 let shuttleBus = null;         // { g, i, dwellT }
@@ -6722,7 +7557,7 @@ function clearEntities() {
   }
 }
 
-const STAFF_ENTITIES = { reception: [], housekeeping: [], chef: [], bellboy: [] };
+const STAFF_ENTITIES = { reception: [], housekeeping: [], chef: [], bellboy: [], engineer: [], gm: [] };
 
 /* ---------- 캐릭터 ---------- */
 function makeCharacter(o = {}) {
@@ -6892,6 +7727,7 @@ function queueSpotZ(i) { return -2.2 + i * 0.92; }
 function updateQueue(sdt) {
   queue = queue.filter(g => g.state === 'queue' && guests.includes(g));
   queue.sort((a, b) => a.queueId - b.queueId);
+  const warnAt = 7 + (state.staff.engineer ? state.staff.engineer.count * 1.5 : 0);   // 엔지니어: 대기 불만(컴플레인) 방지
   for (let i = 0; i < queue.length; i++) {
     const g = queue[i];
     if (g.servedBy >= 0) continue;
@@ -6900,7 +7736,11 @@ function updateQueue(sdt) {
     if (Math.abs(g.g.position.x + 3.25) > 0.15 || Math.abs(g.g.position.z - sz) > 0.15) {
       if (!g.moving) walkTo(g, [[-3.25, sz]]);
     }
-    if (g.totalWait > 7 && !g.warned) { g.warned = true; g.happiness -= 6; showBubble(g, '⏳', '웨이팅이 길어요…', 2.2); }
+    if (g.totalWait > warnAt && !g.warned) {
+      g.warned = true;
+      if (autoServeOn()) { showBubble(g, '🤖', '자동 응대 중…', 1.8); }       // GM 자동 응대: 컴플레인 자동 처리
+      else { g.happiness -= (state.staff.engineer && state.staff.engineer.count) ? 3 : 6; showBubble(g, '⏳', '웨이팅이 길어요…', 2.2); }
+    }
   }
   // 리셉셔니스트 서비스
   const recs = STAFF_ENTITIES.reception;
@@ -6919,7 +7759,8 @@ function updateQueue(sdt) {
       if (i !== ri && ri > 0) continue;
       if (Math.abs(g.g.position.x + 3.25) < 0.2 && Math.abs(g.g.position.z - queueSpotZ(i)) < 0.2) {
         g.servedBy = ri; r.busyGuest = g;
-        r.busyT = (2.0 / (1 + 0.35 * (skill - 1))) * (g.vip ? 1.25 : 1);
+        // 4차: 초고속 체크인(연구소) = 체크인 시간 ×0.55 · 총지배인 = 전 직원 효율 +10%
+        r.busyT = (2.0 / (1 + 0.35 * (skill - 1))) * (g.vip ? 1.25 : 1) * (rndOn('express') ? 0.55 : 1) / gmEfficiency();
         r.g.rotation.y = Math.atan2(g.g.position.x - r.g.position.x, g.g.position.z - r.g.position.z);
       }
       break;
@@ -6971,7 +7812,7 @@ function applyCheckin(g, c) {
     });
   });
 }
-function stayLen(key) { return ({ standard: 14, deluxe: 16, ondol: 18, royal: 20 }[key] || 15); }
+function stayLen(key) { return ({ standard: 14, deluxe: 16, ondol: 18, royal: 20, smart: 20 }[key] || 15); }
 
 /* ---------- 객실 상태 ---------- */
 function getAvailableRooms() {
@@ -6998,6 +7839,8 @@ function roomRate(room, level) {
   }
   const gb = gameRateBonus();                                                 // 홈 경기 빅매치: 객실 요금 급등
   if (gb > 0) r *= (1 + gb);
+  r *= (1 + starRevBonus());                                                  // ★6 +15% · ★7 +25%
+  if (rndOn('smartroom')) r *= 1.12;                                           // 연구소: 스마트 객실 기술
   return Math.round(r);
 }
 function assignRoomPick(guest, list) {
@@ -7179,20 +8022,22 @@ function arriveAtFacility(g, fac, spot) {
   const lvl = fac.built.lvl || 1;
   const ev = dayEvent();
   const facMult = ev ? ev.fac : 1;
-  let fee = Math.round(fac.T.fee * (1 + 0.35 * (lvl - 1)) * facMult);
+  let fee = Math.round(fac.T.fee * (1 + 0.35 * (lvl - 1)) * facMult * (1 + starRevBonus()));
   let happy = 5 + fac.T.appeal * 2 + (lvl - 1) * 2;
   if (!fac.isOutdoor) {
     const sk = skelOfLevel(fac.level);          // 건물 뼈대 보너스 (테라스 시설 이용료 +18% · 만족도 보너스)
     fee = Math.round(fee * sk.facFee);
     happy += sk.happy;
   }
-  if (fac.built.key === 'restaurant' && state.staff.chef.count > 0) fee = Math.round(fee * (1 + 0.12 * (state.staff.chef.skill - 1)));
+  if ((fac.built.key === 'restaurant' || fac.built.key === 'cafe') && state.staff.chef.count > 0) fee = Math.round(fee * (1 + 0.12 * (state.staff.chef.skill - 1) * gmEfficiency()));
   state.money += fee; state.ledger.facRev += fee;
   const wp = bldgToWorld(fac.isOutdoor ? 0 : bldgOf(fac.level), g.g.position.x, g.g.position.z);
   floatTextWorld(wp.x, g.g.position.y + 2.0, wp.z, '＋' + fmtW(fee), '#ffe08a');
   if (typeof hudIncome === 'function') hudIncome(fee);
   Sound.coin();
-  if (fac.built.key === 'restaurant' && state.staff.chef.count > 0) happy += 2 * state.staff.chef.skill;
+  if ((fac.built.key === 'restaurant' || fac.built.key === 'cafe') && state.staff.chef.count > 0) happy += 2 * state.staff.chef.skill;
+  // 4차: 시즌 이벤트 미션 — 기간 내 시설 이용 건수 누적
+  if (state.mission && state.mission.status === 'active') state.mission.serve = (state.mission.serve || 0) + 1;
   g.visited.push({ key: fac.built.key, name: fac.T.name, happy });
   g.happiness += happy;
   const bub = fac.T.bubble || ['✨', '좋아요!'];
@@ -7238,13 +8083,22 @@ function computeScore(g) {
   if (shL) s += 1.2 * shL;
   if (g.arriveMode === 'car') { const pd = infraLevelDef('parking'); if (pd) s += pd.sat; }
   if (g.fanKind) { const gl = infraLvl(g.fanKind); if (gl > 0) s += 6 + 2 * gl; }
+  // 4차: 랜드마크 만족도 · 연구소/직원 보너스
+  s += landmarkSatBonus();
+  if (rndOn('concierge')) s += 4;
+  if (rndOn('express')) s += 1;
+  if (gmHired()) s += 2 + (state.staff.gm.skill || 1);
+  const eng = state.staff.engineer; if (eng && eng.count > 0) s += 1.5 * eng.count * (eng.skill || 1);   // 고장·불만 방지
   return clamp(Math.round(s), 15, 100);
 }
 function finalizeStay(g) {
   const room = g.room; if (!room) return 60;
   const score = computeScore(g);
   const feats = g.visited.slice().sort((a, b) => b.happy - a.happy).map(v => v.name);
-  addReview({ name: g.name, vip: g.vip, score, feat: feats.length ? feats[0] : (ROOM_TYPES[room.key].name + ' 객실'), fan: g.fanKind, mode: g.arriveMode });
+  // 4차: 랜드마크를 다녀온 손님은 일정 확률로 랜드마크 전용 리뷰를 남긴다
+  const builtLm = LANDMARK_ORDER.filter(k => landmarkLvl(k) > 0);
+  const lmKey = (builtLm.length && score >= 65 && Math.random() < 0.3) ? pick(builtLm) : null;
+  addReview({ name: g.name, vip: g.vip, score, feat: feats.length ? feats[0] : (ROOM_TYPES[room.key].name + ' 객실'), fan: g.fanKind, mode: g.arriveMode, landmark: lmKey });
   state.satisfaction = clamp(state.satisfaction * 0.86 + score * 0.14, 10, 100);
   room.dirty = true; room.cleanliness = 22; room.guest = null;
   state.totalStays++;
@@ -7308,10 +8162,11 @@ function finishDeparture(g) {
   }
   despawnGuest(g);
 }
-function addReview({ name, vip, score, full, feat, fan, mode }) {
+function addReview({ name, vip, score, full, feat, fan, mode, landmark, eventText }) {
   let text;
   const f = feat ? feat + '도 ' : '';
-  if (full) text = pick(['방이 없어서 발길을 돌렸어요 😢', '만실이라 들어가지 못했어요… 다음엔 예약하고 올게요', '자리가 없어 아쉽게 돌아갑니다']);
+  if (eventText) text = eventText;
+  else if (full) text = pick(['방이 없어서 발길을 돌렸어요 😢', '만실이라 들어가지 못했어요… 다음엔 예약하고 올게요', '자리가 없어 아쉽게 돌아갑니다']);
   // 홈 경기 직관 팬 전용 리뷰
   else if (fan && score >= 65) text = pick(fan === 'baseball'
     ? ['⚾ 홈 경기 직관하고 걸어서 1박! 최고의 주말이었어요', '⚾ 야구장이 코앞이라 경기 끝나고 바로 입실했어요 ㅎㅎ', '⚾ 다이아몬드 뷰 맛집! 다음 홈 경기에도 또 올게요', '⚾ 응원하다 목 쉬었는데 침대가 구름 같아요 ☁️']
@@ -7320,6 +8175,7 @@ function addReview({ name, vip, score, full, feat, fan, mode }) {
   else if (mode === 'subway' && score >= 65) text = pick(['🚇 지하철역이 호텔 앞이라 짐 들고 오기 편했어요', '🚇 지하철에서 내리자마자 호텔이라 접근성 최고!', `🚇 출구가 바로 앞이라 좋아요. ${f}최고!`]);
   else if (mode === 'shuttle' && score >= 65) text = pick(['🚌 셔틀버스 타고 입구까지 한 번에! 편해요', '🚌 리무진 셔틀덕에 짐 걱정 없이 왔어요', `🚌 셔틀 타고 도착하니 바로 호텔! ${f}좋아요`]);
   else if (mode === 'car' && score >= 65) text = pick(['🅿️ 주차장이 넓어서 차 가져오기 편했어요', '🅿️ 주차하고 바로 로비로! 자가용 여행 편해요', `🅿️ 주차비도 합리적! ${f}좋았어요`]);
+  else if (landmark && score >= 65) text = landmarkReviewLine(landmark);
   else if (score >= 85) text = pick([`인생 호캉스! ${f}최고였어요 💛`, '침구가 구름 같아요 ☁️ 다음에 또 올게요!', `직원분들이 친절하고 ${f}환상적이었어요 ✨`, `${f}잊지 못할 추억이에요! 재방문 100%`]);
   else if (score >= 65) text = pick([`전반적으로 만족해요. ${f}좋았어요 :)`, '깔끔하고 조용해서 푹 쉬다 갑니다', '가격 대비 괜찮네요. 다음에 또 봐요']);
   else if (score >= 45) text = pick(['무난했어요. 나쁘지도 좋지도…', '가격 대비 쏘쏘. 침대는 편했어요', `기대만큼은 아니었지만 ${f}괜찮았어요`]);
@@ -7336,7 +8192,9 @@ function makeStaffEntity(role, index) {
     housekeeping: { female: true, shirt: 0x2f8a8a, pants: 0x2f3a44, hair: 0x3a2a1c, apron: true, scale: 0.98 },
     chef: { female: false, shirt: 0xf4f1ea, pants: 0x2a2d36, chefHat: true, scale: 1.03 },
     bellboy: { female: false, shirt: 0x9c2a33, pants: 0x22222a, cap: 0xd4a94c, scale: 1.0 },
-  }[role];
+    engineer: { female: false, shirt: 0x3a6ea5, pants: 0x2b3340, cap: 0xf0a830, scale: 1.0 },
+    gm: { female: false, shirt: 0x1f2430, pants: 0x15171c, crown: true, scale: 1.08 },
+  }[role] || { scale: 1.0 };
   const ch = makeCharacter(o); scene.add(ch.g);
   const e = {
     kind: 'staff', role, index, ch, g: ch.g, floor: 0, path: [], cb: null, moving: false, hidden: false,
@@ -7347,6 +8205,8 @@ function makeStaffEntity(role, index) {
   else if (role === 'bellboy') { e.floor = 0; ch.g.position.set(-5.9 + index * 0.9, 0.02, 3.85); ch.g.rotation.y = 0.35; }
   else if (role === 'housekeeping') { e.floor = 1; ch.g.position.set(-3.5 + index * 1.5, CFG.H + 0.02, 2.85); ch.g.rotation.y = Math.PI / 2; e.post = [-3.5 + index * 1.5, 2.85]; e.homeFloor = 1; }
   else if (role === 'chef') { e.floor = 0; ch.g.position.set(-1.2, 0.02, -0.8); ch.g.rotation.y = Math.PI; }
+  else if (role === 'engineer') { e.floor = 0; ch.g.position.set(-7.6 + index * 1.0, 0.02, 1.6); ch.g.rotation.y = 0.5; }
+  else if (role === 'gm') { e.floor = 0; ch.g.position.set(2.6, 0.02, 1.4); ch.g.rotation.y = -0.4; }
   return e;
 }
 function syncStaff() {
@@ -7399,7 +8259,7 @@ function updateHK(hk, sdt) {
         const s2 = state.floors[found.lv].slots[found.si];
         if (!s2.built || s2.built !== found.b) { hk.taskRoom = null; hk.state = 'idle'; return; }
         hk.state = 'clean';
-        hk.cleanT = 4.2 / (1 + 0.3 * (st.skill - 1));
+        hk.cleanT = 4.2 / ((1 + 0.3 * (st.skill - 1)) * gmEfficiency());
         hk.timer = hk.cleanT;
         showBubble(hk, '🧹', '청소 중…', 2.4);
         Sound.click();
@@ -7487,6 +8347,29 @@ function updateStaff(sdt) {
     if (hk.state === 'ride') { hk.rideT -= sdt; if (hk.rideT <= 0) { hk.hidden = false; hk.floor = hk.rideTo; hk.g.position.set(liftCabX(hk.floor), floorY(hk.floor) + 0.02, 2.9); if (typeof elevatorOpenDoor === 'function') elevatorOpenDoor(hk.floor, true, 1500); hk.state = 'walk'; hk.moving = false; const cb = hk.rideCb; hk.rideCb = null; if (cb) cb(); } return; }
     updateHK(hk, sdt);
     updateMove(hk, sdt);
+  });
+  // 4차: 엔지니어 — 로비·시설을 돌며 설비 점검 (유지비 절감·고장 방지) / 총지배인(GM) — 로비를 순찰
+  STAFF_ENTITIES.engineer.forEach((e, i) => {
+    if (!e.moving) {
+      e.timer -= sdt;
+      if (e.timer <= 0) { e.timer = rand(5, 11); const tx = pick([-8.2, -6.4, -3.2, 1.2, 4.2]); walkTo(e, [[tx, 2.4], [tx * 0.7 + 0.6, 3.6]]); }
+    }
+    e.bubbleT += sdt;
+    if (e.bubbleT > 14) { e.bubbleT = 0; showBubble(e, '🔧', pick(['점검 완료!', '설비 이상 없음', '유지비 절감 중~']), 2.0); }
+    updateMove(e, sdt);
+  });
+  STAFF_ENTITIES.gm.forEach(e => {
+    if (!e.moving) {
+      e.timer -= sdt;
+      if (e.timer <= 0) { e.timer = rand(6, 12); const tx = pick([-2.4, 0.4, 2.8, 4.8]); walkTo(e, [[tx, 1.3], [tx + 0.8, 3.4]]); }
+    }
+    e.bubbleT += sdt;
+    if (e.bubbleT > 12) {
+      e.bubbleT = 0;
+      const tag = autoServeOn() || autoPriceOn() ? '🤖 자동화 가동 중' : '📋 지배인 순찰 중';
+      showBubble(e, autoServeOn() || autoPriceOn() ? '🤖' : '🤵', tag, 2.0);
+    }
+    updateMove(e, sdt);
   });
 }
 
@@ -7731,7 +8614,7 @@ function startDayEvent() {
   scheduleNextArrival();
 }
 function endOfDay() {
-  const wages = STAFF_ORDER.reduce((a, r) => a + state.staff[r].count * STAFF_TYPES[r].wage, 0);
+  const wages = Math.round(staffDailyWages());
   let upkeep = 0;
   const addUp = (b, lv) => {
     if (!b) return; const T = typeDef(b); if (!T) return;
@@ -7742,14 +8625,19 @@ function endOfDay() {
   state.floors.forEach((f, lv) => { if (!f.unlocked) return; f.slots.forEach(s => addUp(s.built, lv)); });
   state.plots.forEach(p => { if (p.built && p.built.type === 'outdoor') addUp(p.built); });
   upkeep += infraUpkeepTotal();
+  upkeep += landmarkUpkeepTotal();
+  // 4차: 엔지니어(유지비 절감) × 연구소 태양광 → 모든 유지비에 곱해 적용
+  upkeep = Math.round(upkeep * upkeepMultTotal());
+  state.ledger.wageCost = wages;   // 일일 정산 장부에 인건비 반영
   const roomRev = Math.round(state.ledger.roomRev), facRev = Math.round(state.ledger.facRev);
   const parkRev = Math.round(state.ledger.parkRev || 0), gameRev = Math.round(state.ledger.gameRev || 0);
-  const net = roomRev + facRev + parkRev + gameRev - wages - upkeep;
+  const landmarkRev = Math.round(state.ledger.landmarkRev || 0), divRev = Math.round(state.ledger.divRev || 0), acqRev = Math.round(state.ledger.acqRev || 0);
+  const net = roomRev + facRev + parkRev + gameRev + landmarkRev + divRev + acqRev - wages - upkeep;
   state.money -= (wages + upkeep);
-  state.history.push({ day: state.day, roomRev, facRev, parkRev, gameRev, wages, upkeep, net });
+  state.history.push({ day: state.day, roomRev, facRev, parkRev, gameRev, landmarkRev, divRev, acqRev, wages, wageCost: wages, upkeep, net });
   if (state.history.length > 10) state.history.shift();
   state.day += 1;
-  state.ledger = { roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0 };
+  state.ledger = { roomRev: 0, facRev: 0, parkRev: 0, gameRev: 0, landmarkRev: 0, divRev: 0, acqRev: 0, wageCost: 0 };
   state.dayEvent = null; dayEventShown = false;
   if (state.sandbox) state.money = Math.max(state.money, 999999);
   if (typeof toast === 'function') toast(`🌙 ${state.day - 1}일차 정산 · 순수익 ${net >= 0 ? '+' : ''}${fmtW(net)} (인건비 ${fmtW(wages)} · 유지비 ${fmtW(upkeep)})`);
@@ -7768,6 +8656,9 @@ function hotelScore() {
   state.floors.forEach((f, lv) => { if (!f.unlocked) return; f.slots.forEach(s => add(s.built, lv)); });
   state.plots.forEach(p => add(p.built));
   INFRA_ORDER.forEach(k => { const d = infraLevelDef(k); if (d) sc += d.appeal || 0; });   // 3차 인프라 등급 점수
+  LANDMARK_ORDER.forEach(k => { const d = landmarkLevelDef(k); if (d) sc += d.appeal || 0; });   // 4차 랜드마크 등급 점수
+  acquiredRivals().forEach(() => { sc += 3; });                                             // 4차 M&A 자회사 브랜드 가치
+  sc += clamp((state.fame || 0) / 30, 0, 6);                                                // 이벤트로 쌓은 명성
   (state.bridges || []).forEach(br => { if (bridgeReady(br)) sc += 1.2 * (br.lvl || 1); });   // 스카이브리지 시너지: 등급 점수
   sc += clamp((state.satisfaction - 50) / 12, -3, 4);
   return sc;
@@ -7775,10 +8666,10 @@ function hotelScore() {
 function starInfo() {
   const sc = hotelScore(); let stars = 1;
   for (let i = 1; i < STAR_AT.length; i++) if (sc >= STAR_AT[i]) stars = i + 1;
-  const nextAt = stars < 5 ? STAR_AT[stars] : null;
+  const nextAt = stars < MAX_STARS ? STAR_AT[stars] : null;
   const curAt = STAR_AT[stars - 1];
   const prog = nextAt ? clamp((sc - curAt) / (nextAt - curAt), 0, 1) : 1;
-  const rating = stars >= 5 ? 5 : stars + prog;
+  const rating = stars >= MAX_STARS ? MAX_STARS : stars + prog;
   return { score: sc, stars, nextAt, curAt, prog, rating };
 }
 function starCount() { return starInfo().stars; }
@@ -7817,6 +8708,167 @@ function cancelSlotTasks(level, idx) {
     }
   }
   for (const c of STAFF_ENTITIES.chef) { c.moving = false; c.path = []; }
+}
+
+/* =====================================================================
+   🎡 4차: 랜드마크 수익 · 경쟁 호텔 주식 시장 · 시즌 이벤트 미션 · 자동화
+   ===================================================================== */
+/* 랜드마크: 운영 시간 중에는 게임 1시간마다 hourIncome 이 ledger.landmarkRev 로 들어온다 */
+function updateLandmarks(sdt) {
+  const hFrac = sdt / CFG.SEC_PER_HOUR;
+  if (!(hFrac > 0)) return;
+  for (const key of LANDMARK_ORDER) {
+    const lvl = landmarkLvl(key); if (lvl <= 0) continue;
+    const D = LANDMARK_DEFS[key], L = D.levels[lvl];
+    const h = state.hour;
+    const open = (D.openH < D.closeH) ? (h >= D.openH && h < D.closeH) : (h >= D.openH || h < D.closeH);
+    if (!open) continue;
+    landmarkRt.acc[key] = (landmarkRt.acc[key] || 0) + hFrac;
+    let guard = 0;
+    while (landmarkRt.acc[key] >= 1 && guard++ < 4) {
+      landmarkRt.acc[key] -= 1;
+      const inc = Math.round(L.hourIncome * (1 + starRevBonus()));
+      state.money += inc; state.ledger.landmarkRev = (state.ledger.landmarkRev || 0) + inc;
+      floatTextWorld(D.cx, 14, D.cz, `${D.icon} ${L.name} +${fmtW(inc)}`, '#ffe08a');
+      if (typeof hudIncome === 'function') hudIncome(inc);
+      Sound.coin();
+    }
+  }
+}
+
+/* 주가 한 시간 변동: 약한 상승 추세 + ±2.2% 랜덤 워크. 기준가의 0.4~3.2배로 제한 */
+function stepRivalPrices() {
+  RIVAL_DEFS.forEach(d => {
+    const r = rivalRec(d.id);
+    r.prev = r.price;
+    if (r.acquired) { r.price = Math.round(clamp(r.price * (1 + rand(0.0, 0.012)), d.base, d.base * 3.2) * 10) / 10; return; }
+    const trend = 0.004 + clamp((state.satisfaction - 70) / 5000, -0.004, 0.004);
+    const shock = rand(-0.022, 0.022);
+    r.price = Math.round(clamp(r.price * (1 + trend + shock), d.base * 0.4, d.base * 3.2) * 10) / 10;
+  });
+}
+/* 배당금·자회사 수익은 시간에 비례해 계속 적립되고, 매 게임시간마다 시세가 바뀐다 */
+function updateMarket(sdt) {
+  const hFrac = sdt / CFG.SEC_PER_HOUR;
+  if (!(hFrac > 0)) return;
+  // 인건비를 시간에 비례해 ledger.wageCost 에 적립 (자정 정산 때 실제 지급과 일치)
+  const wage = staffDailyWages() * hFrac / 24;
+  if (wage > 0) state.ledger.wageCost = (state.ledger.wageCost || 0) + wage;
+  const div = dailyDividend() * hFrac / 24;
+  if (div > 0) { state.money += div; state.ledger.divRev = (state.ledger.divRev || 0) + div; }
+  const acq = dailyAcqIncome() * hFrac / 24;
+  if (acq > 0) { state.money += acq; state.ledger.acqRev = (state.ledger.acqRev || 0) + acq; }
+  marketRt.hourAcc += hFrac;
+  let guard = 0;
+  while (marketRt.hourAcc >= 1 && guard++ < 4) { marketRt.hourAcc -= 1; stepRivalPrices(); }
+}
+
+/* ---------- 시즌 이벤트 & VIP 의전 미션 ---------- */
+function missionGoalState(m, g) {
+  const def = missionDef(m.key);
+  let cur = 0;
+  switch (g.type) {
+    case 'respond': cur = m.resp || 0; break;
+    case 'serve': cur = m.serve || 0; break;
+    case 'clean': cur = Math.round(hotelCleanliness()); break;
+    case 'sat': cur = Math.round(state.satisfaction); break;
+    case 'rooms': cur = getAvailableRooms().length; break;
+  }
+  return { cur, target: g.target, ok: cur >= g.target };
+}
+function missionGoalsState(m) {
+  const def = missionDef(m.key); if (!def) return [];
+  return def.goals.map(g => Object.assign({ type: g.type, label: g.label }, missionGoalState(m, g)));
+}
+function startMission(forceKey) {
+  if (missionActive()) return null;
+  let def = forceKey ? missionDef(forceKey) : null;
+  if (!def) {
+    const pool = MISSION_DEFS.filter(m => m.key !== state.lastMissionKey);
+    def = pick(pool.length ? pool : MISSION_DEFS);
+  }
+  const startAbs = (state.day * 24) + state.hour;
+  state.mission = {
+    key: def.key, startDay: state.day, startHour: +state.hour.toFixed(2), endAbs: startAbs + def.hours,
+    resp: 0, serve: 0, status: 'active', minClean: Math.round(hotelCleanliness()), minSat: Math.round(state.satisfaction),
+  };
+  state.lastMissionKey = def.key;
+  if (typeof toast === 'function') toast(`${def.icon} 시즌 이벤트 발생! ${def.name} — ${def.hours}시간 안에 목표를 달성하세요!`);
+  Sound.bell();
+  if (typeof onMissionStart === 'function') onMissionStart(state.mission);
+  return state.mission;
+}
+function finishMission() {
+  const m = state.mission; if (!m || m.status !== 'active') return;
+  const def = missionDef(m.key); const goals = missionGoalsState(m);
+  const ok = goals.every(g => g.ok);
+  m.status = ok ? 'done' : 'fail';
+  m.resultDay = state.day; m.resultOk = ok;
+  if (ok) {
+    const reward = Math.round(def.reward * (1 + starRevBonus()));
+    state.money += reward;
+    state.fame = (state.fame || 0) + def.fame;
+    state.satisfaction = clamp(state.satisfaction + def.sat, 5, 100);
+    addReview({ name: `${def.icon} ${def.name}`, vip: true, score: 96, feat: def.name, eventText: def.okLine });
+    Sound.starUp();
+    if (typeof toast === 'function') toast(`🎉 ${def.name} 성공! 보상 ${fmtW(reward)} · 명성 +${def.fame} · 만족도 +${def.sat}`);
+    if (typeof missionResultFx === 'function') missionResultFx(true, def, { reward, fame: def.fame, sat: def.sat });
+  } else {
+    state.satisfaction = clamp(state.satisfaction + def.fail, 10, 100);
+    addReview({ name: `${def.icon} ${def.name}`, vip: false, score: 30, eventText: def.failLine });
+    Sound.error();
+    if (typeof toast === 'function') toast(`😥 ${def.name} 실패… 만족도 ${def.fail} · 평점이 내려갔어요`);
+    if (typeof missionResultFx === 'function') missionResultFx(false, def, { sat: def.fail });
+  }
+  if (typeof onMissionEnd === 'function') onMissionEnd(def, ok);
+  saveState();
+}
+/* 2일 간격(짝수날) 10시에 새 시즌 이벤트가 열린다
+   → 예: 26일차 10시 이전이면 26일차 10시, 지났으면 28일차 10시 */
+function updateMissions(sdt) {
+  const m = state.mission;
+  if (m && m.status === 'active') {
+    const def = missionDef(m.key);
+    if (def) { m.minClean = Math.min(m.minClean === undefined ? 100 : m.minClean, Math.round(hotelCleanliness())); m.minSat = Math.min(m.minSat === undefined ? 100 : m.minSat, Math.round(state.satisfaction)); }
+    if (missionRemainH(m) <= 0) finishMission();
+    return;
+  }
+  if (state.day % 2 === 0 && state.hour >= 10 && state.hour < 22 && state.lastMissionDay !== state.day) {
+    state.lastMissionDay = state.day;
+    startMission();
+  }
+}
+
+/* 경영 자동화: GM 총지배인 + 연구소 기술이 있으면 자동으로 작동 */
+function updateAutomation(sdt) {
+  if (autoPriceOn()) {
+    marketRt.autoPriceT += sdt;
+    if (marketRt.autoPriceT >= 6) {
+      marketRt.autoPriceT = 0;
+      const rooms = countRooms();
+      const occ = rooms ? countOccupied() / rooms : 0;
+      let want = state.priceLevel;
+      if (occ >= 0.72 && state.priceLevel < 3) want = state.priceLevel + 1;
+      else if (occ <= 0.3 && state.priceLevel > 0) want = state.priceLevel - 1;
+      if (want !== state.priceLevel) {
+        state.priceLevel = want;
+        if (typeof toast === 'function') toast(`🤖 자동 가격 최적화: 가동률 ${Math.round(occ * 100)}% → 요금정책 「${PRICE_LEVELS[want].name}」`);
+        if (typeof renderSheet === 'function' && typeof openPanel !== 'undefined' && openPanel === 'manage' && manageTab === 'price') renderSheet();
+      }
+    }
+  }
+  if (autoServeOn() && missionActive()) {
+    marketRt.autoServeT += sdt;
+    if (marketRt.autoServeT >= 5) {
+      marketRt.autoServeT = 0;
+      const m = state.mission; const def = missionDef(m.key);
+      const goal = def && def.goals.find(g => g.type === 'respond');
+      if (goal && (m.resp || 0) < goal.target) {
+        m.resp = (m.resp || 0) + 1;
+        floatTextWorld(2.6, 2.6, 1.4, '🤖 자동 응대 +1', '#9fe8ff');
+      }
+    }
+  }
 }
 
 /* ---------- 메인 시뮬레이션 스텝 ---------- */
@@ -7861,6 +8913,10 @@ function updateSim(dtRaw, wallDt) {
     updateQueue(sdt);
     updateVehicles(sdt);
     updateGameEvents(sdt);
+    updateLandmarks(sdt);
+    updateMarket(sdt);
+    updateMissions(sdt);
+    updateAutomation(sdt);
   }
   // 표시 가시성 (층별 보기)
   for (const g of guests) {
@@ -7926,6 +8982,7 @@ function initSim() {
   syncInfraRuntime();
   arrivalTimer = 2.0; dayEventShown = false;
   syncStaff();
+  landmarkRt.acc = {}; marketRt.hourAcc = 0; marketRt.autoPriceT = 0; marketRt.autoServeT = 0;
   lastStars = starInfo().stars;
   if (!state.seeded) { state.seeded = true; seedLiveScene(); }
   scheduleNextArrival();
@@ -7973,7 +9030,7 @@ function offlineDailyRates() {
       if (!b || b.type !== 'room') return;
       const T = ROOM_TYPES[b.key]; const lvl = b.lvl || 1;
       const sk = skelOfLevel(lv);
-      let rate = T.rate * priceMult * (1 + 0.3 * (lvl - 1)) * (b.priceAdj || 1) * (1 + 0.05 * (stars - 1)) * offlineStyleBonus(b.style) * sk.roomRate * (1 + gameAvgRate);
+      let rate = T.rate * priceMult * (1 + 0.3 * (lvl - 1)) * (b.priceAdj || 1) * (1 + 0.05 * (stars - 1)) * offlineStyleBonus(b.style) * sk.roomRate * (1 + gameAvgRate) * (1 + starRevBonus()) * (rndOn('smartroom') ? 1.12 : 1);
       if (isAnnexLevel(lv)) { const ll = annexLinkLvl(bldgOf(lv)); if (ll > 0) rate *= (1 + 0.06 * ll); }
       const staysDay = 24 / (stayLen(b.key) + O.CYCLE_OVERHEAD_H);
       capacityStays += staysDay;
@@ -8002,8 +9059,8 @@ function offlineDailyRates() {
       const b = s.built;
       if (!b || b.type !== 'facility') return;
       const T = FACILITY_TYPES[b.key]; const lvl = b.lvl || 1;
-      let fee = T.fee * (1 + 0.35 * (lvl - 1));
-      if (b.key === 'restaurant' && state.staff.chef.count > 0) fee *= (1 + 0.12 * (state.staff.chef.skill - 1));
+      let fee = T.fee * (1 + 0.35 * (lvl - 1)) * (1 + starRevBonus());
+      if ((b.key === 'restaurant' || b.key === 'cafe') && state.staff.chef.count > 0) fee *= (1 + 0.12 * (state.staff.chef.skill - 1) * gmEfficiency());
       fee *= offlineStyleBonus(b.style) * skelOfLevel(lv).facFee;
       addW('fac', T.appeal * (1 + 0.3 * (lvl - 1)), fee);
     });
@@ -8026,8 +9083,13 @@ function offlineDailyRates() {
   const pdef = infraLevelDef('parking');
   if (pdef) parkDay = checkinsDay * pdef.carShare * pdef.fee + pdef.fee * (8 + 4 * infraLvl('parking'));
 
+  /* 4차: 랜드마크 일일 매출 · 주식 배당 · M&A 자회사 수익 */
+  const landmarkDay = landmarkDailyIncome() * (1 + starRevBonus());
+  const divDay = dailyDividend();
+  const acqDay = dailyAcqIncome();
+
   /* 4) 운영비(인건비 · 유지비) — endOfDay와 같은 공식 */
-  const wages = STAFF_ORDER.reduce((a, r) => a + state.staff[r].count * STAFF_TYPES[r].wage, 0);
+  const wages = Math.round(staffDailyWages());
   let upkeep = 0;
   const addUp = (b, lv) => {
     if (!b) return; const T = typeDef(b); if (!T) return;
@@ -8038,15 +9100,17 @@ function offlineDailyRates() {
   state.floors.forEach((f, lv) => { if (!f.unlocked) return; f.slots.forEach(s => addUp(s.built, lv)); });
   state.plots.forEach(p => { if (p.built && p.built.type === 'outdoor') addUp(p.built); });
   upkeep += infraUpkeepTotal();
+  upkeep += landmarkUpkeepTotal();
+  upkeep = Math.round(upkeep * upkeepMultTotal());
   const costDay = wages + upkeep;
 
-  const grossDay = roomDay + facDay + outDay + parkDay + gameDay;
+  const grossDay = roomDay + facDay + outDay + parkDay + gameDay + landmarkDay + divDay + acqDay;
   const rawNetDay = grossDay - costDay;
   // 오프라인 적자 방지 + 최소 보정: 총수익의 25%(또는 최소 일 순수익) 이상은 항상 순수익으로 남는다
   const floorNetDay = grossDay > 0 ? Math.max(grossDay * O.MIN_MARGIN, O.MIN_DAY_NET) : 0;
   const netDay = Math.max(rawNetDay, floorNetDay);
 
-  return { stars, fill, roomDay, facDay, outDay, parkDay, gameDay, grossDay, wages, upkeep, costDay, rawNetDay, floorNetDay, netDay };
+  return { stars, fill, roomDay, facDay, outDay, parkDay, gameDay, landmarkDay, divDay, acqDay, grossDay, wages, upkeep, costDay, rawNetDay, floorNetDay, netDay };
 }
 
 function fmtOfflineDur(sec) {
@@ -8076,8 +9140,11 @@ function calcOfflineSettlement(nowMs) {
   const outAmt = Math.round(R.outDay * gameDays);
   const parkAmt = Math.round(R.parkDay * gameDays);
   const gameAmt = Math.round(R.gameDay * gameDays);
+  const landmarkAmt = Math.round((R.landmarkDay || 0) * gameDays);
+  const divAmt = Math.round((R.divDay || 0) * gameDays);
+  const acqAmt = Math.round((R.acqDay || 0) * gameDays);
   const costAmt = Math.round(R.costDay * gameDays);
-  const rawAmt = roomAmt + facAmt + outAmt + parkAmt + gameAmt - costAmt;
+  const rawAmt = roomAmt + facAmt + outAmt + parkAmt + gameAmt + landmarkAmt + divAmt + acqAmt - costAmt;
   const floorAmt = Math.round(R.floorNetDay * gameDays);
   // 최소 보정액은 자리 비운 시간에 비례해 키운다 (15초 같은 짧은 부재에 ₩30을 통째로 주지 않도록)
   const minPay = Math.max(1, Math.round(O.MIN_PAYOUT * Math.min(1, elapsedSec / 60)));
@@ -8086,7 +9153,7 @@ function calcOfflineSettlement(nowMs) {
 
   return {
     elapsedSec, capped, gameDays,
-    roomAmt, facAmt, outAmt, parkAmt, gameAmt, costAmt, bonusAmt, amount,
+    roomAmt, facAmt, outAmt, parkAmt, gameAmt, landmarkAmt, divAmt, acqAmt, costAmt, bonusAmt, amount,
     hourlyNet: Math.round(R.netDay), stars: R.stars, fill: R.fill,
     at: now,
   };
@@ -8096,7 +9163,7 @@ function mergeOfflineSettlement(a, b) {
   if (!a) return b || null;
   if (!b) return a;
   const m = Object.assign({}, a);
-  ['elapsedSec', 'gameDays', 'roomAmt', 'facAmt', 'outAmt', 'parkAmt', 'gameAmt', 'costAmt', 'bonusAmt', 'amount'].forEach(k => { m[k] = (a[k] || 0) + (b[k] || 0); });
+  ['elapsedSec', 'gameDays', 'roomAmt', 'facAmt', 'outAmt', 'parkAmt', 'gameAmt', 'landmarkAmt', 'divAmt', 'acqAmt', 'costAmt', 'bonusAmt', 'amount'].forEach(k => { m[k] = (a[k] || 0) + (b[k] || 0); });
   m.capped = !!(a.capped || b.capped);
   m.at = b.at;
   return m;
@@ -8120,6 +9187,7 @@ const bubbles = new Map();
 const cam = { target: new THREE.Vector3(0, 3.2, 0), az: 0.55, el: 0.4, radius: 70 };
 let camTween = null;
 let camPresetName = 'hotel';
+let landmarkFocusKey = null;
 let lightHour = CFG.START_HOUR;
 
 let openPanel = null;
@@ -8132,6 +9200,7 @@ let lastHudT = 0;
 let lastT = 0;
 let reviewsDirty = false;
 let sheetReviewT = 0;
+let marketRefreshT = 0, missionUiT = 0;
 
 function fovNow() { return window.innerWidth / Math.max(1, window.innerHeight) < 0.8 ? 46 : 36; }
 /* 카메라가 올라갈 수 있는 최고 높이(최상층 꼭대기) */
@@ -8232,6 +9301,13 @@ function presetGoal(name) {
       const narrow = asp < 0.8;
       return { az: 0.1, el: 0.52, target: new THREE.Vector3(0, 2.0, 73), radius: Math.max(rW(narrow ? 54 : 84), rH(32)) };
     }
+    case 'landmark': {
+      // 4차: 선택한 초대형 랜드마크를 화면에 꽉 차게
+      const D = LANDMARK_DEFS[landmarkFocusKey] || LANDMARK_DEFS.waterpark;
+      const narrow = asp < 0.8;
+      const isFerris = D.kind === 'ferriswheel';
+      return { az: 0.5, el: 0.42, target: new THREE.Vector3(D.cx, isFerris ? 11 : 4.5, D.cz), radius: Math.max(rW(D.w * (narrow ? 0.86 : 1.1)), rH(isFerris ? 42 : 30)) };
+    }
     default: {
       // 호텔 전경: 건물이 높을수록 카메라를 멀리·높게 잡아 꼭대기(첨탑)까지 한 화면에 담는다.
       // 위쪽은 HUD 뒤로 덜 가리도록 위 여유(0.58)를 좀 더 잡고, 아래쪽은 바닥 광장(0.85)까지 보여 준다.
@@ -8273,7 +9349,7 @@ function updateCameraTween(dt) {
   }
   cam.el = clamp(cam.el, 0.06, 1.42);
   cam.radius = clamp(cam.radius, 4.5, 285);
-  cam.target.x = clamp(cam.target.x, -70, 70);
+  cam.target.x = clamp(cam.target.x, -150, 150);
   cam.target.z = clamp(cam.target.z, -58, 104);
   cam.target.y = clamp(cam.target.y, -1, camYMax());
   if (camera.fov !== fovNow()) { camera.fov = fovNow(); camera.updateProjectionMatrix(); }
@@ -8368,6 +9444,10 @@ function handleTap(cx, cy) {
     if (pick.infra !== undefined) {
       if (viewFloor !== 'all') continue;
       Sound.click(); onPickInfra(pick.infra); return;
+    }
+    if (pick.landmark !== undefined) {
+      if (viewFloor !== 'all') continue;
+      Sound.click(); onPickLandmark(pick.landmark); return;
     }
     if (pick.level !== undefined) {
       if (!state.floors[pick.level].unlocked) continue;
@@ -8504,6 +9584,20 @@ function refreshHUD(force) {
     evb.className = 'evbadge show game';
     evb.textContent = `${D.icon} 오늘 홈 경기 빅매치! ${D.startH}:00 플레이볼 — 직관 팬이 몰려와요`;
   } else evb.className = 'evbadge';
+  // 4차: 진행 중인 시즌 이벤트·VIP 의전 미션 배지 (탭하면 이벤트 모달)
+  const mb = document.getElementById('missionBadge');
+  if (mb) {
+    const ms = state.mission;
+    if (ms && ms.status === 'active') {
+      const def = missionDef(ms.key);
+      const rem = missionRemainH(ms);
+      if (def && rem > 0) {
+        const hh2 = Math.floor(rem), mm2 = Math.floor((rem - hh2) * 60);
+        mb.className = 'evbadge show mission' + (rem <= 2 ? ' urgent' : '');
+        mb.textContent = `${def.icon} ${def.name} 진행 중 · 남은 ${hh2}시간 ${String(mm2).padStart(2, '0')}분 · 탭하여 확인`;
+      } else mb.className = 'evbadge';
+    } else mb.className = 'evbadge';
+  }
 }
 
 /* ---------- 층 스트립 · 사이드 버튼 ---------- */
@@ -8543,7 +9637,7 @@ function updateSideBtns() {
   const bt2 = document.getElementById('btnTime');
   if (bt2) { bt2.querySelector('span').textContent = PHASE_INFO[ph][0]; bt2.querySelector('small').textContent = PHASE_INFO[ph][1]; }
   const bt3 = document.getElementById('btnCam');
-  if (bt3) bt3.querySelector('small').textContent = { hotel: '호텔', iso: '아이소', cut: '단면', roof: '루프탑', resort: '전체', front: '정문', sports: '경기장' }[camPresetName] || '시점';
+  if (bt3) bt3.querySelector('small').textContent = { hotel: '호텔', iso: '아이소', cut: '단면', roof: '루프탑', resort: '전체', front: '정문', sports: '경기장', landmark: '랜드마크' }[camPresetName] || '시점';
 }
 function onFloorAll() { Sound.click(); viewFloor = 'all'; applyFloorVisibility(); updateFloorStrip(); camPresetName = 'hotel'; setPreset('hotel'); }
 function onFloorBtn(lv) {
@@ -8562,6 +9656,7 @@ function applyFloorVisibility() {
   if (roofCapGroup) roofCapGroup.visible = (viewFloor === 'all');
   if (plotRoot) plotRoot.visible = (viewFloor === 'all');
   if (infraRoot) infraRoot.visible = (viewFloor === 'all');
+  if (landmarkRoot) landmarkRoot.visible = (viewFloor === 'all');
   if (elevGroup) elevGroup.visible = true;
   for (let k = 1; k <= ANNEX_MAX; k++) {
     const g = annexGroups[k]; if (!g) continue;
@@ -8591,6 +9686,7 @@ function onPickAnnexSite() { openPanel = 'build'; selTarget = { kind: 'annexSite
 function onPickAnnexSkel(plotIdx) { openPanel = 'build'; selTarget = { kind: 'annexSkel', plot: plotIdx }; demolisAsk = false; Sound.click(); renderSheet(); }
 function onPickMainSkel() { openPanel = 'build'; selTarget = { kind: 'mainSkel' }; demolisAsk = false; Sound.click(); renderSheet(); }
 function onPickInfra(key) { if (!INFRA_DEFS[key]) return; openPanel = 'build'; selTarget = { kind: 'infra', key }; demolisAsk = false; Sound.click(); renderSheet(); }
+function onPickLandmark(key) { if (!LANDMARK_DEFS[key]) return; openPanel = 'build'; selTarget = { kind: 'landmark', key }; demolisAsk = false; Sound.click(); renderSheet(); }
 function nextGameDayLabel(key) {
   const D = INFRA_DEFS[key]; let add = -1;
   for (let i = 0; i < D.every + 1; i++) { if (isGameDay(key, state.day + i)) { add = i; break; } }
@@ -8611,6 +9707,7 @@ function syncWorldFromState() {
   PLOT_DEFS.forEach((_, pi) => rebuildPlot(pi));
   syncAnnexWorld();
   syncInfraWorld();
+  if (typeof syncLandmarkWorld === 'function') syncLandmarkWorld();
   updateRoofCap();
   rebuildElevator();
   applyTheme(state.theme || 'city');
@@ -8878,25 +9975,27 @@ function actSetPriceLevel(i) { state.priceLevel = i; Sound.click(); saveState();
 function actManageTab(t) { manageTab = t; demolisAsk = false; Sound.click(); renderSheet(); }
 function actHire(role) {
   const st = state.staff[role]; const T = STAFF_TYPES[role];
-  if (st.count >= T.max) return;
+  if (!st || !T) return;
+  if (st.count >= T.max) { toast(`${T.name}은(는) 최대 ${T.max}명까지 고용할 수 있어요`); return; }
   const fee = T.wage;
-  if (state.money < fee) { Sound.error(); toast('자금이 부족해요'); return; }
+  if (state.money < fee) { Sound.error(); toast(`자금이 부족해요 (채용비 ${fmtW(fee - state.money)} 부족)`); return; }
   state.money -= fee; st.count++; syncStaff();
-  Sound.build(); toast(`${T.icon} ${T.name} 채용!`);
+  Sound.build(); toast(`${T.icon} ${T.name} 채용 완료! (채용비 ${fmtW(fee)})`);
+  if (role === 'gm' && (rndOn('autoserve') || rndOn('autoprice'))) toast('🤖 총지배인 취임 — 연구소 자동화가 가동됩니다!');
   saveState(); refreshHUD(true); renderSheet();
 }
 function actFire(role) {
-  const st = state.staff[role]; if (st.count <= 0) return;
+  const st = state.staff[role]; if (!st || st.count <= 0) return;
   st.count--; syncStaff(); Sound.click(); saveState(); renderSheet();
 }
 function actTrain(role) {
-  const st = state.staff[role]; if (st.skill >= 3) return;
-  if (state.money < 250) { Sound.error(); toast('자금이 부족해요'); return; }
-  state.money -= 250; st.skill++; Sound.starUp();
+  const st = state.staff[role]; if (!st || st.skill >= 3) return;
+  const cost = 250 * st.skill;
+  if (state.money < cost) { Sound.error(); toast(`자금이 부족해요 (훈련비 ${fmtW(cost)} 필요)`); return; }
+  state.money -= cost; st.skill++; Sound.starUp();
   toast(`${STAFF_TYPES[role].name} 훈련 완료! 숙련도 ★${st.skill}`);
   saveState(); refreshHUD(true); renderSheet();
 }
-
 /* ---------- 컨셉 · 시간 · 카메라 · 설정 액션 ---------- */
 function actTheme(t) {
   if (!THEMES[t]) return;
@@ -8966,6 +10065,8 @@ function actReset() {
   if (typeof resetAllShells === 'function') resetAllShells();
   if (typeof elevState !== 'undefined' && elevState) { elevState.cabY = 0; elevState.targetY = 0; }
   uiStyle = 0; manageTab = 'price'; _hiddenActiveAt = 0; _offlineBusy = false;
+  landmarkDemolisAsk = false; marketRefreshT = 0; missionUiT = 0;
+  try { closeMissionModal(); } catch (e) {}
   // 4) 상태 기준으로 월드·시뮬 다시 구축
   saveState(true);
   closeSheet();
@@ -9016,6 +10117,8 @@ function renderSheet() {
       [title, html] = renderMainSkelCard();
     } else if (t && t.kind === 'infra') {
       [title, html] = renderInfraCard(t.key);
+    } else if (t && t.kind === 'landmark') {
+      [title, html] = renderLandmarkCard(t.key);
     } else { title = '🏗 건설'; html = renderBuildHub(); }
   } else if (openPanel === 'manage') {
     [title, html] = renderManagePanel();
@@ -9023,8 +10126,12 @@ function renderSheet() {
     [title, html] = renderSettingsPanel();
   }
   document.getElementById('sheetTitle').textContent = title;
-  document.getElementById('sheetBody').innerHTML = html;
-  document.getElementById('sheetBody').scrollTop = 0;
+  const bodyEl = document.getElementById('sheetBody');
+  const sheetKey = openPanel + '|' + manageTab + '|' + (selTarget ? JSON.stringify(selTarget) : '') + '|' + (demolisAsk ? 1 : 0) + '|' + (resetAsk ? 1 : 0);
+  const keepScroll = bodyEl.dataset.skey === sheetKey ? bodyEl.scrollTop : 0;
+  bodyEl.innerHTML = html;
+  bodyEl.dataset.skey = sheetKey;
+  bodyEl.scrollTop = keepScroll;
   sheet.classList.remove('hidden');
   document.querySelectorAll('.dockbtn').forEach(b => b.classList.toggle('on', b.dataset.panel === openPanel));
   document.querySelectorAll('.speeds button').forEach(b => b.classList.toggle('on', +b.dataset.sp === state.speed));
@@ -9095,6 +10202,25 @@ function renderBuildHub() {
     }
     const locked = !cur && nxt && starCount() < nxt.reqStars;
     h += `<button class="opt ${locked ? 'locked' : ''}" onclick="onPickInfra('${key}')">
+      <span class="opt-ic">${cur ? cur.icon : D.icon}</span>
+      <span class="opt-main"><b>${D.name}${cur ? ' · ' + cur.name : ''}</b><small>${cur ? cur.desc : D.desc}</small><em>${em}</em></span>
+      <span class="opt-cost">${cost}</span></button>`;
+  }
+  // 4차: 초대형 랜드마크 (섬 좌우 확장 부지)
+  h += `<div class="sec-h">🎡🌊🚁⛳ 초대형 랜드마크 (섬 외곽 확장 부지)</div>`;
+  for (const key of LANDMARK_ORDER) {
+    const D = LANDMARK_DEFS[key]; const lvl = landmarkLvl(key);
+    const cur = lvl > 0 ? D.levels[lvl] : null; const nxt = landmarkNext(key);
+    let em = '', cost = '';
+    if (cur) {
+      em = `Lv.${lvl} · ${fmtW(cur.hourIncome)}/시간 · 탭하여 업그레이드/관리`;
+      cost = 'Lv.' + lvl;
+    } else if (nxt) {
+      em = starCount() >= nxt.reqStars ? '＋ 비어 있음 · 탭하여 건설' : `★${nxt.reqStars} 등급 필요 (현재 ★${starCount()})`;
+      cost = fmtW(nxt.cost);
+    }
+    const locked = !cur && nxt && starCount() < nxt.reqStars;
+    h += `<button class="opt ${locked ? 'locked' : ''}" onclick="onPickLandmark('${key}')">
       <span class="opt-ic">${cur ? cur.icon : D.icon}</span>
       <span class="opt-main"><b>${D.name}${cur ? ' · ' + cur.name : ''}</b><small>${cur ? cur.desc : D.desc}</small><em>${em}</em></span>
       <span class="opt-cost">${cost}</span></button>`;
@@ -9362,10 +10488,12 @@ function renderBuiltCard(x) {
 }
 
 function renderManagePanel() {
-  const tabs = [['price', '💵 요금'], ['staff', '🧑‍🍳 직원'], ['settle', '📒 정산·리뷰'], ['grade', '⭐ 등급']];
+  const tabs = [['price', '요금'], ['staff', '직원'], ['market', '투자'], ['rnd', '연구소'], ['settle', '정산'], ['grade', '등급']];
   let h = `<div class="tabs">${tabs.map(([k, n]) => `<button class="${manageTab === k ? 'on' : ''}" onclick="actManageTab('${k}')">${n}</button>`).join('')}</div>`;
   if (manageTab === 'price') h += renderPriceTab();
   else if (manageTab === 'staff') h += renderStaffTab();
+  else if (manageTab === 'market') h += renderMarketTab();
+  else if (manageTab === 'rnd') h += renderRndTab();
   else if (manageTab === 'settle') h += renderSettleTab();
   else h += renderGradeTab();
   return ['📊 경영', h];
@@ -9388,38 +10516,53 @@ function renderPriceTab() {
   return h;
 }
 function renderStaffTab() {
-  let h = `<div class="sec-h">직원 관리</div>`;
+  const wages = Math.round(staffDailyWages());
+  let h = `<div class="rowcard"><div class="rc-top"><span class="opt-ic">👥</span><b>직원 채용 · 해고 · 훈련</b><span class="lvlbadge">일일 인건비 ${fmtW(wages)}</span></div>
+    <p class="note">「＋」를 누르면 바로 채용되고 첫날 일급만큼이 채용비로 나가요. 매일 자정에 일급 합계가 정산되고, <b>훈련</b>으로 숙련도(★1~3)를 올리면 역할 효과가 커집니다. <b>엔지니어</b>는 유지비를 줄이고 고장·컴플레인을 막으며, <b>총지배인(GM)</b>을 고용하면 연구소 자동화가 해금됩니다.</p></div>`;
   for (const role of STAFF_ORDER) {
     const S = STAFF_TYPES[role]; const st = state.staff[role];
+    let extra = '';
+    if (role === 'housekeeping') extra = `실제 3D 청소부 <b>${STAFF_ENTITIES.housekeeping.length}명</b> · 청소 속도 ×${(1 + 0.3 * (st.skill - 1)).toFixed(2)}`;
+    else if (role === 'engineer') extra = `유지비 배율 <b>×${engineerUpkeepMult().toFixed(2)}</b> (절감 ${Math.round((1 - engineerUpkeepMult()) * 100)}%)`;
+    else if (role === 'gm') extra = `자동화 <b>${gmHired() ? ((autoServeOn() || autoPriceOn()) ? '🤖 가동 중' : '기술 해금 대기') : '미고용'}</b>`;
+    else if (role === 'reception') extra = `체크인 시간 <b>×${(1 / (1 + 0.35 * (st.skill - 1))).toFixed(2)}</b>`;
+    else if (role === 'chef') extra = `식당·카페 매출 <b>${st.count > 0 ? '+' + Math.round(12 * (st.skill - 1) * gmEfficiency()) + '%' : '없음'}</b>`;
+    else if (role === 'bellboy') extra = `첫인상 만족 <b>${st.count > 0 ? '+' + (3 * st.skill) : '없음'}</b>`;
     h += `<div class="staffrow">
       <span class="s-ic">${S.icon}</span>
-      <div class="s-main"><b>${S.name} ×${st.count}</b><small>${S.desc} · 일급 ${fmtW(S.wage)}</small><div class="skill">${'★'.repeat(st.skill)}${'☆'.repeat(3 - st.skill)}</div></div>
-      <div class="s-ctl"><button onclick="actFire('${role}')" ${st.count <= 0 ? 'disabled' : ''} aria-label="해고">−</button><b>${st.count}</b><button onclick="actHire('${role}')" ${st.count >= S.max ? 'disabled' : ''} aria-label="채용">＋</button></div>
+      <div class="s-main"><b>${S.name} ×${st.count}</b> <small style="color:var(--muted)">/ 최대 ${S.max}</small><small>${S.desc} · 일급 ${fmtW(S.wage)}</small><div class="skill">${'★'.repeat(st.skill)}${'☆'.repeat(3 - st.skill)}</div></div>
+      <div class="s-ctl"><button onclick="actFire('${role}')" ${st.count <= 0 ? 'disabled' : ''} aria-label="${S.name} 해고">−</button><b>${st.count}</b><button onclick="actHire('${role}')" ${st.count >= S.max ? 'disabled' : ''} aria-label="${S.name} 채용">＋</button></div>
       <button class="train" onclick="actTrain('${role}')" ${st.skill >= 3 ? 'disabled' : ''}>${st.skill >= 3 ? 'MAX' : '훈련 ₩250'}</button>
+      ${extra ? `<div class="s-extra">${extra}</div>` : ''}
     </div>`;
   }
-  const wages = STAFF_ORDER.reduce((a, r) => a + state.staff[r].count * STAFF_TYPES[r].wage, 0);
-  h += `<p class="note">채용 시 첫날 일급(${fmtW(60)} 기준 역할별)이 채용비로 나가고, 매일 자정에 일급 합계 ${fmtW(wages)}가 정산됩니다. 훈련은 숙련도를 올려 체크인·청소 속도와 만족도 보너스를 높여요.</p>`;
+  h += `<p class="note">채용비는 역할별 첫날 일급(${STAFF_TYPES.reception.wage}~${STAFF_TYPES.gm.wage})만큼이고, 매일 자정에 일급 합계 ${fmtW(wages)}가 인건비로 정산됩니다.</p>`;
   return h;
 }
 function renderSettleTab() {
-  const wages = STAFF_ORDER.reduce((a, r) => a + state.staff[r].count * STAFF_TYPES[r].wage, 0);
-  let upkeep = 0;
-  const addUp = (b, lv) => { if (!b) return; const T = typeDef(b); if (!T) return; let up = (T.upkeep || 0) * (1 + 0.2 * ((b.lvl || 1) - 1)); if (lv !== undefined) up *= skelOfLevel(lv).upkeep; upkeep += Math.round(up); };
+  const wages = Math.round(staffDailyWages());
+  let rawUpkeep = 0;
+  const addUp = (b, lv) => { if (!b) return; const T = typeDef(b); if (!T) return; let up = (T.upkeep || 0) * (1 + 0.2 * ((b.lvl || 1) - 1)); if (lv !== undefined) up *= skelOfLevel(lv).upkeep; rawUpkeep += Math.round(up); };
   state.floors.forEach((f, lv) => { if (f.unlocked) f.slots.forEach(s => addUp(s.built, lv)); });
   state.plots.forEach(p => { if (p.built && p.built.type === 'outdoor') addUp(p.built); });
-  upkeep += infraUpkeepTotal();
+  rawUpkeep += infraUpkeepTotal() + landmarkUpkeepTotal();
+  const upkeep = Math.round(rawUpkeep * upkeepMultTotal());
   const rr = Math.round(state.ledger.roomRev), fr = Math.round(state.ledger.facRev);
   const pr = Math.round(state.ledger.parkRev || 0), gr = Math.round(state.ledger.gameRev || 0);
-  const net = rr + fr + pr + gr - wages - upkeep;
+  const lr = Math.round(state.ledger.landmarkRev || 0), dr = Math.round(state.ledger.divRev || 0), ar = Math.round(state.ledger.acqRev || 0);
+  const wc = Math.round(state.ledger.wageCost || 0);
+  const net = rr + fr + pr + gr + lr + dr + ar - wages - upkeep;
   let h = `<div class="sec-h">📅 ${state.day}일차 실시간 정산</div>
   <div class="ledger">
     <span>🛏 객실 매출</span><b>${fmtW(rr)}</b>
     <span>🎢 부대시설 · 야외 매출</span><b>${fmtW(fr)}</b>
     <span>🅿️ 주차장 매출</span><b>${fmtW(pr)}</b>
     <span>🏟️ 경기장 매출</span><b>${fmtW(gr)}</b>
-    <span>👔 인건비 (일)</span><b class="neg">-${fmtW(wages)}</b>
-    <span>🔧 유지비 (일)</span><b class="neg">-${fmtW(upkeep)}</b>
+    <span>🎡 랜드마크 매출</span><b>${fmtW(lr)}</b>
+    <span>📈 주식 배당금</span><b>${fmtW(dr)}</b>
+    <span>🏢 자회사 인수 수익</span><b>${fmtW(ar)}</b>
+    <span>👔 인건비 (오늘 누적 ${fmtW(wc)} / 일 ${fmtW(wages)})</span><b class="neg">-${fmtW(wages)}</b>
+    <span>🔧 유지비 (일)${upkeepMultTotal() < 1 ? ' · 절감 ×' + upkeepMultTotal().toFixed(2) : ''}</span><b class="neg">-${fmtW(upkeep)}</b>
     <span class="net">순수익</span><b class="net ${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '+' : ''}${fmtW(net)}</b>
   </div>
   <p class="note">인건비·유지비는 자정에 정산됩니다. 가동률 ${countRooms() ? Math.round(countOccupied() / countRooms() * 100) : 0}% · 청결도 ${Math.round(hotelCleanliness())}%</p>`;
@@ -9430,16 +10573,17 @@ function renderSettleTab() {
       <span>앱을 닫아 둘 때 시간당 순수익</span><b class="pos">+${fmtW(OR.netDay)}</b>
       <span>24시간 최대 누적</span><b>${fmtW(OR.netDay * 24)}</b>
     </div>
-    <p class="note">앱을 나가면 <b>15초부터</b> 최대 24시간까지 수익이 쌓이고, 다시 열 때 정산 팝업이 떠요. 객실·시설을 늘리면 방치 수익도 같이 커집니다.</p>`;
+    <p class="note">앱을 나가면 <b>15초부터</b> 최대 24시간까지 수익이 쌓이고, 다시 열 때 정산 팝업이 떠요. 객실·시설·랜드마크를 늘리면 방치 수익도 같이 커집니다.</p>`;
   }
   const hist = state.history.slice(-7).reverse();
   if (hist.length) {
     h += `<div class="sec-h">📈 지난 정산</div>`;
-    const maxV = Math.max(1, ...hist.map(x => Math.max(x.roomRev + x.facRev + (x.parkRev || 0) + (x.gameRev || 0), Math.abs(x.net))));
+    const tot = x => (x.roomRev || 0) + (x.facRev || 0) + (x.parkRev || 0) + (x.gameRev || 0) + (x.landmarkRev || 0) + (x.divRev || 0) + (x.acqRev || 0);
+    const maxV = Math.max(1, ...hist.map(x => Math.max(tot(x), Math.abs(x.net))));
     for (const x of hist) {
-      h += `<div class="histrow"><span class="hday">${x.day}일차</span><div class="hbar"><i style="width:${(x.roomRev / maxV * 100).toFixed(1)}%"></i><em style="width:${((x.facRev + (x.parkRev || 0) + (x.gameRev || 0)) / maxV * 100).toFixed(1)}%"></em></div><span class="hnet ${x.net >= 0 ? 'pos' : 'neg'}">${x.net >= 0 ? '+' : ''}${fmtW(x.net)}</span></div>`;
+      h += `<div class="histrow"><span class="hday">${x.day}일차</span><div class="hbar"><i style="width:${((x.roomRev || 0) / maxV * 100).toFixed(1)}%"></i><em style="width:${(((x.facRev || 0) + (x.parkRev || 0) + (x.gameRev || 0) + (x.landmarkRev || 0) + (x.divRev || 0) + (x.acqRev || 0)) / maxV * 100).toFixed(1)}%"></em></div><span class="hnet ${x.net >= 0 ? 'pos' : 'neg'}">${x.net >= 0 ? '+' : ''}${fmtW(x.net)}</span></div>`;
     }
-    h += `<p class="note">🟡 객실 매출 · 🔵 부대시설·주차·경기장 매출 막대 / 순수익은 인건비·유지비 차감 후</p>`;
+    h += `<p class="note">🟡 객실 매출 · 🔵 부대시설·주차·경기장·랜드마크·배당·자회사 매출 막대 / 순수익은 인건비·유지비 차감 후</p>`;
   } else h += `<p class="note">아직 정산 내역이 없어요. 첫 자정이 지나면 여기에 기록됩니다.</p>`;
   h += `<div class="sec-h">💬 손님 한줄평 (${state.reviews.length})</div>`;
   const revs = state.reviews.slice(-14).reverse();
@@ -9452,11 +10596,12 @@ function renderSettleTab() {
 }
 function renderGradeTab() {
   const info = starInfo();
-  const full = Math.floor(info.rating), half = info.rating - full >= 0.5;
-  let starStr = '★'.repeat(full) + (half ? '☆' : '') + '☆'.repeat(Math.max(0, 5 - full - (half ? 1 : 0)));
-  let h = `<div class="gradehero"><div class="gstars">${starStr}</div><div class="gnum">호텔 등급 ★${info.stars} · 평점 ${info.rating.toFixed(2)}</div></div>
+  const maxS = MAX_STARS;
+  const full = Math.floor(info.rating), half = (info.rating - full) >= 0.5 && full < maxS;
+  let starStr = '★'.repeat(Math.min(full, maxS)) + (half ? '☆' : '') + '☆'.repeat(Math.max(0, maxS - Math.min(full, maxS) - (half ? 1 : 0)));
+  let h = `<div class="gradehero"><div class="gstars">${starStr}</div><div class="gnum">호텔 등급 ★${info.stars} / ★${maxS} · 평점 ${info.rating.toFixed(2)} · 명성 ${state.fame || 0}</div></div>
   <div class="pbar"><i style="width:${Math.round(info.prog * 100)}%"></i></div>
-  <p class="note">${info.nextAt !== null ? `다음 등급(★${info.stars + 1})까지 ${Math.max(0, (info.nextAt - info.score)).toFixed(1)}점 남았어요. (현재 ${info.score.toFixed(1)} / ${info.nextAt})` : '최고 등급 ★5 달성! 그랜드 리조트 완성 🎉'}</p>`;
+  <p class="note">${info.nextAt !== null ? `다음 등급(★${info.stars + 1})까지 ${Math.max(0, (info.nextAt - info.score)).toFixed(1)}점 남았어요. (현재 ${info.score.toFixed(1)} / ${info.nextAt})` : `최고 등급 ★${maxS} 글로벌 엠파이어 달성! 세계 1위 호텔 그룹 완성 🎉`}</p>`;
   // 점수 내역
   let roomPts = 0, facPts = 0, nR = 0, nF = 0;
   const acc = (b, lv) => { if (!b) return; const T = typeDef(b); if (!T) return; let p = (T.appeal || 1) * (1 + 0.3 * ((b.lvl || 1) - 1)); if (lv !== undefined) p *= skelOfLevel(lv).grade; if (b.type === 'room') { roomPts += p; nR++; } else { facPts += p; nF++; } };
@@ -9464,25 +10609,315 @@ function renderGradeTab() {
   state.plots.forEach(p => acc(p.built));
   let bridgePts = 0; (state.bridges || []).forEach(br => { if (bridgeReady(br)) bridgePts += 1.2 * (br.lvl || 1); });
   const infraPts = INFRA_ORDER.reduce((a, k) => { const d = infraLevelDef(k); return a + (d ? (d.appeal || 0) : 0); }, 0);
+  const landmarkPts = landmarkAppealTotal();
+  const subPts = acquiredCount() * 3;
+  const famePts = clamp((state.fame || 0) / 30, 0, 6);
   const satP = clamp((state.satisfaction - 50) / 12, -3, 4);
   h += `<div class="sec-h">📋 등급 점수 내역</div>
   <div class="ledger">
     <span>🛏 객실 (${nR}실)</span><b>${roomPts.toFixed(1)}점</b>
     <span>🍽️ 시설 · 야외 (${nF}곳)</span><b>${facPts.toFixed(1)}점</b>
     <span>🅿️🚇🏟️ 인프라 (주차·교통·경기장)</span><b>${infraPts > 0 ? '+' : ''}${infraPts.toFixed(1)}점</b>
+    <span>🎡 초대형 랜드마크 (${LANDMARK_ORDER.filter(k => landmarkLvl(k) > 0).length}곳)</span><b>${landmarkPts > 0 ? '+' : ''}${landmarkPts.toFixed(1)}점</b>
+    <span>🤝 M&A 자회사 (${acquiredCount()}곳)</span><b>${subPts > 0 ? '+' : ''}${subPts.toFixed(1)}점</b>
+    <span>🎉 명성 보너스</span><b>${famePts > 0 ? '+' : ''}${famePts.toFixed(1)}점</b>
     <span>🌉 스카이브리지 보너스</span><b>${bridgePts > 0 ? '+' : ''}${bridgePts.toFixed(1)}점</b>
     <span>😊 손님 만족도 보너스</span><b>${satP >= 0 ? '+' : ''}${satP.toFixed(1)}점</b>
     <span class="net">합계</span><b class="net pos">${info.score.toFixed(1)}점</b>
   </div>`;
   h += `<p class="note">건물 외관 뼈대 보너스(클래식 석재 = 건물 매력도 +15% 등)도 위 점수에 반영돼요.</p>`;
   h += `<div class="sec-h">🎁 성급 혜택</div>`;
-  for (let s = 2; s <= 5; s++) {
+  for (let s = 2; s <= maxS; s++) {
     const on = info.stars >= s;
     h += `<div class="perk ${on ? 'on' : ''}"><span class="pk">${on ? '✅' : '🔒'}</span><span>${STAR_PERKS[s - 1]}</span></div>`;
   }
-  h += `<p class="note">객실·시설을 더 짓거나 업그레이드하고, 만족도와 청결도를 높이면 등급이 올라갑니다.</p>`;
+  h += `<p class="note">객실·시설·랜드마크를 더 짓거나 업그레이드하고, M&A 자회사와 명성을 쌓으면 ★6(로열 그랜드)·★7(글로벌 엠파이어)까지 승급합니다. 현재 ★${info.stars} · ${info.score.toFixed(1)}점 / ★6 ${STAR_AT[5]}점 · ★7 ${STAR_AT[6]}점 기준.</p>`;
   return h;
 }
+
+/* =====================================================================
+   4차: 초대형 랜드마크 · 시장(주식/M&A) · 연구소(R&D) · 시즌 이벤트 모달
+   ===================================================================== */
+function focusLandmark(key) {
+  const D = LANDMARK_DEFS[key]; if (!D) return;
+  if (viewFloor !== 'all') { viewFloor = 'all'; applyFloorVisibility(); updateFloorStrip(); }
+  landmarkFocusKey = key;
+  camPresetName = 'landmark';
+  setPreset('landmark');
+}
+function actBuildLandmark(key) {
+  const D = LANDMARK_DEFS[key]; if (!D) return;
+  if (landmarkLvl(key) > 0) return;
+  const n = D.levels[1];
+  if (starCount() < n.reqStars) { Sound.error(); toast(`★${n.reqStars} 등급이 필요해요`); return; }
+  if (state.money < n.cost) { Sound.error(); toast(`자금이 부족해요 (${fmtW(n.cost - state.money)} 부족)`); return; }
+  state.money -= n.cost;
+  state.landmarks[key] = { lvl: 1, invested: n.cost };
+  rebuildLandmark(key); applyFloorVisibility();
+  Sound.build(); Sound.starUp();
+  toast(`✨ ${n.icon} ${n.name} 완공!`);
+  floatTextWorld(D.cx, 18, D.cz, `${n.icon} ${n.name} 완공!`, '#ffe08a');
+  focusLandmark(key);
+  saveState(); checkStarUp(); refreshHUD(true); renderSheet();
+}
+function actUpgradeLandmark(key) {
+  const D = LANDMARK_DEFS[key]; if (!D) return;
+  const rec = landmarkRec(key); const lvl = landmarkLvl(key);
+  if (lvl <= 0 || lvl >= 3) return;
+  const n = D.levels[lvl + 1];
+  if (starCount() < n.reqStars) { Sound.error(); toast(`★${n.reqStars} 등급이 필요해요`); return; }
+  if (state.money < n.cost) { Sound.error(); toast(`자금이 부족해요 (${fmtW(n.cost - state.money)} 부족)`); return; }
+  state.money -= n.cost; state.landmarks[key] = { lvl: lvl + 1, invested: (rec.invested || 0) + n.cost };
+  rebuildLandmark(key); applyFloorVisibility();
+  Sound.build(); Sound.starUp();
+  toast(`⬆️ ${n.icon} ${n.name} Lv.${lvl + 1} 완공!`);
+  floatTextWorld(D.cx, 18, D.cz, `⬆️ ${n.name}!`, '#ffe08a');
+  focusLandmark(key);
+  saveState(); checkStarUp(); refreshHUD(true); renderSheet();
+}
+let landmarkDemolisAsk = false;
+function actDemolishLandmarkAsk(key) { landmarkDemolisAsk = key; Sound.click(); renderSheet(); }
+function actDemolishLandmarkCancel() { landmarkDemolisAsk = false; Sound.click(); renderSheet(); }
+function actDemolishLandmark(key) {
+  const D = LANDMARK_DEFS[key]; if (!D) return;
+  const rec = landmarkRec(key); if (landmarkLvl(key) <= 0) return;
+  state.landmarks[key] = { lvl: 0, invested: 0 };
+  rebuildLandmark(key); applyFloorVisibility();
+  const refund = Math.round((rec.invested || 0) * 0.4);
+  state.money += refund; landmarkDemolisAsk = false;
+  Sound.demolish();
+  toast(`🧨 ${D.name} 철거 완료 · ${fmtW(refund)} 환급`);
+  saveState(); checkStarUp(); refreshHUD(true); renderSheet();
+}
+function renderLandmarkCard(key) {
+  const D = LANDMARK_DEFS[key]; if (!D) return ['랜드마크', '<p class="note">없는 시설이에요.</p>'];
+  const lvl = landmarkLvl(key); const cur = lvl > 0 ? D.levels[lvl] : null; const nxt = landmarkNext(key);
+  const stars = starCount();
+  const statLine = L => `<span>운영 시간</span><b>${(D.openH === 0 && D.closeH === 24) ? '24시간' : `${D.openH}:00~${D.closeH}:00 (${D.closeH - D.openH}시간)`}</b><span>시간당 매출</span><b>${fmtW(L.hourIncome)}/시간 · 일일 ${fmtW(L.hourIncome * (D.closeH - D.openH))}</b><span>만족도 보너스</span><b>+${L.sat}</b><span>등급 점수</span><b>+${L.appeal}</b><span>유지비</span><b>${fmtW(L.upkeep)}/일</b>`;
+  let h = '';
+  if (cur) {
+    const acc = Math.round(state.ledger.landmarkRev || 0);
+    h += `<div class="rowcard"><div class="rc-top"><span class="opt-ic">${cur.icon}</span><b>${cur.name}</b><span class="lvlbadge">Lv.${lvl}</span></div>
+      <div class="rc-status">🟢 운영 중 · 오늘 랜드마크 매출 ${fmtW(acc)} · 위치 (${D.cx}, ${D.cz})</div>
+      <p class="note">${cur.desc}</p></div>
+      <div class="ledger">${statLine(cur)}</div>
+      <button class="btn" style="margin-top:8px" onclick="focusLandmark('${key}')">🎥 3D에서 이 랜드마크 보기</button>`;
+    if (nxt) {
+      const ok = stars >= nxt.reqStars; const afford = state.money >= nxt.cost;
+      h += `<div class="sec-h">⬆️ ${nxt.icon} ${nxt.name} 업그레이드</div>
+        <p class="note">${nxt.desc}</p>
+        <div class="ledger">${statLine(nxt)}</div>
+        <button class="btn gold" style="margin-top:10px" onclick="actUpgradeLandmark('${key}')" ${(!ok || !afford) ? 'disabled' : ''}>${ok ? (afford ? `⬆️ ${nxt.name} · ${fmtW(nxt.cost)}` : `자금 부족 (${fmtW(nxt.cost - state.money)} 부족)`) : `★${nxt.reqStars} 등급 필요 (현재 ★${stars})`}</button>`;
+    } else h += `<p class="note">✨ 최고 등급(Lv.3) 완성!</p>`;
+    const refund = Math.round((landmarkRec(key).invested || 0) * 0.4);
+    h += `<div class="sec-h">🧨 철거</div>`;
+    if (landmarkDemolisAsk !== key) h += `<button class="btn danger" onclick="actDemolishLandmarkAsk('${key}')">철거 (${fmtW(refund)} 환급)</button>`;
+    else h += `<p class="note">정말 철거할까요? 투자금의 40%(${fmtW(refund)})가 환급됩니다.</p><div class="btnrow"><button class="btn" onclick="actDemolishLandmarkCancel()">취소</button><button class="btn danger" onclick="actDemolishLandmark('${key}')">철거하기</button></div>`;
+  } else if (nxt) {
+    const ok = stars >= nxt.reqStars; const afford = state.money >= nxt.cost;
+    h += `<div class="rowcard"><div class="rc-top"><span class="opt-ic">${D.icon}</span><b>${D.name}</b><span class="lvlbadge">미건설</span></div>
+      <p class="note">${D.desc}</p></div>
+      <div class="sec-h">🏗 ${nxt.icon} ${nxt.name} 건설</div>
+      <p class="note">${nxt.desc}</p>
+      <div class="ledger">${statLine(nxt)}</div>
+      <button class="btn gold" style="margin-top:10px" onclick="actBuildLandmark('${key}')" ${(!ok || !afford) ? 'disabled' : ''}>${ok ? (afford ? `🏗 ${nxt.name} 건설 · ${fmtW(nxt.cost)}` : `자금 부족 (${fmtW(nxt.cost - state.money)} 부족)`) : `★${nxt.reqStars} 등급 필요 (현재 ★${stars})`}</button>`;
+  }
+  h += `<button class="btn" style="margin-top:8px" onclick="actBuildBack()">← 건설 허브로</button>`;
+  return [`${cur ? cur.icon + ' ' + cur.name : D.icon + ' ' + D.name}`, h];
+}
+
+/* ---------- 📈 시장 · 주식 · M&A ---------- */
+function stockBuyCost(id, qty) { return Math.round(qty * rivalPrice(id)); }
+function buyShares(id, qty, cost) {
+  const d = rivalDef(id); const r = rivalRec(id);
+  state.money -= cost; r.held = Math.min(d.shares, (r.held || 0) + qty);
+  Sound.coin();
+  if (r.held >= d.shares) {
+    r.held = d.shares; r.acquired = true; r.acquiredDay = state.day;
+    state.fame = (state.fame || 0) + 10;
+    Sound.starUp();
+    toast(`🏆 M&A 인수 완료! 「${d.brand}」 자회사 편입 — 매일 ${fmtW(d.acqIncome)} 인수 수익!`);
+    missionResultFx('ma', { name: d.name, brand: d.brand, acqIncome: d.acqIncome });
+  } else toast(`📈 ${d.name} ${qty}주 매수 (${fmtW(cost)}) · 보유 ${rivalOwnedPct(id)}%`);
+  saveState(); checkStarUp(); refreshHUD(true); renderSheet();
+}
+function actBuyStock(id, frac) {
+  const d = rivalDef(id); if (!d) return;
+  const r = rivalRec(id); if (r.acquired) { toast('이미 인수한 자회사예요'); return; }
+  const target = Math.min(d.shares, Math.ceil(d.shares * frac));
+  const qty = target - (r.held || 0);
+  if (qty <= 0) { Sound.error(); toast('이미 그 이상 보유하고 있어요'); return; }
+  const cost = stockBuyCost(id, qty);
+  if (state.money < cost) { Sound.error(); toast(`자금이 부족해요 (${fmtW(cost - state.money)} 부족)`); return; }
+  buyShares(id, qty, cost);
+}
+function actBuyAll(id) {
+  const d = rivalDef(id); if (!d) return;
+  const r = rivalRec(id); if (r.acquired) return;
+  const qty = d.shares - (r.held || 0);
+  const cost = stockBuyCost(id, qty);
+  if (state.money < cost) {
+    const afford = Math.floor(state.money / rivalPrice(id));
+    if (afford <= 0) { Sound.error(); toast(`자금이 부족해요 (전량 인수에 ${fmtW(cost - state.money)} 부족)`); return; }
+    const q2 = Math.min(qty, afford); const c2 = stockBuyCost(id, q2);
+    buyShares(id, q2, c2);
+    toast(`자금 한도 내 ${q2}주 매수 · 전량 인수까지 ${fmtW(stockBuyCost(id, d.shares - rivalRec(id).held))} 남음`);
+    return;
+  }
+  buyShares(id, qty, cost);
+}
+function actSellStock(id, frac) {
+  const d = rivalDef(id); if (!d) return;
+  const r = rivalRec(id);
+  if (r.acquired) { toast('자회사 편입 후에는 매각할 수 없어요'); return; }
+  const qty = Math.min(r.held || 0, Math.max(1, Math.floor(d.shares * frac)));
+  if (qty <= 0) return;
+  const gain = stockBuyCost(id, qty);
+  r.held -= qty; state.money += gain; Sound.coin();
+  toast(`📉 ${d.name} ${qty}주 매도 (${fmtW(gain)})`);
+  saveState(); refreshHUD(true); renderSheet();
+}
+function renderMarketTab() {
+  const cap = playerMarketCap(); const rank = playerRank();
+  const board = globalMarketBoard();
+  const divDay = dailyDividend(), acqDay = dailyAcqIncome();
+  let h = `<div class="rowcard"><div class="rc-top"><span class="opt-ic">🏦</span><b>그랜드 호텔 그룹</b><span class="lvlbadge">글로벌 ${rank}위</span></div>
+    <div class="rc-status">시가총액 <b>${fmtW(cap)}</b> · 오늘 배당 누적 ${fmtW(Math.round(state.ledger.divRev || 0))} · 자회사 수익 누적 ${fmtW(Math.round(state.ledger.acqRev || 0))}</div>
+    <p class="note">매 게임시간마다 주가가 바뀌고, 보유 주식만큼 배당금(일일 ${fmtW(Math.round(divDay))})이 시간에 비례해 쌓여요. 지분 100%를 모으면 M&A 인수 — 자회사 브랜드로 편입되어 매일 ${fmtW(Math.round(acqDay))}의 인수 수익이 발생합니다. 자회사는 등급 점수(+3)와 명성(+10)도 올려줘요.</p></div>`;
+  h += `<div class="sec-h">🏆 글로벌 시가총액 랭킹</div>`;
+  board.forEach(x => {
+    const chCls = x.player ? '' : (x.change >= 0 ? 'up' : 'down');
+    const chTxt = x.player ? '우리 그룹' : ((x.change >= 0 ? '▲' : '▼') + (Math.abs(x.change * 100)).toFixed(1) + '%');
+    h += `<div class="rankrow ${x.player ? 'me' : ''}"><span class="rk">${x.rank}</span><span class="rname"><i class="stk-dot" style="background:${x.color}"></i>${x.name}${x.acquired ? ' <em class="sub">자회사</em>' : ''}</span><span class="rcap">${fmtW(x.cap)}</span><span class="rchg ${chCls}">${chTxt}</span></div>`;
+  });
+  h += `<div class="sec-h">📈 경쟁 호텔 주식 · M&A</div>`;
+  RIVAL_DEFS.forEach(d => {
+    const r = rivalRec(d.id); const chg = r.prev ? (r.price - r.prev) / r.prev : 0;
+    const pct = rivalOwnedPct(d.id);
+    h += `<div class="stockcard">
+      <div class="rc-top"><i class="stk-dot" style="background:${d.color}"></i><b>${d.name}</b><span class="lvlbadge">${d.ticker}</span>${r.acquired ? '<span class="lvlbadge sub">🏆 자회사 편입</span>' : ''}</div>
+      <div class="rc-status">주가 <b>${fmtW(r.price)}</b> <span class="${chg >= 0 ? 'up' : 'down'}">${chg >= 0 ? '▲' : '▼'} ${(Math.abs(chg) * 100).toFixed(1)}%</span> · 시가총액 ${fmtW(rivalMarketCap(d.id))} · 보유 ${r.held || 0}/${d.shares}주 (${pct}%)</div>
+      <div class="pbar"><i style="width:${Math.min(100, pct)}%"></i></div>
+      <p class="note">${d.desc} · 일일 배당률 ${(d.yield * 100).toFixed(1)}% (일 ${fmtW((r.held || 0) * r.price * d.yield)}) · 인수 후 일일 수익 ${fmtW(d.acqIncome)}</p>`;
+    if (!r.acquired) {
+      h += `<div class="btnrow"><button class="btn" onclick="actBuyStock('${d.id}', 0.1)">10% 매수</button><button class="btn" onclick="actBuyStock('${d.id}', 0.25)">25% 매수</button><button class="btn gold" onclick="actBuyAll('${d.id}')">최대 매수·인수</button></div>
+      <div class="btnrow"><button class="btn" onclick="actSellStock('${d.id}', 0.1)" ${!(r.held > 0) ? 'disabled' : ''}>10% 매도</button><button class="btn" onclick="actSellStock('${d.id}', 1)" ${!(r.held > 0) ? 'disabled' : ''}>전량 매도</button></div>`;
+    } else {
+      h += `<div class="rc-status">✅ 자회사 「${d.brand}」 편입 완료 — 매일 ${fmtW(d.acqIncome)} 인수 수익이 발생합니다</div>`;
+    }
+    h += `</div>`;
+  });
+  return h;
+}
+
+/* ---------- 🤖 연구소(R&D) · 자동화 ---------- */
+function actResearch(key) {
+  const R = RND_DEFS[key]; if (!R || rndOn(key)) return;
+  if (starCount() < R.reqStars) { Sound.error(); toast(`★${R.reqStars} 등급이 필요해요`); return; }
+  if (state.money < R.cost) { Sound.error(); toast(`자금이 부족해요 (${fmtW(R.cost - state.money)} 부족)`); return; }
+  state.money -= R.cost; state.rnd[key] = 1;
+  Sound.build(); Sound.starUp();
+  toast(`🔬 연구 완료! ${R.icon} ${R.name}${R.needGM && !gmHired() ? ' — 총지배인을 채용하면 자동화가 가동돼요' : ''}`);
+  saveState(); checkStarUp(); refreshHUD(true); renderSheet();
+}
+function renderRndTab() {
+  let h = `<div class="rowcard"><div class="rc-top"><span class="opt-ic">🤖</span><b>경영 자동화 센터</b><span class="lvlbadge">연구 ${rndCount()}/${RND_ORDER.length}</span></div>
+    <div class="rc-status">${gmHired() ? '🤵 총지배인(GM) 고용됨 — 자동화 기술을 연구하면 즉시 가동!' : '⚠️ 총지배인이 없어 자동화 기술은 해금해도 작동하지 않아요. 「경영 › 직원」에서 GM을 채용하세요.'}</div>
+    <p class="note">자동 가격 최적화: ${rndOn('autoprice') ? (gmHired() ? '🟢 가동 중 — 가동률에 맞춰 요금 정책 자동 조정' : '🟡 연구 완료 · GM 채용 대기') : '⚪ 미연구'}<br>자동 응대: ${rndOn('autoserve') ? (gmHired() ? '🟢 가동 중 — 이벤트 특별 응대·대기 불만 자동 처리' : '🟡 연구 완료 · GM 채용 대기') : '⚪ 미연구'}</p></div>`;
+  h += `<div class="sec-h">🧪 연구소(R&D) · 단계별 기술 해금</div>`;
+  RND_ORDER.forEach(k => {
+    const R = RND_DEFS[k]; const on = rndOn(k);
+    const okStar = starCount() >= R.reqStars; const afford = state.money >= R.cost;
+    h += `<div class="rndrow ${on ? 'on' : ''}">
+      <div class="rc-top"><span class="opt-ic">${R.icon}</span><b>${R.name}</b>${on ? '<span class="lvlbadge">✅ 연구 완료</span>' : (R.needGM ? '<span class="lvlbadge">🤵 GM 필요</span>' : '')}</div>
+      <p class="note">${R.desc}</p>`;
+    if (!on) h += `<button class="btn ${(okStar && afford) ? 'gold' : ''}" style="margin-top:6px" onclick="actResearch('${k}')" ${(!okStar || !afford) ? 'disabled' : ''}>${okStar ? (afford ? `🔬 연구 시작 · ${fmtW(R.cost)}` : `자금 부족 (${fmtW(R.cost - state.money)} 부족)`) : `★${R.reqStars} 등급 필요 (현재 ★${starCount()})`}</button>`;
+    h += `</div>`;
+  });
+  h += `<div class="sec-h">✨ 해금 효과</div><div class="ledger">
+    <span>⚡ 체크인 속도</span><b>${rndOn('express') ? '×0.55' : '기본'}</b>
+    <span>☀️ 유지비 배율 (태양광)</span><b>×${solarUpkeepMult().toFixed(2)}</b>
+    <span>📱 객실 요금 (스마트 객실)</span><b>${rndOn('smartroom') ? '+12% · 스마트 스위트 해금' : '기본'}</b>
+    <span>🎩 컨시어지</span><b>${rndOn('concierge') ? '만족도 +4 · 로열 클럽 라운지 해금' : '기본'}</b>
+    <span>🏅 성급 상한</span><b>★${MAX_STARS} (★6 로열 그랜드 · ★7 글로벌 엠파이어)</b>
+  </div>`;
+  return h;
+}
+
+/* ---------- 🎉 시즌 이벤트 & VIP 의전 미션 모달 ---------- */
+let missionModalOpen = false;
+function openMissionModal() {
+  missionModalOpen = true; renderMissionModal();
+  const m = document.getElementById('missionModal'); if (m) m.classList.remove('hidden');
+}
+function closeMissionModal() {
+  missionModalOpen = false;
+  const m = document.getElementById('missionModal'); if (m) m.classList.add('hidden');
+}
+function actMissionRespond() {
+  const m = state.mission;
+  if (!m || m.status !== 'active') return;
+  const def = missionDef(m.key); if (!def) return;
+  const goal = def.goals.find(g => g.type === 'respond');
+  if (!goal) { toast('이 이벤트는 지금 특별 응대가 필요하지 않아요'); return; }
+  if ((m.resp || 0) >= goal.target) { toast('이미 특별 응대를 모두 완료했어요'); return; }
+  m.resp = (m.resp || 0) + 1;
+  Sound.bell();
+  toast(`🎤 특별 응대 ${m.resp}/${goal.target}!`);
+  renderMissionModal(); refreshHUD(true);
+  saveState(); checkStarUp(); refreshHUD(true);
+  if (openPanel === 'manage' && manageTab === 'event') renderSheet();
+}
+function renderMissionModal() {
+  const body = document.getElementById('missionBody'); const title = document.getElementById('missionTitle');
+  if (!body || !title) return;
+  const ms = state.mission;
+  if (!ms) { title.textContent = '🎉 시즌 이벤트'; body.innerHTML = `<p class="note">지금 진행 중인 시즌 이벤트가 없어요. 이틀마다 오전 10시에 새로운 이벤트가 찾아옵니다.</p><button class="btn" onclick="closeMissionModal()">닫기</button>`; return; }
+  const def = missionDef(ms.key); if (!def) return;
+  if (ms.status !== 'active') {
+    const ok = ms.status === 'done';
+    title.textContent = `${def.icon} ${def.name} — ${ok ? '성공!' : '실패'}`;
+    body.innerHTML = `<p class="ms-line ${ok ? 'ok' : 'bad'}">${ok ? def.okLine : def.failLine}</p>` + (ok
+      ? `<div class="ms-reward">🏆 보상 ${fmtW(def.reward)} · 명성 +${def.fame} · 만족도 +${def.sat}</div>`
+      : `<div class="ms-reward bad">😥 만족도 ${def.fail} · 평점 하락</div>`) + `<button class="btn gold" onclick="closeMissionModal()">확인</button>`;
+    return;
+  }
+  const goals = missionGoalsState(ms);
+  const rem = missionRemainH(ms);
+  const hh = Math.floor(rem), mm = Math.floor((rem - hh) * 60);
+  title.textContent = `${def.icon} ${def.name}`;
+  let h = `<p class="ms-desc">${def.desc}</p>
+    <div class="ms-timer">⏳ 남은 시간 <b>${hh}시간 ${String(mm).padStart(2, '0')}분</b> <small>(게임 시간)</small></div>`;
+  goals.forEach(g => {
+    const pct = clamp(g.cur / Math.max(1, g.target) * 100, 0, 100);
+    h += `<div class="ms-goal ${g.ok ? 'ok' : ''}"><div class="ms-gt"><span>${g.ok ? '✅' : '⬜'} ${g.label}</span><b>${g.cur} / ${g.target}</b></div><div class="pbar"><i style="width:${pct.toFixed(0)}%"></i></div></div>`;
+  });
+  h += `<div class="ms-reward">🏆 성공: ${fmtW(def.reward)} · 명성 +${def.fame} · 만족도 +${def.sat}<br>❌ 실패: 만족도 ${def.fail} · 평점 하락</div>`;
+  const rg = def.goals.find(g => g.type === 'respond');
+  if (rg) {
+    const done = (ms.resp || 0) >= rg.target;
+    h += `<button class="btn gold" onclick="actMissionRespond()" ${done ? 'disabled' : ''}>${done ? '✅ 특별 응대 완료' : `🎤 특별 응대하기 (${ms.resp || 0}/${rg.target})`}</button>`;
+    if (autoServeOn()) h += `<p class="note">🤖 총지배인 자동 응대 시스템이 자동으로 응대를 채우고 있어요.</p>`;
+  }
+  h += `<button class="btn" style="margin-top:8px" onclick="closeMissionModal()">닫기</button>`;
+  body.innerHTML = h;
+}
+function onMissionStart(m) {
+  openMissionModal();
+  refreshHUD(true);
+}
+function onMissionEnd(def, ok) {
+  if (missionModalOpen) renderMissionModal();
+  refreshHUD(true);
+}
+function missionResultFx(kind, def, info) {
+  const el = document.createElement('div'); el.className = 'starbanner';
+  if (kind === 'ma') el.innerHTML = `<b>🤝 M&amp;A 인수 완료!</b><small>${def.name} → ${def.brand} 자회사 편입 · 매일 ${fmtW(def.acqIncome)} 수익</small>`;
+  else if (kind === true) el.innerHTML = `<b>🎉 ${def.name} 성공!</b><small>보상 ${fmtW(info.reward)} · 명성 +${info.fame} · 만족도 +${info.sat}</small>`;
+  else el.innerHTML = `<b>😥 ${def.name} 실패…</b><small>만족도 ${info.sat} · 평점 하락</small>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 3000);
+}
+
 function renderSettingsPanel() {
   const cur = THEMES[state.theme || 'city'];
   let h = `<div class="sec-h">🌍 호텔 컨셉 (배경)</div><div class="chips">${THEME_ORDER.map(k => { const t = THEMES[k]; return `<button class="chip ${state.theme === k ? 'on' : ''}" onclick="actTheme('${k}')">${t.icon} ${t.name}</button>`; }).join('')}</div>`;
@@ -9493,7 +10928,7 @@ function renderSettingsPanel() {
   h += `<div class="sec-h">🧪 테스트</div>
     <button class="btn" onclick="actSandbox()">${state.sandbox ? '🧪 샌드박스 모드 ON — 끄기' : '🧪 샌드박스 테스트 모드 (자금 +99만)'}</button>
     <p class="note">샌드박스를 켜면 자금이 넉넉해져 모든 시설을 자유롭게 시험해 볼 수 있어요. 등급·해금 조건은 그대로 유지됩니다.</p>`;
-  h += `<div class="sec-h">🎮 조작법</div><p class="note">• 한 손가락 드래그: 시점 회전<br>• 두 손가락 핀치 / 마우스 휠: 확대·축소 (방 안까지 확대!)<br>• 두 손가락 드래그 / 우클릭 드래그: 화면 이동 — <b>위아래로 끌면 고층으로 올라가요</b><br>• 아래 층 스트립(본관 1F~12F · 신관 층별)으로 층별 단면 보기 · 증축<br>• 빈 슬롯·부지·객실 탭: 건설 · 정보 · 업그레이드 · 철거 · 리모델링<br>• <b>건설 탭</b>에서 신관(다동) 건설(뼈대 선택) · 스카이브리지 연결 · 외관 리모델링<br>• 오른쪽 버튼: 컨셉(도심/바다/설산) · 시간대(낮/노을/야경) · 카메라 시점</p>`;
+  h += `<div class="sec-h">🎮 조작법</div><p class="note">• 한 손가락 드래그: 시점 회전<br>• 두 손가락 핀치 / 마우스 휠: 확대·축소 (방 안까지 확대!)<br>• 두 손가락 드래그 / 우클릭 드래그: 화면 이동 — <b>위아래로 끌면 고층으로 올라가요</b><br>• 아래 층 스트립(본관 1F~12F · 신관 층별)으로 층별 단면 보기 · 증축<br>• 빈 슬롯·부지·객실·랜드마크 탭: 건설 · 정보 · 업그레이드 · 철거 · 리모델링<br>• <b>건설 탭</b>: 신관(다동) · 스카이브리지 · 외관 리모델링 · 인프라 · <b>초대형 랜드마크</b><br>• <b>경영 탭</b>: 요금 · <b>직원 채용/해고/훈련</b> · <b>주식·M&A</b> · <b>연구소·자동화</b> · 정산 · 등급<br>• HUD의 <b>시즌 이벤트 배지</b>를 탭하면 VIP 의전 미션 진행 상황 모달이 열려요<br>• 오른쪽 버튼: 컨셉(도심/바다/설산) · 시간대(낮/노을/야경) · 카메라 시점</p>`;
   h += `<div class="sec-h">♻️ 저장 · 초기화</div><p class="note">진행 상황은 자동 저장됩니다.</p>`;
   if (!resetAsk) h += `<button class="btn danger" style="margin-top:8px" onclick="actResetAsk()">처음부터 다시 시작 (초기화)</button>`;
   else h += `<div class="btnrow"><button class="btn" onclick="actResetCancel()">취소</button><button class="btn danger" onclick="actReset()">정말 초기화</button></div>`;
@@ -9513,6 +10948,9 @@ function renderOfflineModal(st) {
     { label: '🌳 야외 리조트 수익', v: st.outAmt, cls: 'plus' },
     { label: '🅿️ 주차장 수익', v: st.parkAmt || 0, cls: 'plus' },
     { label: '🏟️ 경기장 수익', v: st.gameAmt || 0, cls: 'plus' },
+    { label: '🎡 랜드마크 수익', v: st.landmarkAmt || 0, cls: 'plus' },
+    { label: '📈 주식 배당금', v: st.divAmt || 0, cls: 'plus' },
+    { label: '🏢 자회사 인수 수익', v: st.acqAmt || 0, cls: 'plus' },
     { label: '👥 운영비 (인건비·유지비)', v: -st.costAmt, cls: 'minus' },
   ];
   if (st.bonusAmt > 0) rows.push({ label: '✨ 오프라인 최소 수익 보정', v: st.bonusAmt, cls: 'plus' });
@@ -9681,6 +11119,16 @@ function loop(now) {
     if (reviewsDirty && openPanel === 'manage' && manageTab === 'settle') {
       sheetReviewT += dt;
       if (sheetReviewT > 0.8) { sheetReviewT = 0; reviewsDirty = false; if (selTarget === null) renderSheet(); }
+    }
+    // 4차: 투자 탭 시세 실시간 갱신 · 이벤트 모달 진행 상황 갱신
+    marketRefreshT += dt;
+    if (marketRefreshT > 1.2) {
+      marketRefreshT = 0;
+      if (openPanel === 'manage' && manageTab === 'market' && selTarget === null) renderSheet();
+    }
+    if (missionModalOpen) {
+      missionUiT += dt;
+      if (missionUiT > 0.4) { missionUiT = 0; renderMissionModal(); }
     }
   } catch (e) {
     _loopDead = true;
