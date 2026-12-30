@@ -665,13 +665,16 @@ const FACILITY_TYPES = {
 
 /* ---------- 야외 리조트 시설 (부지에 건설) ---------- */
 const OUTDOOR_TYPES = {
-  garden:    { name: '정원·야외풀', icon: '🌺', cost: 1800, fee: 26, appeal: 2.4, upkeep: 10, dwell: 7, reqStars: 1, upgrade: [700, 1400],
-    desc: '프롬나드 정원 · 분수 · 야외 수영장', bubble: ['🌺', '정원이 예뻐요~'], sign: 'GARDEN POOL' },
+  garden:    { name: '플라워 가든', icon: '🌺', cost: 1800, fee: 26, appeal: 2.4, upkeep: 10, dwell: 7, reqStars: 1, upgrade: [700, 1400],
+    desc: '프롬나드 정원 · 분수 · 포토 스팟', bubble: ['🌺', '정원이 예뻐요~'], sign: 'FLOWER GARDEN' },
   annex:     { name: '그랜드 별관', icon: '🏢', cost: 3000, fee: 30, appeal: 3.2, upkeep: 16, dwell: 6, reqStars: 2, upgrade: [1200, 2400],
     desc: '연회장과 스위트 라운지가 있는 별관', bubble: ['🥂', '별관 연회장 멋져요'], sign: 'THE ANNEX' },
-  waterpark: { name: '워터파크', icon: '🌊', cost: 3800, fee: 56, appeal: 4.5, upkeep: 24, dwell: 9, reqStars: 2, upgrade: [1600, 3200],
+  /* 6차: 야외 부지의 '워터파크' · '골프장'은 랜드마크(메가 워터파크 · 골프장·드라이빙레인지)와
+     같은 시설이 두 번 생기던 원인이라 새 건설 목록에서는 빼고(legacyPlot), 기존 세이브의 부지는
+     hydrateState 에서 전액 환급하며 정리한다. 정의는 구 세이브 호환을 위해 남겨 둔다. */
+  waterpark: { name: '워터파크', icon: '🌊', cost: 3800, fee: 56, appeal: 4.5, upkeep: 24, dwell: 9, reqStars: 2, upgrade: [1600, 3200], legacyPlot: true,
     desc: '워터 슬라이드 · 파도 풀 · 튜브 래프팅', bubble: ['🌊', '슬라이드 최고!!'], sign: 'AQUA PARK' },
-  golf:      { name: '골프장', icon: '⛳', cost: 3600, fee: 60, appeal: 4.5, upkeep: 22, dwell: 9, reqStars: 2, upgrade: [1500, 3000],
+  golf:      { name: '골프장', icon: '⛳', cost: 3600, fee: 60, appeal: 4.5, upkeep: 22, dwell: 9, reqStars: 2, upgrade: [1500, 3000], legacyPlot: true,
     desc: '페어웨이 · 그린 · 홀 깃발 · 카트', bubble: ['⛳', '퍼팅 성공!'], sign: 'GRAND GOLF CLUB' },
   ski:       { name: '스키장', icon: '⛷️', cost: 4200, fee: 66, appeal: 5.0, upkeep: 28, dwell: 10, reqStars: 2, upgrade: [1800, 3600],
     desc: '눈 덮인 슬로프 · 리프트 · 소나무 숲', bubble: ['⛷️', '슬로프 짱이에요!'], sign: 'ALPINE SLOPE' },
@@ -1038,8 +1041,11 @@ function starBonusPct() { return Math.round(starRevBonus() * 100); }
 
 function optionsForPlot() {
   // 'annex'(그랜드 별관)는 이제 다층 신관 건물(뼈대 선택)로 짓기 때문에 야외 시설 목록에서는 빠진다
-  return Object.keys(OUTDOOR_TYPES).filter(k => k !== 'annex').map(k => ({ type: 'outdoor', key: k, def: OUTDOOR_TYPES[k] }));
+  // 6차: waterpark · golf(legacyPlot)는 초대형 랜드마크와 중복이라 야외 부지 목록에서 제외한다
+  return Object.keys(OUTDOOR_TYPES).filter(k => k !== 'annex' && !OUTDOOR_TYPES[k].legacyPlot).map(k => ({ type: 'outdoor', key: k, def: OUTDOOR_TYPES[k] }));
 }
+/* 날개 증축은 본관(일자형 타워)만 — 신관은 부지 폭에 꽉 차 있어 좌우 날개를 뻗으면 이웃 부지·신관과 겹친다 */
+function canExtendWing(lv) { return bldgOf(lv) === 0; }
 function mkBuiltItem(type, key, lvl, style, cost) {
   return { type, key, lvl, style, priceAdj: 1, invested: cost, cleanliness: 100, dirty: false };
 }
@@ -1057,7 +1063,7 @@ const PRICE_LEVELS = [
 const STAR_AT = [0, 8, 18, 34, 54, 90, 135, 190, 270, 380];
 const STAR_PERKS = [
   '',
-  '★2 : 온돌 패밀리 · 로열 스위트 · 스파 · 신관(다동) · 워터파크 · 골프장 · 스키장 해금, 3F 증축 가능, 손님 증가',
+  '★2 : 온돌 패밀리 · 로열 스위트 · 스파 · 신관(다동) · 스키장 해금, 3F 증축 가능, 손님 증가',
   '★3 : 4F 일반 층 증축 · 최상층 옥상에 인피니티 풀·스카이바 건설 가능, 5F 고층 타워 증축 가능, KTX 기차역 건설 해금, 손님 증가',
   '★4 : 6F~10F 고층 타워 증축 가능, 객실 요금 +5%, 초대형 랜드마크 4종 건설 해금, KTX역 업그레이드, 최고급 손님 유치',
   '★5 : 11F~12F 최고층 증축 가능! 그랜드 리조트 완성 — 모든 매출 +10%, 국제 환승 허브 건설, 손님 최대',
@@ -1195,10 +1201,11 @@ function wingsOfLevel(lv) { const f = state.floors && state.floors[lv]; return (
 function blockGeo(bldg, id) {
   if (!bldg) {
     const westLink = cx => [[-11.0, 2.9], [-13.3, 2.9], [-13.3, -6.25], [cx, -6.25]];
-    if (id === 'W1') return { id: 'W1', slots: [[-21.9, -10.3], [-17.5, -10.3]], link: westLink,
-      slabs: [{ x0: -24.9, x1: -14.5, z0: -13.4, z1: -5.1 }], strips: [{ side: 'w', x0: -14.5, x1: -12.1, z0: -7.4, z1: 5.1 }], front: [{ x0: -14.5, x1: -12.1, z: 5.1 }] };
-    if (id === 'E1') return { id: 'E1', slots: [[-9.1, -10.3], [-4.7, -10.3]], link: westLink,
-      slabs: [{ x0: -12.1, x1: -1.7, z0: -13.4, z1: -5.1 }], front: [{ x0: -12.1, x1: -1.7, z: -13.4, back: true }] };
+    /* 6차: 본관 뒤쪽 블록(W1·E1)이 서쪽 부지 A(x ≤ -17.3)와 겹치지 않도록 부지 사이 폭 안(x ≥ -17.3)으로 모았다 */
+    if (id === 'W1') return { id: 'W1', slots: [[-14.4, -10.3], [-10.0, -10.3]], link: westLink,
+      slabs: [{ x0: -16.8, x1: -8.0, z0: -13.4, z1: -5.1 }], strips: [{ side: 'w', x0: -14.5, x1: -12.1, z0: -7.4, z1: 5.1 }], front: [{ x0: -14.5, x1: -12.1, z: 5.1 }] };
+    if (id === 'E1') return { id: 'E1', slots: [[-5.8, -10.3], [-1.4, -10.3]], link: westLink,
+      slabs: [{ x0: -8.0, x1: 0.9, z0: -13.4, z1: -5.1 }], front: [{ x0: -8.0, x1: 0.9, z: -13.4, back: true }] };
     if (id === 'C') return { id: 'C', slots: [[-2.2, -10.3], [2.2, -10.3]], link: westLink,
       slabs: [{ x0: -12.1, x1: -5.2, z0: -7.4, z1: -5.1 }, { x0: -5.2, x1: 5.2, z0: -13.4, z1: -5.1 }], strips: [{ side: 'w', x0: -14.5, x1: -12.1, z0: -7.4, z1: 5.1 }], front: [] };
     if (id === 'FC') return { id: 'FC', slots: [[-2.2, 8.4], [2.2, 8.4]], link: cx => [[0, 2.9], [0, 5.7], [0, 12.45], [cx, 12.45]],
@@ -1552,12 +1559,17 @@ function hydrateState(raw) {
     return (ax && LAYOUT_DEFS[ax.layout]) ? ax.layout : 'line';
   };
   st.mainLayout = LAYOUT_DEFS[raw.mainLayout] ? raw.mainLayout : 'line';
+  /* 6차 정리 기록 (loadState 직후 안내 문구로 쓰고 저장에는 넣지 않는다) */
+  st._plotDedupe = { count: 0, refund: 0, names: [] };
   st.floors = [];
   for (let i = 0; i < FLOOR_DEFS.length; i++) {
     const fd = FLOOR_DEFS[i]; const src = srcFor(i);
     const lay = rawLayoutOf(fd.bldg || 0);
     const wsrc = src && src.wings ? src.wings : null;
-    const wings = { e: clamp((wsrc && wsrc.e) | 0, 0, 2), w: clamp((wsrc && wsrc.w) | 0, 0, 2) };
+    /* 6차: 신관(부지 폭에 꽉 찬 건물)의 가로 날개는 이웃 부지·신관과 겹치므로 본관 날개만 허용한다.
+       구 세이브에 신관 날개가 있으면 펴고, 옮겨 갈 슬롯이 없는 객실·시설은 투자금을 환급한다. */
+    const isAnx = (fd.bldg || 0) > 0;
+    const wings = isAnx ? { e: 0, w: 0 } : { e: clamp((wsrc && wsrc.e) | 0, 0, 2), w: clamp((wsrc && wsrc.w) | 0, 0, 2) };
     const newDefs = buildTaggedSlotDefs(i, lay, wings);
     FLOOR_DEFS[i].slots = newDefs;
     const savedSlots = (src && Array.isArray(src.slots)) ? src.slots : [];
@@ -1570,7 +1582,9 @@ function hydrateState(raw) {
       else leftovers.push(sb);
     });
     const slots = newDefs.map(d => ({ tag: d.tag, built: byTag[d.tag] || null }));
-    leftovers.forEach(sb => { const e = slots.find(x => !x.built); if (e) e.built = sb; });
+    const dropped = [];
+    leftovers.forEach(sb => { const e = slots.find(x => !x.built); if (e) e.built = sb; else dropped.push(sb); });
+    dropped.forEach(sb => { st._plotDedupe.refund += Math.max(0, Math.round(sb.invested || 0)); st._plotDedupe.count++; st._plotDedupe.names.push('신관 날개'); });
     st.floors.push({ unlocked: src ? !!src.unlocked : !!fd.unlocked, wings: wings, slots: slots });
   }
   if (!Array.isArray(raw.plots) || raw.plots.length !== PLOT_DEFS.length) {
@@ -1578,6 +1592,17 @@ function hydrateState(raw) {
   } else {
     st.plots = PLOT_DEFS.map((_, j) => ({ built: (raw.plots[j] && raw.plots[j].built) || null }));
   }
+  /* 6차: 야외 부지의 '워터파크' · '골프장'은 초대형 랜드마크와 같은 시설이 두 번 생기던 원인 →
+     기존 세이브의 부지는 전액 환급하고 비워 '한 곳에만' 있도록 정리한다 (구 세이브 호환). */
+  st.plots.forEach(p => {
+    const b = p && p.built;
+    if (!b || b.type !== 'outdoor' || (b.key !== 'waterpark' && b.key !== 'golf')) return;
+    const T = OUTDOOR_TYPES[b.key];
+    const back = Math.max(0, Math.round((b.invested || 0) > 0 ? b.invested : (T ? T.cost : 0)));
+    st._plotDedupe.count++; st._plotDedupe.refund += back; st._plotDedupe.names.push(T ? T.name : b.key);
+    p.built = null;
+  });
+  if (st._plotDedupe.refund > 0) st.money = (st.money || 0) + st._plotDedupe.refund;
   /* st === def (Object.assign 이 def 를 그대로 돌려쥐므로) 기본값은 상수에서 따로 가져온다 */
   const STAFF_DEFAULTS = { reception: { count: 1, skill: 1 }, housekeeping: { count: 1, skill: 1 }, chef: { count: 1, skill: 1 }, bellboy: { count: 0, skill: 1 }, engineer: { count: 0, skill: 1 }, gm: { count: 0, skill: 1 } };
   st.staff = {};
@@ -2402,7 +2427,7 @@ const Sound = {
 
     function processMesh(mesh, dynamic, fast) {
       var mat = mesh.material;
-      if (!mat || mat.visible === false) return;
+      if (!mat || typeof mat !== 'object' || mat.visible === false) return;
       if (mat.isShaderMaterial) {
         if (mat.uniforms && mat.uniforms.uDeep) processWater(mesh, mat);
         return;
@@ -4078,7 +4103,7 @@ function buildLobby() {
   makeArmchair(root, SMATS[0].accent, SMATS[0].accent2, -6.2, 0, 0.4, -Math.PI / 2);
   addBox(root, 1.5, 0.06, 0.8, MAT.marbleW, -8.7, 0.42, 0.4);
   addBox(root, 1.3, 0.06, 0.6, MAT.walnut, -8.7, 0.36, 0.4);
-  [[-9.35, -0.05], [9.35, 0.05]].forEach(([dx, dz]) => addCyl(root, 0.05, 0.36, MAT.gold, -8.7 + dx * -1, 0.18, 0.4 + dz * 6, { low: true }));
+  [[-0.6, -0.28], [0.6, 0.28]].forEach(([dx, dz]) => addCyl(root, 0.05, 0.36, MAT.gold, -8.7 + dx, 0.18, 0.4 + dz, { low: true }));
   addCyl(root, 0.07, 0.24, MAT.white, -8.9, 0.57, 0.4, { low: true });
   addSph(root, 0.14, M(0xf0c04c, 0.8), -8.9, 0.78, 0.4, { low: true, ns: true });
   // 라운지 플로어 램프
@@ -4242,6 +4267,14 @@ function buildFrontZone() {
   makeBench(g, 4.5, 50, -Math.PI / 2); makeBench(g, 4.5, 47.5, -Math.PI / 2);
   makePlant(g, 7.2, 45.2, { scale: 1.1 }); makePlant(g, 7.2, 54.4, { scale: 1.1 });
   makeTree(g, -9.2, 45.3, 0.9); makeTree(g, 16.0, 41.5, 0.9);
+  // 6차: 스포츠 파크 광장 정비 — 불러바드 가로수 · 중앙 광장 화단·벤치 · 외곽 보도 가로등
+  [[-40, 61.05, 0.95], [-28, 61.05, 1.0], [-19, 61.05, 0.9], [-11.5, 61.05, 0.85], [11.5, 61.05, 0.85], [19, 61.05, 0.9], [28, 61.05, 1.0], [40, 61.05, 0.95]].forEach(([x, z, s]) => makeTree(g, x, z, s));
+  [[7.0, 64.5, 0.92], [7.0, 83.2, 0.9], [-7.0, 64.5, 0.92], [-7.0, 74.5, 0.9]].forEach(([x, z, s]) => makeTree(g, x, z, s));
+  makeBench(g, 6.9, 70.2, -Math.PI / 2); makeBench(g, 6.9, 78.0, -Math.PI / 2);
+  makeBench(g, -6.9, 68.4, Math.PI / 2); makeBench(g, -6.9, 78.6, Math.PI / 2);
+  [[0, 64.2, 1.15], [0, 73.0, 1.2], [0, 82.0, 1.15]].forEach(([x, z, s]) => makePlant(g, x, z, { scale: s }));
+  [[-45.6, 66, 0.95], [-45.6, 78, 1.0], [45.6, 66, 1.0], [45.6, 78, 0.95]].forEach(([x, z, s]) => makeTree(g, x, z, s));
+  [[-45.6, 72], [45.6, 72], [-45.6, 82], [45.6, 82]].forEach(([x, z]) => makeStreetLamp(g, x, z));
   if (window.__ht2dDirty) window.__ht2dDirty();
 }
 
@@ -4320,6 +4353,11 @@ function setStadiumGameFx(key, active) {
   fx.active = !!active;
   fx.crowd.forEach(c => { c.visible = fx.active; });
   fx.gameGlow.forEach(c => { c.visible = fx.active; });
+  // 6차: 홈 경기 중 LED 전광판을 라이브 점수판 텍스처로 교체(점등)
+  if (fx.board && fx.boardIdle && fx.boardLive) {
+    const tex = fx.active ? fx.boardLive : fx.boardIdle;
+    if (fx.board.material.map !== tex) { fx.board.material.map = tex; fx.board.material.needsUpdate = true; }
+  }
   if (window.__ht2dDirty) window.__ht2dDirty();
 }
 function resetStadiumFx() { for (const k of INFRA_STADIUMS) setStadiumGameFx(k, false); }
@@ -4328,16 +4366,49 @@ function resetStadiumFx() { for (const k of INFRA_STADIUMS) setStadiumGameFx(k, 
 /* 본관 광장 → 랜드마크 지구 연결 보도 · 가로등 (정적 배경) */
 function buildLandmarkPaths() {
   const g = new THREE.Group(); g.userData.landmarkPaths = true; scene.add(g);
-  // 기존 섬 가장자리(±50)에서 확장 지구(±74)로 이어지는 보도 (z -12 · 46)
+  // 기존 섬 가장자리(±50)에서 확장 지구(±74)로 이어지는 보도 (z -12 · 46) — 랜드마크 부지 경계(-74)에 딱 맞춰 겹치지 않게
   [-12, 46].forEach(z => {
-    addBox(g, 26, 0.05, 5.2, MAT.plaza, -63, 0.02, z, { ns: true });
-    addBox(g, 26, 0.05, 5.2, MAT.plaza, 63, 0.02, z, { ns: true });
+    addBox(g, 24, 0.05, 5.2, MAT.plaza, -62, 0.02, z, { ns: true });
+    addBox(g, 24, 0.05, 5.2, MAT.plaza, 62, 0.02, z, { ns: true });
     for (let x = -73; x <= 73; x += 10) { if (Math.abs(x) < 52) continue; addBox(g, 1.9, 0.02, 0.14, MAT.gold, x, 0.055, z, { ns: true }); }
   });
   // 랜드마크 구역 사이 중앙 보행 광장 (x ±74~±80, z 12~22)
   [-77, 77].forEach(x => addBox(g, 7, 0.05, 10, MAT.pave, x, 0.02, 17, { ns: true }));
   [[-52, -12], [-52, 46], [52, -12], [52, 46], [-78, 17], [78, 17], [-142, -12], [142, -12], [-138, 46], [138, 46], [-108, 20], [108, 20], [-108, -36], [108, -36]].forEach(([x, z]) => makeStreetLamp(g, x, z));
   [[-52, 3], [52, 3], [-52, 31], [52, 31], [-77, 4], [77, 4], [-77, 30], [77, 30]].forEach(([x, z]) => makeTree(g, x, z, 1.05));
+  if (window.__ht2dDirty) window.__ht2dDirty();
+}
+/* ---------- 6차: 구역 사이 완충 녹지 · 산책 보도 (모든 구역 바운딩 박스 바깥에만 배치) ---------- */
+function buildGreenBelts() {
+  const g = new THREE.Group(); g.userData.greenBelts = true; scene.add(g);
+  const lawn = M(0x5c9d58, 0.97), lawn2 = M(0x4f9050, 0.97), edge = M(0x8f8a7c, 0.95);
+  /* [cx, cz, w, d, mat] — 본관·야외 부지(x ±38.75, z -37.13~39.23) · 인프라 광장(z ≥ 40.75) ·
+     랜드마크(x ±74~±142) · 기차역(z ≤ -46.5) 사이의 빈 땅만 골라 깐다. */
+  const beds = [
+    [-58, -23, 26, 20, 0], [-58, 23, 26, 24, 1], [58, -23, 26, 20, 1], [58, 23, 26, 24, 0],
+    [-30, -42, 28, 6, 1], [16.7, -42, 54.2, 6, 0],
+    [-30, 42, 28, 4, 0], [16, 42, 56, 4, 1],
+    [-108, 17, 56, 7, 0], [108, 17, 56, 7, 1],
+  ];
+  beds.forEach(([cx, cz, w, d, m]) => {
+    addBox(g, w, 0.06, d, m ? lawn2 : lawn, cx, 0.02, cz, { ns: true });
+    addBox(g, w + 1.2, 0.05, 0.6, edge, cx, 0.03, cz - d / 2 - 0.3, { ns: true });
+    addBox(g, w + 1.2, 0.05, 0.6, edge, cx, 0.03, cz + d / 2 + 0.3, { ns: true });
+    addBox(g, 0.6, 0.05, d, edge, cx - w / 2 - 0.3, 0.03, cz, { ns: true });
+    addBox(g, 0.6, 0.05, d, edge, cx + w / 2 + 0.3, 0.03, cz, { ns: true });
+  });
+  const trees = [
+    [-68, -30, 1.05], [-60, -17, 0.95], [-49, -29, 1.0], [-67, -18, 0.9], [-50, -16.5, 0.95],
+    [-68, 13, 1.0], [-48, 33, 1.05], [-60, 21, 0.95], [-67, 32, 1.0], [-50, 16, 0.9],
+    [68, -30, 1.0], [60, -17, 1.05], [49, -29, 0.95], [67, -18, 0.9], [50, -16.5, 1.0],
+    [68, 13, 1.05], [48, 33, 1.0], [60, 21, 0.95], [67, 32, 1.05], [50, 16, 0.9],
+    [-36, -42, 0.95], [-24, -42, 1.0], [-18, -42, 0.85], [-2, -42, 0.95], [10, -42, 1.0], [22, -42, 0.95], [34, -42, 1.0], [42, -42, 0.9],
+    [-36, 42, 0.95], [-22, 42, 1.0], [-8, 42, 0.9], [8, 42, 1.0], [24, 42, 0.95], [38, 42, 1.0],
+    [-128, 17, 0.95], [-118, 17, 1.05], [-98, 17, 1.0], [-88, 17, 0.95],
+    [88, 17, 0.95], [98, 17, 1.05], [118, 17, 1.0], [128, 17, 0.95],
+  ];
+  trees.forEach(([x, z, s]) => makeTree(g, x, z, s));
+  [[-58, -13.5], [-58, 35.5], [58, -13.5], [58, 35.5], [-30, 44.2], [22, 44.2], [-108, 21.2], [108, 21.2]].forEach(([x, z]) => makeStreetLamp(g, x, z));
   if (window.__ht2dDirty) window.__ht2dDirty();
 }
 function clearLandmarkVisual(key) {
@@ -5504,6 +5575,7 @@ async function initWorld(canvas) {
   infraRoot = new THREE.Group(); scene.add(infraRoot);
   landmarkRoot = new THREE.Group(); scene.add(landmarkRoot);
   buildLandmarkPaths();
+  buildGreenBelts();
   corridorRoot = new THREE.Group(); scene.add(corridorRoot);
   buildRailBase();
 
@@ -6909,8 +6981,8 @@ function buildInfraContent(g, D, b, key, lvl) {
 /* 경기 중 관중석에 나타나는 관중 (2D Canvas 에서도 확실히 보이게 색색의 작은 박스로) */
 const CROWD_COLS = [0xe0504a, 0x2f7fd0, 0xf0c33c, 0xf4f1ea, 0x4f9a55, 0xb07ad8, 0xf08a4a, 0x7fe0e8];
 const CROWD_MATS = CROWD_COLS.map(c => basicMat(c));
-function makeCrowdRow(parent, cx, cy, cz, alongX, len, n) {
-  const g = new THREE.Group(); g.position.set(cx, cy, cz); g.visible = false; parent.add(g);
+function makeCrowdRow(parent, cx, cy, cz, alongX, len, n, ry) {
+  const g = new THREE.Group(); g.position.set(cx, cy, cz); g.visible = false; if (ry) g.rotation.y = ry; parent.add(g);
   for (let i = 0; i < n; i++) {
     const t = n === 1 ? 0 : i / (n - 1) - 0.5;
     const step = len / n;
@@ -7150,191 +7222,445 @@ function buildInfraShuttle(g, D, lvl) {
     addBox(cart, 0.85, 0.06, 0.5, MAT.gold, 0, 0.2, 0);
     addCyl(cart, 0.03, 1.3, MAT.gold, 0, 0.85, -0.22, { low: true });
     addBox(cart, 0.85, 0.05, 0.05, MAT.gold, 0, 1.5, -0.22);
-    [[-0.2, 0.28, 0.34, 0.4, MAT.redFabric], [0.22, 0.24, 0.3, 0.3, 0x2f4e6e]].forEach(([x, y, w2, h2, m]) => addBox(cart, w2, h2, 0.28, m, x, y + h2 / 2, 0));
+    [[-0.2, 0.28, 0.34, 0.4, MAT.redFabric], [0.22, 0.24, 0.3, 0.3, M(0x2f4e6e, 0.8)]].forEach(([x, y, w2, h2, m]) => addBox(cart, w2, h2, 0.28, m, x, y + h2 / 2, 0));
   }
 }
 
-/* ---------- ⚾ 야구장 (관중석·다이아몬드·조명탑) ---------- */
+/* =====================================================================
+   6차: ⚾ 야구장 · ⚽ 축구장 전면 리뉴얼 (고급 3D 경기장)
+   - 로컬 좌표: 부지 중심 (0,0), 가로 ±17.5 (x) × 세로 ±12 (z) 안에만 짓는다.
+   - 정적 지오메트리는 전부 부지 안(y 0~15)에 들어가고, 경기 연출(관중·글로우·LED 전광판)은
+     stadiumFx[baseball|soccer] = { crowd, gameGlow, board, boardIdle, boardLive } 로 토글한다.
+   ===================================================================== */
+/* 조명탑 램프 패널 텍스처 (8구 플러드라이트) */
+function floodPanelTex() {
+  if (TEX.floodPanel) return TEX.floodPanel;
+  const t = canvasTex(128, 64, (c, W, H) => {
+    c.fillStyle = '#232a3a'; c.fillRect(0, 0, W, H);
+    c.fillStyle = '#0e1320'; c.fillRect(4, 4, W - 8, H - 8);
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) {
+      const cx = 20 + i * 29.3, cy = 18 + r * 28;
+      const gd = c.createRadialGradient(cx, cy, 1, cx, cy, 11);
+      gd.addColorStop(0, '#ffffff'); gd.addColorStop(0.45, '#fff3c8'); gd.addColorStop(1, '#ffd27a');
+      c.fillStyle = gd; c.beginPath(); c.arc(cx, cy, 10, 0, 6.3); c.fill();
+    }
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  TEX.floodPanel = t; return t;
+}
+function fxGlowSprite(parent, color, size, x, y, z, opacity) {
+  const mat = new THREE.SpriteMaterial({ map: TEX.glow, color, transparent: true, opacity: opacity === undefined ? 0.85 : opacity, blending: THREE.AdditiveBlending, depthWrite: false });
+  mat.color.convertSRGBToLinear();
+  const sp = new THREE.Sprite(mat); sp.scale.set(size, size, 1); sp.position.set(x, y, z);
+  sp.userData.glow = true; sp.renderOrder = 6;
+  parent.add(sp); return sp;
+}
+function boardMesh(tex, w, h, x, y, z, ry) {
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  const m = new THREE.Mesh(G.plane, mat); m.scale.set(w, h, 1); m.position.set(x, y, z); if (ry) m.rotation.y = ry;
+  m.renderOrder = 3; return m;
+}
+/* LED 전광판 텍스처 (평시 안내 / 홈 경기 라이브 점수판) */
+function stadiumBoardTex(kind, live) {
+  const key = 'board_' + kind + (live ? '_live' : '_idle');
+  if (TEX[key]) return TEX[key];
+  const bb = kind === 'baseball';
+  const t = canvasTex(1024, 256, (c, W, H) => {
+    c.fillStyle = '#07142b'; c.fillRect(0, 0, W, H);
+    c.fillStyle = live ? '#12305e' : '#0c2145'; c.fillRect(10, 10, W - 20, H - 20);
+    c.strokeStyle = '#f0c34c'; c.lineWidth = 6; c.strokeRect(10, 10, W - 20, H - 20);
+    c.fillStyle = 'rgba(255,255,255,0.04)';
+    for (let y = 24; y < H - 20; y += 12) for (let x = 24; x < W - 20; x += 12) c.fillRect(x, y, 4, 4);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (live) {
+      c.fillStyle = '#7feaff'; c.font = '900 32px sans-serif';
+      c.fillText(bb ? 'GRAND PARK  LIVE' : 'GRAND ARENA  LIVE', W / 2, 44);
+      c.fillStyle = '#ffffff'; c.font = '900 74px sans-serif';
+      c.fillText(bb ? 'TIGERS' : 'GRAND FC', W * 0.24, 116);
+      c.fillText(bb ? 'EAGLES' : 'ROYAL FC', W * 0.76, 116);
+      c.fillStyle = '#ffd85a'; c.font = '900 118px sans-serif';
+      c.fillText(bb ? '3 : 2' : '2 : 1', W * 0.5, 114);
+      c.fillStyle = '#ff6b6b'; c.font = '900 38px sans-serif';
+      c.fillText(bb ? '7회말 공격' : '후반 32분', W / 2, 206);
+    } else {
+      c.fillStyle = '#ffe9b0'; c.font = '900 104px sans-serif';
+      c.fillText(bb ? 'GRAND PARK' : 'GRAND ARENA', W / 2, 102);
+      c.fillStyle = '#9fd8f5'; c.font = '700 38px sans-serif';
+      c.fillText(bb ? '홈 경기 14:00 ~ 23:00  ·  3일마다 빅매치' : '홈 경기 14:00 ~ 23:00  ·  3일마다 빅매치', W / 2, 192);
+    }
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  TEX[key] = t; return t;
+}
+
+/* 내야 텍스처 (흙 다이아몬드 · 잔디 내야 · 베이스 · 홈플레이트 · 배터박스) — 12.2m x 12.2m 한 장 */
+function baseballInfieldTex() {
+  if (TEX.bbInfield) return TEX.bbInfield;
+  const t = canvasTex(512, 512, (c, W, H) => {
+    const s = W / 12.2, u = (x) => W / 2 + x * s, v = (z) => H / 2 + (z - 4.85) * s;
+    c.fillStyle = '#4f9a4f'; c.fillRect(0, 0, W, H);
+    // 흙 다이아몬드
+    c.save(); c.translate(u(0), v(4.85)); c.rotate(Math.PI / 4);
+    c.fillStyle = '#c79b6a'; c.fillRect(-4.0 * s, -4.0 * s, 8.0 * s, 8.0 * s);
+    // 잔디 내야 다이아몬드
+    c.fillStyle = '#5fa85c'; c.fillRect(-2.15 * s, -2.15 * s, 4.3 * s, 4.3 * s);
+    // 베이스 (흰 사각형 — 45° 돌려 그렸으므로 1B·2B·3B 는 회전 좌표 (±2.3, ±2.3))
+    c.fillStyle = '#f7f5f0';
+    const bx = [2.3, -2.3, -2.3], bz = [-2.3, -2.3, 2.3];
+    for (let i = 0; i < 3; i++) c.fillRect(bx[i] * s - 0.27 * s, bz[i] * s - 0.27 * s, 0.54 * s, 0.54 * s);
+    c.restore();
+    // 홈 플레이트 흙 원
+    c.fillStyle = '#c79b6a'; c.beginPath(); c.arc(u(0), v(8.0), 2.15 * s, 0, 6.2832); c.fill();
+    // 홈플레이트 · 배터박스 · 캐처박스
+    c.fillStyle = '#f7f5f0';
+    c.save(); c.translate(u(0), v(8.0)); c.rotate(Math.PI / 4); c.fillRect(-0.21 * s, -0.21 * s, 0.42 * s, 0.42 * s); c.restore();
+    c.fillRect(u(-0.62) - 0.25 * s, v(8.0) - 0.52 * s, 0.5 * s, 1.05 * s);
+    c.fillRect(u(0.62) - 0.25 * s, v(8.0) - 0.52 * s, 0.5 * s, 1.05 * s);
+    c.fillRect(u(0) - 0.27 * s, v(8.78) - 0.22 * s, 0.55 * s, 0.45 * s);
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  TEX.bbInfield = t; return t;
+}
+/* ---------- ⚾ 야구장 (부채꼴 라운드 외야 담장 · 다이아몬드 · 다단 관중석 · 캐노피 · LED 전광판) ---------- */
 function buildInfraBaseball(g, D, lvl) {
   const hw = D.w / 2, hd = D.d / 2;   // 17.5 x 12
   const crowd = [], gameGlow = [];
-  // 잔디 · 내야 흙 다이아몬드 · 베이스 · 파울 라인
-  addBox(g, D.w - 0.6, 0.08, D.d - 0.6, MAT.turfGreen, 0, 0.03, 0, { ns: true });
-  const cy = 0.075, cx0 = 0, cz0 = 0.2;
-  addBox(g, 12.6, 0.035, 12.6, MAT.dirt, cx0, cy, cz0, { ry: Math.PI / 4, ns: true });
-  addBox(g, 7.0, 0.035, 7.0, MAT.turfGreen, cx0, cy + 0.018, cz0, { ry: Math.PI / 4, ns: true });
-  addCyl(g, 0.85, 0.1, MAT.dirt, cx0, cy + 0.05, cz0, { low: true });
-  addBox(g, 0.5, 0.05, 0.5, MAT.white, cx0 + 5.2, cy + 0.05, cz0, { ns: true });
-  addBox(g, 0.5, 0.05, 0.5, MAT.white, cx0, cy + 0.05, cz0 - 5.2, { ns: true });
-  addBox(g, 0.5, 0.05, 0.5, MAT.white, cx0 - 5.2, cy + 0.05, cz0, { ns: true });
-  addBox(g, 0.62, 0.04, 0.62, MAT.white, cx0, cy + 0.05, cz0 + 5.45, { ns: true });
-  addBox(g, 0.12, 0.02, 15.2, MAT.white, cx0 + 5.37, cy + 0.045, cz0, { ry: 3 * Math.PI / 4, ns: true });
-  addBox(g, 0.12, 0.02, 15.2, MAT.white, cx0 - 5.37, cy + 0.045, cz0, { ry: -3 * Math.PI / 4, ns: true });
-  // 외야 펜스
-  addBox(g, D.w - 0.8, 1.4, 0.3, M(0x1f3f7a, 0.7), 0, 0.78, -hd + 0.55, { ns: true });
-  addBox(g, D.w - 0.8, 0.1, 0.34, M(0xf0c04c, 0.6), 0, 1.53, -hd + 0.55, { ns: true });
-  addBox(g, 0.3, 1.4, 8.2, M(0x1f3f7a, 0.7), -hw + 0.55, 0.78, -hd + 4.9, { ns: true });
-  addBox(g, 0.3, 1.4, 8.2, M(0x1f3f7a, 0.7), hw - 0.55, 0.78, -hd + 4.9, { ns: true });
-  // 관중석 (서·동 측면 + 홈 뒤)
-  const tiers = lvl >= 2 ? 5 : 3;
-  for (let t = 0; t < tiers; t++) {
-    const h = (t + 1) * 0.56, mat = t % 2 ? MAT.standBlue : MAT.standGray;
-    addBox(g, 1.12, h, 16.4, mat, -hw + 0.78 + t * 1.12, h / 2 + 0.05, -0.5);
-    crowd.push(makeCrowdRow(g, -hw + 0.78 + t * 1.12, h + 0.05, -0.5, false, 15.6, 15));
-    addBox(g, 1.12, h, 14.6, mat, hw - 0.78 - t * 1.12, h / 2 + 0.05, -1.4);
-    crowd.push(makeCrowdRow(g, hw - 0.78 - t * 1.12, h + 0.05, -1.4, false, 13.8, 13));
+  const HX = 0, HZ = 8.0, R = 16.6;   // 홈플레이트 · 외야 담장 반지름
+  const S45 = Math.SQRT1_2;
+  const navy = M(0x1b3d72, 0.72), red = M(0xb0303a, 0.72), gold = M(0xe2b64a, 0.45, 0.35);
+  const seatA = M(0x234a86, 0.82), seatB = M(0x5a637a, 0.85), seatC = M(0x9c2f38, 0.82);
+  const seatMats = [seatA, seatB, seatC, seatA];
+  const clay = M(0xcf9f6a, 0.95), dirtM = M(0xd8ad76, 0.95);
+
+  // 1) 잔디 필드 (외야는 워닝트랙·담장 안쪽까지 단일 잔디 — 2D 페인터에서도 겹침 없음)
+  addBox(g, D.w - 0.5, 0.1, D.d - 0.5, MAT.turfGreen, 0, 0.04, 0, { ns: true });
+
+  // 2) 내야 (한 장 텍스처: 흙 다이아몬드 · 잔디 내야 · 베이스 · 홈플레이트 · 배터박스) + 투수 마운드
+  //    바닥에 붙는 작은 면을 따로 얹으면 canvas2d 페인터 정렬에서 가려지므로 한 장으로 그린다.
+  const infieldTex = baseballInfieldTex();
+  const infieldMat = convS(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, map: infieldTex, emissiveMap: infieldTex, emissive: 0x000000, emissiveIntensity: 0 }));
+  const infield = new THREE.Mesh(G.plane, infieldMat);
+  infield.scale.set(12.2, 12.2, 1); infield.rotation.x = -Math.PI / 2; infield.position.set(0, 0.1, 4.85); infield.receiveShadow = true; g.add(infield);
+  addCyl(g, 1.05, 0.2, dirtM, 0, 0.26, 4.85, { low: true });
+  addBox(g, 0.62, 0.04, 0.14, MAT.white, 0, 0.37, 4.78, { ns: true });
+
+  // 3) 파울 라인
+  const fl = R - 0.3;
+  addBox(g, fl, 0.03, 0.13, MAT.white, HX + fl * 0.5 * S45, 0.14, HZ - fl * 0.5 * S45, { ry: Math.PI / 4, ns: true });
+  addBox(g, fl, 0.03, 0.13, MAT.white, HX - fl * 0.5 * S45, 0.14, HZ - fl * 0.5 * S45, { ry: -Math.PI / 4, ns: true });
+
+  // 4) 부채꼴 외야 담장 (라운드) + 워닝트랙 + 배터스아이
+  const segs = 16, arc = Math.PI / 2;
+  const segLen = (R * arc) / segs + 0.07;
+  const wallMats = [navy, navy, navy, red];
+  for (let i = 0; i < segs; i++) {
+    const phi = -arc / 2 + (i + 0.5) * (arc / segs);
+    const sx = Math.sin(phi), cz = Math.cos(phi);
+    addBox(g, segLen, 1.62, 0.26, wallMats[i % 4], HX + sx * R, 0.93, HZ - cz * R, { ry: -phi, ns: true });
+    addBox(g, segLen, 0.15, 0.34, gold, HX + sx * R, 1.8, HZ - cz * R, { ry: -phi, ns: true });
+    addBox(g, segLen, 0.06, 1.9, clay, HX + sx * (R - 1.0), 0.13, HZ - cz * (R - 1.0), { ry: -phi, ns: true });
   }
-  for (let t = 0; t < Math.min(3, tiers); t++) {
-    const h = (t + 1) * 0.56, mat = t % 2 ? MAT.standGray : MAT.standBlue;
-    addBox(g, 12.6, h, 0.95, mat, 0, h / 2 + 0.05, hd - 0.55 - t * 0.95);
-    crowd.push(makeCrowdRow(g, 0, h + 0.05, hd - 0.55 - t * 0.95, true, 11.8, 12));
-  }
-  // 조명탑 4개 (플러드라이트)
-  const floodMat = makeLampMat('flood', 0xfff6dc, 0xfff0b8, 1.7);
+  addBox(g, 6.4, 2.4, 0.5, M(0x1e5a3c, 0.9), 0, 2.35, -9.4, { ns: true });    // 배터스아이
+  addBox(g, 6.8, 0.16, 0.62, gold, 0, 3.6, -9.4, { ns: true });
+
+  // 5) 대형 LED 전광판 (외야 뒤)
+  addBox(g, 15.6, 7.4, 0.7, MAT.wallDark, 0, 5.2, -10.8);
+  addBox(g, 16.0, 0.3, 0.9, gold, 0, 9.05, -10.8, { ns: true });
+  [-6.4, 6.4].forEach(x => addBox(g, 0.5, 4.0, 0.5, MAT.steelDark, x, 2.0, -10.5));
+  addBox(g, 15.2, 6.9, 0.12, M(0x0c1a30, 0.4), 0, 5.2, -10.43, { ns: true });
+  const boardIdle = stadiumBoardTex('baseball', false), boardLive = stadiumBoardTex('baseball', true);
+  const board = boardMesh(boardIdle, 14.4, 3.6, 0, 5.9, -10.35); g.add(board);
+  const bs = makeSign('GRAND PARK', 6.2, 1.0, { color: '#ffe9b0', sub: 'GRAND HOTEL BASEBALL', subColor: '#9fd8f5', fs: 78, tw: 512, th: 112 });
+  bs.position.set(0, 2.55, -10.33); g.add(bs);
+  const live = makeSign('● LIVE', 2.6, 0.62, { color: '#ff6b6b', fs: 72, tw: 256, th: 64 });
+  live.position.set(0, 8.4, -10.33); live.visible = false; g.add(live); gameGlow.push(live);
+  const bg1 = fxGlowSprite(g, 0x9fd8ff, 11.0, 0, 5.9, -10.1, 0.22); bg1.visible = false; gameGlow.push(bg1);
+
+  // 6) 4개 고층 조명탑
   const tower = (x, z) => {
-    const ry = Math.atan2(-x, -z + 0.2);
-    addCyl(g, 0.16, 12.0, MAT.steelDark, x, 6.0, z);
-    addBox(g, 3.8, 2.0, 0.34, MAT.steelDark, x, 12.4, z, { ry });
-    const lamp = addBox(g, 3.3, 1.5, 0.16, floodMat, x, 12.4, z, { ry, ns: true });
-    lamp.position.x += Math.sin(ry) * 0.22; lamp.position.z += Math.cos(ry) * 0.22;
-    glowSprite(g, 0xfff2c8, 8.5, x + Math.sin(ry) * 0.5, 12.4, z + Math.cos(ry) * 0.5, 0.6);
+    const ry = Math.atan2(-x, -(z - 4.8));
+    addBox(g, 1.3, 0.45, 1.3, MAT.steelDark, x, 0.26, z);
+    addCyl(g, 0.18, 13.2, MAT.steelDark, x, 6.9, z);
+    addBox(g, 0.14, 0.14, 3.0, MAT.steelDark, x + Math.sin(ry) * 0.6, 13.3, z + Math.cos(ry) * 0.6, { ry });
+    addBox(g, 4.1, 1.9, 0.3, MAT.steelDark, x + Math.sin(ry) * 1.45, 13.9, z + Math.cos(ry) * 1.45, { ry });
+    const pn = boardMesh(floodPanelTex(), 3.7, 1.5, x + Math.sin(ry) * 1.64, 13.9, z + Math.cos(ry) * 1.64, ry); g.add(pn);
+    addBox(g, 0.42, 0.2, 0.42, MAT.steelDark, x, 13.1, z);
+    const gl = fxGlowSprite(g, 0xfff2c8, 8.5, x + Math.sin(ry) * 1.9, 13.9, z + Math.cos(ry) * 1.9, 0.62);
+    gl.visible = false; gameGlow.push(gl);
   };
-  tower(-hw + 1.1, -hd + 1.2); tower(hw - 1.1, -hd + 1.2); tower(-hw + 1.1, hd - 1.2); tower(hw - 1.1, hd - 1.2);
-  // 전광판 (외야 뒤)
-  addBox(g, 7.0, 3.2, 0.5, MAT.wallDark, 0, 5.3, -hd + 0.35);
-  [-2.6, 2.6].forEach(x => addCyl(g, 0.12, 3.8, MAT.steelDark, x, 1.9, -hd + 0.3, { low: true }));
-  const sb = makeSign('GRAND PARK', 6.2, 2.6, { sub: 'GRAND HOTEL BASEBALL', color: '#ffe9b0', subColor: '#9fd8f5', fs: 86, tw: 512, th: 200 });
-  sb.position.set(0, 5.35, -hd + 0.64); g.add(sb);
-  glowSprite(g, 0xffe9b0, 6.0, 0, 5.3, -hd + 0.9, 0.3);
-  const live = makeSign('● LIVE', 2.2, 0.55, { color: '#ff6b6b', fs: 72, tw: 256, th: 64 });
-  live.position.set(0, 7.1, -hd + 0.66); live.visible = false; g.add(live); gameGlow.push(live);
-  // 입구 게이트 (동쪽 → 중앙 광장, world x ≈ -8.6)
+  tower(-14.6, -10.2); tower(14.6, -10.2); tower(-14.4, 10.3); tower(14.4, 10.3);
+
+  // 7) 1·3루 다단 계단식 관중석 + 홈 뒤 관중석 + 백스톱
+  const tiers = lvl >= 2 ? 4 : 3;
+  const rowD = 0.95, rowH = 0.62;
+  const standMid = 8.6, standLen = 10.0;
+  for (const sgn of [1, -1]) {
+    const dx = S45 * sgn, dz = -S45, ox = S45 * sgn, oz = S45;
+    const ry = sgn * Math.PI / 4;
+    for (let t = 0; t < tiers; t++) {
+      const off = 2.95 + t * rowD, h = (t + 1) * rowH;
+      const cx = HX + standMid * dx + off * ox, cz = HZ + standMid * dz + off * oz;
+      addBox(g, standLen, h, rowD, seatMats[t % 4], cx, 0.1 + h / 2, cz, { ry, ns: true });
+      crowd.push(makeCrowdRow(g, cx, 0.1 + h, cz, true, standLen - 0.9, 14, ry));
+    }
+    // 맨 뒷줄 난간벽
+    const bo = 2.95 + tiers * rowD - 0.42, bh = tiers * rowH + 0.7;
+    addBox(g, standLen, bh, 0.16, MAT.steelDark, HX + standMid * dx + bo * ox, 0.1 + bh / 2, HZ + standMid * dz + bo * oz, { ry });
+  }
+  const hsW = 11.0;
+  for (let t = 0; t < 3; t++) {
+    const z = 9.9 + t * 0.82, h = (t + 1) * rowH;
+    addBox(g, hsW, h, 0.8, seatMats[(t + 1) % 4], 0, 0.1 + h / 2, z, { ns: true });
+    crowd.push(makeCrowdRow(g, 0, 0.1 + h, z, true, hsW - 1.2, 12, 0));
+  }
+  addBox(g, 6.6, 2.5, 0.24, M(0x1f3a5f, 0.8), 0, 1.4, 9.3);                   // 백스톱 패딩
+  addBox(g, 6.6, 0.16, 0.3, gold, 0, 2.72, 9.3, { ns: true });
+  addBox(g, 6.6, 2.0, 0.06, MAT.railGlass, 0, 3.8, 9.3, { ns: true });        // 백스톱 그물
+  [-3.2, 3.2].forEach(x => addCyl(g, 0.09, 5.0, MAT.steelDark, x, 2.55, 9.3, { low: true }));
+
+  // 8) 더그아웃 (1·3루 측)
+  for (const sgn of [1, -1]) {
+    const dx = S45 * sgn, dz = -S45, ox = S45 * sgn, oz = S45;
+    const ry = sgn * Math.PI / 4, t0 = 3.4, off = 1.7;
+    const cx = HX + t0 * dx + off * ox, cz = HZ + t0 * dz + off * oz;
+    addBox(g, 4.6, 0.06, 1.5, M(0x8a8f99, 0.9), cx, 0.14, cz, { ry, ns: true });
+    addBox(g, 4.6, 1.9, 0.14, navy, cx + 0.72 * ox, 1.06, cz + 0.72 * oz, { ry, ns: true });
+    addBox(g, 4.4, 0.14, 1.7, red, cx + 0.18 * ox, 2.42, cz + 0.18 * oz, { ry, ns: true });
+    addBox(g, 4.5, 0.06, 0.16, gold, cx - 0.64 * ox, 2.44, cz - 0.64 * oz, { ry, ns: true });
+    addBox(g, 4.0, 0.1, 0.42, MAT.white, cx - 0.3 * ox, 0.5, cz - 0.3 * oz, { ry, ns: true });
+    for (let i = 0; i < 4; i++) {
+      const tt = t0 - 1.35 + i * 0.9;
+      addBox(g, 0.28, 0.55, 0.28, i % 2 ? MAT.white : red, HX + tt * dx + (off - 0.35) * ox, 0.56, HZ + tt * dz + (off - 0.35) * oz, { ry, ns: true });
+    }
+  }
+
+  // 9) 지붕 캐노피 (팀 컬러) — Lv2 이상은 1·3루, Lv3은 LED 리본 + 조명 쇼
+  if (lvl >= 2) {
+    for (const sgn of [1, -1]) {
+      const dx = S45 * sgn, dz = -S45, ox = S45 * sgn, oz = S45;
+      const ry = sgn * Math.PI / 4;
+      const cx = HX + standMid * dx + 4.375 * ox, cz = HZ + standMid * dz + 4.375 * oz;
+      addBox(g, 11.4, 0.22, 4.8, red, cx, 5.35, cz, { ry });
+      addBox(g, 11.5, 0.1, 0.34, gold, cx, 5.52, cz, { ry, ns: true });
+      [5.2, 8.6, 12.0].forEach(tt => addCyl(g, 0.13, 5.2, MAT.steelDark, HX + tt * dx + 6.75 * ox, 2.7, HZ + tt * dz + 6.75 * oz, { low: true }));
+      const rib = addBox(g, 11.2, 0.13, 0.1, MAT.cyanLed, HX + standMid * dx + 2.05 * ox, 5.16, HZ + standMid * dz + 2.05 * oz, { ry, ns: true }); rib.visible = true;
+    }
+    addBox(g, 11.6, 0.22, 2.9, red, 0, 5.35, 10.65);
+    addBox(g, 11.7, 0.1, 0.34, gold, 0, 5.52, 10.65, { ns: true });
+    [-5.2, 5.2].forEach(x => addCyl(g, 0.13, 5.2, MAT.steelDark, x, 2.7, 11.6, { low: true }));
+  }
+  if (lvl >= 3) {
+    // LED 리본(홈 뒤) + 경기 중 조명 쇼 글로우
+    addBox(g, 11.2, 0.13, 0.1, MAT.neonPink, 0, 5.16, 9.16, { ns: true });
+    for (const sgn of [1, -1]) {
+      const g2 = fxGlowSprite(g, 0x7feaff, 9.0, sgn * 8.6, 5.1, 4.9, 0.26); g2.visible = false; gameGlow.push(g2);
+    }
+    const g3 = fxGlowSprite(g, 0xff7ec8, 8.0, 0, 5.1, 10.4, 0.26); g3.visible = false; gameGlow.push(g3);
+  }
+
+  // 10) 노란 파울 폴대 (외야 담장 양 끝)
+  const poleMat = M(0xffcf33, 0.4, 0.3);
+  [[-1, -1], [1, -1]].forEach(([sx, sz]) => {
+    const px = HX + sx * R * S45, pz = HZ - R * S45;
+    addCyl(g, 0.16, 9.5, poleMat, px, 4.8, pz, { low: true });
+    addBox(g, 0.9, 0.5, 0.06, poleMat, px + sx * 0.5, 9.1, pz, { ns: true });
+    addCyl(g, 0.24, 0.3, MAT.steelDark, px, 0.2, pz, { low: true });
+  });
+
+  // 11) Lv2+ 외야 담장 깃발
+  if (lvl >= 2) {
+    const flagCols = [0xe0504a, 0x2f7fd0, 0xf0c33c, 0x4f9a55, 0xb07ad8];
+    for (let i = 0; i < 5; i++) {
+      const phi = (-0.62 + i * 0.31), rr = R + 0.5;
+      const fx = HX + Math.sin(phi) * rr, fz = HZ - Math.cos(phi) * rr;
+      addCyl(g, 0.05, 2.4, MAT.steelDark, fx, 1.6, fz, { low: true });
+      addBox(g, 0.06, 0.42, 0.7, M(flagCols[i % 5], 0.7), fx, 2.85, fz - 0.36, { ns: true });
+    }
+  }
+
+  // 12) 입구 게이트 (동쪽 → 중앙 광장, world x ≈ -8.6)
   const gx = hw - 0.7;
   [7.7, 9.9].forEach(z => { addCyl(g, 0.14, 3.3, MAT.gold, gx, 1.65, z); addBox(g, 0.4, 0.18, 0.4, MAT.marbleW, gx, 0.09, z); });
   addBox(g, 0.22, 0.22, 2.6, MAT.goldDark, gx, 3.35, 8.8);
   const gs = makeSign('GRAND PARK', 2.5, 0.5, { sub: '⚾ 입장', color: '#ffe9b0', fs: 70, tw: 384, th: 80 });
   gs.position.set(gx + 0.14, 3.78, 8.8); gs.rotation.y = Math.PI / 2; g.add(gs);
   glowSprite(g, 0xffd28a, 3.4, gx + 0.3, 3.4, 8.8, 0.4);
-  // 깃발 (Lv2+)
-  if (lvl >= 2) {
-    for (let i = 0; i < 6; i++) {
-      const x = -12 + i * 4.8;
-      addCyl(g, 0.04, 2.0, MAT.steelDark, x, 2.1, -hd + 0.6, { low: true });
-      addBox(g, 0.06, 0.42, 0.7, M([0xe0504a, 0x2f7fd0, 0xf0c33c][i % 3], 0.7), x, 2.85, -hd + 0.95, { ns: true });
-    }
-  }
-  if (lvl >= 3) {
-    // 지붕 캐노피 (서·동 관중석) + LED 리본
-    addBox(g, 6.6, 0.18, 17.0, MAT.roof, -13.9, 4.35, -0.5);
-    addBox(g, 6.6, 0.18, 15.2, MAT.roof, 13.9, 4.35, -1.4);
-    [[-11.2, -8.5], [-16.4, -8.5], [-11.2, 7.4], [-16.4, 7.4], [11.2, -8.5], [16.4, -8.5], [11.2, 6.2], [16.4, 6.2]].forEach(([x, z]) => addCyl(g, 0.1, 4.3, MAT.steelDark, x, 2.15, z, { low: true }));
-    addBox(g, 0.1, 0.14, 16.6, MAT.cyanLed, -11.05, 4.2, -0.5, { ns: true });
-    addBox(g, 0.1, 0.14, 14.8, MAT.cyanLed, 11.05, 4.2, -1.4, { ns: true });
-    addBox(g, 12.7, 0.14, 0.1, MAT.neonPink, 0, 4.2, 9.2, { ns: true });
-    glowSprite(g, 0x7feaff, 10.0, 0, 4.2, -0.5, 0.35);
-  }
-  stadiumFx.baseball = { crowd, gameGlow, active: false };
+
+  stadiumFx.baseball = { crowd, gameGlow, active: false, board, boardIdle, boardLive };
 }
 
-/* ---------- ⚽ 축구장 (잔디 피치·골대·관중석·조명탑) ---------- */
+/* ---------- ⚽ 축구장 (투톤 잔디 · 정밀 페널티박스 · 입체 골대+네트 · 아치 지붕 · LED 전광판) ---------- */
 function buildInfraSoccer(g, D, lvl) {
-  const hw = D.w / 2, hd = D.d / 2;
-  const pitchTex = TEX.pitch || (TEX.pitch = canvasTex(256, 128, (c, Wc, Hc) => {
-    for (let i = 0; i < 12; i++) { c.fillStyle = i % 2 ? '#3f8a48' : '#4f9a55'; c.fillRect(i * Wc / 12, 0, Wc / 12 + 1, Hc); }
-  }));
+  const hw = D.w / 2, hd = D.d / 2;   // 17.5 x 12
   const crowd = [], gameGlow = [];
-  addBox(g, D.w - 0.6, 0.08, D.d - 0.6, MAT.turfGreen, 0, 0.03, 0, { ns: true });
-  // 피치 (22 x 13.6) + 줄무늬 잔디
-  addBox(g, 22, 0.05, 13.6, M(0xffffff, 0.93, 0, { map: pitchTex }), 0, 0.1, 0, { ns: true });
-  const ly = 0.135;
-  addBox(g, 21.8, 0.02, 0.14, MAT.white, 0, ly, 6.6, { ns: true });
-  addBox(g, 21.8, 0.02, 0.14, MAT.white, 0, ly, -6.6, { ns: true });
-  addBox(g, 0.14, 0.02, 13.3, MAT.white, 10.8, ly, 0, { ns: true });
-  addBox(g, 0.14, 0.02, 13.3, MAT.white, -10.8, ly, 0, { ns: true });
-  addBox(g, 0.12, 0.02, 13.2, MAT.white, 0, ly, 0, { ns: true });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.07, 6, 28), MAT.white);
-  ring.rotation.x = -Math.PI / 2; ring.position.set(0, ly + 0.005, 0); g.add(ring);
-  addCyl(g, 0.13, 0.02, MAT.white, 0, ly + 0.01, 0, { low: true, ns: true });
-  [-1, 1].forEach(s => {
-    // 페널티 박스 · 골 에어리어 · 페널티 스팟
-    addBox(g, 3.4, 0.02, 0.12, MAT.white, s * 9.1, ly, 4.1, { ns: true });
-    addBox(g, 3.4, 0.02, 0.12, MAT.white, s * 9.1, ly, -4.1, { ns: true });
-    addBox(g, 0.12, 0.02, 8.3, MAT.white, s * 7.4, ly, 0, { ns: true });
-    addBox(g, 1.4, 0.02, 0.12, MAT.white, s * 10.1, ly, 2.1, { ns: true });
-    addBox(g, 1.4, 0.02, 0.12, MAT.white, s * 10.1, ly, -2.1, { ns: true });
-    addBox(g, 0.12, 0.02, 4.3, MAT.white, s * 9.4, ly, 0, { ns: true });
-    addCyl(g, 0.1, 0.02, MAT.white, s * 8.2, ly + 0.01, 0, { low: true, ns: true });
-    // 골대 (x = ±10.95)
-    const gX = s * 10.95;
-    [-1.85, 1.85].forEach(z => addCyl(g, 0.07, 1.55, MAT.white, gX, 0.87, z, { low: true }));
-    addBox(g, 0.08, 0.08, 3.84, MAT.white, gX, 1.66, 0, { ns: true });
-    addBox(g, 0.05, 1.5, 3.6, MAT.glassFrost, s * 11.9, 0.87, 0, { ns: true });
-    addBox(g, 1.05, 0.04, 3.6, MAT.glassFrost, s * 11.42, 1.64, 0, { ns: true });
-    [-1.85, 1.85].forEach(z => addBox(g, 1.05, 1.45, 0.04, MAT.glassFrost, s * 11.42, 0.87, z, { ns: true }));
-  });
+  const seatA = M(0x1c5a4a, 0.82), seatB = M(0xe7e2d6, 0.85), seatC = M(0x2b6aa8, 0.82);
+  const seatMats = [seatA, seatB, seatC, seatA];
+  const teamGreen = M(0x2f8f56, 0.72), gold = M(0xe2b64a, 0.45, 0.35);
+  const white = M(0xf7f5f0, 0.8);
+  const PX = 12.5, PZ = 7.0;               // 피치 반폭(26m) · 반높이(14m)
+
+  // 1) 잔디 필드 + 투톤 스트라이프 피치
+  addBox(g, D.w - 0.5, 0.1, D.d - 0.5, MAT.turfGreen, 0, 0.04, 0, { ns: true });
+  const stripes = 10, sw = (PX * 2) / stripes;
+  for (let i = 0; i < stripes; i++) {
+    addBox(g, sw, 0.05, PZ * 2, i % 2 ? M(0x52a65e, 0.95) : M(0x3f8c4b, 0.95), -PX + sw * (i + 0.5), 0.1, 0, { ns: true });
+  }
+  // 트랙 (양측 · 골 뒤)
+  for (const s of [1, -1]) {
+    addBox(g, 27.0, 0.05, 0.9, M(0xb5553f, 0.9), 0, 0.085, s * 7.6, { ns: true });
+    addBox(g, 0.7, 0.05, 13.4, M(0xb5553f, 0.9), s * 14.6, 0.085, 0, { ns: true });
+  }
+
+  // 2) 피치 라인 (터치라인 · 골라인 · 하프라인 · 센터서클 · 페널티박스 · 6야드 박스 · 페널티 스팟)
+  const ly = 0.14;
+  addBox(g, PX * 2 + 0.14, 0.02, 0.14, white, 0, ly, PZ, { ns: true });
+  addBox(g, PX * 2 + 0.14, 0.02, 0.14, white, 0, ly, -PZ, { ns: true });
+  addBox(g, 0.14, 0.02, PZ * 2, white, PX, ly, 0, { ns: true });
+  addBox(g, 0.14, 0.02, PZ * 2, white, -PX, ly, 0, { ns: true });
+  addBox(g, 0.14, 0.02, PZ * 2, white, 0, ly, 0, { ns: true });
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; addBox(g, 0.14, 0.02, 0.74, white, Math.cos(a) * 1.9, ly, Math.sin(a) * 1.9, { ry: -a, ns: true }); }
+  addCyl(g, 0.12, 0.02, white, 0, ly, 0, { low: true, ns: true });
+  for (const s of [1, -1]) {
+    // 페널티 박스 (골라인에서 4.2m · 폭 8.6m)
+    addBox(g, 0.14, 0.02, 8.6, white, s * (PX - 4.2), ly, 0, { ns: true });
+    [-4.3, 4.3].forEach(z => addBox(g, 4.2, 0.02, 0.14, white, s * (PX - 2.1), ly, z, { ns: true }));
+    // 6야드 박스 (골라인에서 1.25m · 폭 4.6m)
+    addBox(g, 0.14, 0.02, 4.6, white, s * (PX - 1.25), ly, 0, { ns: true });
+    [-2.3, 2.3].forEach(z => addBox(g, 1.25, 0.02, 0.14, white, s * (PX - 0.625), ly, z, { ns: true }));
+    // 페널티 스팟
+    addCyl(g, 0.11, 0.02, white, s * (PX - 2.8), ly, 0, { low: true, ns: true });
+  }
   // 코너 플래그
-  [[-10.8, -6.6], [10.8, -6.6], [-10.8, 6.6], [10.8, 6.6]].forEach(([x, z]) => {
-    addCyl(g, 0.035, 1.3, MAT.steelDark, x, 0.75, z, { low: true });
-    addBox(g, 0.36, 0.24, 0.05, M(0xf0c33c, 0.7), x - 0.16, 1.2, z, { ns: true });
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+    addCyl(g, 0.035, 1.35, MAT.steelDark, sx * PX, 0.72, sz * PZ, { low: true });
+    addBox(g, 0.36, 0.24, 0.05, M(0xf0c33c, 0.7), sx * (PX - 0.18), 1.25, sz * PZ, { ns: true });
   });
-  // 관중석: 남·북 장변 + 골 뒤
-  const tiers = lvl >= 2 ? 5 : 3;
-  for (let t = 0; t < tiers; t++) {
-    const h = (t + 1) * 0.56, mat = t % 2 ? MAT.standBlue : MAT.standGray;
-    addBox(g, 23.0, h, 0.95, mat, 0, h / 2 + 0.05, 7.55 + t * 0.95);
-    crowd.push(makeCrowdRow(g, 0, h + 0.05, 7.55 + t * 0.95, true, 22.0, 20));
-    addBox(g, 23.0, h, 0.95, mat, 0, h / 2 + 0.05, -7.55 - t * 0.95);
-    crowd.push(makeCrowdRow(g, 0, h + 0.05, -7.55 - t * 0.95, true, 22.0, 20));
+
+  // 3) 입체 골대 + 그물 네트 (양쪽 골문)
+  const netTex = TEX.footNet || (TEX.footNet = (() => {
+    const t = canvasTex(256, 256, (c, W, H) => {
+      c.clearRect(0, 0, W, H);
+      c.strokeStyle = 'rgba(255,255,255,0.9)'; c.lineWidth = 2.2;
+      for (let i = 0; i <= 16; i++) { const p = i * 16; c.beginPath(); c.moveTo(p, 0); c.lineTo(p, H); c.stroke(); c.beginPath(); c.moveTo(0, p); c.lineTo(W, p); c.stroke(); }
+      c.strokeStyle = 'rgba(255,255,255,1)'; c.lineWidth = 8; c.strokeRect(0, 0, W, H);
+    });
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  })());
+  const netMat = new THREE.MeshBasicMaterial({ map: netTex, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+  for (const s of [1, -1]) {
+    const gx = s * PX, gx2 = s * (PX + 1.7);
+    [-1.95, 1.95].forEach(z => addCyl(g, 0.09, 1.65, white, gx, 0.93, z, { low: true }));
+    addBox(g, 0.11, 0.11, 4.0, white, gx, 1.72, 0, { ns: true });                     // 크로스바
+    [-1.95, 1.95].forEach(z => addBox(g, 1.85, 0.09, 0.09, white, s * (PX + 0.85), 1.58, z, { ns: true }));
+    addBox(g, 0.09, 0.09, 4.0, white, gx2, 1.5, 0, { ns: true });                     // 뒤 상단 바
+    [-1.95, 1.95].forEach(z => addCyl(g, 0.06, 1.45, white, gx2, 0.72, z, { low: true }));
+    addBox(g, 0.08, 0.08, 4.0, white, gx2, 0.08, 0, { ns: true });                    // 뒤 하단 바
+    const bn = new THREE.Mesh(G.plane, netMat); bn.scale.set(3.9, 1.42, 1); bn.position.set(gx2, 0.78, 0); bn.rotation.y = Math.PI / 2; g.add(bn);
+    const tn = new THREE.Mesh(G.plane, netMat); tn.scale.set(3.9, 1.72, 1); tn.position.set(s * (PX + 0.85), 1.56, 0); tn.rotation.x = -Math.PI / 2; g.add(tn);
+    [-1.95, 1.95].forEach(z => { const sn = new THREE.Mesh(G.plane, netMat); sn.scale.set(1.72, 1.4, 1); sn.position.set(s * (PX + 0.85), 0.8, z); g.add(sn); });
   }
-  for (let t = 0; t < 2; t++) {
-    const h = (t + 1) * 0.56, mat = t % 2 ? MAT.standGray : MAT.standBlue;
-    addBox(g, 0.95, h, 9.2, mat, 11.8 + t * 0.95, h / 2 + 0.05, 0);
-    crowd.push(makeCrowdRow(g, 11.8 + t * 0.95, h + 0.05, 0, false, 8.6, 8));
-    addBox(g, 0.95, h, 9.2, mat, -11.8 - t * 0.95, h / 2 + 0.05, 0);
-    crowd.push(makeCrowdRow(g, -11.8 - t * 0.95, h + 0.05, 0, false, 8.6, 8));
+
+  // 4) 양측(장변) 다단 관중석 + 골 뒤 2단 + 코너 2단
+  const tiers = lvl >= 2 ? 4 : 3;
+  const rowD = 0.95, rowH = 0.6;
+  for (const s of [1, -1]) {
+    for (let t = 0; t < tiers; t++) {
+      const zc = s * (8.15 + t * rowD), h = (t + 1) * rowH;
+      addBox(g, 26.4, h, rowD - 0.04, seatMats[t % 4], 0, 0.1 + h / 2, zc, { ns: true });
+      crowd.push(makeCrowdRow(g, 0, 0.1 + h, zc, true, 25.4, 16, 0));
+    }
+    for (let t = 0; t < 2; t++) {
+      const xc = s * (15.15 + t * 0.95), h = (t + 1) * rowH;
+      addBox(g, rowD - 0.04, h, 11.0, seatMats[(t + 1) % 4], xc, 0.1 + h / 2, 0, { ns: true });
+      crowd.push(makeCrowdRow(g, xc, 0.1 + h, 0, false, 10.2, 8, 0));
+    }
   }
-  // 조명탑 4개
-  const floodMat = makeLampMat('flood', 0xfff6dc, 0xfff0b8, 1.7);
+  for (const su of [1, -1]) for (const sv of [1, -1]) {
+    const ry = (su === sv) ? -Math.PI / 4 : Math.PI / 4;
+    for (let t = 0; t < 2; t++) {
+      const off = 0.35 + t * 0.72, h = (t + 1) * rowH;
+      addBox(g, 0.7, h, 2.0, seatMats[(t + 1) % 4], su * (13.9 + off * 0.707), 0.1 + h / 2, sv * (7.4 + off * 0.707), { ry, ns: true });
+    }
+  }
+
+  // 5) 벤치 (기술석 · 양 측면)
+  for (const s of [1, -1]) {
+    addBox(g, 4.8, 0.12, 0.5, white, 0, 0.6, s * 7.45, { ns: true });
+    addBox(g, 0.14, 0.5, 0.4, MAT.steelDark, -2.1, 0.3, s * 7.45, { low: true });
+    addBox(g, 0.14, 0.5, 0.4, MAT.steelDark, 2.1, 0.3, s * 7.45, { low: true });
+    for (let i = 0; i < 5; i++) addBox(g, 0.26, 0.5, 0.26, i % 2 ? teamGreen : seatC, -1.6 + i * 0.8, 0.95, s * 7.45, { ns: true });
+  }
+
+  // 6) 대형 LED 전광판 (북쪽 골 뒤)
+  addBox(g, 13.6, 4.2, 0.5, MAT.wallDark, 0, 5.35, -11.35);
+  addBox(g, 14.0, 0.24, 0.7, gold, 0, 7.55, -11.35, { ns: true });
+  [-5.6, 5.6].forEach(x => addBox(g, 0.45, 3.4, 0.45, MAT.steelDark, x, 1.7, -11.35));
+  const boardIdle = stadiumBoardTex('soccer', false), boardLive = stadiumBoardTex('soccer', true);
+  const board = boardMesh(boardIdle, 12.6, 3.15, 0, 5.4, -11.08); g.add(board);
+  const live = makeSign('● LIVE', 2.4, 0.56, { color: '#ff6b6b', fs: 72, tw: 256, th: 64 });
+  live.position.set(0, 8.05, -11.06); live.visible = false; g.add(live); gameGlow.push(live);
+  const bg1 = fxGlowSprite(g, 0x9fd8ff, 10.5, 0, 5.4, -10.9, 0.22); bg1.visible = false; gameGlow.push(bg1);
+
+  // 7) 4개 고층 조명탑
   const tower = (x, z) => {
     const ry = Math.atan2(-x, -z);
-    addCyl(g, 0.16, 12.4, MAT.steelDark, x, 6.2, z);
-    addBox(g, 3.8, 2.0, 0.34, MAT.steelDark, x, 12.8, z, { ry });
-    const lamp = addBox(g, 3.3, 1.5, 0.16, floodMat, x, 12.8, z, { ry, ns: true });
-    lamp.position.x += Math.sin(ry) * 0.22; lamp.position.z += Math.cos(ry) * 0.22;
-    glowSprite(g, 0xfff2c8, 8.5, x + Math.sin(ry) * 0.5, 12.8, z + Math.cos(ry) * 0.5, 0.6);
+    addBox(g, 1.3, 0.45, 1.3, MAT.steelDark, x, 0.26, z);
+    addCyl(g, 0.18, 13.4, MAT.steelDark, x, 7.0, z);
+    addBox(g, 0.14, 0.14, 3.0, MAT.steelDark, x + Math.sin(ry) * 0.6, 13.5, z + Math.cos(ry) * 0.6, { ry });
+    addBox(g, 4.1, 1.9, 0.3, MAT.steelDark, x + Math.sin(ry) * 1.45, 14.1, z + Math.cos(ry) * 1.45, { ry });
+    const pn = boardMesh(floodPanelTex(), 3.7, 1.5, x + Math.sin(ry) * 1.64, 14.1, z + Math.cos(ry) * 1.64, ry); g.add(pn);
+    addBox(g, 0.42, 0.2, 0.42, MAT.steelDark, x, 13.3, z);
+    const gl = fxGlowSprite(g, 0xfff2c8, 8.5, x + Math.sin(ry) * 1.9, 14.1, z + Math.cos(ry) * 1.9, 0.62);
+    gl.visible = false; gameGlow.push(gl);
   };
-  tower(-hw + 1.0, -hd + 0.9); tower(hw - 1.0, -hd + 0.9); tower(-hw + 1.0, hd - 0.9); tower(hw - 1.0, hd - 0.9);
-  // 전광판 (북쪽)
-  addBox(g, 7.0, 3.2, 0.5, MAT.wallDark, 0, 5.7, -hd + 0.35);
-  [-2.6, 2.6].forEach(x => addCyl(g, 0.12, 4.2, MAT.steelDark, x, 2.1, -hd + 0.3, { low: true }));
-  const sb = makeSign('GRAND ARENA', 6.2, 2.6, { sub: 'GRAND HOTEL SOCCER', color: '#ffe9b0', subColor: '#9fd8f5', fs: 84, tw: 512, th: 200 });
-  sb.position.set(0, 5.75, -hd + 0.64); g.add(sb);
-  glowSprite(g, 0xffe9b0, 6.0, 0, 5.7, -hd + 0.9, 0.3);
-  const live = makeSign('● LIVE', 2.2, 0.55, { color: '#ff6b6b', fs: 72, tw: 256, th: 64 });
-  live.position.set(0, 7.5, -hd + 0.66); live.visible = false; g.add(live); gameGlow.push(live);
-  // 입구 게이트 (서쪽 → 중앙 광장, world x ≈ 8.6)
+  tower(-14.3, -10.1); tower(14.3, -10.1); tower(-14.3, 10.1); tower(14.3, 10.1);
+
+  // 8) 아치형 경기장 지붕 캐노피 (양측 장변) + LED 리본
+  if (lvl >= 2) {
+    const archZ0 = 7.95, span = 3.9, segsA = 4, segL = span / segsA;
+    const prof = (k) => 4.65 + 1.65 * Math.sin(Math.PI * k);
+    for (const s of [1, -1]) {
+      for (let i = 0; i < segsA; i++) {
+        const k0 = i / segsA, k1 = (i + 1) / segsA;
+        const y0 = prof(k0), y1 = prof(k1);
+        const z0 = archZ0 + span * k0, z1 = archZ0 + span * k1;
+        const len = Math.hypot(z1 - z0, y1 - y0);
+        const rx = -Math.atan2(y1 - y0, s * (z1 - z0));
+        addBox(g, 27.2, 0.2, len + 0.05, i % 2 ? M(0xe9eef2, 0.62) : M(0xdde6ec, 0.62), 0, (y0 + y1) / 2, s * (z0 + z1) / 2, { rx, ns: true });
+      }
+      addBox(g, 27.3, 0.3, 0.34, gold, 0, 4.62, s * archZ0, { ns: true });
+      addBox(g, 27.3, 0.26, 0.3, teamGreen, 0, 4.66, s * (archZ0 + span), { ns: true });
+      [-12.7, -6.3, 6.3, 12.7].forEach(x => addCyl(g, 0.14, 4.7, MAT.steelDark, x, 2.45, s * (archZ0 + span - 0.15), { low: true }));
+      [-12.7, 12.7].forEach(x => addCyl(g, 0.12, 4.7, MAT.steelDark, x, 2.45, s * (archZ0 + 0.15), { low: true }));
+      if (lvl >= 3) {
+        addBox(g, 26.8, 0.12, 0.1, MAT.cyanLed, 0, 4.46, s * (archZ0 - 0.16), { ns: true });
+        const gl = fxGlowSprite(g, 0x7feaff, 8.5, 0, 4.6, s * (archZ0 - 0.5), 0.25); gl.visible = false; gameGlow.push(gl);
+      }
+    }
+  } else {
+    // Lv1: 간이 파라솔 캐노피 대신 낮은 관중석 펜스
+    for (const s of [1, -1]) addBox(g, 26.4, 0.5, 0.14, teamGreen, 0, 0.35 + tiers * rowH, s * (8.15 + tiers * rowD - 0.5), { ns: true });
+  }
+
+  // 9) Lv2+ 관중석 깃발
+  if (lvl >= 2) {
+    const flagCols = [0x2f8f56, 0xe7e2d6, 0x2b6aa8, 0xf0c33c, 0xe0504a];
+    for (let i = 0; i < 6; i++) {
+      const x = -11 + i * 4.4;
+      addCyl(g, 0.05, 1.9, MAT.steelDark, x, 0.1 + tiers * rowH + 1.4, (i % 2 ? 1 : -1) * (8.15 + (tiers - 1) * rowD), { low: true });
+    }
+  }
+
+  // 10) 입구 게이트 (서쪽 → 중앙 광장, world x ≈ 8.6)
   const gx = -hw + 0.7;
   [7.7, 9.9].forEach(z => { addCyl(g, 0.14, 3.3, MAT.gold, gx, 1.65, z); addBox(g, 0.4, 0.18, 0.4, MAT.marbleW, gx, 0.09, z); });
   addBox(g, 0.22, 0.22, 2.6, MAT.goldDark, gx, 3.35, 8.8);
   const gs = makeSign('GRAND ARENA', 2.5, 0.5, { sub: '⚽ 입장', color: '#ffe9b0', fs: 70, tw: 384, th: 80 });
   gs.position.set(gx - 0.14, 3.78, 8.8); gs.rotation.y = -Math.PI / 2; g.add(gs);
   glowSprite(g, 0xffd28a, 3.4, gx - 0.3, 3.4, 8.8, 0.4);
-  if (lvl >= 2) {
-    for (let i = 0; i < 5; i++) {
-      const x = -10 + i * 5;
-      addCyl(g, 0.04, 2.0, MAT.steelDark, x, 2.1, -hd + 0.6, { low: true });
-      addBox(g, 0.7, 0.42, 0.06, M([0x2f7fd0, 0xe0504a, 0xf0c33c][i % 3], 0.7), x + 0.34, 2.85, -hd + 0.6, { ns: true });
-    }
-  }
-  if (lvl >= 3) {
-    addBox(g, 26.0, 0.18, 4.4, MAT.roof, 0, 4.5, 9.35);
-    addBox(g, 26.0, 0.18, 4.4, MAT.roof, 0, 4.5, -9.35);
-    [[-12.6, 7.4], [-12.6, 11.3], [12.6, 7.4], [12.6, 11.3], [-12.6, -7.4], [-12.6, -11.3], [12.6, -7.4], [12.6, -11.3]].forEach(([x, z]) => addCyl(g, 0.1, 4.5, MAT.steelDark, x, 2.25, z, { low: true }));
-    addBox(g, 25.4, 0.14, 0.1, MAT.cyanLed, 0, 4.35, 7.2, { ns: true });
-    addBox(g, 25.4, 0.14, 0.1, MAT.neonPink, 0, 4.35, -7.2, { ns: true });
-    glowSprite(g, 0x7feaff, 11.0, 0, 4.3, 8.0, 0.35);
-  }
-  stadiumFx.soccer = { crowd, gameGlow, active: false };
+
+  stadiumFx.soccer = { crowd, gameGlow, active: false, board, boardIdle, boardLive };
 }
 
 /* =====================================================================
@@ -7643,8 +7969,8 @@ function buildLandmarkHelipad(g, D, lvl) {
   // 조경 · 차량 진입로
   [[-hw + 2.4, hd - 2.2, 1.15], [hw - 2.4, hd - 2.2, 1.15], [hw - 2.0, -hd + 2.4, 1.1], [-hw + 2.2, -hd + 2.4, 1.05], [-22, 12, 1.0], [24, 2, 1.05]].forEach(([x, z, s]) => makePalm(g, x, z, s, { lean: 1 }));
   [[-10, hd - 1.2], [-14, hd - 1.2], [10, hd - 1.2]].forEach(([x, z]) => makeStreetLamp(g, x, z));
-  addBox(g, 22, 0.05, 8, MAT.asphalt, 0, 0.03, hd - 1.0, { ns: true });
-  for (let i = 0; i < 5; i++) addBox(g, 2.2, 0.02, 0.14, MAT.white, -8 + i * 4, 0.06, hd - 1.0, { ns: true });
+  addBox(g, 22, 0.05, 7.6, MAT.asphalt, 0, 0.03, hd - 4.2, { ns: true });
+  for (let i = 0; i < 5; i++) addBox(g, 2.2, 0.02, 0.14, MAT.white, -8 + i * 4, 0.06, hd - 4.2, { ns: true });
   makeBench(g, -8, 14.5, Math.PI); makeBench(g, 8, 14.5, Math.PI);
   if (lvl >= 2) {  // VIP 골드 띠 + 제2 패드 마킹
     addBox(g, bh + 1.4, 0.24, 0.3, MAT.gold, bx, roofY + 0.55, bz + bd / 2 + 0.5, { ns: true });
@@ -7708,8 +8034,8 @@ function buildLandmarkGolf(g, D, lvl) {
     addCyl(g, 0.03, 2.0, MAT.white, gx, 1.1, gz, { low: true });
     addBox(g, 0.62, 0.4, 0.04, M(i % 2 ? 0xe0504a : 0xf0c33c, 0.7), gx + 0.32, 1.9, gz, { ns: true });
   });
-  // 9홀 코스 (오른쪽 절반)
-  const holePos = [[6, 14], [16, 10], [27, 12], [8, 0], [20, -2], [30, -3], [9, -13], [21, -14], [30, -15]];
+  // 9홀 코스 (오른쪽 절반) — 클럽하우스(x 15~27, z 9.5~17.5) · 연못(17,-9)과 겹치지 않는 자리
+  const holePos = [[5, 14], [11, 11], [32, 8], [8, 1], [20, -1], [32, -1], [9, -13], [21, -14], [30, -15]];
   const nHoles = lvl >= 3 ? 9 : lvl >= 2 ? 6 : 4;
   for (let i = 0; i < nHoles; i++) {
     const [gx, gz] = holePos[i], r = i % 3 === 0 ? 2.1 : 1.6;
@@ -7755,7 +8081,7 @@ function buildLandmarkGolf(g, D, lvl) {
   [-13, 1].forEach(x => addCyl(g, 0.3, 5.6, MAT.gold, x, 2.8, hd - 0.5));
   glowSprite(g, 0xffcf7a, 8.0, -6, 6.0, hd - 0.2, 0.34);
   // 나무 · 덤불 · 조명
-  [[-hw + 1.4, -hd + 1.5, 1.25], [hw - 1.4, -hd + 1.5, 1.15], [-hw + 1.2, 2, 1.0], [hw - 1.2, 6, 1.05], [3, -18, 1.1], [hw - 1.2, 19, 1.05], [2, 18.5, 0.95], [-3, -20, 1.0]].forEach(([x, z, s]) => makePineTree(g, x, z, s));
+  [[-hw + 1.4, -hd + 1.5, 1.25], [hw - 1.4, -hd + 1.5, 1.15], [-hw + 1.2, 2, 1.0], [hw - 1.2, 6, 1.05], [3, -18, 1.1], [hw - 1.2, 19, 1.05], [2, 18.5, 0.95], [-1, -20, 1.0]].forEach(([x, z, s]) => makePineTree(g, x, z, s));
   for (let i = 0; i < 8; i++) { addSph(g, 0.5, MAT.hedge, i < 4 ? -hw + 0.5 : hw - 0.5, 0.35, -12 + (i % 4) * 7.5, { low: true, ns: true }); }
   if (lvl >= 2) [[-hw + 2, -hd + 2], [hw - 2, -hd + 2], [0, hd - 2.4], [rx0 + 4, 12], [rx1 - 4, 12]].forEach(([x, z]) => {
     addCyl(g, 0.07, 4.2, MAT.steelDark, x, 2.1, z, { low: true });
@@ -7765,10 +8091,10 @@ function buildLandmarkGolf(g, D, lvl) {
   if (lvl >= 3) {  // 챔피언십 그랜드스탠드 + 파3 아일랜드 그린
     addBox(g, 10, 3.0, 4.0, MAT.standGray, 26, 1.6, -19.5);
     for (let i = 0; i < 3; i++) addBox(g, 10, 0.6, 0.9, MAT.standBlue, 26, 0.7 + i * 0.8, -20.4 + i * 0.9, { ns: true });
-    addCyl(g, 4.4, 0.1, M(0x2f7fa8, 0.4), 30, 0.12, -9, { low: true });
-    addCyl(g, 2.1, 0.16, greenMat, 30, 0.18, -9, { ns: true });
-    addCyl(g, 0.03, 2.0, MAT.white, 30, 1.15, -9, { low: true });
-    addBox(g, 0.6, 0.4, 0.04, M(0xe0504a, 0.7), 30.3, 1.95, -9, { ns: true });
+    addCyl(g, 4.2, 0.1, M(0x2f7fa8, 0.4), 29.2, 0.12, -9, { low: true });
+    addCyl(g, 2.1, 0.16, greenMat, 29.2, 0.18, -9, { ns: true });
+    addCyl(g, 0.03, 2.0, MAT.white, 29.2, 1.15, -9, { low: true });
+    addBox(g, 0.6, 0.4, 0.04, M(0xe0504a, 0.7), 29.5, 1.95, -9, { ns: true });
   }
 }
 
@@ -10382,11 +10708,11 @@ function hudIncome(amount) {
   if (m) { m.classList.remove('bump'); void m.offsetWidth; m.classList.add('bump'); }
 }
 let toastTimer = null;
-function toast(msg) {
+function toast(msg, ms) {
   const el = document.getElementById('toast');
   el.textContent = msg; el.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms || 2600);
 }
 function onReviewsChanged() { reviewsDirty = true; }
 function onStarUp(stars) {
@@ -10595,6 +10921,7 @@ function actBuild(type, key) {
   if (!selTarget) return;
   const T = type === 'room' ? ROOM_TYPES[key] : type === 'outdoor' ? OUTDOOR_TYPES[key] : FACILITY_TYPES[key];
   if (!T) return;
+  if (type === 'outdoor' && T.legacyPlot) { Sound.error(); toast('워터파크·골프장은 섬 외곽 초대형 랜드마크에서 지어 주세요'); return; }
   if (T.reqStars > starCount()) { Sound.error(); toast(`★${T.reqStars} 등급이 필요해요`); return; }
   if (T.roofOnly && selTarget.kind === 'slot' && !isTopFloorOf(selTarget.level)) { Sound.error(); toast('루프탑 시설은 그 건물의 최상층(옥상)에만 지을 수 있어요'); return; }
   if (state.money < T.cost) { Sound.error(); toast(`자금이 부족해요 (${fmtW(T.cost - state.money)} 부족)`); return; }
@@ -10888,6 +11215,7 @@ function applyLayoutChange(bldg, newKey) {
 }
 function actExpandWing(lv, side) {
   const f = state.floors[lv]; if (!f || !f.unlocked || lv === 0) return;
+  if (!canExtendWing(lv)) { Sound.error(); toast('신관은 부지 폭에 꽉 차 있어 가로 날개를 뻗을 수 없어요 (본관 층만 가능)'); return; }
   if (!f.wings) f.wings = { e: 0, w: 0 };
   const cur = (f.wings[side] | 0); if (cur >= 2) return;
   const step = cur;
@@ -10920,15 +11248,19 @@ function renderFloorCard(lv) {
   let h = `<div class="rowcard"><div class="rc-top"><span class="opt-ic">🏗</span><b>${b ? annexShort(b) + ' ' : ''}${d.bldg ? (d.aIdx + 1) + 'F' : d.label}</b><span class="lvlbadge">슬롯 ${FLOOR_DEFS[lv].slots.length}개</span></div>
     <div class="rc-status">${sk.icon} ${sk.name} · ${LAYOUT_DEFS[lay].icon} ${LAYOUT_DEFS[lay].name}${nWing ? ` · 날개 슬롯 ${nWing}개` : ''}</div>
     <p class="note">객실 ${nRoom} · 시설 ${nFac} · 빈 슬롯 ${nEmpty}</p></div>`;
-  h += `<div class="sec-h">🪟 가로 날개 증축 (옆으로 넓히기 · 단계당 슬롯 +2개)</div>`;
-  [['w', '⬅ 왼쪽(서) 날개'], ['e', '오른쪽(동) 날개 ➡']].forEach(([side, nm]) => {
-    const cur = ((f.wings && f.wings[side]) | 0);
-    if (cur >= 2) { h += `<div class="perk on"><span class="pk">✅</span><span>${nm} 2단계 완성 (슬롯 +4개)</span></div>`; return; }
-    const cost = wingCost(lv, cur); const need = WING_STARS[cur];
-    const ok = starCount() >= need && state.money >= cost;
-    h += `<button class="btn gold" style="margin-top:6px" onclick="actExpandWing(${lv}, '${side}')" ${ok ? '' : 'disabled'}>🪟 ${nm} ${cur + 1}단계 증축 · ${fmtW(cost)}${starCount() < need ? ` (★${need} 필요)` : (state.money < cost ? ` (자금 ${fmtW(cost - state.money)} 부족)` : '')}</button>`;
-  });
-  h += `<p class="note">가로 날개는 그 층의 복도·객실을 좌·우로 이어 붙여 건물 폭과 실제 객실 슬롯을 늘려요. 3D 층도 옆으로 넓어집니다.</p>`;
+  if (canExtendWing(lv)) {
+    h += `<div class="sec-h">🪟 가로 날개 증축 (옆으로 넓히기 · 단계당 슬롯 +2개)</div>`;
+    [['w', '⬅ 왼쪽(서) 날개'], ['e', '오른쪽(동) 날개 ➡']].forEach(([side, nm]) => {
+      const cur = ((f.wings && f.wings[side]) | 0);
+      if (cur >= 2) { h += `<div class="perk on"><span class="pk">✅</span><span>${nm} 2단계 완성 (슬롯 +4개)</span></div>`; return; }
+      const cost = wingCost(lv, cur); const need = WING_STARS[cur];
+      const ok = starCount() >= need && state.money >= cost;
+      h += `<button class="btn gold" style="margin-top:6px" onclick="actExpandWing(${lv}, '${side}')" ${ok ? '' : 'disabled'}>🪟 ${nm} ${cur + 1}단계 증축 · ${fmtW(cost)}${starCount() < need ? ` (★${need} 필요)` : (state.money < cost ? ` (자금 ${fmtW(cost - state.money)} 부족)` : '')}</button>`;
+    });
+    h += `<p class="note">가로 날개는 그 층의 복도·객실을 좌·우로 이어 붙여 건물 폭과 실제 객실 슬롯을 늘려요. 3D 층도 옆으로 넓어집니다.</p>`;
+  } else {
+    h += `<p class="note">🏢 신관은 부지 폭에 꽉 차 있어 가로 날개는 <b>본관(타워) 층</b>에서만 증축할 수 있어요. 신관은 평면 모양(ㄱ·ㄷ·＋자)과 층 증축으로 넓히세요.</p>`;
+  }
   h += `<div class="sec-h">🚪 이 층 슬롯 (${FLOOR_DEFS[lv].slots.length}개)</div>`;
   FLOOR_DEFS[lv].slots.forEach((sd, i) => {
     const bt = f.slots[i] && f.slots[i].built; const T = bt ? typeDef(bt) : null;
@@ -11171,7 +11503,7 @@ function renderBuildHub() {
     const asc = an ? (ANNEX_SKELETONS[an.skel] || ANNEX_SKELETONS.glass) : null;
     h += `<button class="opt" onclick="onPickPlot(${P.id})">
       <span class="opt-ic">${isAnx ? asc.icon : (b ? T.icon : '🌳')}</span>
-      <span class="opt-main"><b>부지 ${P.code} · ${P.name}</b><small>${isAnx ? `${annexName(b.annexId)} · ${Math.max(0, annexTopIdx(b.annexId)) + 1}층 신관` : (b ? T.desc : '워터파크 · 스키장 · 골프장 · 정원·야외풀 · 신관 건설')}</small><em>${isAnx ? '탭하여 신관 관리 · 층 증축 · 스카이브리지 · 리모델링' : (b ? `${T.name} · Lv.${b.lvl || 1}` : '＋ 비어 있음 · 탭하여 건설')}</em></span>
+      <span class="opt-main"><b>부지 ${P.code} · ${P.name}</b><small>${isAnx ? `${annexName(b.annexId)} · ${Math.max(0, annexTopIdx(b.annexId)) + 1}층 신관` : (b ? T.desc : '플라워 가든 · 스키장 · 신관 건설')}</small><em>${isAnx ? '탭하여 신관 관리 · 층 증축 · 스카이브리지 · 리모델링' : (b ? `${T.name} · Lv.${b.lvl || 1}` : '＋ 비어 있음 · 탭하여 건설')}</em></span>
       <span class="opt-cost">${isAnx ? '관리 ›' : (b ? 'Lv.' + (b.lvl || 1) : '＋')}</span></button>`;
   }
   const empties = [];
@@ -11278,7 +11610,7 @@ function renderBuildOptions(kind, level, si, def) {
         <span class="opt-cost">${locked ? '★' + T.reqStars + ' 필요' : fmtW(T.cost)}</span></button>`;
     }
   }
-  h += `<p class="note">${kind === 'plot' ? '야외 부지는 워터파크 · 스키장 · 골프장 · 정원·야외풀을 어느 부지에나 자유롭게 지을 수 있어요. 나중에 스타일 변경·업그레이드·철거도 가능!' : '객실과 부대시설은 어느 슬롯에나 자유롭게 지을 수 있고, 나중에 철거하거나 인테리어 스타일을 바꿀 수 있어요.'}</p>
+  h += `<p class="note">${kind === 'plot' ? '야외 부지는 플라워 가든 · 스키장을 어느 부지에나 지을 수 있어요. 나중에 스타일 변경·업그레이드·철거도 가능!<br>🌊 ⛳ <b>워터파크 · 골프장</b>은 섬 외곽 <b>초대형 랜드마크</b>에서 크게 지어요 (같은 시설이 두 번 생기지 않도록 야외 부지 목록에서는 정리했어요).' : '객실과 부대시설은 어느 슬롯에나 자유롭게 지을 수 있고, 나중에 철거하거나 인테리어 스타일을 바꿀 수 있어요.'}</p>
   <button class="btn" style="margin-top:8px" onclick="actBuildBack()">← 건설 허브로</button>`;
   return h;
 }
@@ -12206,6 +12538,11 @@ async function initGame() {
     setPreset('hotel', true);
     refreshHUD(true);
     settleOfflineOnBoot();
+    if (state._plotDedupe && state._plotDedupe.refund > 0) {
+      const dd = state._plotDedupe;
+      setTimeout(() => toast(`🧹 중복이던 야외 시설 ${dd.count}곳을 정리하고 건설비 ${fmtW(dd.refund)}을 돌려드렸어요! 워터파크·골프장은 섬 외곽 초대형 랜드마크에서 즐겨 주세요`, 6500), 1000);
+    }
+    state._plotDedupe = null;
     lastT = performance.now();
     if (window.__htHideBoot) window.__htHideBoot();
     if (window.__htStage) window.__htStage('ready');
