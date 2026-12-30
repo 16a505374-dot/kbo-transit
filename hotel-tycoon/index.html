@@ -3871,12 +3871,11 @@ function buildThemeCity() {
   });
   // 3차: 확장 부지 앞쪽(도로 번도 101 너머)을 채우는 좌·우 저츰 빌딩 (정문·경기장 시점 중심부는 비워 둠)
   [[-68, 108], [68, 108], [-96, 124], [96, 124], [-68, 148], [68, 148]].forEach(([x, z], i) => addCityBuilding(g, x, z, 12 + (i % 3) * 2, 11 + (i % 4) * 4, 11 + (i % 2) * 3, bi++));
-  // 3차: 스포츠 단지 앞(남쪽 z 108~128) 저층 빌딩 – 경기장·정문 시점 아래쪽 빈 도로를 채운다 (중앙 진입축 x≈-4 은 비워 둠)
-  [{ z: 110, n: 7, minH: 6, maxH: 11 }, { z: 130, n: 7, minH: 8, maxH: 15 }].forEach(r => {
+  // 3차: 스포츠 단지 앞(남쪽 z 108~128) 저층 빌딩 – 경기장·정문 시점 아래쪽 빈 도로를 채운다
+  [{ z: 112, n: 7, minH: 6, maxH: 10 }, { z: 130, n: 7, minH: 8, maxH: 14 }].forEach(r => {
     for (let i = 0; i < r.n; i++) {
-      const x = -72 + i * 24 + (rng() - 0.5) * 4;
-      if (Math.abs(x + 4) < 12) continue;
-      addCityBuilding(g, x, r.z + (rng() - 0.5) * 4, 9 + rng() * 5, r.minH + rng() * (r.maxH - r.minH), 9 + rng() * 4, bi++);
+      const x = -72 + i * 24 + (rng() - 0.5) * 2;
+      addCityBuilding(g, x, r.z + (rng() - 0.5) * 3, 10 + rng() * 4, r.minH + rng() * (r.maxH - r.minH), 9 + rng() * 3, bi++);
     }
   });
 }
