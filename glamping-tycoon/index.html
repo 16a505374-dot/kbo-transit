@@ -11,8 +11,8 @@
 <title>🏕️ 캠프 그랜드: 글램핑·캠핑장 타이쿤 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;color:#f4efe2;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;touch-action:none}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;color:#f4efe2;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none;cursor:grab}
 #bubbles,#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 .bub{position:absolute;transform:translate(-50%,-100%);background:rgba(18,26,22,.86);border:1px solid rgba(243,207,122,.55);color:#fff6df;padding:4px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:bubIn .18s ease-out}
 .bub i{font-style:normal;margin-right:3px}
@@ -28,7 +28,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;colo
 .brand b{display:block;font-size:13px;letter-spacing:-.2px;color:#fff3d6;white-space:nowrap}
 .brand small{display:block;font-size:10.5px;color:#bfd2a8;margin-top:1px;white-space:nowrap}
 .speeds{display:flex;gap:3px;background:rgba(14,24,18,.78);border:1px solid rgba(243,207,122,.28);border-radius:14px;padding:3px;pointer-events:auto}
-.speeds button{min-width:38px;height:34px;border:0;border-radius:11px;background:transparent;color:#cfe0c0;font-weight:800;font-size:12.5px;font-family:inherit}
+.speeds button{min-width:40px;height:38px;border:0;border-radius:11px;background:transparent;color:#cfe0c0;font-weight:800;font-size:12.5px;font-family:inherit;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .speeds button.on{background:linear-gradient(135deg,#f0c368,#c98a34);color:#23180a;box-shadow:0 2px 8px rgba(240,195,104,.4)}
 .moneybox{background:linear-gradient(135deg,rgba(22,36,28,.9),rgba(14,24,18,.82));border:1px solid rgba(243,207,122,.4);border-radius:14px;padding:5px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);flex:1;min-width:0}
 .moneybox small{display:block;font-size:10px;color:#a9c094;letter-spacing:.3px}
@@ -45,28 +45,28 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;colo
 .evbadge.mission{border-color:rgba(120,225,190,.6);color:#c8ffe8;background:linear-gradient(135deg,rgba(16,48,38,.92),rgba(10,28,22,.9));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 24px)}
 .evbadge:not(.mission){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 24px)}
 
-#sideBtns{position:fixed;right:8px;top:50%;transform:translateY(-56%);z-index:28;display:flex;flex-direction:column;gap:8px}
-.round{width:48px;height:48px;border-radius:16px;border:1px solid rgba(243,207,122,.35);background:rgba(16,28,21,.82);color:#f4efe2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:0}
+#sideBtns{position:fixed;right:8px;top:50%;transform:translateY(-56%);z-index:28;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.round{pointer-events:auto;width:48px;height:48px;border-radius:16px;border:1px solid rgba(243,207,122,.35);background:rgba(16,28,21,.82);color:#f4efe2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:0;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .round span{font-size:18px;line-height:1}
 .round small{font-size:9.5px;color:#c9d8b8;font-weight:700}
 .round:active{transform:scale(.94)}
 
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:32;display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(8,14,11,.92),rgba(8,14,11,.55) 70%,transparent);pointer-events:none}
-.dockbtn{pointer-events:auto;flex:1;height:52px;border-radius:16px;border:1px solid rgba(243,207,122,.32);background:linear-gradient(180deg,rgba(34,50,38,.95),rgba(18,30,22,.95));color:#fff3d6;font-family:inherit;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.dockbtn{pointer-events:auto;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;flex:1;height:52px;border-radius:16px;border:1px solid rgba(243,207,122,.32);background:linear-gradient(180deg,rgba(34,50,38,.95),rgba(18,30,22,.95));color:#fff3d6;font-family:inherit;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .dockbtn span{font-size:18px}
 .dockbtn:active{transform:scale(.97)}
 .dockbtn.on{border-color:#f0c368;box-shadow:0 0 0 1px rgba(240,195,104,.5),0 4px 16px rgba(240,195,104,.25)}
 
-#sheet{position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,#1a2a20,#111d16);border-top:1px solid rgba(243,207,122,.45);border-radius:22px 22px 0 0;max-height:76vh;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom);transition:transform .24s cubic-bezier(.2,.8,.3,1)}
+#sheet{touch-action:manipulation;position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,#1a2a20,#111d16);border-top:1px solid rgba(243,207,122,.45);border-radius:22px 22px 0 0;max-height:76vh;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom);transition:transform .24s cubic-bezier(.2,.8,.3,1)}
 #sheet.hidden{transform:translateY(105%);pointer-events:none}
 .sheet-head{position:relative;padding:14px 14px 8px;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
 .sheet-handle{position:absolute;left:50%;top:6px;width:42px;height:4px;border-radius:4px;background:rgba(243,207,122,.4);transform:translateX(-50%)}
 .sheet-head h2{margin:0;font-size:17px;color:#ffe9b8;letter-spacing:-.2px}
-.xbtn{width:34px;height:34px;border-radius:12px;border:1px solid rgba(243,207,122,.3);background:rgba(255,255,255,.06);color:#f4efe2;font-size:15px;font-weight:800}
-.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 16px;touch-action:pan-y}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.xbtn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(243,207,122,.3);background:rgba(255,255,255,.06);color:#f4efe2;font-size:15px;font-weight:800;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 16px;touch-action:manipulation;overscroll-behavior:contain}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:1px solid rgba(160,200,140,.25);background:rgba(255,255,255,.05);color:#cfe0c0;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:12.5px;min-height:38px}
+.tab{flex:0 0 auto;border:1px solid rgba(160,200,140,.25);background:rgba(255,255,255,.05);color:#cfe0c0;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:12.5px;min-height:40px;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .tab.on{background:linear-gradient(135deg,#f0c368,#c98a34);color:#23180a;border-color:transparent}
 .card{background:rgba(255,255,255,.055);border:1px solid rgba(160,200,140,.18);border-radius:16px;padding:11px 12px;margin-bottom:8px}
 .card.head{display:flex;gap:11px;align-items:flex-start}
@@ -77,13 +77,13 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;colo
 .badge.g{border-color:rgba(243,207,122,.6);color:#ffe08a}
 .badge.r{border-color:rgba(255,140,120,.6);color:#ffb0a0}
 .badge.b{border-color:rgba(120,200,255,.55);color:#a6dcff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:0 13px;border-radius:12px;border:1px solid rgba(243,207,122,.35);background:rgba(255,255,255,.07);color:#fff3d6;font-family:inherit;font-weight:800;font-size:12.5px;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 13px;border-radius:12px;border:1px solid rgba(243,207,122,.35);background:rgba(255,255,255,.07);color:#fff3d6;font-family:inherit;font-weight:800;font-size:12.5px;white-space:nowrap;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .btn:active{transform:scale(.96)}
 .btn.gold{background:linear-gradient(135deg,#f0c368,#c98a34);color:#23180a;border-color:transparent}
 .btn.ghost{background:transparent}
 .btn.danger{border-color:rgba(255,120,100,.5);color:#ffb4a6}
 .btn:disabled,.btn.dis{opacity:.42;filter:grayscale(.5)}
-.btn.sm{min-height:34px;padding:0 10px;font-size:11.5px;border-radius:10px}
+.btn.sm{min-height:40px;padding:0 12px;font-size:12px;border-radius:11px}
 .btn.wide{width:100%}
 .rowbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -93,7 +93,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;colo
 .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8fd48a,#f0c368)}
 .note{font-size:11px;color:#9fb590;line-height:1.5;margin-top:6px}
 .pricegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.plvl{border:1px solid rgba(160,200,140,.25);border-radius:12px;padding:7px 2px;text-align:center;background:rgba(255,255,255,.04);color:#cfe0c0;font-family:inherit;font-weight:800;font-size:11px;min-height:56px}
+.plvl{border:1px solid rgba(160,200,140,.25);border-radius:12px;padding:7px 2px;text-align:center;background:rgba(255,255,255,.04);color:#cfe0c0;font-family:inherit;font-weight:800;font-size:11px;min-height:56px;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .plvl b{display:block;font-size:16px}
 .plvl.on{background:linear-gradient(135deg,#f0c368,#c98a34);color:#23180a;border-color:transparent}
 .pdot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -103,12 +103,12 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;colo
 
 .overlay{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(6,12,9,.72);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .overlay.hidden,.hidden{display:none!important}
-.tp-card,.of-card,.ms-card,.be-card{width:100%;max-width:420px;background:linear-gradient(180deg,#1d2e23,#121e17);border:1px solid rgba(243,207,122,.5);border-radius:22px;padding:18px 16px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:88vh;overflow-y:auto}
+.tp-card,.of-card,.ms-card,.be-card{width:100%;max-width:420px;background:linear-gradient(180deg,#1d2e23,#121e17);border:1px solid rgba(243,207,122,.5);border-radius:22px;padding:18px 16px 16px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:manipulation;overscroll-behavior:contain}
 .tp-ic{font-size:40px;text-align:center;line-height:1}
 .tp-card h2{margin:6px 0 4px;text-align:center;font-size:19px;color:#ffe9b8}
 .tp-card p{margin:0 0 12px;text-align:center;font-size:12.5px;color:#c3d4b4;line-height:1.5}
 .theme-opts{display:flex;flex-direction:column;gap:8px}
-.topt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid rgba(243,207,122,.32);border-radius:16px;background:rgba(255,255,255,.05);color:#f4efe2;padding:11px 12px;font-family:inherit;min-height:62px}
+.topt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:1px solid rgba(243,207,122,.32);border-radius:16px;background:rgba(255,255,255,.05);color:#f4efe2;padding:11px 12px;font-family:inherit;min-height:62px;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .topt:active{transform:scale(.98)}
 .topt .t-ic{font-size:28px;width:42px;text-align:center}
 .topt b{display:block;font-size:14.5px;color:#fff3d6}
@@ -5947,22 +5947,51 @@ function floatMoney(amount, wx, wy, wz) {
 }
 
 /* ---------- 포인터 ---------- */
-const pointers = new Map();
-let dragMoved = 0, dragStart = null, pinchPrev = 0, panPrev = null;
+/* pointers/dragMoved/dragStart/pinchPrev/panPrev/_pointerBusy: 아래 '- 포인터 (iOS Safari 터치 호환 강화)' 블록에서 선언 */
 function panBy(dx, dy) {
   const k = cam.radius * 0.0017;
   const sa = Math.sin(cam.az), ca = Math.cos(cam.az);
   cam.target.x += (-ca * dx - sa * dy) * k;
   cam.target.z += (sa * dx - ca * dy) * k;
 }
+/* ---------- 포인터 (iOS Safari 터치 호환 강화) ---------- */
+const pointers = new Map();
+let dragMoved = 0, dragStart = null, pinchPrev = 0, panPrev = null;
+let _pointerBusy = 0;                       // 손가락이 화면에 닿아 있는 동안 1 이상 (리렌더·타이머 갱신을 잠시 멈춤)
+const TAP_MOVE_MAX = 14;                    // 탭으로 인정하는 손가락 총 이동량(px) — 손가락 미세 흔들림 허용
+const TAP_TIME_MAX = 1600;                  // 천천히 누르고 떼도 탭으로 인정
+const CAM_DEADZONE = 3;                     // 이 이상 움직여야 카메라를 돌림(탭 중 미세 흔들림 방지)
 function bindPointer() {
   const canvas = $('scene');
+  const endPtr = e => {
+    if (!pointers.has(e.pointerId)) return;
+    const p = pointers.get(e.pointerId);
+    pointers.delete(e.pointerId);
+    _pointerBusy = Math.max(0, _pointerBusy - 1);
+    if (pointers.size < 2) { pinchPrev = 0; panPrev = null; }
+    if (pointers.size === 0) {
+      const ds = dragStart; dragStart = null;
+      const moved = Math.max(dragMoved, (p && p.path) || 0);
+      dragMoved = 0;
+      if (ds && e.type === 'pointerup') {
+        const dtMs = performance.now() - ds.t;
+        if (moved <= TAP_MOVE_MAX && dtMs <= TAP_TIME_MAX) {
+          const tx = (e.clientX !== undefined) ? e.clientX : ds.x, ty = (e.clientY !== undefined) ? e.clientY : ds.y;
+          handleTap(tx, ty);
+        }
+      }
+    }
+  };
   canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+    if (e.cancelable) e.preventDefault();      // iOS: 고스트 마우스·롱프레스 선택 방지
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button });
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button, path: 0 });
+    _pointerBusy++;
     Sound.unlock();
     if (pointers.size === 1) { dragMoved = 0; dragStart = { x: e.clientX, y: e.clientY, t: performance.now(), button: e.button }; camTween = null; }
     if (pointers.size === 2) {
+      dragStart = null; dragMoved = 0;        // 두 손가락 = 핀치/이동(탭 아님)
       const ps = [...pointers.values()];
       pinchPrev = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
       panPrev = { x: (ps[0].x + ps[1].x) / 2, y: (ps[0].y + ps[1].y) / 2 };
@@ -5971,8 +6000,9 @@ function bindPointer() {
   canvas.addEventListener('pointermove', e => {
     const p = pointers.get(e.pointerId); if (!p) return;
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
+    if (!dx && !dy) return;
     p.x = e.clientX; p.y = e.clientY;
-    if (pointers.size === 2) {
+    if (pointers.size >= 2) {
       const ps = [...pointers.values()];
       const dist = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
       if (pinchPrev > 0 && dist > 10) cam.radius *= pinchPrev / dist;
@@ -5980,38 +6010,58 @@ function bindPointer() {
       const mx = (ps[0].x + ps[1].x) / 2, my = (ps[0].y + ps[1].y) / 2;
       if (panPrev) panBy(mx - panPrev.x, my - panPrev.y);
       panPrev = { x: mx, y: my };
-      dragMoved += 30; return;
+      dragMoved += 30; dragStart = null; return;
     }
-    dragMoved += Math.abs(dx) + Math.abs(dy);
-    if (dragStart && dragStart.button === 2) { panBy(dx, dy); return; }
+    p.path = (p.path || 0) + Math.abs(dx) + Math.abs(dy);
+    dragMoved = p.path;
+    if (dragMoved <= CAM_DEADZONE) return;     // 데드존 안의 미세 흔들림은 탭 후보로 둔다
+    if ((dragStart && dragStart.button === 2) || e.buttons === 2) { panBy(dx, dy); return; }
     cam.az -= dx * 0.0055;
     cam.el = clamp(cam.el + dy * 0.0045, 0.08, 1.3);
   });
-  const endPtr = e => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) { pinchPrev = 0; panPrev = null; }
-    if (pointers.size === 0 && dragStart) {
-      const dtMs = performance.now() - dragStart.t;
-      if (dragMoved < 9 && dtMs < 650 && e.type === 'pointerup') handleTap(e.clientX, e.clientY);
-      dragStart = null;
-    }
-  };
   canvas.addEventListener('pointerup', endPtr);
   canvas.addEventListener('pointercancel', endPtr);
+  canvas.addEventListener('lostpointercapture', endPtr);   // 손가락이 캔버스를 벗어나 취소돼도 포인터 상태가 남지 않게
   canvas.addEventListener('wheel', e => { e.preventDefault(); camTween = null; cam.radius = clamp(cam.radius * Math.exp(e.deltaY * 0.0011), 12, 300); }, { passive: false });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
+  document.addEventListener('gesturechange', e => e.preventDefault());
+  // 포인터 이벤트가 없는 구형 iOS 대비: 캔버스에서만 기본 제스처를 막는다
+  canvas.addEventListener('touchstart', e => { if (!window.PointerEvent && e.cancelable) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { if (!window.PointerEvent && e.cancelable) e.preventDefault(); }, { passive: false });
 }
 const raycaster = new THREE.Raycaster();
 const _ndc = new THREE.Vector2();
+/* 모바일 손가락 히트 반경 확장: 정밀 레이캐스트가 빗나가면 화면 투영 거리로 가장 가까운 부지를 찾는다 */
+function pickNearby(cx, cy) {
+  if (!camera) return null;
+  const H = window.innerHeight || 1;
+  const tanF = Math.tan(camera.fov * Math.PI / 360);
+  let best = null, bestD = 1e9;
+  for (let i = 0; i < pickables.length; i++) {
+    const o = pickables[i]; const pk = o.userData && o.userData.pick; if (!pk) continue;
+    if (o.parent && o.parent.visible === false) continue;
+    const pr = projectToScreen(o.position.x, o.position.y, o.position.z);
+    if (!pr || !pr.vis) continue;
+    const dist = Math.max(1, camera.position.distanceTo(o.position));
+    const pxPerUnit = (H / 2) / (dist * tanF);
+    const rx = (Math.abs(o.scale.x) * 0.5) * pxPerUnit + 16;
+    const ry = (Math.abs(o.scale.y) * 0.5) * pxPerUnit + 16;
+    const nx = Math.abs(cx - pr.x) / Math.max(18, rx), ny = Math.abs(cy - pr.y) / Math.max(18, ry);
+    const d = Math.max(nx, ny);
+    if (d <= 1 && d < bestD) { bestD = d; best = pk; }
+  }
+  return best;
+}
 function handleTap(cx, cy) {
   _ndc.x = (cx / window.innerWidth) * 2 - 1;
   _ndc.y = -(cy / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(_ndc, camera);
   const hits = raycaster.intersectObjects(pickables, false);
-  for (const h of hits) {
-    const pk = h.object.userData.pick; if (!pk) continue;
+  let pk = null;
+  for (const h of hits) { if (h.object && h.object.userData && h.object.userData.pick) { pk = h.object.userData.pick; break; } }
+  if (!pk) pk = pickNearby(cx, cy);
+  if (pk) {
     if (pk.lodge !== undefined) { Sound.click(); onPickLodge(pk.lodge); return; }
     if (pk.fac !== undefined) { Sound.click(); onPickFac(pk.fac); return; }
     if (pk.infra !== undefined) { Sound.click(); onPickInfra(pk.infra); return; }
@@ -6025,7 +6075,7 @@ function clearSelection() { selTarget = null; demolisAsk = false; if (openPanel)
 function selectLodge(i) { selTarget = { kind: 'lodge', idx: i }; buildSel = null; openPanel = null; openSheet(); }
 function selectFac(i) { selTarget = { kind: 'fac', idx: i }; buildSel = null; openPanel = null; openSheet(); }
 function openSheet() { const s = $('sheet'); s.classList.remove('hidden'); renderSheet(); updateDock(); }
-function closeSheet() { $('sheet').classList.add('hidden'); openPanel = null; selTarget = null; buildSel = null; demolisAsk = false; updateDock(); }
+function closeSheet() { $('sheet').classList.add('hidden'); openPanel = null; selTarget = null; buildSel = null; demolisAsk = false; const b = $('sheetBody'); if (b) { b.__ctx = ''; b.__html = ''; b.scrollTop = 0; } updateDock(); }
 function onDock(panel) {
   Sound.unlock(); Sound.click();
   if (openPanel === panel && !selTarget) { closeSheet(); return; }
@@ -6074,13 +6124,20 @@ function renderSheet() {
   } else if (openPanel === 'build') { t = '건설'; html = renderBuildPanel(); }
   else if (openPanel === 'manage') { t = '경영'; html = renderManagePanel(); }
   else if (openPanel === 'settings') { t = '설정'; html = renderSettingsPanel(); }
-  title.textContent = t;
+  if (title.textContent !== t) title.textContent = t;
+  // 같은 패널·같은 내용이면 DOM을 그대로 둔다 — iOS 사파리에서 리렌더로 버튼이 갈아끼워져 탭이 씹히거나 스크롤이 튀는 문제 방지
+  const ctxKey = [t, selTarget ? selTarget.kind + ':' + selTarget.idx : 'p:' + (openPanel || ''), openPanel === 'build' ? sheetTab : (openPanel === 'manage' ? manageTab : ''), (uiRemodelFor | 0), demolisAsk ? 'd' : '', resetAsk ? 'r' : '', prestigeAsk ? 'p' : ''].join('|');
+  if (body.__html === html && body.__ctx === ctxKey) return;
+  const sameCtx = body.__ctx === ctxKey;
+  const st = body.scrollTop;
   body.innerHTML = html;
+  body.__html = html; body.__ctx = ctxKey;
+  body.scrollTop = sameCtx ? st : 0;
 }
 let _sheetQueued = false;
 function queueSheetRender() {
   if (_sheetQueued) return; _sheetQueued = true;
-  requestAnimationFrame(() => { _sheetQueued = false; if (!$('sheet').classList.contains('hidden')) renderSheet(); });
+  requestAnimationFrame(() => { _sheetQueued = false; if (!$('sheet').classList.contains('hidden') && _pointerBusy === 0) renderSheet(); });
 }
 
 /* ---- 건설 패널 ---- */
@@ -6503,7 +6560,7 @@ function renderMissionModal() {
     h += `<div class="rowbtn"><button class="btn gold wide ${done ? '' : 'dis'}" onclick="actClaimMission(); renderMissionModal();">🎁 보상 받기 (${fmtW(d.reward.money)} + 경험치 ${d.reward.xp})</button></div></div>`;
   }
   h += `<div class="rowbtn"><button class="btn wide" onclick="closeMissionModal()">닫기</button></div>`;
-  body.innerHTML = h;
+  if (body.__html !== h) { const st = body.scrollTop; body.innerHTML = h; body.__html = h; body.scrollTop = st; }
 }
 
 /* ---------- 오프라인 수익 ---------- */
@@ -6618,9 +6675,11 @@ function loop(now) {
     }
     _hudT += dt;
     if (_hudT > 0.25) { _hudT = 0; refreshHUD(); }
-    if (openPanel === 'manage' && !selTarget) { _sheetT += dt; if (_sheetT > 1.3) { _sheetT = 0; renderSheet(); } }
-    if (openPanel === 'settings' && !selTarget) { _sheetT += dt; if (_sheetT > 3) { _sheetT = 0; renderSheet(); } }
-    if (missionModalOpen) { _sheetT += dt; if (_sheetT > 0.6) { _sheetT = 0; renderMissionModal(); } }
+    if (_pointerBusy === 0) {
+      if (openPanel === 'manage' && !selTarget) { _sheetT += dt; if (_sheetT > 1.3) { _sheetT = 0; renderSheet(); } }
+      if (openPanel === 'settings' && !selTarget) { _sheetT += dt; if (_sheetT > 3) { _sheetT = 0; renderSheet(); } }
+      if (missionModalOpen) { _sheetT += dt; if (_sheetT > 1.2) { _sheetT = 0; renderMissionModal(); } }
+    }
   } catch (e) {
     _loopDead = true;
     if (window.__gtFail) window.__gtFail((e && e.message) ? e.message : String(e), e);
