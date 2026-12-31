@@ -434,7 +434,7 @@ function lodgeName(key) {
   return (LODGE_TYPES[key] || {}).name || key;
 }
 
-/* ---------- 시그니처 부대시설 (6종 · 각 1곳씩 짓는 전용 시설) ---------- */
+/* ---------- 시그니처 부대시설 (7종 · 각 1곳씩 짓는 전용 시설) ---------- */
 const FACILITY_TYPES = {
   bbq: {
     name: '숯불 바베큐장', icon: '🍖', cost: 1300, fee: 34, appeal: 1.9, upkeep: 9, dwell: 6, reqStars: 1, upgrade: [520, 1040],
@@ -460,10 +460,15 @@ const FACILITY_TYPES = {
     name: '숲속 산책로·짚라인', icon: '🥾', cost: 1500, fee: 30, appeal: 2.0, upkeep: 8, dwell: 6, reqStars: 1, upgrade: [580, 1150],
     levels: ['산책로', '출렁다리', '짚라인'], desc: '솔바람 산책로와 숲속 모험', bubble: ['🥾', '숲이 상쾌해!'], sign: 'FOREST TRAIL',
   },
+  fishing: {
+    name: '호수 낚시터 (세상 낚시광)', icon: '🎣', cost: 1650, fee: 30, appeal: 2.2, upkeep: 10, dwell: 7, reqStars: 1, upgrade: [650, 1300],
+    levels: ['좌대 데크', '낚시 용품점', '월척 낚시터'], desc: '수변 좌대에서 즐기는 손맛 · 미끼·장비 대여까지 쏠쏠한 용품 매출', bubble: ['🎣', '입질 왔다!'], sign: 'LAKE FISHING',
+    dedicated: true, gear: [0.30, 0.60, 0.85], fish: ['붕어', '송어', '산천어', '잉어', '쏘가리', '메기'], bigFish: ['월척 붕어', '왕 송어', '월척 산천어'], where: '숙소 뒤 수변 낚시터 부지 전용',
+  },
 };
-const FACILITY_ORDER = ['bbq', 'bonfire', 'onsen', 'store', 'lake', 'forest'];
+const FACILITY_ORDER = ['bbq', 'bonfire', 'onsen', 'store', 'lake', 'forest', 'fishing'];
 
-/* ---------- 부지 좌표 (숙소 12 · 부대시설 6) ---------- */
+/* ---------- 부지 좌표 (숙소 12 · 부대시설 7) ---------- */
 /* 뒤쪽(북, z<0)이 바다·계곡·설산 전망, 앞쪽(z>0)이 입구.
    모든 부지·도로·인프라·가로수·가로등 좌표는 validateLayout() 이 수치로 검사한다. */
 function _mkRow(prefix, names, zc, w, d, kind) {
@@ -477,9 +482,13 @@ const PLOT_DEFS = [
 const PLOT_NAMES_OCEAN = ['오션 1번', '오션 2번', '오션 3번', '오션 4번', '오션 5번', '오션 6번'];
 const FAC_PLOT_DEFS = (function () {
   const xs = [-39.5, -26.5, -13.5, 13.5, 26.5, 39.5];
-  return xs.map((cx, i) => ({ id: i, code: 'F' + (i + 1), name: '부대시설 부지 ' + (i + 1), cx, cz: 13, w: 11, d: 10, kind: 'fac' }));
+  const arr = xs.map((cx, i) => ({ id: i, code: 'F' + (i + 1), name: '부대시설 부지 ' + (i + 1), cx, cz: 13, w: 11, d: 10, kind: 'fac' }));
+  /* F7: 수변(호숫가) 낚시터 전용 부지 — 숙소 B5 뒤 해변·호반 (z -35.55~-29.55).
+     기존 숙소(B5 x 21~32, z -29~-17)·도로·가로수·가로등과 겹침 0. */
+  arr.push({ id: 6, code: 'F7', name: '수변 낚시터 부지', cx: 26.5, cz: -32.55, w: 11, d: 6, kind: 'fac', only: 'fishing' });
+  return arr;
 })();
-/* 편의: plotDef(i) — i<12 숙소, 12~17 부대시설 */
+/* 편의: plotDef(i) — i<12 숙소, 12~18 부대시설 */
 function plotDef(i) { return i < PLOT_DEFS.length ? PLOT_DEFS[i] : FAC_PLOT_DEFS[i - PLOT_DEFS.length]; }
 
 /* ---------- 도로 (축 정렬 사각형: x0,x1,z0,z1) ---------- */
@@ -490,7 +499,9 @@ const ROADS = [
   { id: 'R3b', name: '정문 광장', x0: -6, x1: 6, z0: 19, z1: 34 },
   { id: 'R4', name: '중앙 산책로', x0: -4, x1: 4, z0: -11.5, z1: 2.5 },
 ];
-const CAMP_RECT = { x0: -50, x1: 50, z0: -33, z1: 37 };
+const CAMP_RECT = { x0: -50, x1: 50, z0: -36, z1: 37 };   // z0=-36: 수변 낚시터 부지(F7)까지 포함
+const TREE_NORTH_Z = -33;                              // 가로수 북쪽 한계(기존 해안 숲 띠 유지)
+const FISH_WALK = { x0: 32.2, x1: 34.0, z0: -28.6, z1: -17 };  // 숙소 B5·B6 사이 낚시터 진입 산책로(가로수 비움)
 const ENTRY_GATE = { x: 0, z: 35.5 };
 const RECEPTION = { cx: 6.2, cz: -5.0, w: 3.2, d: 4.0 };
 const QUEUE_SPOTS = [[3.5, -5.0], [2.4, -5.0], [1.3, -5.0], [0.2, -5.0], [-0.9, -5.0], [-2.0, -5.0]];
@@ -543,7 +554,10 @@ function _edge(a, b) { if (a && b && a !== b) EDGES.push([a, b]); }
   // 부지 진입 노드
   PLOT_DEFS.forEach((p, i) => { _wp('e_b' + i, p.cx, -16.4); _edge('e_b' + i, 'r1_' + p.cx); });
   PLOT_DEFS.forEach((p, i) => { _wp('e_m' + i, p.cx, 1.9); _edge('e_m' + i, 'r2_' + p.cx); });
-  FAC_PLOT_DEFS.forEach((p, i) => { _wp('e_f' + i, p.cx, 7.3); _edge('e_f' + i, 'r2_' + p.cx); });
+  FAC_PLOT_DEFS.forEach((p, i) => { if (p.only) return; _wp('e_f' + i, p.cx, 7.3); _edge('e_f' + i, 'r2_' + p.cx); });
+  // 수변 낚시터 부지(F7): 숙소 B5·B6 사이 산책로(x≈33.55)를 지나 호숫가로
+  _wp('fwalk0', 33.55, -13.5); _wp('fwalk1', 33.55, -28.6); _wp('e_f6', 32.4, -29.9);
+  _edge('r1_26.5', 'fwalk0'); _edge('fwalk0', 'r1_39.5'); _edge('fwalk0', 'fwalk1'); _edge('fwalk1', 'e_f6');
   _wp('e_obs', 0, -17.6); _edge('e_obs', 'r1_0');
 })();
 const WP_ADJ = {};
@@ -623,7 +637,8 @@ const TREES = (function () {
     const r = 0.55 * s;
     for (let i = 0; i < blocked.length; i++) { const b = blocked[i]; if (x > b.x0 - r && x < b.x1 + r && z > b.z0 - r && z < b.z1 + r) return false; }
     for (let i = 0; i < LAMPS.length; i++) { if (Math.hypot(x - LAMPS[i][0], z - LAMPS[i][1]) < r + 0.5) return false; }
-    if (x < CAMP_RECT.x0 || x > CAMP_RECT.x1 || z < CAMP_RECT.z0 || z > CAMP_RECT.z1) return false;
+    if (x < CAMP_RECT.x0 || x > CAMP_RECT.x1 || z < TREE_NORTH_Z || z > CAMP_RECT.z1) return false;
+    if (x > FISH_WALK.x0 && x < FISH_WALK.x1 && z > FISH_WALK.z0 && z < FISH_WALK.z1) return false; // 낚시터 산책로
     for (let i = 0; i < out.length; i++) { if (Math.hypot(x - out[i].x, z - out[i].z) < (r + out[i].s * 0.55) + 0.6) return false; }
     out.push({ x, z, s, kind }); return true;
   }
@@ -631,9 +646,9 @@ const TREES = (function () {
   for (let i = 0; i < 90; i++) {
     const side = i % 4;
     let x, z;
-    if (side === 0) { x = CAMP_RECT.x0 + rng() * (CAMP_RECT.x1 - CAMP_RECT.x0); z = CAMP_RECT.z0 + 0.5 + rng() * 1.6; }
-    else if (side === 1) { x = CAMP_RECT.x0 + 0.4 + rng() * 2.2; z = CAMP_RECT.z0 + rng() * (CAMP_RECT.z1 - CAMP_RECT.z0); }
-    else if (side === 2) { x = CAMP_RECT.x1 - 0.4 - rng() * 2.2; z = CAMP_RECT.z0 + rng() * (CAMP_RECT.z1 - CAMP_RECT.z0); }
+    if (side === 0) { x = CAMP_RECT.x0 + rng() * (CAMP_RECT.x1 - CAMP_RECT.x0); z = TREE_NORTH_Z + 0.5 + rng() * 1.6; }
+    else if (side === 1) { x = CAMP_RECT.x0 + 0.4 + rng() * 2.2; z = TREE_NORTH_Z + rng() * (CAMP_RECT.z1 - TREE_NORTH_Z); }
+    else if (side === 2) { x = CAMP_RECT.x1 - 0.4 - rng() * 2.2; z = TREE_NORTH_Z + rng() * (CAMP_RECT.z1 - TREE_NORTH_Z); }
     else { x = CAMP_RECT.x0 + rng() * (CAMP_RECT.x1 - CAMP_RECT.x0); z = CAMP_RECT.z1 - 0.5 - rng() * 1.4; }
     tryTree(x, z, 0.9 + rng() * 0.5, rng() < 0.5 ? 'pine' : 'round');
   }
@@ -724,9 +739,10 @@ const RND_DEFS = {
   floorheat: { name: '동계 바닥난방', icon: '🔥', cost: 3000, desc: '모든 숙소 바닥 난방 — 숙박 요금 +12%, 만족도 상승' },
   charcoal:  { name: '프리미엄 참숯', icon: '🪵', cost: 2200, desc: '최고급 참숯 — 숯불 바베큐장 매출 +35%' },
   onsenTemp: { name: '스마트 온천 온도 제어', icon: '♨️', cost: 3600, desc: '온천 온도를 자동 제어 — 「프라이빗 노천 온천 카바나」 해금, 온천 매출 +30%' },
+  fishBait:  { name: '프리미엄 미끼·집어제', icon: '🪱', cost: 2900, desc: '특제 미끼와 집어제 — 호수 낚시터 매출(입장·용품) +30%, 월척 입질 확률 상승' },
   autoprice: { name: '자동 가격 최적화', icon: '🤖', cost: 4800, desc: 'AI가 매 게임시간마다 최적 요금 단계를 자동 선택 (총지배인 필요)' },
 };
-const RND_ORDER = ['express', 'aurora', 'floorheat', 'charcoal', 'onsenTemp', 'autoprice'];
+const RND_ORDER = ['express', 'aurora', 'floorheat', 'charcoal', 'onsenTemp', 'fishBait', 'autoprice'];
 function rndOn(k) { return !!(state.rnd && state.rnd[k]); }
 function rndCount() { return RND_ORDER.filter(rndOn).length; }
 function autoPriceOn() { return gmHired() && rndOn('autoprice'); }
@@ -859,6 +875,8 @@ const ACHIEVEMENTS = [
   { id: 'bbq_master', name: '숯불 명소', icon: '🍖', target: 3, cur: () => { const i = FACILITY_ORDER.indexOf('bbq'); return state.facs[i] && state.facs[i].built ? state.facs[i].built.lvl : 0; }, unit: '단계', reward: { money: 2500, xp: 6 } },
   { id: 'bonfire_master', name: '불멍 마스터', icon: '🔥', target: 30, cur: () => (state.cum.facVisits && state.cum.facVisits.bonfire) || 0, unit: '회', reward: { money: 2000, xp: 5 } },
   { id: 'onsen_open', name: '노천 온천 개장', icon: '♨️', target: 1, cur: () => { const i = FACILITY_ORDER.indexOf('onsen'); return state.facs[i] && state.facs[i].built ? 1 : 0; }, unit: '곳', reward: { money: 2000, xp: 5 } },
+  { id: 'fishing_master', name: '월척 명소', icon: '🎣', target: 3, cur: () => { const i = FACILITY_ORDER.indexOf('fishing'); return state.facs[i] && state.facs[i].built ? state.facs[i].built.lvl : 0; }, unit: '단계', reward: { money: 3000, xp: 7 } },
+  { id: 'angler_20', name: '강태공의 성지', icon: '🐟', target: 20, cur: () => (state.cum.facVisits && state.cum.facVisits.fishing) || 0, unit: '회', reward: { money: 2500, xp: 6 } },
   { id: 'obs_star', name: '별빛 전망대', icon: '🔭', target: 1, cur: () => infraLvl('observatory') > 0 ? 1 : 0, unit: '곳', reward: { money: 1800, xp: 5 } },
   { id: 'staff_10', name: '캠프 스태프 10명', icon: '🧑‍🤝‍🧑', target: 10, cur: () => staffTotal(), unit: '명', reward: { money: 3000, xp: 6 } },
   { id: 'staff_30', name: '캠프 스태프 30명', icon: '👥', target: 30, cur: () => staffTotal(), unit: '명', reward: { money: 9000, xp: 12 } },
@@ -913,10 +931,14 @@ function facilityFeeAt(b) {
   if (b.key === 'bonfire' && rndOn('aurora')) fee *= 1.3;
   if (b.key === 'onsen') { fee *= (rndOn('onsenTemp') ? 1.3 : 1) * onsenEngMult(); }
   if (b.key === 'store' && staffRec('chef').count) fee *= chefFeeMult();
+  if (b.key === 'fishing' && rndOn('fishBait')) fee *= 1.3;
   const ev = dayEvent();
   if (ev.facFee) fee *= (1 + ev.facFee);
   return Math.round(fee);
 }
+/* 호수 낚시터: 입장료(facilityFeeAt) 외에 손님 1명당 기대 용품(미끼·장비 대여) 매출 배율 (Lv1 30% → Lv3 85%) */
+function fishingGearMult(lvl) { const T = FACILITY_TYPES.fishing; return T.gear[clamp((lvl || 1) - 1, 0, T.gear.length - 1)] || 0; }
+function fishingGearFee(b) { return Math.round(facilityFeeAt(b) * fishingGearMult(b.lvl || 1)); }
 function observatoryFee() { const d = infraLevelDef('observatory'); if (!d) return 0; let f = d.fee * (1 + starRevBonus()) * prestigeMult(); const ev = dayEvent(); if (ev.obsBoost) f *= 1.6; return Math.round(f); }
 function upkeepMultTotal() { return engineerUpkeepMult(); }
 function totalUpkeep() {
@@ -944,11 +966,11 @@ function defaultState() {
     facs: FAC_PLOT_DEFS.map(() => ({ built: null, invested: 0 })),
     infra: { parking: { lvl: 0, invested: 0 }, shuttle: { lvl: 0, invested: 0 }, observatory: { lvl: 0, invested: 0 } },
     staff: { manager: { count: 0, skill: 1 }, bbqmaster: { count: 0, skill: 1 }, housekeeper: { count: 0, skill: 1 }, chef: { count: 0, skill: 1 }, engineer: { count: 0, skill: 1 }, gm: { count: 0, skill: 1 } },
-    rnd: { express: false, aurora: false, floorheat: false, charcoal: false, onsenTemp: false, autoprice: false },
+    rnd: { express: false, aurora: false, floorheat: false, charcoal: false, onsenTemp: false, fishBait: false, autoprice: false },
     ach: { claimed: {} },
     stocks: {},
     prestige: 0, season: 1,
-    cum: { checkins: 0, stays: 0, revenue: 0, facVisits: {}, infraVisits: {}, upgrades: 0, vip: 0 },
+    cum: { checkins: 0, stays: 0, revenue: 0, facVisits: {}, infraVisits: {}, upgrades: 0, vip: 0, fishCatches: 0, bigFish: 0 },
     totals: { earned: 0, lodgesBuilt: 0, nights: 0, guests: 0, wagesPaid: 0 },
     dayStats: { day: 1, guests: 0, revenue: 0, stays: 0, facVisits: 0, cost: 0, net: 0 },
     mission: null,
@@ -992,23 +1014,25 @@ function loadState() {
   } catch (e) { return null; }
 }
 function hydrateState(s) {
+  // dr: 덮어쓰기 전 기본값 사본 — 옛 세이브에 없는 신규 키(부지 7·fishBait·cum.fishCatches 등)를 자연스럽게 보충한다
+  const dr = defaultState();
   const d = defaultState();
   const out = Object.assign(d, s);
-  out.lodges = d.lodges.map((x, i) => (s.lodges && s.lodges[i]) ? Object.assign({ built: null, invested: 0 }, s.lodges[i]) : x);
-  out.facs = d.facs.map((x, i) => (s.facs && s.facs[i]) ? Object.assign({ built: null, invested: 0 }, s.facs[i]) : x);
-  out.infra = d.infra;
+  out.lodges = dr.lodges.map((x, i) => (s.lodges && s.lodges[i]) ? Object.assign({ built: null, invested: 0 }, s.lodges[i]) : x);
+  out.facs = dr.facs.map((x, i) => (s.facs && s.facs[i]) ? Object.assign({ built: null, invested: 0 }, s.facs[i]) : x);
+  out.infra = dr.infra;
   if (s.infra) INFRA_ORDER.forEach(k => { if (s.infra[k]) out.infra[k] = Object.assign({ lvl: 0, invested: 0 }, s.infra[k]); });
-  out.staff = d.staff;
+  out.staff = dr.staff;
   if (s.staff) STAFF_ORDER.forEach(k => { if (s.staff[k]) out.staff[k] = Object.assign({ count: 0, skill: 1 }, s.staff[k]); });
-  out.rnd = Object.assign({}, d.rnd, s.rnd || {});
+  out.rnd = Object.assign({}, dr.rnd, s.rnd || {});
   out.ach = { claimed: Object.assign({}, (s.ach && s.ach.claimed) || {}) };
   out.stocks = {};
   RIVAL_DEFS.forEach(rd => { out.stocks[rd.id] = Object.assign({ price: rd.base, prev: rd.base, held: 0, acquired: false }, (s.stocks && s.stocks[rd.id]) || {}); });
-  out.cum = Object.assign(d.cum, s.cum || {});
+  out.cum = Object.assign(dr.cum, s.cum || {});
   out.cum.facVisits = Object.assign({}, (s.cum && s.cum.facVisits) || {});
   out.cum.infraVisits = Object.assign({}, (s.cum && s.cum.infraVisits) || {});
-  out.totals = Object.assign(d.totals, s.totals || {});
-  out.dayStats = Object.assign(d.dayStats, s.dayStats || {});
+  out.totals = Object.assign(dr.totals, s.totals || {});
+  out.dayStats = Object.assign(dr.dayStats, s.dayStats || {});
   out.dayEvent = Object.assign({ day: out.day, key: 'none' }, s.dayEvent || {});
   return out;
 }
@@ -2348,8 +2372,9 @@ const Sound = {
           if (o.isMesh) {
             var mat2 = o.material;
             if (mat2 && mat2.isShaderMaterial) {
-              // 하늘은 배경으로 직접, 먼 바다는 정적 레이어에 그린다
-              if (mat2.uniforms && mat2.uniforms.uDeep && mat2.uniforms.uFar && mat2.uniforms.uFar.value > 0.05) processWater(o, mat2);
+              // 하늘은 배경으로 직접, 물(먼 바다·계곡·수영장·호수·낚시터 물구덩이)은 정적 레이어에서 깊이 정렬로 그린다
+              // (동적 패스로 그리면 정적 레이어 위에 항상 덜어써 데크·난간 등 수변 구조물을 가린다)
+              if (mat2.uniforms && mat2.uniforms.uDeep) processWater(o, mat2);
               continue;
             }
             processMesh(o, 0, fast);
@@ -2378,8 +2403,7 @@ const Sound = {
         if (o.isMesh) {
           var mt = o.material;
           if (mt && mt.isShaderMaterial && mt.uniforms && mt.uniforms.uDeep) {
-            var fv = mt.uniforms.uFar ? mt.uniforms.uFar.value : 0;
-            if (!(fv > 0.05)) dynWater.push(o);   // 가까운 물(수영장·분수)만 매 프레임 동적으로
+            continue;   // 물은 전부 정적 레이어에서 깊이 정렬로 그린다(동적 물 없음)
           }
           continue;
         }
@@ -3061,11 +3085,11 @@ function buildThemeOcean(group) {
     const f = addPlane(group, 130, 0.5 + k * 0.25, foamMat.clone(), 0, -0.03, -36.2 - k * 1.2 - 0.2, { rx: -Math.PI / 2 });
     f.userData.dyn = true; f.renderOrder = 4;
   }
-  // 야자수
-  const palmX = [-56, -44, -30, -16, 14, 30, 42, 56];
+  // 야자수 (수변 낚시터 부지 F7 x 21~32 자리는 비움)
+  const palmX = [-56, -44, -30, -16, 14, 36.5, 42, 56];
   palmX.forEach((x, i) => makePalm(group, x, -34.2 + (i % 2) * 0.6, 0.9 + (i % 3) * 0.12));
-  // 파라솔 & 비치체어
-  [[-36, -34.4], [-22, -34.8], [20, -34.5], [34, -34.2]].forEach(([x, z]) => {
+  // 파라솔 & 비치체어 (부지 F7 자리 비움)
+  [[-36, -34.4], [-22, -34.8], [18.2, -34.5], [34, -34.2]].forEach(([x, z]) => {
     addCyl(group, 0.05, 2.0, MAT.white, x, 1.0, z, { ns: true });
     addCone(group, 1.5, 0.6, MAT.stripes, x, 2.15, z, { ns: true });
     addBox(group, 0.8, 0.12, 1.7, MAT.cloth, x + 1.2, 0.3, z + 0.3, { ns: true });
@@ -3207,7 +3231,7 @@ function clearLodgeVisual(i) {
   if (old) { lodgeRoot.remove(old); old.traverse(o => { if (o.userData && o.userData.glow) nightGlows = nightGlows.filter(g => g.sp !== o); }); }
   pickables = pickables.filter(p => !(p.userData && p.userData.pick && p.userData.pick.lodge === i));
   steamAnims = steamAnims.filter(s => s.owner !== 'lodge_' + i);
-  fxAnims = fxAnims.filter(f => f.owner !== 'lodge_' + i);
+  _dropFxByOwner('lodge_' + i);
   slotMarkerPulse = slotMarkerPulse.filter(m => m.key !== 'lodge_' + i);
 }
 function _emptyMarker(g, def, label, sub) {
@@ -3255,7 +3279,7 @@ function clearFacVisual(i) {
   if (old) { facRoot.remove(old); old.traverse(o => { if (o.userData && o.userData.glow) nightGlows = nightGlows.filter(g => g.sp !== o); }); }
   pickables = pickables.filter(p => !(p.userData && p.userData.pick && p.userData.pick.fac === i));
   steamAnims = steamAnims.filter(s => s.owner !== 'fac_' + i);
-  fxAnims = fxAnims.filter(f => f.owner !== 'fac_' + i);
+  _dropFxByOwner('fac_' + i);
   slotMarkerPulse = slotMarkerPulse.filter(m => m.key !== 'fac_' + i);
 }
 function rebuildFac(i) {
@@ -3271,7 +3295,7 @@ function rebuildFac(i) {
   facRoot.add(pick); pickables.push(pick);
   const b = st.built;
   if (!b) {
-    const m = _emptyMarker(g, def, '＋ 부대시설 건설', def.name + ' · 탭하여 건설');
+    const m = _emptyMarker(g, def, def.only === 'fishing' ? '＋ 호수 낚시터 건설' : '＋ 부대시설 건설', def.name + ' · 탭하여 건설');
     slotMarkerPulse.push(Object.assign({ key: 'fac_' + i }, m));
     return;
   }
@@ -3282,7 +3306,7 @@ function clearInfraVisual(key) {
   if (old) { infraRoot.remove(old); old.traverse(o => { if (o.userData && o.userData.glow) nightGlows = nightGlows.filter(g => g.sp !== o); }); }
   pickables = pickables.filter(p => !(p.userData && p.userData.pick && p.userData.pick.infra === key));
   steamAnims = steamAnims.filter(s => s.owner !== 'infra_' + key);
-  fxAnims = fxAnims.filter(f => f.owner !== 'infra_' + key);
+  _dropFxByOwner('infra_' + key);
   slotMarkerPulse = slotMarkerPulse.filter(m => m.key !== 'infra_' + key);
 }
 function rebuildInfra(key) {
@@ -3496,6 +3520,36 @@ function registerSteam(parent, x, y0, z, owner, size, count) {
     steamAnims.push({ sp, x: x + (Math.random() - 0.5) * 0.5, y0, z: z + (Math.random() - 0.5) * 0.5, seed: Math.random(), owner, size: size || 1.5, rise: 1.6 + Math.random() * 0.8 });
   }
 }
+/* 동적 효과 정리 — fxRoot 에 남은 오브젝트까지 같이 제거(재건 시 잔상 방지) */
+function _dropFxByOwner(owner) {
+  const keep = [];
+  for (let i = 0; i < fxAnims.length; i++) {
+    const f = fxAnims[i];
+    if (f.owner !== owner) { keep.push(f); continue; }
+    const o = f.obj || f.sp;
+    if (o && o.parent) o.parent.remove(o);
+  }
+  fxAnims = keep;
+}
+/* 호수 낚시터: 물 위에 뜬 찌(붉은 머리 · 흰 몸통) + 입질 때 퍼지는 파문 링 */
+function registerFishFloat(parent, x, y, z, owner, slot) {
+  const g = new THREE.Group(); g.position.set(x, y, z); g.userData.dyn = true; parent.add(g);
+  addSph(g, 0.085, MAT.white, 0, 0.05, 0, { low: true, ns: true });
+  addCone(g, 0.07, 0.15, MAT.flowerR, 0, 0.18, 0, { ns: true });
+  addCyl(g, 0.012, 0.1, MAT.charcoal, 0, -0.04, 0, { ns: true });
+  const ringMat = basicMat(0xffffff, { transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  const ring = new THREE.Mesh(G.torus, ringMat); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.0; ring.scale.setScalar(0.4); ring.userData.dyn = true; g.add(ring);
+  fxAnims.push({ kind: 'fishfloat', obj: g, ring, ringMat, x, y, z, phase: Math.random() * 6.28, owner, slot, dipAt: -99999 });
+  return g;
+}
+/* 입질 순간: 해당 좌석의 찌를 아래로 쿵 내렸다가 파문 링을 퍼뜨림 */
+function fishingDip(owner, slot) {
+  const now = performance.now();
+  for (let i = 0; i < fxAnims.length; i++) {
+    const f = fxAnims[i];
+    if (f.kind === 'fishfloat' && f.owner === owner && (slot === undefined || f.slot === slot)) f.dipAt = now;
+  }
+}
 function registerBulbString(parent, x0, x1, y, z, n, owner) {
   // 현수 전구 줄 — 점등용 (정적) + 반짝임
   for (let k = 0; k < n; k++) {
@@ -3558,6 +3612,22 @@ function animateWorld(dt, now, simDt) {
     } else if (f.kind === 'sway') {
       f.obj.rotation.z = Math.sin(now * 0.0011 + f.seed) * f.amp;
       if (f.obj.userData && f.obj.userData.aurora) f.obj.material.opacity = Math.max(0, nightNow - 0.55) * 0.34 * (0.68 + 0.32 * Math.sin(now * 0.0006 + f.seed));
+    } else if (f.kind === 'fishfloat') {
+      // 찌: 잔잔히 둥둥 + 입질 시 쿵 내려갔다 복귀, 파문 링 확산
+      const since = now - (f.dipAt || -99999);
+      let dy = Math.sin(now * 0.0022 + f.phase) * 0.035;
+      let k = 0;
+      if (since >= 0 && since < 900) {
+        k = 1 - since / 900;
+        dy -= Math.sin(k * Math.PI) * 0.24;
+        f.obj.rotation.z = Math.sin(since * 0.03) * 0.28 * k;
+      } else { f.obj.rotation.z = Math.sin(now * 0.003 + f.phase) * 0.07; }
+      f.obj.position.y = f.y + dy;
+      if (f.ring && f.ringMat) {
+        f.ringMat.opacity = since < 1100 ? k * 0.6 : 0;
+        const rs = 0.4 + (1 - k) * 1.5;
+        f.ring.scale.set(rs, rs, rs);
+      }
     }
   }
   if (auroraMesh && auroraMesh.visible) {
@@ -3585,7 +3655,7 @@ function setAurora(on) { if (on) buildAurora(); if (auroraMesh) auroraMesh.userD
 'use strict';
 /* =====================================================================
    🏕️ 캠프 그랜드 :: build.js
-   숙소(텐트·돔·카라반·한옥·온천 카바나 × 외관 스타일 4종) · 시그니처 부대시설 6종
+   숙소(텐트·돔·카라반·한옥·온천 카바나 × 외관 스타일 4종) · 시그니처 부대시설 7종(＋호수 낚시터)
    · 인프라(주차장 · 셔틀/기차역 · 별빛 전망대) · 차량/기차 · 캐릭터
    (로컬 좌표: 부지 중심이 원점, 입구 도로 쪽이 +z)
    ===================================================================== */
@@ -3906,7 +3976,7 @@ function buildLodgeContent(g, T, b, plotIdx, sm, def) {
 }
 
 /* =====================================================================
-   시그니처 부대시설 6종
+   시그니처 부대시설 7종 (숙불·불멍·온천·매점·호수데크·산책로·호수 낚시터)
    ===================================================================== */
 function buildFacContent(g, T, b, facIdx, def) {
   const owner = 'fac_' + facIdx;
@@ -4173,6 +4243,99 @@ function buildFacContent(g, T, b, facIdx, def) {
       addCyl(g, 0.1, 1.2, MAT.logDark, 3.6, 1.0, 2.8, { ns: true });
       addSph(g, 0.14, MAT.flowerR, a.x * 0.7 + b.x * 0.3, a.y * 0.7 + b.y * 0.3, a.z * 0.7 + b.z * 0.3, { low: true, ns: true });
       glowSprite(g, 0xffd27a, 2.2, tx, 4.8, tz + 0.5, 0.5);
+    }
+    return;
+  }
+
+  if (key === 'fishing') {
+    // 호수 낚시터 (세상 낚시광) — 수변 부지 F7 (11×6) 전용
+    // 로컬: -z = 호수 방향, +z = 숙소 쪽(남), 입구는 동쪽(+x) 끝(숙소 사이 산책로)
+    const wm = makeWaterMat({ deep: 0x14698f, shallow: 0x6fe0d6, sky: 0xcfeeff, fx: 9, fy: 3.5, alpha: 0.93, spark: 1.7 });
+    addBox(g, 10.7, 0.12, 2.5, MAT.sand, 0, 0.06, 1.68, { ns: true });          // 모래 둥덕(남쪽 기슭)
+    addBox(g, 10.7, 0.08, 0.5, MAT.stoneDark, 0, 0.04, 0.42, { ns: true });      // 기슭 호안
+    addWater(g, 10.5, 2.3, wm, 0, 0.075, -2.52);                               // 낚시터 물구덩이(좌대 북쪽 열린 물 · 호숫가와 이어짐)
+    // 호안 돌
+    for (let k = 0; k < 11; k++) addSph(g, 0.24 + (k % 3) * 0.05, k % 2 ? MAT.rock : MAT.stoneDark, -5.0 + k * 1.0, 0.12, 0.44 + (k % 2) * 0.08, { sx: 1.25, sy: 0.62, sz: 1, low: true, cast: true });
+    // 좌대 데크 (수면 위 나무 데크 · 상판 y=0.32)
+    addDeck(g, 10.3, 1.7, 0, -0.5, MAT.deck, 0.24);
+    for (const px of [-4.8, -2.4, 0, 2.4, 4.8]) { addCyl(g, 0.1, 0.9, MAT.logDark, px, 0.12, -1.42, { low: true, ns: true }); addCyl(g, 0.1, 0.9, MAT.logDark, px, 0.12, 0.28, { low: true, ns: true }); }
+    // 난간 (물가 쪽 · 양옆) — 낮은 레일이라 낚싯대가 넘어가도 부딪지 않음
+    for (const rx of [-5.05, -3.03, -1.0, 1.0, 3.03, 5.05]) addCyl(g, 0.05, 0.56, MAT.log, rx, 0.6, -1.3, { ns: true });
+    addBox(g, 10.25, 0.07, 0.08, MAT.log, 0, 0.89, -1.3, { ns: true });
+    addBox(g, 0.08, 0.07, 1.62, MAT.log, -5.08, 0.89, -0.5, { ns: true });
+    addBox(g, 0.08, 0.07, 1.62, MAT.log, 5.08, 0.89, -0.5, { ns: true });
+    // 낚시 좌석 5곳: 나무 의자 + 물 위의 찌
+    const seatX = [-4.1, -2.05, 0, 2.05, 4.1];
+    seatX.forEach((sx, k) => {
+      addCyl(g, 0.25, 0.36, MAT.wood, sx, 0.5, -0.72, { ns: true });
+      addCyl(g, 0.29, 0.07, MAT.logDark, sx, 0.34, -0.72, { ns: true, low: true });
+      spots.push({ x: cx + sx, z: cz - 0.72, ry: Math.PI, seat: true, y: 0.72 });
+      if (typeof registerFishFloat === 'function') registerFishFloat(fxRoot, cx + sx, 0.11, cz - 2.15, owner, k);
+    });
+    // 꽂힌 낚싯대들 (좌석 사이사이 꽂이에 세워 둔 여분 낚싯대)
+    for (const rx of [-5.0, -3.07, -1.02, 1.02, 3.07, 5.0]) {
+      addCyl(g, 0.045, 0.3, MAT.charcoal, rx, 0.92, -1.32, { ns: true });
+      addBox(g, 0.04, 1.9, 0.04, MAT.charcoal, rx, 1.62, -1.58, { rx: -0.5, ns: true });
+      addBox(g, 0.06, 0.09, 0.06, MAT.flowerY, rx, 2.44, -2.0, { ns: true });
+    }
+    // 파라솔 + 대기 테이블 & 쿨러
+    addCyl(g, 0.05, 2.3, MAT.white, 0.3, 1.3, 1.55, { ns: true });
+    addCone(g, 1.05, 0.5, MAT.stripes, 0.3, 2.55, 1.55, { ns: true });
+    addTable(g, 0.3, 1.75, 0.42, 0.58);
+    addBox(g, 0.9, 0.46, 0.55, MAT.steel, 1.05, 0.35, 2.55, { ns: true });
+    addBox(g, 0.94, 0.1, 0.6, MAT.white, 1.05, 0.62, 2.55, { ns: true });
+    // 입구 간판 (동쪽 끝 — 숙소 사이 산책로에서 내려오는 길). 북쪽에서도 읽히도록 양면 제판
+    const addDoubleSign = (text, w, h, opts, x, y, z, ry) => {
+      const a = makeSign(text, w, h, opts); a.position.set(x, y, z); a.rotation.y = ry || 0; g.add(a);
+      const b = makeSign(text, w, h, opts); b.position.set(x + Math.sin((ry || 0) + Math.PI) * 0.016, y, z + Math.cos((ry || 0) + Math.PI) * 0.016); b.rotation.y = (ry || 0) + Math.PI; g.add(b);
+      return a;
+    };
+    addCyl(g, 0.06, 1.5, MAT.logDark, 4.3, 0.75, 1.5, { ns: true }); addCyl(g, 0.06, 1.5, MAT.logDark, 5.15, 0.75, 1.5, { ns: true });
+    addDoubleSign(T.sign || 'LAKE FISHING', 2.1, 0.46, { sub: '호수 낚시터', color: '#e9f7ff', subColor: '#cfe9ff', fs: 52, tw: 512, th: 128 }, 4.72, 1.65, 1.52, -0.3);
+    addPottedPlant(g, 5.0, 2.55, 0.85);
+    addLantern(g, -0.4, 0.42, 2.5);
+    if (lvl >= 2) {
+      // Lv2 낚시 용품점 (미끼 · 장비 대여) — 서쪽 기슭
+      addBox(g, 3.4, 0.9, 1.3, MAT.wood, -3.05, 0.57, 2.1);
+      addBox(g, 3.62, 0.1, 1.45, MAT.cream, -3.05, 1.07, 2.1, { ns: true });
+      [[-4.6, 1.55], [-1.5, 1.55], [-4.6, 2.68], [-1.5, 2.68]].forEach(([px, pz]) => addCyl(g, 0.075, 2.3, MAT.logDark, px, 1.2, pz, { ns: true }));
+      addBox(g, 4.0, 0.14, 1.8, MAT.thatch, -3.05, 2.42, 2.1, { ns: true });
+      addBox(g, 4.05, 0.08, 0.1, MAT.logDark, -3.05, 2.3, 1.26, { ns: true });
+      addDoubleSign('낚시 용품점', 2.3, 0.5, { color: '#ffe9b8', fs: 58, tw: 512, th: 96 }, -3.05, 2.82, 2.74, 0);
+      // 진열: 미끼 팩 · 지렁이 통 · 대여 낚싯대 · 아이스박스
+      const packM = [MAT.flowerR, MAT.flowerY, MAT.leaf, MAT.flowerP, MAT.white, MAT.flowerR];
+      for (let k = 0; k < 6; k++) addBox(g, 0.34, 0.24, 0.32, packM[k], -4.3 + k * 0.5, 1.25, 2.05, { ns: true });
+      addCyl(g, 0.15, 0.3, MAT.copper, -4.35, 1.28, 2.45, { low: true, ns: true });
+      for (let k = 0; k < 3; k++) addBox(g, 0.045, 1.75, 0.045, k === 1 ? MAT.flowerY : MAT.charcoal, -1.95 + k * 0.16, 1.95, 1.72, { rx: 0.16, rz: -0.06, ns: true });
+      addBox(g, 0.85, 0.5, 0.55, MAT.steel, -1.85, 1.36, 2.45, { ns: true });
+      addBox(g, 0.88, 0.1, 0.58, MAT.ice, -1.85, 1.63, 2.45, { ns: true });
+      glowSprite(g, 0xffc97a, 3.0, -3.05, 1.7, 2.1, 0.55);
+      addDoubleSign('미끼 · 대여', 1.7, 0.36, { color: '#fff1cf', fs: 58, tw: 384, th: 96 }, -3.05, 1.55, 1.28, 0);
+    }
+    if (lvl >= 3) {
+      // Lv3 월척 낚시터: 야간 집어등 + 물 위 빛무리 + 월척 대회 포토존
+      for (const lx of [-4.4, 0, 4.4]) {
+        addCyl(g, 0.075, 3.3, MAT.charcoal, lx, 1.95, -1.55, { ns: true });
+        addBox(g, 0.24, 0.24, 0.24, MAT.warmLamp, lx, 3.62, -1.55, { ns: true });
+        addCone(g, 0.3, 0.2, MAT.charcoal, lx, 3.84, -1.55, { ns: true });
+        glowSprite(g, 0xd9f2ff, 4.6, lx, 3.6, -1.55, 0.85);
+        glowSprite(g, 0xffd27a, 2.4, lx, 3.2, -1.55, 0.5);
+      }
+      glowSprite(g, 0xb9e8ff, 3.6, 0, 0.45, -2.55, 0.45);
+      // 월척 대회 포토존 (동쪽 기슭)
+      addCyl(g, 0.1, 2.45, MAT.logDark, 2.2, 1.25, 2.45, { ns: true }); addCyl(g, 0.1, 2.45, MAT.logDark, 4.3, 1.25, 2.45, { ns: true });
+      addBox(g, 2.5, 0.18, 0.2, MAT.logDark, 3.25, 2.56, 2.45, { ns: true });
+      addBox(g, 0.5, 0.5, 0.1, MAT.warmLamp, 2.6, 2.56, 2.45, { ns: true }); addBox(g, 0.5, 0.5, 0.1, MAT.warmLamp, 3.9, 2.56, 2.45, { ns: true });
+      addDoubleSign('월척 포토존', 2.3, 0.44, { color: '#ffe9b8', sub: 'BIG FISH CONTEST', subColor: '#ffd27a', fs: 56, tw: 512, th: 128 }, 3.25, 3.05, 2.45, 0);
+      // 월척 트로피 (금빛 물고기 모형)
+      const fish = new THREE.Group(); fish.position.set(3.25, 2.0, 2.45); g.add(fish);
+      addSph(fish, 0.48, MAT.gold, 0, 0, 0, { sx: 1.75, sy: 0.62, sz: 0.45, cast: true });
+      addCone(fish, 0.36, 0.5, MAT.gold, -0.95, 0.02, 0, { rz: Math.PI / 2, ns: true });
+      addSph(fish, 0.07, MAT.charcoal, 0.62, 0.08, 0.12, { low: true, ns: true });
+      glowSprite(g, 0xffd27a, 3.2, 3.25, 2.0, 2.45, 0.6);
+      // 대회 깃발
+      addCyl(g, 0.05, 2.6, MAT.white, 5.0, 1.42, 1.62, { ns: true });
+      for (let k = 0; k < 4; k++) addBox(g, 0.18, 0.26, 0.02, k % 2 ? MAT.flowerY : MAT.flowerR, 4.9 + k * 0.18, 2.3 - Math.cos(k * 0.5) * 0.06, 1.5, { ry: -0.3, ns: true });
     }
     return;
   }
@@ -4448,6 +4611,9 @@ let housekeeperSeq = 1;
 const marketRt = { hourAcc: 0, autoPriceT: 0 };
 let dynSeq = 0;
 function bumpDyn() { dynSeq++; window.__gtDynSeq = dynSeq; }
+/* 호수 낚시터 연출 로그 (테스트/진단용) */
+const fishingLog = { visits: 0, bites: 0, catches: 0, big: 0, gear: 0, lastKind: '', lastMsg: '' };
+window.__gtFishing = fishingLog;
 
 /* ---------- 캐릭터/이동 공통 ---------- */
 function lerpAngle(a, b, t) {
@@ -4472,6 +4638,13 @@ function animChar(e, dt, moving) {
   }
   if (e.sitting) {
     ch.legs[0].rotation.x = -1.2; ch.legs[1].rotation.x = -1.2; ch.arms[0].rotation.x = -0.4; ch.arms[1].rotation.x = -0.4;
+    if (e.fish && e.fish.show) {
+      // 좌대에 앉아 낚싯대를 드리운 자세 (음수 rotation.x = 팔을 앞으로 뻗음, 입질 때 살짝 챔질)
+      const ft = performance.now() * 0.003 + (e.id || 0);
+      const tug = (e.fish.phase === 1) ? Math.sin(ft * 4.5) * 0.07 : 0;
+      ch.arms[1].rotation.x = -1.02 - Math.sin(ft) * 0.05 - tug;
+      ch.arms[0].rotation.x = -0.56 - Math.sin(ft * 0.7) * 0.07;
+    }
   }
 }
 function walkTo(e, pts, cb) {
@@ -4764,6 +4937,7 @@ function updateGuestStay(g, dtSim, dtReal) {
     return;
   }
   if (g.state === 'fac') {
+    if (g.fish) updateFishing(g, dtSim);
     g.dwell -= dtSim;
     if (g.dwell <= 0) {
       leaveFacilityBookkeeping(g);
@@ -4831,9 +5005,74 @@ function arriveAtFacility(g, fac) {
   g._facSeatIdx = i;
   // 퇴장 시 facRt 감소를 위해 기억
   g._facIdx = i;
+  if (b.key === 'fishing') startFishing(g, i);
+}
+/* ---------- 호수 낚시터: 낚싯대 드리우기 · 입질 · 대어 ---------- */
+function ensureFishRod(e) {
+  const ch = e && e.ch; if (!ch) return;
+  if (!ch.rod) {
+    const rod = new THREE.Mesh(G.box, MAT.logDark);
+    rod.scale.set(0.045, 1.75, 0.045); rod.position.set(0, -1.25, 0); rod.castShadow = false;
+    ch.arms[1].add(rod); ch.rod = rod;
+    const tip = new THREE.Mesh(G.box, MAT.flowerY);
+    tip.scale.set(0.075, 0.1, 0.075); tip.position.set(0, -2.13, 0); ch.arms[1].add(tip); ch.rodTip = tip;
+  }
+  ch.rod.visible = true; if (ch.rodTip) ch.rodTip.visible = true;
+}
+function hideFishRod(e) {
+  const ch = e && e.ch; if (!ch) return;
+  if (ch.rod) ch.rod.visible = false; if (ch.rodTip) ch.rodTip.visible = false;
+}
+function startFishing(g, facIdx) {
+  const b = state.facs[facIdx] && state.facs[facIdx].built; if (!b || b.key !== 'fishing') return;
+  const def = FAC_PLOT_DEFS[facIdx];
+  const spots = (def && def._spots) || [];
+  const sp = g.facSeat || g.seat || {};
+  let slot = 0;
+  for (let k = 0; k < spots.length; k++) { if (Math.abs(spots[k].x - sp.x) < 0.01 && Math.abs(spots[k].z - sp.z) < 0.01) { slot = k; break; } }
+  const maxCatch = 1 + ((b.lvl >= 3 && Math.random() < 0.65) ? 1 : 0);
+  g.fish = { show: true, active: true, phase: 0, t: 0.35 + Math.random() * 0.4, slot, catches: 0, max: maxCatch };
+  ensureFishRod(g);
+  fishingLog.visits++; fishingLog.lastKind = 'arrive'; fishingLog.lastMsg = '낚싯대 드리움';
+  showBubble(g, '🎣', pick(['낚싯대 폈다!', '오늘 조과는?', '입질 기다리는 중…']), 2000);
+}
+function updateFishing(g, dtSim) {
+  const f = g.fish; if (!f || !f.active) return;
+  const i = g.fac ? g.fac.idx : -1; if (i < 0) return;
+  const b = state.facs[i] && state.facs[i].built; if (!b || b.key !== 'fishing') { f.active = false; return; }
+  f.t -= dtSim; if (f.t > 0) return;
+  const T = FACILITY_TYPES.fishing;
+  if (f.phase === 0) {
+    // 입질! 찌가 출렁
+    f.phase = 1; f.t = 0.5 + Math.random() * 0.3;
+    showBubble(g, '🎣', pick(['입질 왔다!', '찌가 쿵!', '손맛 온다~']), 1600);
+    if (typeof fishingDip === 'function') fishingDip('fac_' + i, f.slot);
+    fishingLog.bites++; fishingLog.lastKind = 'bite'; fishingLog.lastMsg = '입질 왔다!';
+  } else if (f.phase === 1) {
+    // 대어(월척) / 손맛 성공 + 용품 매출(미끼·장비 대여)
+    const bigChance = 0.28 + (b.lvl >= 3 ? 0.22 : 0) + (rndOn('fishBait') ? 0.15 : 0);
+    const big = Math.random() < bigChance;
+    const fname = big ? pick(T.bigFish) : pick(T.fish);
+    const msg = big ? '월척이다~!' : pick(['손맛 최고~', fname + ' 한 마리!', fname + ' 잡았다!']);
+    showBubble(g, big ? '🐟' : '🐠', msg, 1700);
+    if (typeof fishingDip === 'function') fishingDip('fac_' + i, f.slot);
+    const gear = fishingGearFee(b);
+    if (gear > 0) {
+      moneyIn(gear, 'fishing'); g.paid += gear; fishingLog.gear += gear;
+      if (typeof floatMoney === 'function') floatMoney(gear, FAC_PLOT_DEFS[i].cx, 2.2, FAC_PLOT_DEFS[i].cz - 1.0);
+    }
+    g.scoreBase += big ? 1.5 : 0.7;
+    state.cum.fishCatches = (state.cum.fishCatches || 0) + 1;
+    if (big) { state.cum.bigFish = (state.cum.bigFish || 0) + 1; fishingLog.big++; }
+    fishingLog.catches++; fishingLog.lastKind = 'catch'; fishingLog.lastMsg = msg;
+    if (typeof Sound !== 'undefined') Sound.cash();
+    f.catches++;
+    if (f.catches < f.max) { f.phase = 0; f.t = 0.55 + Math.random() * 0.45; } else { f.active = false; f.phase = 2; }
+  }
 }
 function leaveFacilityBookkeeping(g) {
   if (g._facIdx !== undefined && g._facIdx >= 0) { facRt[g._facIdx].visitors = Math.max(0, facRt[g._facIdx].visitors - 1); g._facIdx = undefined; }
+  if (g.fish) { g.fish = null; hideFishRod(g); }
 }
 function startCheckout(g) {
   leaveFacilityBookkeeping(g);
@@ -5154,6 +5393,7 @@ function offlineDailyRates() {
     if (b.key === 'bonfire' && rndOn('aurora')) fee *= 1.3;
     if (b.key === 'onsen') fee *= (rndOn('onsenTemp') ? 1.3 : 1) * onsenEngMult();
     if (b.key === 'store' && staffRec('chef').count) fee *= chefFeeMult();
+    if (b.key === 'fishing') fee *= (rndOn('fishBait') ? 1.3 : 1) * (1 + fishingGearMult(lvl));
     W += T.appeal * (1 + 0.3 * (lvl - 1)); Wfee += T.appeal * (1 + 0.3 * (lvl - 1)) * fee;
   });
   const obs = infraLevelDef('observatory');
@@ -5237,6 +5477,8 @@ function resetSimRuntime() {
   STAFF_ORDER.forEach(role => { staffEnts[role].forEach(e => { if (e.g.parent) e.g.parent.remove(e.g); }); staffEnts[role].length = 0; });
   lodgeRt.forEach(r => { r.guest = null; r.dirty = false; r.dirtyT = 0; r.hk = null; r.visitors = 0; });
   facRt.forEach(r => { r.visitors = 0; });
+  fishingLog.visits = fishingLog.bites = fishingLog.catches = fishingLog.big = fishingLog.gear = 0;
+  fishingLog.lastKind = ''; fishingLog.lastMsg = '';
   bumpDyn();
   syncStaff();
 }
@@ -5371,6 +5613,9 @@ function actBuildFac(plot, key) {
   const st = state.facs[plot]; if (!st || st.built) return _no('이미 시설이 있는 부지예요');
   const T = FACILITY_TYPES[key]; if (!T) return false;
   const lock = facLockReason(key); if (lock) return _no(lock);
+  const only = FAC_PLOT_DEFS[plot] && FAC_PLOT_DEFS[plot].only;
+  if (only && key !== only) return _no('이 수변 부지는 ' + FACILITY_TYPES[only].name + ' 전용 부지예요');
+  if (!only && T.dedicated) return _no('호수 낚시터는 숙소 뒤 수변 낚시터 부지에만 지을 수 있어요');
   const dup = state.facs.find(s => s.built && s.built.key === key);
   if (dup) return _no(T.name + '은(는) 한 곳만 지을 수 있어요 (시그니처 시설)');
   const cost = T.cost;
@@ -5803,6 +6048,9 @@ function onPickLodge(i) {
 function onPickFac(i) {
   if (buildSel && buildSel.kind === 'fac') {
     if (state.facs[i].built) { toast('이미 시설이 있는 부지예요. 빈 부지를 탭해 주세요', 1800); return; }
+    const only = FAC_PLOT_DEFS[i] && FAC_PLOT_DEFS[i].only;
+    if (only && buildSel.key !== only) { toast('이 수변 부지는 ' + FACILITY_TYPES[only].name + ' 전용 부지예요', 2200); return; }
+    if (!only && FACILITY_TYPES[buildSel.key] && FACILITY_TYPES[buildSel.key].dedicated) { toast('호수 낚시터는 숙소 뒤 수변 낚시터 부지에만 지을 수 있어요', 2400); return; }
     const key = buildSel.key; buildSel = null;
     actBuildFac(i, key);
     selTarget = { kind: 'fac', idx: i }; openPanel = null; openSheet();
@@ -5820,7 +6068,7 @@ function renderSheet() {
   let html = '', t = '캠프 그랜드';
   if (selTarget) {
     if (selTarget.kind === 'lodge') { t = plotTitle(selTarget.idx); html = renderLodgeTarget(selTarget.idx); }
-    else if (selTarget.kind === 'fac') { t = '부대시설 부지 ' + (selTarget.idx + 1); html = renderFacTarget(selTarget.idx); }
+    else if (selTarget.kind === 'fac') { const fd = FAC_PLOT_DEFS[selTarget.idx]; t = (fd && fd.only === 'fishing') ? '수변 낚시터 부지' : '부대시설 부지 ' + (selTarget.idx + 1); html = renderFacTarget(selTarget.idx); }
     else if (selTarget.kind === 'infra') { t = INFRA_DEFS[selTarget.idx].name; html = renderInfraTarget(selTarget.idx); }
     else if (selTarget.kind === 'reception') { t = '캠프 안내소'; html = renderReception(); }
   } else if (openPanel === 'build') { t = '건설'; html = renderBuildPanel(); }
@@ -5851,16 +6099,15 @@ function renderBuildPanel() {
       </div></div>`;
     });
   } else if (sheetTab === 'fac') {
-    h += '<div class="note" style="margin:0 0 8px">시그니처 부대시설은 <b>종류마다 한 곳</b>만 지을 수 있어요. 종류를 고른 뒤 부대시설 부지를 탭하세요.</div>';
+    h += '<div class="note" style="margin:0 0 8px">시그니처 부대시설은 <b>종류마다 한 곳</b>만 지을 수 있어요. 종류를 고른 뒤 부대시설 부지를 탭하세요. 호수 낚시터는 <b>숙소 뒤 수변 낚시터 부지</b>에만 지어요.</div>';
     FACILITY_ORDER.forEach(key => {
       const T = FACILITY_TYPES[key], lock = facLockReason(key);
-      const idx = FACILITY_ORDER.indexOf(key);
       const built = state.facs.some(s => s.built && s.built.key === key);
       h += `<div class="card head"><div class="ic">${T.icon}</div><div style="flex:1;min-width:0">
         <div class="ttl">${T.name} ${built ? '<span class="badge b">운영 중</span>' : ''}${lock ? `<span class="badge r">${esc(lock)}</span>` : ''}</div>
         <div class="sub">${esc(T.desc)}</div>
         <div class="sub">업그레이드: ${T.levels.map((l, i) => `${i + 1}. ${l}`).join(' → ')}</div>
-        <div class="sub">이용료 <b>${fmtW(T.fee)}</b> · 유지비 ${fmtW(T.upkeep)}/일</div>
+        <div class="sub">이용료 <b>${fmtW(T.fee)}</b> · 유지비 ${fmtW(T.upkeep)}/일${T.where ? ' · ' + esc(T.where) : ''}</div>
         <div class="rowbtn"><button class="btn sm ${(lock || built || state.money < T.cost) ? 'dis' : 'gold'}" ${(lock || built) ? 'disabled' : ''} onclick="uiStartPlace('fac','${key}')">${built ? '이미 운영 중' : fmtW(T.cost) + ' · 부지 선택'}</button></div>
       </div></div>`;
     });
@@ -5888,6 +6135,15 @@ function uiStartPlace(kind, key) {
   closeSheetKeepSel();
   toast((kind === 'lodge' ? '⛺ ' + lodgeName(key) : T.icon + ' ' + T.name) + ' — 건설할 빈 부지를 탭하세요!', 2400);
   setPreset(kind === 'lodge' ? 'lodge' : 'fac', false);
+  if (kind === 'fac' && key === 'fishing') {
+    // 낚시터 전용 부지(F7: 숙소 뒤 호숫가)가 한눈에 보이도록 물가(북동쪽)에서 보여줌
+    const d = FAC_PLOT_DEFS[FACILITY_ORDER.indexOf('fishing')];
+    if (d && !state.facs[d.id].built) {
+      camPresetName = 'fac';
+      camTween = { t: 0, dur: 0.9, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: { az: nearestAz(cam.az, 2.45), el: 0.55, target: new THREE.Vector3(d.cx, 1.0, d.cz - 0.45), radius: 30 } };
+      updateSideBtns();
+    }
+  }
 }
 function closeSheetKeepSel() { $('sheet').classList.add('hidden'); openPanel = null; selTarget = null; updateDock(); }
 function uiFocusInfra(key) {
@@ -5955,9 +6211,12 @@ function uiBuildFacHere(i, key) { if (actBuildFac(i, key)) { selTarget = { kind:
 function renderFacTarget(i) {
   const st = state.facs[i]; const b = st.built;
   if (!b) {
-    let h = '<div class="note" style="margin:0 0 8px">빈 부대시설 부지예요. 시그니처 시설을 지어 주세요.</div>';
+    const only = FAC_PLOT_DEFS[i] && FAC_PLOT_DEFS[i].only;
+    let h = '<div class="note" style="margin:0 0 8px">' + (only === 'fishing' ? '수변 낚시터 전용 부지예요. 호숫가 좌대 낚시터만 지을 수 있어요.' : '빈 부대시설 부지예요. 시그니처 시설을 지어 주세요.') + '</div>';
     FACILITY_ORDER.forEach(key => {
       const T = FACILITY_TYPES[key], lock = facLockReason(key);
+      if (only && key !== only) return;
+      if (!only && T.dedicated) return;
       const dup = state.facs.some(s => s.built && s.built.key === key);
       h += `<div class="card head"><div class="ic">${T.icon}</div><div style="flex:1;min-width:0">
         <div class="ttl">${T.name}${dup ? ' <span class="badge b">운영 중</span>' : ''}${lock ? ` <span class="badge r">${esc(lock)}</span>` : ''}</div>
