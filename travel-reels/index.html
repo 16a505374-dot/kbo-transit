@@ -204,6 +204,8 @@ input[type=date].inp::-webkit-date-and-time-value{text-align:left}
 .res-meta{font-size:12.5px;font-weight:600;color:var(--quiet)}
 .exp-note{font-size:12px;line-height:1.55;color:var(--quiet)}
 .res-warn{font-size:12.5px;line-height:1.55;color:var(--danger);background:var(--fill);border-radius:12px;padding:10px 12px}
+textarea.tts-custom{min-height:112px}
+textarea.script-out{min-height:118px;font-size:13px;line-height:1.65;font-variant-numeric:tabular-nums}
 
 .toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:80;max-width:calc(100% - 40px);padding:10px 16px;border-radius:999px;background:var(--key);color:var(--on-key);font-size:13.5px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s ease-out,transform .2s ease-out}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -373,6 +375,30 @@ html[data-wide] .empty-acts .btn{width:auto;padding:0 22px}
           <button class="btn block" id="bgmPreviewBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-play"></use></svg><span id="bgmPreviewLbl">8초 미리듣기</span></button>
           <div class="hint">영상에 넣는 음악은 영상 길이에 맞춰 자동으로 반복·편집되고, 내보낼 때 오디오 트랙으로 함께 담겨요.</div>
         </div>
+        <div class="card" id="ttsCard">
+          <div class="swrow">
+            <div><div class="card-t">🎙 내레이션 (TTS)</div><div class="card-sub">제목·자막·엔딩을 기기 음성으로 읽어 줘요</div></div>
+            <button class="tg" id="tgTts" role="switch" aria-checked="false" aria-label="내레이션(TTS)"><i></i></button>
+          </div>
+          <div class="audio-warn" id="ttsWarn" hidden>이 화면에서는 기기 음성 읽기(TTS)를 지원하지 않아요. 내보내기 탭의 대본을 복사해 보내 주시면 AI 성우 음성으로 입혀 드릴게요.</div>
+          <div class="field">
+            <label>읽기 모드</label>
+            <div class="chips" id="ttsModeChips"></div>
+            <div class="hint" id="ttsModeHint"></div>
+          </div>
+          <div class="field" id="ttsCustomField" hidden>
+            <label for="ttsCustom">직접 쓴 대본</label>
+            <textarea class="inp tts-custom" id="ttsCustom" maxlength="800" placeholder="한 줄에 한 컷씩 쓰면 컷이 넘어갈 때 그 줄을 읽어요.&#10;예) 1월 속초 1박 2일. 대포항 일출.&#10;설악산 능선길을 걸었어요."></textarea>
+          </div>
+          <div class="field"><label for="ttsRate">말하기 속도 <span id="ttsRateLbl">1.0x</span></label><input type="range" id="ttsRate" class="rng" min="0.8" max="1.3" step="0.05" value="1"></div>
+          <div class="field">
+            <label for="ttsVoice">목소리</label>
+            <div class="sel"><select class="inp" id="ttsVoice" aria-label="내레이션 목소리"></select><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-chev"></use></svg></div>
+            <div class="hint" id="ttsVoiceHint" hidden></div>
+          </div>
+          <button class="btn block" id="ttsListenBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-play"></use></svg><span id="ttsListenLbl">대본 미리듣기</span></button>
+          <div class="hint">내레이션이 나오는 동안 배경음악 볼륨은 자동으로 낮아졌다가 끝나면 원래대로 돌아와요. 읽어 주는 소리는 <b>미리보기에서만</b> 들려요.</div>
+        </div>
       </section>
 
       <!-- 내보내기 -->
@@ -395,6 +421,12 @@ html[data-wide] .empty-acts .btn{width:auto;padding:0 22px}
             <div class="exp-note" id="resNote"></div>
           </div>
           <div class="hint center">아이폰 사파리에서 열기: <a href="https://16a505374-dot.github.io/kbo-transit/travel-reels/" target="_blank" rel="noopener">16a505374-dot.github.io/kbo-transit/travel-reels/</a></div>
+        </div>
+        <div class="card" id="scriptCard">
+          <div class="card-h"><div class="card-t">🎙 내레이션 대본</div><div class="card-sub" id="scriptMeta">타임코드별 대사</div></div>
+          <textarea class="inp script-out" id="scriptOut" readonly placeholder="사진과 자막을 넣으면 여기에 타임코드별 내레이션 대본이 자동으로 만들어져요."></textarea>
+          <button class="btn primary block" id="copyScriptBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><use href="#i-copy"></use></svg>대본 복사</button>
+          <div class="hint">브라우저 보안상 기기 내장 TTS는 <b>미리보기에서만</b> 재생돼요. 진짜 AI 성우 음성이 입혀진 영상 파일이 필요하시면 위 대본을 복사해 버터에게 보내 주세요.</div>
         </div>
         <div class="card">
           <div class="card-h"><div class="card-t">캡션·해시태그 추천</div><div class="card-sub">복붙용 인스타 캡션</div></div>
@@ -563,7 +595,12 @@ const S = {
   bgm: BGMS[LS.get('bgm', 'lofi')] ? LS.get('bgm', 'lofi') : 'lofi',
   volume: clamp(Number(LS.get('volume', 70)) || 0, 0, 100),
   quality: QUALITIES[LS.get('quality', '720')] ? LS.get('quality', '720') : '720',
-  tone: TONES[LS.get('tone', 'friendly')] ? LS.get('tone', 'friendly') : 'friendly'
+  tone: TONES[LS.get('tone', 'friendly')] ? LS.get('tone', 'friendly') : 'friendly',
+  ttsOn: LS.get('ttsOn', false) === true,
+  ttsRate: clamp(Number(LS.get('ttsRate', 1)) || 1, 0.8, 1.3),
+  ttsMode: (LS.get('ttsMode', 'auto') === 'custom') ? 'custom' : 'auto',
+  ttsVoice: String(LS.get('ttsVoice', '')),
+  ttsCustom: String(LS.get('ttsCustom', ''))
 };
 if (!/^\d{4}-\d{2}-\d{2}$/.test(S.date)) S.date = todayISO();
 
@@ -1669,13 +1706,13 @@ function scheduleVoice(ac, out, voice, midi, t, durSec, gScale) {
 /* ---------- 재생 관리(미리보기·미리듣기·내보내기 공용) ---------- */
 const mp = {
   ac: null, gain: null, track: null, timer: null, stopTimer: null, active: false,
-  evIdx: 0, loopStart: 0, nextTime: 0, startCtxTime: 0, maxDur: Infinity, kind: '',
+  evIdx: 0, loopStart: 0, nextTime: 0, startCtxTime: 0, maxDur: Infinity, kind: '', duck: 1,
   start(type, outNode, fromT, maxDur, onEnd, kind) {
     this.stop();
     if (type === 'none') return false;
     const ac = audioEnsure(); if (!ac) return false;
     const tr = trackFor(type); this.track = tr; this.ac = ac; this.kind = kind || '';
-    const g = ac.createGain(); g.gain.value = volGain() * 0.9; g.connect(outNode || _audio.master);
+    const g = ac.createGain(); g.gain.value = volGain() * 0.9 * (this.duck || 1); g.connect(outNode || _audio.master);
     this.gain = g; this.active = true;
     const now = ac.currentTime + 0.05;
     const loopSec = tr.loopSec;
@@ -1708,7 +1745,14 @@ const mp = {
       this.nextTime = this.loopStart + tr.events[this.evIdx].b * tr.beatSec;
     }
   },
-  setVolume() { if (this.gain && this.ac) { try { this.gain.gain.setTargetAtTime(volGain() * 0.9, this.ac.currentTime, 0.03); } catch (e) { } } },
+  setVolume() { if (this.gain && this.ac) { try { this.gain.gain.setTargetAtTime(volGain() * 0.9 * (this.duck || 1), this.ac.currentTime, 0.03); } catch (e) { } } },
+  // 내레이션(TTS)이 나오는 동안 BGM을 32%로 부드럽게 낮췄다가 끝나면 원복
+  duckSet(on) {
+    const k = on ? 0.32 : 1;
+    if (this.duck === k) return;
+    this.duck = k;
+    if (this.gain && this.ac) { try { this.gain.gain.setTargetAtTime(volGain() * 0.9 * k, this.ac.currentTime, 0.12); } catch (e) { } }
+  },
   stop() {
     if (this.timer) { clearInterval(this.timer); this.timer = null; }
     if (this.stopTimer) { clearTimeout(this.stopTimer); this.stopTimer = null; }
@@ -1723,6 +1767,137 @@ const mp = {
       } catch (e) { }
     }
     this.gain = null; this.active = false; this.kind = '';
+  }
+};
+
+/* =====================================================================
+   내레이션(TTS) — 브라우저 내장 speechSynthesis로 제목·자막·엔딩을 읽어 줌
+   ※ speechSynthesis 소리는 MediaRecorder로 캡처할 수 없어 미리보기 전용.
+     내보내기 탭에서 타임코드 대본을 복사해 AI 성우 음성으로 입혀 달라고 보낼 수 있음.
+   ===================================================================== */
+const TTS_MODES = { auto: '자동 (제목→자막→엔딩)', custom: '직접 작성' };
+function ttsLineList() {
+  return String(S.ttsCustom || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+}
+// 타임코드별 내레이션 구간: [{ start, end, text, idx }] — idx는 타임라인 장면 번호
+function narrationSegments(tl) {
+  tl = tl || buildTimeline();
+  const segs = [];
+  if (!tl.scenes.length) return segs;
+  if (S.ttsMode === 'custom') {
+    const lines = ttsLineList();
+    if (!lines.length) return segs;
+    if (lines.length === 1) { segs.push({ start: 0, end: tl.total, text: lines[0], idx: 0 }); return segs; }
+    tl.scenes.forEach((sc, k) => { if (lines[k]) segs.push({ start: sc.start, end: sc.start + sc.dur, text: lines[k], idx: k }); });
+    return segs;
+  }
+  tl.scenes.forEach((sc, k) => {
+    if (sc.type === 'photo') {
+      const cap = String(sc.photo.caption || '').trim();
+      const title = sc.i === 0 ? String(S.title || '').trim() : '';
+      let txt = '';
+      if (title && cap) txt = (cap.indexOf(title) >= 0 ? cap : title + '. ' + cap);
+      else txt = title || cap;
+      if (txt) segs.push({ start: sc.start, end: sc.start + sc.dur, text: txt, idx: k });
+    } else {
+      const e = String(S.endingText || '').trim() || '저장해 두고 다음 여행에 써 보세요';
+      segs.push({ start: sc.start, end: sc.start + sc.dur, text: e, idx: k });
+    }
+  });
+  return segs;
+}
+function scriptTC(sec) {
+  sec = Math.max(0, Math.round(Number(sec) || 0));
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+function buildNarrationScript() {
+  const segs = narrationSegments();
+  if (!segs.length) return '';
+  return segs.map(s => `[${scriptTC(s.start)}~${scriptTC(s.end)}] ${s.text}`).join('\n');
+}
+const tts = {
+  voices: [], token: 0, active: false, speaking: false, mode: '', duckTimer: null,
+  supported() { return !!(window.speechSynthesis && window.SpeechSynthesisUtterance); },
+  loadVoices() {
+    if (!this.supported()) { this.voices = []; return []; }
+    try { this.voices = Array.from(window.speechSynthesis.getVoices() || []); } catch (e) { this.voices = []; }
+    return this.voices;
+  },
+  pickVoice() {
+    const vs = this.voices.length ? this.voices : this.loadVoices();
+    if (!vs.length) return null;
+    if (S.ttsVoice) { const v = vs.find(x => x.voiceURI === S.ttsVoice) || vs.find(x => x.name === S.ttsVoice); if (v) return v; }
+    return vs.find(v => /^ko[-_]KR/i.test(v.lang || '')) || vs.find(v => /^ko\b|^ko[-_]/i.test(v.lang || '')) || null;
+  },
+  cancel() {
+    this.token++;
+    this.active = false; this.speaking = false; this.mode = '';
+    if (this.duckTimer) { clearTimeout(this.duckTimer); this.duckTimer = null; }
+    if (this.supported()) { try { window.speechSynthesis.cancel(); } catch (e) { } }
+    if (typeof mp !== 'undefined' && mp && mp.duckSet) mp.duckSet(false);
+  },
+  // 한 문장을 읽고 끝나면 opts.onend — 끝내 onend가 오지 않는 환경은 예상 시간 뒤 안전하게 넘김
+  utter(text, opts) {
+    opts = opts || {};
+    if (!this.supported()) { if (opts.onend) { try { opts.onend(); } catch (e) { } } return; }
+    const my = this.token;
+    let finished = false;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ko-KR';
+    const v = this.pickVoice(); if (v) { try { u.voice = v; } catch (e) { } }
+    u.rate = clamp(Number(S.ttsRate) || 1, 0.8, 1.3);
+    const end = (ok) => {
+      if (finished || my !== this.token) return;
+      finished = true;
+      if (this.duckTimer) { clearTimeout(this.duckTimer); this.duckTimer = null; }
+      this.speaking = false;
+      if (mp.duckSet) mp.duckSet(false);
+      if (ok && opts.onend) { try { opts.onend(); } catch (e) { } }
+    };
+    u.onstart = () => { if (my !== this.token) return; this.speaking = true; if (mp.duckSet) mp.duckSet(true); };
+    u.onend = () => end(true);
+    u.onerror = () => end(false);
+    const estMs = Math.min(16000, Math.max(2200, (String(text).length * 0.30 / u.rate) * 1000 + 1500));
+    if (this.duckTimer) clearTimeout(this.duckTimer);
+    this.duckTimer = setTimeout(() => {
+      if (my !== this.token || finished) return;
+      finished = true; this.speaking = false;
+      if (mp.duckSet) mp.duckSet(false);
+      try { window.speechSynthesis.cancel(); } catch (e) { }
+      if (opts.onend) { try { opts.onend(); } catch (e) { } }
+    }, estMs);
+    try { window.speechSynthesis.speak(u); } catch (e) { end(false); }
+  },
+  idle() { this.active = false; this.mode = ''; try { if (typeof updateTtsUI === 'function') updateTtsUI(); } catch (e) { } },
+  // 한 줄 읽기(미리보기 컷 동기화)
+  speakOne(text, mode) {
+    this.cancel();
+    if (!this.supported() || !text) return false;
+    this.active = true; this.mode = mode || 'preview';
+    const my = this.token;
+    setTimeout(() => {
+      if (my !== this.token) return;
+      this.utter(text, { onend: () => { if (my === this.token) this.idle(); } });
+    }, 40);
+    return true;
+  },
+  // 여러 줄 순서대로 읽기(대본 미리듣기)
+  speakQueue(texts, opts) {
+    opts = opts || {};
+    this.cancel();
+    if (!this.supported() || !texts.length) return false;
+    this.active = true; this.mode = opts.mode || 'listen';
+    const my = this.token;
+    let i = 0;
+    const next = () => {
+      if (my !== this.token) return;
+      if (i >= texts.length) { this.idle(); return; }
+      const txt = texts[i++];
+      this.utter(txt, { onend: () => { setTimeout(() => { if (my === this.token) next(); }, 140); } });
+    };
+    setTimeout(next, 40);
+    return true;
   }
 };
 /* =====================================================================
@@ -1743,6 +1918,8 @@ function switchTab(name) {
   });
   document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
   $('#panel').scrollTop = 0;
+  // 탭을 옮기면 읽고 있던 내레이션은 곧바로 멈춤
+  if (typeof tts !== 'undefined') { tts.cancel(); updateTtsUI(); }
   if (name === 'export') {
     refreshAll();
     if (!$('#capOut').value.trim()) generateCaption();
@@ -1901,9 +2078,71 @@ function toggleBgmPreview() {
   if (!audioSupported()) { $('#audioWarn').hidden = false; return; }
   if (S.bgm === 'none') { toast('배경음악을 먼저 골라 주세요'); return; }
   if (playing) pausePreview();
+  if (tts.active && tts.mode === 'listen') { tts.cancel(); updateTtsUI(); }
   if (!audioEnsure()) { $('#audioWarn').hidden = false; return; }
   const ok = mp.start(S.bgm, null, 0, 8, () => updateBgmPreviewBtn(), 'listen');
   if (ok) updateBgmPreviewBtn();
+}
+
+/* ---------- 내레이션(TTS) UI ---------- */
+function fmtRate(r) { return (Math.round(Number(r) * 100) / 100).toFixed(2).replace(/0$/, '') + 'x'; }
+function renderTtsModeChips() {
+  renderChipRow($('#ttsModeChips'), TTS_MODES, S.ttsMode);
+  $('#ttsCustomField').hidden = S.ttsMode !== 'custom';
+  const h = $('#ttsModeHint');
+  if (h) h.textContent = S.ttsMode === 'custom'
+    ? '한 줄에 한 컷씩 쓰면 컷이 넘어갈 때 그 줄을 읽어요. (첫 줄 = 1번 컷, 엔딩 카드는 마지막 줄)'
+    : '제목 → 컷별 자막 → 엔딩 문구를 컷에 맞춰 차례로 읽어요.';
+}
+function renderVoiceOptions() {
+  const sel = $('#ttsVoice'); if (!sel) return;
+  const vs = tts.loadVoices();
+  const isKo = v => /^ko\b|^ko[-_]/i.test(v.lang || '');
+  const ko = vs.filter(isKo), others = vs.filter(v => !isKo(v));
+  if (S.ttsVoice && !vs.some(v => v.voiceURI === S.ttsVoice)) { S.ttsVoice = ''; LS.set('ttsVoice', ''); }
+  let html = '<option value="">자동 (한국어 우선)</option>';
+  if (ko.length) html += ko.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (한국어)</option>`).join('');
+  if (others.length) html += '<optgroup label="다른 언어">' + others.map(v => `<option value="${esc(v.voiceURI)}">${esc(v.name)} (${esc(v.lang || '')})</option>`).join('') + '</optgroup>';
+  sel.innerHTML = html;
+  sel.value = S.ttsVoice || '';
+  sel.disabled = !tts.supported() || !vs.length;
+  const hint = $('#ttsVoiceHint');
+  if (hint) {
+    if (!tts.supported()) { hint.hidden = false; hint.textContent = '이 화면에서는 기기 음성 읽기를 지원하지 않아요.'; }
+    else if (!vs.length) { hint.hidden = false; hint.textContent = '이 기기에서 음성 목록을 아직 불러오지 못했어요. 기본 목소리로 읽어 드려요.'; }
+    else if (!ko.length) { hint.hidden = false; hint.textContent = '한국어 음성이 없어 기본 목소리로 읽어요. 아이폰 사파리에는 한국어 음성이 들어 있어요.'; }
+    else { hint.hidden = true; hint.textContent = ''; }
+  }
+}
+function updateTtsUI() {
+  const el = $('#tgTts'); if (!el) return;
+  el.classList.toggle('on', !!S.ttsOn); el.setAttribute('aria-checked', S.ttsOn ? 'true' : 'false');
+  const sup = tts.supported();
+  const listening = tts.active && tts.mode === 'listen';
+  const lbl = $('#ttsListenLbl'); if (lbl) lbl.textContent = listening ? '미리듣기 정지' : '대본 미리듣기';
+  const use = $('#ttsListenBtn use'); if (use) use.setAttribute('href', listening ? '#i-pause' : '#i-play');
+  const btn = $('#ttsListenBtn'); if (btn) btn.disabled = !sup;
+  const warn = $('#ttsWarn'); if (warn) warn.hidden = sup;
+  const cf = $('#ttsCustomField'); if (cf) cf.hidden = S.ttsMode !== 'custom';
+}
+function toggleTtsListen() {
+  if (tts.active && tts.mode === 'listen') { tts.cancel(); updateTtsUI(); return; }
+  if (!tts.supported()) { $('#ttsWarn').hidden = false; toast('이 화면에서는 음성 읽기를 쓸 수 없어요'); return; }
+  const texts = narrationSegments().map(s => s.text).filter(Boolean);
+  if (!texts.length) { toast(S.ttsMode === 'custom' ? '먼저 직접 쓸 대본을 적어 주세요' : '읽을 제목·자막이 없어요. 사진 자막이나 제목을 넣어 주세요', 2400); return; }
+  if (playing) pausePreview();
+  if (mp.active && mp.kind === 'listen') { mp.stop(); updateBgmPreviewBtn(); }
+  tts.speakQueue(texts, { mode: 'listen' });
+  updateTtsUI();
+}
+function refreshScript(returnText) {
+  const ta = $('#scriptOut'); if (!ta) return '';
+  const txt = buildNarrationScript();
+  if (ta.value !== txt) ta.value = txt;
+  try { ta.style.height = 'auto'; ta.style.height = Math.min(320, Math.max(118, ta.scrollHeight + 4)) + 'px'; } catch (e) { }
+  const meta = $('#scriptMeta');
+  if (meta) meta.textContent = txt ? (S.ttsMode === 'custom' ? '직접 쓴 대본 · 타임코드' : '자동 대본 · 타임코드') : '사진·자막을 넣으면 자동으로 만들어져요';
+  return txt;
 }
 
 /* ---------- 화질·톤 ---------- */
@@ -2067,6 +2306,43 @@ function initUI() {
   });
   $('#bgmPreviewBtn').addEventListener('click', toggleBgmPreview);
 
+  // 내레이션(TTS)
+  renderTtsModeChips();
+  const tc = $('#ttsCustom'); tc.value = S.ttsCustom;
+  tc.addEventListener('input', () => { S.ttsCustom = tc.value; LS.set('ttsCustom', S.ttsCustom); refreshScript(); });
+  $('#ttsRate').value = S.ttsRate; $('#ttsRateLbl').textContent = fmtRate(S.ttsRate);
+  $('#ttsRate').addEventListener('input', () => {
+    S.ttsRate = clamp(Number($('#ttsRate').value) || 1, 0.8, 1.3);
+    $('#ttsRateLbl').textContent = fmtRate(S.ttsRate);
+    LS.set('ttsRate', S.ttsRate); refreshScript();
+  });
+  $('#ttsModeChips').addEventListener('click', e => {
+    const b = e.target.closest('[data-v]'); if (!b) return;
+    S.ttsMode = b.dataset.v === 'custom' ? 'custom' : 'auto'; LS.set('ttsMode', S.ttsMode);
+    renderTtsModeChips(); updateTtsUI(); refreshScript();
+    if (tts.mode === 'listen') { tts.cancel(); updateTtsUI(); }
+  });
+  $('#ttsVoice').addEventListener('change', () => { S.ttsVoice = $('#ttsVoice').value; LS.set('ttsVoice', S.ttsVoice); });
+  $('#tgTts').addEventListener('click', () => {
+    S.ttsOn = !S.ttsOn; LS.set('ttsOn', S.ttsOn); updateTtsUI();
+    if (!S.ttsOn) { tts.cancel(); toast('내레이션을 껐어요', 1400); }
+    else { if (playing) ttsSyncScene(buildTimeline(), true); toast('내레이션을 켰어요 — 미리보기 재생 때 읽어 줘요', 1800); }
+  });
+  $('#ttsListenBtn').addEventListener('click', toggleTtsListen);
+  $('#copyScriptBtn').addEventListener('click', () => {
+    const ta = $('#scriptOut'), txt = refreshScript(true);
+    if (!txt) { toast('먼저 사진과 자막을 넣어 대본을 만들어 주세요', 2400); return; }
+    let ok = false;
+    try { ta.focus(); ta.select(); ta.setSelectionRange(0, txt.length); ok = document.execCommand('copy'); } catch (err) { ok = false; }
+    if (ok) toast('내레이션 대본을 복사했어요 ✓');
+    else { ta.focus(); ta.select(); if (ta.setSelectionRange) { try { ta.setSelectionRange(0, txt.length); } catch (e) { } } toast('길게 눌러 전체 선택 후 복사해 주세요', 2600); }
+  });
+  if (tts.supported()) {
+    const onVoices = () => renderVoiceOptions();
+    try { window.speechSynthesis.addEventListener('voiceschanged', onVoices); } catch (e) { try { window.speechSynthesis.onvoiceschanged = onVoices; } catch (e2) { } }
+  }
+  renderVoiceOptions(); updateTtsUI();
+
   // 내보내기
   renderQualityCards(); renderToneChips();
   $('#qGrid').addEventListener('click', e => {
@@ -2095,7 +2371,7 @@ function initUI() {
 /* =====================================================================
    미리보기 재생 · 영상 내보내기(MediaRecorder) · 초기화
    ===================================================================== */
-let playing = false, pvT = 0, pvLast = 0, pvRaf = 0;
+let playing = false, pvT = 0, pvLast = 0, pvRaf = 0, pvSceneIdx = -1;
 let exporting = false, lastBlobUrl = null;
 
 function refreshAll() {
@@ -2109,6 +2385,7 @@ function refreshAll() {
     ? `${n}장 · 약 ${tl.total.toFixed(1)}초 · ${QUALITIES[S.quality].dim.split(' · ')[0]} · 음악: ${BGMS[S.bgm].name}`
     : '아직 사진이 없어요. 사진 탭에서 사진을 추가해 주세요.';
   $('#renderBtn').disabled = exporting || !n;
+  refreshScript();
   updateTransport(tl);
 }
 function updateTransport(tl) {
@@ -2149,6 +2426,30 @@ function refreshAllInfoOnly(tl) {
     : '아직 사진이 없어요. 사진 탭에서 사진을 추가해 주세요.';
 }
 
+/* ---------- 내레이션(TTS) 미리보기 동기화 ---------- */
+function sceneIndexAt(tl, t) {
+  for (let i = 0; i < tl.scenes.length; i++) { if (t < tl.scenes[i].start + tl.scenes[i].dur) return i; }
+  return tl.scenes.length - 1;
+}
+function ttsSyncScene(tl, force) {
+  tl = tl || buildTimeline();
+  if (!tl.scenes.length) { pvSceneIdx = -1; return; }
+  const idx = sceneIndexAt(tl, pvT);
+  if (!force && idx === pvSceneIdx) return;
+  const prev = pvSceneIdx;
+  pvSceneIdx = idx;
+  if (!S.ttsOn || !tts.supported()) return;
+  const segs = narrationSegments(tl);
+  // 직접 쓴 대본이 한 줄뿐이면 첫 컷에서 한 번만 읽고 컷이 바뀌어도 끊지 않아요
+  if (S.ttsMode === 'custom' && ttsLineList().length === 1) {
+    if ((idx === 0 && prev !== 0) || force) { if (segs.length && segs[0].text) tts.speakOne(segs[0].text, 'preview'); }
+    return;
+  }
+  const seg = segs.find(s => s.idx === idx);
+  if (seg && seg.text) tts.speakOne(seg.text, 'preview');
+  else tts.cancel();
+}
+
 /* ---------- 미리보기 재생 ---------- */
 function startPreviewMusic() {
   if (S.bgm === 'none' || !audioSupported()) return;
@@ -2161,10 +2462,12 @@ function startPreview() {
   if (!tl.scenes.length) { toast('먼저 사진을 추가해 주세요'); switchTab('photos'); return; }
   if (pvT >= tl.total - 0.03) pvT = 0;
   if (mp.active && mp.kind === 'listen') { mp.stop(); updateBgmPreviewBtn(); }
-  playing = true; pvLast = performance.now();
+  if (tts.active && tts.mode === 'listen') { tts.cancel(); updateTtsUI(); }
+  playing = true; pvLast = performance.now(); pvSceneIdx = -1;
   startPreviewMusic();
   cancelAnimationFrame(pvRaf); pvRaf = requestAnimationFrame(pvTick);
   updateTransport(tl);
+  ttsSyncScene(tl);
 }
 function pvTick(now) {
   if (!playing) return;
@@ -2172,15 +2475,18 @@ function pvTick(now) {
   const tl = buildTimeline();
   pvT += dt;
   if (pvT >= tl.total) {
-    pvT = 0;
+    pvT = 0; pvSceneIdx = -1;
     if (mp.active && mp.kind === 'preview') { mp.stop(); startPreviewMusic(); }
   }
+  ttsSyncScene(tl);
   drawFrame(pvctx, PREV_W, PREV_H, pvT, tl);
   updateTransport(tl);
   pvRaf = requestAnimationFrame(pvTick);
 }
 function pausePreview() {
   playing = false; cancelAnimationFrame(pvRaf);
+  pvSceneIdx = -1;
+  tts.cancel(); updateTtsUI();
   if (mp.active && mp.kind === 'preview') mp.stop();
   updateTransport();
 }
@@ -2188,11 +2494,13 @@ function togglePlay() { if (exporting) return; if (playing) pausePreview(); else
 function restartPreview() {
   const tl = buildTimeline();
   if (!tl.scenes.length || exporting) return;
-  pvT = 0;
+  pvT = 0; pvSceneIdx = -1;
+  tts.cancel(); updateTtsUI();
   if (playing) {
     if (mp.active && mp.kind === 'preview') mp.stop();
     startPreviewMusic();
     drawFrame(pvctx, PREV_W, PREV_H, 0, tl); updateTransport(tl);
+    ttsSyncScene(tl);
   } else redrawIdle();
 }
 function syncPreviewMusic() {
@@ -2244,6 +2552,7 @@ async function renderVideo() {
   const mime = pickMime();
   if (!mime) { showRenderError('이 브라우저에서 쓸 수 있는 영상 포맷이 없어요. 아래 사파리 링크에서 다시 시도해 주세요.'); return; }
   if (playing) pausePreview();
+  if (tts.active) { tts.cancel(); updateTtsUI(); }
   if (mp.active && mp.kind === 'listen') { mp.stop(); updateBgmPreviewBtn(); }
   // iOS 사파리는 사용자 탭(제스처) 안에서 AudioContext를 깨워야 소리가 녹음됨 → await 전에 미리 준비
   const acEarly = (S.bgm !== 'none' && audioSupported()) ? audioEnsure() : null;
@@ -2375,10 +2684,14 @@ function initApp() {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && !exporting && playing) pausePreview();
   });
+  // 화면을 떠날 때 읽고 있던 내레이션 정리
+  window.addEventListener('pagehide', () => { try { tts.cancel(); } catch (e) { } });
+  window.addEventListener('beforeunload', () => { try { tts.cancel(); } catch (e) { } });
   refreshAll();
   redrawIdle();
   // 테스트·디버그용 핸들
-  window.__tr = { S, buildTimeline, drawFrame, pickMime, renderVideo, applyTemplate, loadSamples, generateCaption, buildCaption, mp, audioSupported, audioEnsure, trackFor };
+  window.__tr = { S, buildTimeline, drawFrame, pickMime, renderVideo, applyTemplate, loadSamples, generateCaption, buildCaption, mp, audioSupported, audioEnsure, trackFor,
+    tts, narrationSegments, buildNarrationScript, ttsSyncScene, sceneIndexAt, refreshScript, LS };
 }
 initApp();
 </script>
