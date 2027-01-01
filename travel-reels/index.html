@@ -2245,10 +2245,17 @@ async function renderVideo() {
   if (!mime) { showRenderError('이 브라우저에서 쓸 수 있는 영상 포맷이 없어요. 아래 사파리 링크에서 다시 시도해 주세요.'); return; }
   if (playing) pausePreview();
   if (mp.active && mp.kind === 'listen') { mp.stop(); updateBgmPreviewBtn(); }
+  // iOS 사파리는 사용자 탭(제스처) 안에서 AudioContext를 깨워야 소리가 녹음됨 → await 전에 미리 준비
+  const acEarly = (S.bgm !== 'none' && audioSupported()) ? audioEnsure() : null;
+  if (acEarly && acEarly.state === 'suspended') { try { acEarly.resume(); } catch (e) { } }
 
   exporting = true;
   const q = QUALITIES[S.quality];
   const ex = newCanvas(q.w, q.h), ectx = ex.getContext('2d');
+  // 일부 브라우저(사파리)는 DOM에 붙어 있는 캔버스에서만 captureStream이 안정적이라 화면 밖에 잠시 붙여 둠
+  ex.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:3px;opacity:.01;pointer-events:none;z-index:-1';
+  try { document.body.appendChild(ex); } catch (e) { }
+  const cleanupEx = () => { try { ex.remove(); } catch (e) { } };
   $('#renderBtn').disabled = true; $('#progBox').hidden = false; $('#resultBox').hidden = true; $('#renderBadge').hidden = false;
   setExportProgress(0, '렌더링 준비 중…');
   await new Promise(r => setTimeout(r, 60));
@@ -2256,15 +2263,15 @@ async function renderVideo() {
   let stream = null, audioDest = null, useMusic = false, rec = null;
   try {
     stream = ex.captureStream(30);
-    if (S.bgm !== 'none' && audioSupported()) {
-      const ac = audioEnsure();
-      if (ac) {
-        audioDest = ac.createMediaStreamDestination();
-        const at = audioDest.stream.getAudioTracks()[0];
-        if (at) { stream.addTrack(at); useMusic = true; }
-      }
+    if (acEarly) {
+      const ac = acEarly;
+      if (ac.state === 'suspended') { try { ac.resume(); } catch (e) { } }
+      audioDest = ac.createMediaStreamDestination();
+      const at = audioDest.stream.getAudioTracks()[0];
+      if (at) { stream.addTrack(at); useMusic = true; }
     }
   } catch (err) {
+    cleanupEx();
     exporting = false; $('#renderBadge').hidden = true; $('#progBox').hidden = true; refreshAll();
     showRenderError('화면 캡처를 시작할 수 없어요: ' + (err && err.message || err)); return;
   }
@@ -2273,6 +2280,7 @@ async function renderVideo() {
   } catch (err) {
     try { rec = new MediaRecorder(stream, { mimeType: mime }); }
     catch (err2) {
+      cleanupEx();
       exporting = false; $('#renderBadge').hidden = true; $('#progBox').hidden = true; refreshAll();
       showRenderError('녹화를 시작할 수 없어요: ' + (err2 && err2.message || err)); return;
     }
@@ -2309,8 +2317,10 @@ async function renderVideo() {
     if (rec.state !== 'inactive') rec.stop();
     const blob = await stopped;
     finishExport(blob, mime, q, tl, useMusic);
+    cleanupEx();
   } catch (err) {
     cancelled = true;
+    cleanupEx();
     try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) { }
     if (mp.active && mp.kind === 'export') mp.stop();
     exporting = false; $('#renderBadge').hidden = true; $('#progBox').hidden = true; $('#renderBtn').disabled = false;
