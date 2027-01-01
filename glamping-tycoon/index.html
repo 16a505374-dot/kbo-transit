@@ -380,6 +380,12 @@ const CFG = {
     VISITS_PER_STAY_H: 0.10,
     STYLE_BONUS: [1.0, 1.05, 1.03, 1.06],
   },
+  /* 🔋 발열·배터리 절전: 모바일 기본 ON — 30fps 상한/유휴 15fps/해상도 상한/백그라운드 정지 */
+  POWER: {
+    MOBILE_FPS: 30, IDLE_FPS: 15, DESKTOP_FPS: 60,
+    MOBILE_DPR: 1.0, MOBILE_DPR_OFF: 1.5, DESKTOP_DPR_SAVER: 1.25, DESKTOP_DPR_OFF: 2.0,
+    MOBILE_PIXEL_BUDGET: 420000, DESKTOP_PIXEL_BUDGET: 1400000,
+  },
 };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -1099,7 +1105,7 @@ function missionGoalProgress(g) {
   const C = state.cum, S = m.snap;
   if (g.type === 'checkins') return Math.max(0, (C.checkins || 0) - (S.checkins || 0));
   if (g.type === 'lodges') return countLodges();
-  if (g.type === 'buildFac') { const i = FACILITY_ORDER.indexOf(g.fac); return (state.facs[i] && state.facs[i].built) ? 1 : 0; }
+  if (g.type === 'buildFac') return findFacBuilt(g.fac) ? 1 : 0;
   if (g.type === 'facVisits') return Math.max(0, ((C.facVisits && C.facVisits[g.fac]) || 0) - ((S.facVisits && S.facVisits[g.fac]) || 0));
   if (g.type === 'infra') return infraLvl(g.infra) > 0 ? 1 : 0;
   if (g.type === 'infraVisits') return Math.max(0, ((C.infraVisits && C.infraVisits[g.infra]) || 0) - ((S.infraVisits && S.infraVisits[g.infra]) || 0));
@@ -1112,10 +1118,10 @@ const ACHIEVEMENTS = [
   { id: 'first_guest', name: '첫 손님 맞이', icon: '🎉', target: 1, cur: () => state.cum.checkins || 0, unit: '팀', reward: { money: 800, xp: 3 } },
   { id: 'lodges_5', name: '글램핑 5동', icon: '⛺', target: 5, cur: () => Math.max(state.totals.lodgesBuilt || 0, countLodges()), unit: '동', reward: { money: 1500, xp: 4 } },
   { id: 'lodges_12', name: '풀 사이트 완성', icon: '🏕️', target: 12, cur: () => countLodges(), unit: '동', reward: { money: 6000, xp: 12 } },
-  { id: 'bbq_master', name: '숯불 명소', icon: '🍖', target: 3, cur: () => { const i = FACILITY_ORDER.indexOf('bbq'); return state.facs[i] && state.facs[i].built ? state.facs[i].built.lvl : 0; }, unit: '단계', reward: { money: 2500, xp: 6 } },
+  { id: 'bbq_master', name: '숯불 명소', icon: '🍖', target: 3, cur: () => facBuiltLvl('bbq'), unit: '단계', reward: { money: 2500, xp: 6 } },
   { id: 'bonfire_master', name: '불멍 마스터', icon: '🔥', target: 30, cur: () => (state.cum.facVisits && state.cum.facVisits.bonfire) || 0, unit: '회', reward: { money: 2000, xp: 5 } },
-  { id: 'onsen_open', name: '노천 온천 개장', icon: '♨️', target: 1, cur: () => { const i = FACILITY_ORDER.indexOf('onsen'); return state.facs[i] && state.facs[i].built ? 1 : 0; }, unit: '곳', reward: { money: 2000, xp: 5 } },
-  { id: 'fishing_master', name: '월척 명소', icon: '🎣', target: 3, cur: () => { const i = FACILITY_ORDER.indexOf('fishing'); return state.facs[i] && state.facs[i].built ? state.facs[i].built.lvl : 0; }, unit: '단계', reward: { money: 3000, xp: 7 } },
+  { id: 'onsen_open', name: '노천 온천 개장', icon: '♨️', target: 1, cur: () => findFacBuilt('onsen') ? 1 : 0, unit: '곳', reward: { money: 2000, xp: 5 } },
+  { id: 'fishing_master', name: '월척 명소', icon: '🎣', target: 3, cur: () => facBuiltLvl('fishing'), unit: '단계', reward: { money: 3000, xp: 7 } },
   { id: 'angler_20', name: '강태공의 성지', icon: '🐟', target: 20, cur: () => (state.cum.facVisits && state.cum.facVisits.fishing) || 0, unit: '회', reward: { money: 2500, xp: 6 } },
   { id: 'obs_star', name: '별빛 전망대', icon: '🔭', target: 1, cur: () => infraLvl('observatory') > 0 ? 1 : 0, unit: '곳', reward: { money: 1800, xp: 5 } },
   { id: 'staff_10', name: '캠프 스태프 10명', icon: '🧑‍🤝‍🧑', target: 10, cur: () => staffTotal(), unit: '명', reward: { money: 3000, xp: 6 } },
@@ -1324,7 +1330,18 @@ function goalPrevDone() {
   // 다음 목표 미리보기용: 현재 목표는 건너뛰고 그 다음 1개
   const i = goalIdx(); return i + 1 < GOAL_CHAIN.length ? GOAL_CHAIN[i + 1] : null;
 }
-function facBuiltLvl(key) { const i = FACILITY_ORDER.indexOf(key); const b = state.facs[i] && state.facs[i].built; return b ? (b.lvl || 1) : 0; }
+/* 부대시설은 FACILITY_ORDER 순서가 아니라 어느 부지에든 지을 수 있다(전용 부지 F7 제외).
+   부대시설 종류(key)로 실제로 지어진 부지를 찾는다 — FACILITY_ORDER 인덱스를 state.facs 인덱스로 쓰면 안 됨! */
+function findFacPlot(key) {
+  if (!state || !state.facs) return -1;
+  for (let i = 0; i < state.facs.length; i++) {
+    const s = state.facs[i];
+    if (s && s.built && s.built.key === key) return i;
+  }
+  return -1;
+}
+function findFacBuilt(key) { const i = findFacPlot(key); return i >= 0 ? state.facs[i].built : null; }
+function facBuiltLvl(key) { const b = findFacBuilt(key); return b ? (b.lvl || 1) : 0; }
 
 /* ---------- 프레스티지(명성 리셋) ---------- */
 const PRESTIGE = {
@@ -1394,8 +1411,32 @@ function totalUpkeep() {
 }
 
 /* ---------- 게임 상태 ---------- */
+/* ---------- 🔋 발열·배터리 절전 도우미 ---------- */
+const IS_MOBILE_UI = (function () {
+  try {
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '')) return true;
+    return Math.min(window.innerWidth || 9999, window.innerHeight || 9999) <= 500;
+  } catch (e) { return false; }
+})();
 let state = null;
-let settings = { sound: true };
+let settings = { sound: true, powerSaver: IS_MOBILE_UI };
+function powerSaverOn() { return !!(settings && settings.powerSaver); }
+/* 렌더러 해상도(DPR) 상한: 절전 중엔 모바일 1.0 / 데스크톱 1.25, 절전 끄면 모바일 1.5 / 데스크톱 2.0 + 총 픽셀 예산 */
+function renderPixelRatioFor(w, h) {
+  const dpr = window.devicePixelRatio || 1;
+  const ps = powerSaverOn();
+  const cap = ps ? (IS_MOBILE_UI ? CFG.POWER.MOBILE_DPR : CFG.POWER.DESKTOP_DPR_SAVER)
+                 : Math.min(dpr, IS_MOBILE_UI ? CFG.POWER.MOBILE_DPR_OFF : CFG.POWER.DESKTOP_DPR_OFF);
+  const budget = ps ? (IS_MOBILE_UI ? CFG.POWER.MOBILE_PIXEL_BUDGET : CFG.POWER.DESKTOP_PIXEL_BUDGET) : 6000000;
+  const area = Math.max(1, (w || 1) * (h || 1));
+  const byBudget = Math.sqrt(budget / area);
+  return Math.max(0.5, Math.min(cap, byBudget));
+}
+function frameIntervalMs(now, interacting) {
+  if (!powerSaverOn()) return 0;                       // 절전 끄면 rAF 기본 60fps
+  return interacting ? (1000 / CFG.POWER.MOBILE_FPS) : (1000 / CFG.POWER.IDLE_FPS);
+}
 
 function defaultState() {
   const st = {
@@ -1502,7 +1543,7 @@ function hydrateState(s) {
   return out;
 }
 function saveSettings() { try { localStorage.setItem(CFG.SET_KEY, JSON.stringify(settings)); } catch (e) {} }
-function loadSettings() { try { const r = localStorage.getItem(CFG.SET_KEY); if (r) settings = Object.assign({ sound: true }, JSON.parse(r)); } catch (e) {} }
+function loadSettings() { let d = { sound: true, powerSaver: IS_MOBILE_UI }; try { const r = localStorage.getItem(CFG.SET_KEY); if (r) settings = Object.assign(d, JSON.parse(r) || {}); else settings = d; } catch (e) { settings = d; } }
 
 /* ---------- 사운드 (WebAudio 간단 효과음) ---------- */
 const Sound = {
@@ -2977,11 +3018,14 @@ const Sound = {
       getPixelRatio: function () { return R.basePr * renderScale; },
       setPixelRatio: function (v) {
         v = +v || 1;
-        // 2D 소프트웨어 렌더는 픽셀 fill 비용에 민감 → 해상도 상한 + 픽셀 예산(약 46만 픽셀)으로 제한
-        var budget = 460000;
+        // 2D 소프트웨어 렌더는 픽셀 fill 비용에 민감 → 해상도 상한 + 픽셀 예산으로 제한
+        // 🔋 절전 중: 픽셀 예산 30만(기존 46만)·상한 1.0배(기존 1.5배)로 더 보수적으로
+        var ps = (typeof powerSaverOn === 'function' && powerSaverOn());
+        var budget = ps ? 300000 : 460000;
         var w = Math.max(1, R._w), h = Math.max(1, R._h);
-        var maxByBudget = Math.sqrt(budget / (w * h));
-        R.basePr = Math.max(0.75, Math.min(1.5, v, Math.max(1.0, maxByBudget)));
+        var byBudget = Math.sqrt(budget / (w * h));
+        var cap = ps ? Math.min(1.0, byBudget) : Math.min(1.5, Math.max(1.0, byBudget));
+        R.basePr = Math.max(ps ? 0.65 : 0.75, Math.min(cap, v));
         R._applySize();
       },
       setSize: function (w, h) {
@@ -3068,16 +3112,21 @@ const Sound = {
       R.info.render.faces = itemN;
 
       // 적응형 해상도(아주 느린 기기에서만): 2초에 한 번, 프레임 간격과 JS 렌더 시간을 함께 보고 판단
+      // 🔋 절전 스로틀(30/15fps)로 의도적으로 늘린 간격은 부하로 오판하지 않게 "목표 간격을 넘은 초과분"만 반영
       var dt = (typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0;
       emaMs = emaMs * 0.9 + dt * 0.1;
-      var load = Math.max(emaMs, emaGap * 0.66);
+      var tgtGap = (window.__gtPerf && window.__gtPerf.interval) || 16.7;
+      var extraGap = Math.max(0, emaGap - tgtGap);
+      var load = Math.max(emaMs, 11 + extraGap * 0.66);
       R.stats = { ema: +emaMs.toFixed(1), gap: +emaGap.toFixed(1), last: +dt.toFixed(1), scale: +renderScale.toFixed(2), items: itemN + sprN, dyn: dynRoots.length, px: +C.pr.toFixed(2), staticCount: staticCount, lastStaticMs: +lastStaticMs.toFixed(1), fastRes: +fastRes.toFixed(2), fastMs: +fastMsEma.toFixed(1), fullMs: +fullMsEma.toFixed(1), scaleChanges: scaleChanges };
       if (t0 - lastScaleT > 2000) {
         lastScaleT = t0;
+        var psR = (typeof powerSaverOn === 'function' && powerSaverOn());
+        var minScale = psR ? 0.6 : 0.7;
         if (load > 24) {
           downStreak++; upStreak = 0;
-          if (downStreak >= 2 && renderScale > 0.7) {
-            renderScale = Math.max(0.7, renderScale * 0.88); scaleChanges++;
+          if (downStreak >= 2 && renderScale > minScale) {
+            renderScale = Math.max(minScale, renderScale * 0.88); scaleChanges++;
             R._applySize(); lastDownT = t0; downStreak = 0;
           }
         } else {
@@ -3494,6 +3543,7 @@ const LKEYS = [
 ];
 const _cA = new THREE.Color(), _cB = new THREE.Color();
 const _wNightSky = new THREE.Color(0x16254a), _wSunDeep = new THREE.Color(0x5b3a5e), _wSunShallow = new THREE.Color(0xc4715e), _wNightDeep = new THREE.Color(0x081428), _wNightShallow = new THREE.Color(0x10375a);
+const _ldDir = new THREE.Vector3(), _ldPos = new THREE.Vector3(0, 2, 0);
 function _mixCol(out, a, b, t) { _cA.setHex(a); _cB.setHex(b); out.copy(_cA).lerp(_cB, t); return out; }
 let nightNow = 0;
 function applyLighting(hour) {
@@ -3507,11 +3557,11 @@ function applyLighting(hour) {
   _mixCol(skyUni.uSunCol.value, a.sun, b.sun, t);
   skyUni.uNight.value = night;
   const elev = lerp(a.elev, b.elev, t), az = lerp(a.az, b.az, t);
-  const dir = new THREE.Vector3(Math.cos(elev) * Math.sin(az), Math.sin(elev), Math.cos(elev) * Math.cos(az));
+  const dir = _ldDir.set(Math.cos(elev) * Math.sin(az), Math.sin(elev), Math.cos(elev) * Math.cos(az));
   skyUni.uSunDir.value.copy(dir);
   _mixCol(sunLight.color, a.sun, b.sun, t);
   sunLight.intensity = lerp(a.sunI, b.sunI, t);
-  sunLight.position.copy(dir).multiplyScalar(120).add(new THREE.Vector3(0, 2, 0));
+  sunLight.position.copy(dir).multiplyScalar(120).add(_ldPos);
   sunLight.target.position.set(0, 2, 0); sunLight.target.updateMatrixWorld();
   _mixCol(hemiLight.color, a.sky, b.sky, t);
   _mixCol(hemiLight.groundColor, a.gnd, b.gnd, t);
@@ -3968,7 +4018,10 @@ function setFestivalVisual(key) {
     // 지상 불꽃 분위기 조명
     festivalAnims.push({ kind: 'groundglow', sp: _glowSpriteAt(festivalRoot, 0xffb56a, 30, 0, 6, -6, 0) });
   } else if (key === 'bbqking') {
-    const bx = FAC_PLOT_DEFS[FACILITY_ORDER.indexOf('bbq')].cx, bz = FAC_PLOT_DEFS[FACILITY_ORDER.indexOf('bbq')].cz;
+    // 실제로 숯불 바베큐장이 지어진 부지를 찾는다. 아직 없으면 기본 숯불 자리(F1)에 표지판을 세운다
+    const bi = findFacPlot('bbq');
+    const bdef = FAC_PLOT_DEFS[bi >= 0 ? bi : 0];
+    const bx = bdef.cx, bz = bdef.cz;
     const s = makeSign('🍖 BBQ KING', 5.6, 0.9, { sub: 'BARBECUE FESTIVAL', color: '#ffd9a0', subColor: '#ffb46b', fs: 60, tw: 640, th: 128 });
     s.position.set(bx, 5.2, bz + 1.8); festivalRoot.add(s);
     addCyl(festivalRoot, 0.1, 4.6, MAT.logDark, bx - 2.6, 2.3, bz + 1.9, { ns: true }); addCyl(festivalRoot, 0.1, 4.6, MAT.logDark, bx + 2.6, 2.3, bz + 1.9, { ns: true });
@@ -3977,8 +4030,9 @@ function setFestivalVisual(key) {
     for (let k = 0; k < 6; k++) addBox(festivalRoot, 0.5, 0.36, 0.05, k % 2 ? MAT.flowerR : MAT.flowerY, bx - 5 + k * 2, 4.4 - Math.cos(k * 0.7) * 0.1, bz + 4.4, { ry: 0.2, ns: true });
     festivalAnims.push({ kind: 'groundglow', sp: _glowSpriteAt(festivalRoot, 0xff8a3a, 18, bx, 3.5, bz, 0.35) });
   } else if (key === 'bigfish') {
-    const fi = FACILITY_ORDER.indexOf('fishing');
-    const fx = FAC_PLOT_DEFS[fi].cx, fz = FAC_PLOT_DEFS[fi].cz;
+    const fi = findFacPlot('fishing');
+    const fdef = fi >= 0 ? FAC_PLOT_DEFS[fi] : (FAC_PLOT_DEFS.find(p => p.only === 'fishing') || FAC_PLOT_DEFS[0]);
+    const fx = fdef.cx, fz = fdef.cz;
     const s = makeSign('🎣 BIG FISH CONTEST', 6.0, 0.9, { sub: '월척 낚시 대회', color: '#e9f7ff', subColor: '#ffd27a', fs: 56, tw: 640, th: 128 });
     s.position.set(fx, 4.6, fz + 2.4); festivalRoot.add(s);
     addCyl(festivalRoot, 0.1, 4.2, MAT.logDark, fx - 2.8, 2.1, fz + 2.5, { ns: true }); addCyl(festivalRoot, 0.1, 4.2, MAT.logDark, fx + 2.8, 2.1, fz + 2.5, { ns: true });
@@ -4206,7 +4260,7 @@ async function initWorld(canvas) {
     window.__gtRendererMode = 'canvas2d';
   }
   const vs0 = viewSize();
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(renderPixelRatioFor(vs0.w, vs0.h));
   renderer.setSize(vs0.w, vs0.h, false);
   if (rendererMode === 'webgl') {
     renderer.outputEncoding = THREE.sRGBEncoding;
@@ -4239,7 +4293,15 @@ async function initWorld(canvas) {
   sunLight = new THREE.DirectionalLight(0xfff2dc, 1.2);
   sunLight.castShadow = true;
   const finePtr = window.matchMedia && window.matchMedia('(pointer:fine)').matches;
-  sunLight.shadow.mapSize.set(finePtr ? 2048 : 1024, finePtr ? 1024 : 1024);
+  const _ps0 = powerSaverOn();
+  // 🔋 절전 중: 그림자 맵 512(모바일)·PCF·자동 갱신 대신 주기적 갱신 → 발열↑ 큰 그림자 패스를 1프레임마다 돌리지 않는다
+  const shSize = _ps0 ? (finePtr ? 1024 : 512) : (finePtr ? 2048 : 1024);
+  sunLight.shadow.mapSize.set(shSize, shSize);
+  if (_ps0 && rendererMode === 'webgl') {
+    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.autoUpdate = false;
+    sunLight.shadow.autoUpdate = false;
+  }
   const sc = sunLight.shadow.camera;
   sc.left = -62; sc.right = 62; sc.top = 64; sc.bottom = -60; sc.near = 5; sc.far = 300;
   sunLight.shadow.bias = -0.0006; sunLight.shadow.normalBias = 0.045;
@@ -4298,10 +4360,46 @@ function onResize() {
     const vs = viewSize();
     if (vs.w < 2 || vs.h < 2) return;
     camera.aspect = vs.w / vs.h; camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(renderPixelRatioFor(vs.w, vs.h));
     renderer.setSize(vs.w, vs.h, false);
     if (typeof onCameraResize === 'function') onCameraResize();
   });
+}
+
+/* ---------- 🔋 렌더 품질/그림자 갱신 예산 (발열·배터리 절전) ---------- */
+let _shadowNextT = 0;
+function refreshShadowMap() {
+  if (!renderer || rendererMode !== 'webgl' || !renderer.shadowMap || !renderer.shadowMap.enabled) return;
+  renderer.shadowMap.needsUpdate = true;
+  if (sunLight && sunLight.shadow) sunLight.shadow.needsUpdate = true;
+}
+function updateShadowBudget(now) {
+  if (!renderer || rendererMode !== 'webgl' || !renderer.shadowMap || renderer.shadowMap.autoUpdate !== false) return;
+  if (now < _shadowNextT) return;
+  // 절전: 그림자 맵을 0.9초에 한 번만 다시 그린다 (매 프레임 그림자 패스 제거)
+  _shadowNextT = now + (powerSaverOn() ? 900 : 250);
+  refreshShadowMap();
+}
+function applyRenderQuality() {
+  if (!renderer || !camera) return;
+  const vs = viewSize();
+  if (vs.w < 2 || vs.h < 2) return;
+  renderer.setPixelRatio(renderPixelRatioFor(vs.w, vs.h));
+  renderer.setSize(vs.w, vs.h, false);
+  if (rendererMode === 'webgl' && renderer.shadowMap && sunLight && sunLight.shadow) {
+    const ps = powerSaverOn();
+    const finePtr = window.matchMedia && window.matchMedia('(pointer:fine)').matches;
+    const shSize = ps ? (finePtr ? 1024 : 512) : (finePtr ? 2048 : 1024);
+    if (sunLight.shadow.mapSize.x !== shSize) {
+      sunLight.shadow.mapSize.set(shSize, shSize);
+      if (sunLight.shadow.map) { try { sunLight.shadow.map.dispose(); } catch (e) {} sunLight.shadow.map = null; }
+    }
+    renderer.shadowMap.autoUpdate = !ps;
+    sunLight.shadow.autoUpdate = !ps;
+    if (ps) _shadowNextT = 0; else sunLight.shadow.needsUpdate = true;
+    renderer.shadowMap.needsUpdate = true;
+  }
+  if (window.__gt2dDirty) window.__gt2dDirty();
 }
 
 /* ---------- 동적 효과 등록 (build.js 가 호출) ---------- */
@@ -6650,13 +6748,13 @@ function staffHome(role, k) {
   if (role === 'manager') return { x: 4.6 + k * 0.8, z: -5.0, ry: -Math.PI / 2 };
   if (role === 'gm') return { x: 6.9, z: -6.4 + k * 0.7, ry: -Math.PI / 2 };
   if (role === 'chef' || role === 'bbqmaster') {
-    const i = FACILITY_ORDER.indexOf('bbq');
-    if (state.facs[i] && state.facs[i].built) return { x: FAC_PLOT_DEFS[i].cx - 2 + k * 1.2, z: FAC_PLOT_DEFS[i].cz - 3.4, ry: 0 };
+    const i = findFacPlot('bbq');
+    if (i >= 0) return { x: FAC_PLOT_DEFS[i].cx - 2 + k * 1.2, z: FAC_PLOT_DEFS[i].cz - 3.4, ry: 0 };
     return { x: 2.0 + k * 0.7, z: 9.5, ry: Math.PI };
   }
   if (role === 'engineer') {
-    const i = FACILITY_ORDER.indexOf('onsen');
-    if (state.facs[i] && state.facs[i].built) return { x: FAC_PLOT_DEFS[i].cx + 3.4, z: FAC_PLOT_DEFS[i].cz - 2.8, ry: 0 };
+    const i = findFacPlot('onsen');
+    if (i >= 0) return { x: FAC_PLOT_DEFS[i].cx + 3.4, z: FAC_PLOT_DEFS[i].cz - 2.8, ry: 0 };
     return { x: 0.8 + k * 0.7, z: 12.5, ry: Math.PI };
   }
   if (role === 'housekeeper') return { x: 1.6 - k * 0.8, z: 13.0, ry: Math.PI };
@@ -7115,7 +7213,7 @@ function facLockReason(key) {
   if (starCount() < (T.reqStars || 1)) return '★' + T.reqStars + ' 달성 시 해금';
   return null;
 }
-function facBuiltIndex(key) { return FACILITY_ORDER.indexOf(key); }
+function facBuiltIndex(key) { return findFacPlot(key); }
 function actBuildFac(plot, key) {
   const st = state.facs[plot]; if (!st || st.built) return _no('이미 시설이 있는 부지예요');
   const T = FACILITY_TYPES[key]; if (!T) return false;
@@ -7593,6 +7691,7 @@ function panBy(dx, dy) {
 const pointers = new Map();
 let dragMoved = 0, dragStart = null, pinchPrev = 0, panPrev = null;
 let _pointerBusy = 0;                       // 손가락이 화면에 닿아 있는 동안 1 이상 (리렌더·타이머 갱신을 잠시 멈춤)
+let _lastUserAct = -1e9;                    // 마지막 포인터·휠 입력 시각 (절전 모드에서 조작 중엔 30fps, 유휴엔 15fps 판단용)
 const TAP_MOVE_MAX = 14;                    // 탭으로 인정하는 손가락 총 이동량(px) — 손가락 미세 흔들림 허용
 const TAP_TIME_MAX = 4000;                  // 천천히 누르고 떼도 탭으로 인정 (느린 기기·긴 프레임 지연 대비)
 const CAM_DEADZONE = 3;                     // 이 이상 움직여야 카메라를 돌림(탭 중 미세 흔들림 방지)
@@ -7624,7 +7723,7 @@ function bindPointer() {
     if (e.cancelable) e.preventDefault();      // iOS: 고스트 마우스·롱프레스 선택 방지
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button, path: 0 });
-    _pointerBusy++;
+    _pointerBusy++; _lastUserAct = performance.now();
     Sound.unlock();
     if (pointers.size === 1) { dragMoved = 0; dragStart = { x: e.clientX, y: e.clientY, t: performance.now(), button: e.button }; camTween = null; }
     if (pointers.size === 2) {
@@ -7639,6 +7738,7 @@ function bindPointer() {
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     if (!dx && !dy) return;
     p.x = e.clientX; p.y = e.clientY;
+    _lastUserAct = performance.now();
     if (pointers.size >= 2) {
       const ps = [...pointers.values()];
       const dist = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
@@ -7659,7 +7759,7 @@ function bindPointer() {
   canvas.addEventListener('pointerup', endPtr);
   canvas.addEventListener('pointercancel', endPtr);
   canvas.addEventListener('lostpointercapture', endPtr);   // 손가락이 캔버스를 벗어나 취소돼도 포인터 상태가 남지 않게
-  canvas.addEventListener('wheel', e => { e.preventDefault(); camTween = null; cam.radius = clamp(cam.radius * Math.exp(e.deltaY * 0.0011), 12, 620); }, { passive: false });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); _lastUserAct = performance.now(); camTween = null; cam.radius = clamp(cam.radius * Math.exp(e.deltaY * 0.0011), 12, 620); }, { passive: false });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('gesturechange', e => e.preventDefault());
@@ -7867,7 +7967,7 @@ function uiStartPlace(kind, key) {
   setPreset(destPreset, false);
   if (kind === 'fac' && key === 'fishing') {
     // 낚시터 전용 부지(F7: 숙소 뒤 호숫가)가 한눈에 보이도록 물가(북동쪽)에서 보여줌
-    const d = FAC_PLOT_DEFS[FACILITY_ORDER.indexOf('fishing')];
+    const d = FAC_PLOT_DEFS.find(p => p.only === 'fishing');
     if (d && !state.facs[d.id].built) {
       camPresetName = 'fac';
       camTween = { t: 0, dur: 0.9, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: { az: nearestAz(cam.az, 2.45), el: 0.55, target: new THREE.Vector3(d.cx, 1.0, d.cz - 0.45), radius: 30 } };
@@ -8254,9 +8354,16 @@ function uiCancelReset() { resetAsk = false; renderSheet(); }
 function uiAskPrestige() { if (!prestigeReady()) { toast('아직 명성 리셋 조건을 달성하지 못했어요', 2000); return; } prestigeAsk = true; renderSheet(); }
 function uiCancelPrestige() { prestigeAsk = false; renderSheet(); }
 function uiToggleSound() { settings.sound = !settings.sound; Sound.applyGains(); saveSettings(); Sound.click(); renderSheet(); }
+function uiTogglePowerSaver() {
+  settings.powerSaver = !settings.powerSaver; saveSettings(); Sound.click();
+  if (typeof applyRenderQuality === 'function') applyRenderQuality();
+  toast(settings.powerSaver ? '🔋 배터리 절전 켜짐 — 최대 30fps · 유휴 15fps · 해상도 낮춤' : '⚡ 고화질 모드 꺼짐 — 60fps·고해상도(발열이 커질 수 있어요)', 2400);
+  renderSheet();
+}
 function renderSettingsPanel() {
   const saved = state.lastSaveAt ? new Date(state.lastSaveAt) : null;
   let h = `<div class="card"><div class="ttl">🔊 사운드</div><div class="rowbtn"><button class="btn sm ${settings.sound ? 'gold' : ''}" onclick="uiToggleSound()">${settings.sound ? '🔊 켜짐' : '🔇 꺼짐'}</button></div></div>`;
+  h += `<div class="card"><div class="ttl">🔋 배터리 절전 ${settings.powerSaver ? '<span class="badge g">켜짐</span>' : '<span class="badge">꺼짐</span>'}</div><div class="note">${settings.powerSaver ? '켜짐 — 최대 30fps(조작 중) · 유휴 시 15fps · 해상도 낮춤 · 백그라운드 완전 정지. 발열과 배터리 소모를 크게 줄여요.' : '꺼짐 — 60fps 풀 화질. 기기가 뜨거워지면 다시 켜세요.'}</div><div class="rowbtn"><button class="btn sm ${settings.powerSaver ? 'gold' : ''}" onclick="uiTogglePowerSaver()">${settings.powerSaver ? '🔋 절전 켜짐 (탭하여 끄기)' : '⚡ 절전 꺼짐 (탭하여 켜기)'}</button></div></div>`;
   h += `<div class="card"><div class="ttl">🎮 게임 안내</div><div class="note" style="font-size:11.5px">• 초록 테두리 빈 부지를 탭하면 숙소·부대시설을 지을 수 있어요.<br>• 드래그로 회전, 두 손가락(또는 휠)으로 확대·축소, 두 손가락으로 끌면 이동.<br>• 숙소는 손님이 이용 중에도 업그레이드·리모델링 가능! 철거만 퇴실 후 가능해요.<br>• 앱을 꺼도 캠프는 운영돼요 — 다시 열면 오프라인 수익을 정산해 드려요(최대 24시간).<br>• 경영 › 🎯 목표·📋 일일 퀘스트를 따라가면 다음에 뭘 할지 고민할 필요 없어요.<br>• 경영 › 🗺 확장에서 새 구역을 해금하면 캠프가 크게 넓어져요!<br>• 🎆 축제를 개최하고, 🐟 낚시 도감을 채워 보세요.<br>• 설정 › 초기화로 처음부터 다시 시작할 수 있어요.</div></div>`;
   h += `<div class="card"><div class="ttl">💾 세이브</div><div class="statline"><span>마지막 저장</span><b>${saved ? saved.toLocaleTimeString('ko-KR') : '-'}</b></div><div class="statline"><span>플레이 시간</span><b>${Math.floor((state.playSec || 0) / 60)}분</b></div><div class="statline"><span>누적 매출</span><b>${fmtW(state.totals.earned || 0)}</b></div></div>`;
   h += `<div class="card"><div class="ttl">🏖️ 구역(테마) 바꾸기</div><div class="rowbtn">${THEME_ORDER.map(k => `<button class="btn sm ${state.theme === k ? 'gold' : ''}" onclick="actPickTheme('${k}'); renderSheet();">${THEMES[k].icon} ${THEMES[k].name}</button>`).join('')}</div></div>`;
@@ -8449,15 +8556,41 @@ function bindEvents() {
 
 /* ---------- 메인 루프 ---------- */
 let _loopDead = false, _frameNo = 0, _lastWallMs = 0;
+let _rafId = 0, _lastFrameAt = 0, _pausedHidden = false, _lastLightAt = -1e9, _lastLightApplied = -999;
+const _perf = { frames: 0, interval: 0, interacting: false, paused: false, lightApplies: 0 };
+window.__gtPerf = _perf;
+function bindLoopVisibility() {
+  if (window.__gtLoopVisBound) return; window.__gtLoopVisBound = true;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      // 백그라운드: rAF 취소 → 렌더·시뮬 완전 정지 (배터리 소모 0)
+      _pausedHidden = true; _perf.paused = true;
+      if (_rafId) { cancelAnimationFrame(_rafId); _rafId = 0; }
+    } else if (_pausedHidden) {
+      _pausedHidden = false; _perf.paused = false;
+      lastT = performance.now(); _lastWallMs = 0; _lastFrameAt = 0; _lastLightAt = -1e9; _lastLightApplied = -999;
+      if (!_rafId && !_loopDead) _rafId = requestAnimationFrame(loop);
+    }
+  });
+}
 function loop(now) {
-  if (_loopDead) return;
-  requestAnimationFrame(loop);
+  if (_loopDead) { _rafId = 0; return; }
+  if (document.hidden) { _rafId = 0; _pausedHidden = true; _perf.paused = true; return; }
+  _rafId = requestAnimationFrame(loop);
+  _perf.paused = false;
   try {
+    // 🔋 발열·배터리 절전: 조작 중(손가락·카메라 이동) 30fps, 유휴(정지) 15fps 로 렌더 간격 제한. 절전 끄면 rAF 기본 60fps
+    const interacting = (_pointerBusy > 0) || !!camTween || (now - _lastUserAct < 400);
+    const interval = frameIntervalMs(now, interacting);
+    _perf.interval = interval; _perf.interacting = interacting;
+    if (interval > 0 && _lastFrameAt && (now - _lastFrameAt) < interval - 1.5) return;
+    _lastFrameAt = now;
+    _perf.frames++;
     const _wall = Date.now();
     const _gapMs = _lastWallMs ? (_wall - _lastWallMs) : 0;
     _lastWallMs = _wall;
     if (_gapMs > CFG.OFFLINE.RESUME_GAP_SEC * 1000 && window.__gtBootDone) offlineOnResume();
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    const dt = Math.min(0.1, Math.max(0.001, (now - lastT) / 1000));   // 15fps 유휴에서도 게임 시간이 느려지지 않게 0.1 상한
     const wallDt = Math.min(2, Math.max(0, (now - lastT) / 1000));
     lastT = now;
     const camDt = Math.min(0.2, wallDt);   // 카메라 전환은 프레임이 느린 기기에서도 실제 시간(0.9초)대로 끝나게
@@ -8469,8 +8602,12 @@ function loop(now) {
     if (dlt > 12) dlt -= 24;
     lightHour += dlt * Math.min(1, camDt * 2.2);
     lightHour = ((lightHour % 24) + 24) % 24;
-    applyLighting(lightHour);
+    // 조명·재질 순회는 0.12초 간격으로만 (시간이 크게 점프했을 땐 즉시) — 매 프레임 applyLighting 방지
+    if (Math.abs(lightHour - _lastLightApplied) > 0.05 || (now - _lastLightAt) > 120) {
+      _lastLightAt = now; _lastLightApplied = lightHour; _perf.lightApplies++; applyLighting(lightHour);
+    }
     updateBubbles(now);
+    if (typeof updateShadowBudget === 'function') updateShadowBudget(now);
     renderer.render(scene, camera);
     _frameNo++;
     if (_frameNo === 1 || _frameNo === 6) {
@@ -8515,6 +8652,7 @@ async function initGame() {
     initSim();
     bindPointer();
     bindEvents();
+    bindLoopVisibility();
     // 1일차 이벤트
     if (!state.dayEvent || state.dayEvent.day !== state.day) { state.dayEvent = { day: state.day, key: pick(['sunrise', 'fireworks', 'anniversary', 'meteor', 'none']) }; }
     if (!state.mission) startNextMission();
@@ -8532,14 +8670,14 @@ async function initGame() {
     if (window.__gtHideBoot) window.__gtHideBoot();
     if (window.__gtStage) window.__gtStage('ready');
     window.__gtBootDone = true;
-    requestAnimationFrame(loop);
+    _rafId = requestAnimationFrame(loop);
   } catch (e) {
     const msg = (e && e.message) ? e.message : String(e);
     if (window.__gtFail) window.__gtFail(msg, e);
     else console.error(e);
   }
 }
-window.__gtRetryBoot = function () { _loopDead = false; _bootStarted = false; _frameNo = 0; initGame(); };
+window.__gtRetryBoot = function () { _loopDead = false; _bootStarted = false; _frameNo = 0; _pausedHidden = false; _perf.paused = false; initGame(); };
 if (document.readyState === 'complete') initGame();
 else window.addEventListener('load', initGame);
 
