@@ -11,7 +11,7 @@
 <title>🏕️ 캠프 그랜드: 글램핑·캠핑장 타이쿤 3D</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;color:#f4efe2;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#0e1a14;color:#f4efe2;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overscroll-behavior:none;overscroll-behavior-x:none;overscroll-behavior-y:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none;cursor:grab}
 #bubbles,#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 .bub{position:absolute;transform:translate(-50%,-100%);background:rgba(18,26,22,.86);border:1px solid rgba(243,207,122,.55);color:#fff6df;padding:4px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:bubIn .18s ease-out}
@@ -46,9 +46,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;colo
 .evbadge:not(.mission){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 24px)}
 .evbadge.goal{border-color:rgba(120,200,255,.55);color:#cfeaff;background:linear-gradient(135deg,rgba(14,36,56,.92),rgba(10,22,34,.9));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 24px)}
 
-#sideBtns{position:fixed;right:8px;top:50%;transform:translateY(-56%);z-index:28;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+#sideBtns{position:fixed;right:8px;top:50%;transform:translateY(-56%);z-index:28;display:flex;flex-direction:column;gap:7px;pointer-events:none}
 .round{pointer-events:auto;width:48px;height:48px;border-radius:16px;border:1px solid rgba(243,207,122,.35);background:rgba(16,28,21,.82);color:#f4efe2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:0;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .round span{font-size:18px;line-height:1}
+.round.zoombtn{border-color:rgba(243,207,122,.6);background:rgba(28,42,30,.9)}
+.round.zoombtn span{font-size:23px;font-weight:900;line-height:1;color:#ffe9b8}
 .round small{font-size:9.5px;color:#c9d8b8;font-weight:700}
 .round:active{transform:scale(.94)}
 
@@ -65,7 +67,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;colo
 .sheet-head h2{margin:0;font-size:17px;color:#ffe9b8;letter-spacing:-.2px}
 .xbtn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(243,207,122,.3);background:rgba(255,255,255,.06);color:#f4efe2;font-size:15px;font-weight:800;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 16px;touch-action:manipulation;overscroll-behavior:contain}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;border:1px solid rgba(160,200,140,.25);background:rgba(255,255,255,.05);color:#cfe0c0;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:12.5px;min-height:40px;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
 .tab.on{background:linear-gradient(135deg,#f0c368,#c98a34);color:#23180a;border-color:transparent}
@@ -177,6 +179,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#0e1a14;colo
   <button class="round" id="btnTheme" aria-label="구역·테마 변경"><span>🏖️</span><small>구역</small></button>
   <button class="round" id="btnTime" aria-label="시간대 변경"><span>☀️</span><small>낮</small></button>
   <button class="round" id="btnCam" aria-label="카메라 시점"><span>🎥</span><small>전체</small></button>
+  <button class="round zoombtn" id="btnZoomIn" aria-label="확대"><span>＋</span><small>확대</small></button>
+  <button class="round zoombtn" id="btnZoomOut" aria-label="축소"><span>－</span><small>축소</small></button>
 </div>
 
 <div id="dock">
@@ -7689,7 +7693,8 @@ function panBy(dx, dy) {
 }
 /* ---------- 포인터 (iOS Safari 터치 호환 강화) ---------- */
 const pointers = new Map();
-let dragMoved = 0, dragStart = null, pinchPrev = 0, panPrev = null;
+let dragMoved = 0, dragStart = null, panPrev = null;
+let pinchDist = 0;                          // 두 손가락 사이 거리(px) — #scene touch 이벤트에서 핀치 확대·축소를 단일 처리
 let _pointerBusy = 0;                       // 손가락이 화면에 닿아 있는 동안 1 이상 (리렌더·타이머 갱신을 잠시 멈춤)
 let _lastUserAct = -1e9;                    // 마지막 포인터·휠 입력 시각 (절전 모드에서 조작 중엔 30fps, 유휴엔 15fps 판단용)
 const TAP_MOVE_MAX = 14;                    // 탭으로 인정하는 손가락 총 이동량(px) — 손가락 미세 흔들림 허용
@@ -7702,7 +7707,7 @@ function bindPointer() {
     const p = pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
     _pointerBusy = Math.max(0, _pointerBusy - 1);
-    if (pointers.size < 2) { pinchPrev = 0; panPrev = null; }
+    if (pointers.size < 2) { panPrev = null; }
     if (pointers.size === 0) {
       const ds = dragStart; dragStart = null;
       const moved = Math.max(dragMoved, (p && p.path) || 0);
@@ -7729,7 +7734,6 @@ function bindPointer() {
     if (pointers.size === 2) {
       dragStart = null; dragMoved = 0;        // 두 손가락 = 핀치/이동(탭 아님)
       const ps = [...pointers.values()];
-      pinchPrev = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
       panPrev = { x: (ps[0].x + ps[1].x) / 2, y: (ps[0].y + ps[1].y) / 2 };
     }
   });
@@ -7740,10 +7744,8 @@ function bindPointer() {
     p.x = e.clientX; p.y = e.clientY;
     _lastUserAct = performance.now();
     if (pointers.size >= 2) {
+      // 두 손가락 이동(팬)만 처리 — 핀치 확대·축소는 아래 #scene touchmove 경로에서 단일 계산한다(중복 적용 방지)
       const ps = [...pointers.values()];
-      const dist = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
-      if (pinchPrev > 0 && dist > 10) cam.radius *= pinchPrev / dist;
-      pinchPrev = dist;
       const mx = (ps[0].x + ps[1].x) / 2, my = (ps[0].y + ps[1].y) / 2;
       if (panPrev) panBy(mx - panPrev.x, my - panPrev.y);
       panPrev = { x: mx, y: my };
@@ -7763,10 +7765,102 @@ function bindPointer() {
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('gesturechange', e => e.preventDefault());
-  // 포인터 이벤트가 없는 구형 iOS 대비: 캔버스에서만 기본 제스처를 막는다
-  canvas.addEventListener('touchstart', e => { if (!window.PointerEvent && e.cancelable) e.preventDefault(); }, { passive: false });
-  canvas.addEventListener('touchmove', e => { if (!window.PointerEvent && e.cancelable) e.preventDefault(); }, { passive: false });
+  document.addEventListener('gestureend', e => e.preventDefault());
+  // ---------- 캔버스 터치(구형·신형 iOS 공통 단일 경로) ----------
+  // 터치 기본 동작(스크롤·페이지 확대·WKWebView 아래로 당겨 닫기)을 항상 막는다.
+  //   - window.PointerEvent 유무와 무관하게 실행(최신 iOS는 PointerEvent가 있어 예전 조건이면 아무것도 막지 못했다).
+  //   - 캔버스에는 click 핸들러가 없다(탭은 pointerdown/up 으로 판정) → touchstart preventDefault 가 버튼 반응과 충돌하지 않는다.
+  //   - 두 손가락 핀치 확대·축소는 여기 touch 이벤트에서만 계산한다(pointer 경로와 중복 계산 금지).
+  const _touchGap = ts => Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+  canvas.addEventListener('touchstart', e => {
+    if (e.cancelable) e.preventDefault();
+    if (e.touches.length >= 2) {
+      pinchDist = _touchGap(e.touches);
+      dragStart = null; dragMoved = TAP_MOVE_MAX + 1;   // 두 손가락 제스처는 탭이 아니다
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    if (e.cancelable) e.preventDefault();
+    if (e.touches.length >= 2) {
+      const d = _touchGap(e.touches);
+      if (pinchDist > 10 && d > 10) {
+        camTween = null;
+        cam.radius = clamp(cam.radius * (pinchDist / d), ZOOM_MIN, ZOOM_MAX);
+        _lastUserAct = performance.now();
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  const endTouch = e => { if (e.touches.length < 2) pinchDist = 0; };
+  canvas.addEventListener('touchend', endTouch, { passive: true });
+  canvas.addEventListener('touchcancel', endTouch, { passive: true });
+  bindScrollGuard();
 }
+/* ---------- 스크롤·닫힘 방지 가드 (iOS Pickle 미니앱 시트 pull-to-dismiss 차단) ----------
+   Pickle 미니앱 시트(WKWebView)에서는 화면 끝에서 더 당기면 오버스크롤이 상위 스크롤 체인으로 전달돼
+   네이티브 '아래로 당겨 닫기' 제스처로 앱이 닫힌다.
+   - 터치가 실제로 스크롤 가능한 컨테이너(.sheet-body, .tabs, 오버레이 카드) 밖이면 touchmove 기본 동작을 막는다.
+   - 스크롤 컨테이너 안에서도 맨 위에서 아래로 당기거나 맨 아래에서 위로 미는 오버스크롤은 막는다.
+   내부 스크롤·가로 탭 스크롤·버튼 탭은 그대로 허용된다. */
+const _touchPrev = new Map();               // touch.identifier -> 직전 {x, y}
+let _guardSc = null;                        // 이번 터치 제스처의 스크롤 컨테이너(제스처 시작 시 한 번만 계산 — touchmove 마다 getComputedStyle 하지 않음)
+function scrollableOf(target) {
+  let el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+  while (el && el !== document.body && el !== document.documentElement) {
+    const cs = getComputedStyle(el);
+    const canY = (cs.overflowY === 'auto' || cs.overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
+    const canX = (cs.overflowX === 'auto' || cs.overflowX === 'scroll') && el.scrollWidth > el.clientWidth + 1;
+    if (canX || canY) return { el, canX, canY };
+    el = el.parentElement;
+  }
+  return null;
+}
+function bindScrollGuard() {
+  if (window.__gtScrollGuard) return; window.__gtScrollGuard = true;
+  document.addEventListener('touchstart', e => {
+    for (const t of e.changedTouches) _touchPrev.set(t.identifier, { x: t.clientX, y: t.clientY });
+    _guardSc = scrollableOf(e.target);
+  }, { capture: true, passive: true });
+  const clear = e => { for (const t of e.changedTouches) _touchPrev.delete(t.identifier); };
+  document.addEventListener('touchend', clear, { capture: true, passive: true });
+  document.addEventListener('touchcancel', clear, { capture: true, passive: true });
+  document.addEventListener('touchmove', e => {
+    const sc = _guardSc;
+    let block = false;
+    for (const t of e.changedTouches) {
+      const prev = _touchPrev.get(t.identifier);
+      const dx = t.clientX - (prev ? prev.x : t.clientX), dy = t.clientY - (prev ? prev.y : t.clientY);
+      _touchPrev.set(t.identifier, { x: t.clientX, y: t.clientY });
+      if (block) continue;
+      if (!sc) { block = true; break; }                       // 스크롤 불가 영역(캔버스·HUD·독·시트 헤더·핸들 등) → 차단
+      if (!dx && !dy) continue;
+      if (sc.canY && Math.abs(dy) >= Math.abs(dx)) {
+        const el = sc.el, max = el.scrollHeight - el.clientHeight;
+        if (dy > 0 && el.scrollTop <= 0) block = true;              // 맨 위에서 아래로 당김
+        else if (dy < 0 && el.scrollTop >= max - 1) block = true;   // 맨 아래에서 위로 밀침
+      } else if (sc.canX && Math.abs(dx) > Math.abs(dy)) {
+        const el = sc.el, max = el.scrollWidth - el.clientWidth;
+        if (dx > 0 && el.scrollLeft <= 0) block = true;
+        else if (dx < 0 && el.scrollLeft >= max - 1) block = true;
+      } else {
+        block = true;   // 이 컨테이너가 그 방향으로는 스크롤할 수 없는 이동 → 기본 동작 차단
+      }
+    }
+    if (block && e.cancelable) e.preventDefault();
+  }, { capture: true, passive: false });
+}
+/* ---------- 확대·축소 (＋ / － 버튼 · 핀치와 같은 클램프) ---------- */
+const ZOOM_MIN = 12, ZOOM_MAX = 620;
+const ZOOM_STEP_IN = 0.7, ZOOM_STEP_OUT = 1 / 0.7;   // 한 번 탭에 ≈1.43배 확대 / 축소 — 체감이 확실한 배율
+function zoomCamera(factor) {
+  camTween = null;
+  _lastUserAct = performance.now();
+  cam.radius = clamp(cam.radius * factor, ZOOM_MIN, ZOOM_MAX);
+  if (window.__gt2dDirty) window.__gt2dDirty();
+  Sound.click();
+}
+function zoomIn() { zoomCamera(ZOOM_STEP_IN); }
+function zoomOut() { zoomCamera(ZOOM_STEP_OUT); }
 const raycaster = new THREE.Raycaster();
 const _ndc = new THREE.Vector2();
 /* 모바일 손가락 히트 반경 확장: 정밀 레이캐스트가 빗나가면 화면 투영 거리로 가장 가까운 부지를 찾는다 */
@@ -8551,6 +8645,8 @@ function bindEvents() {
   const _gb = $('goalBadge'); if (_gb) _gb.addEventListener('click', () => { Sound.click(); selTarget = null; openPanel = 'manage'; manageTab = 'goal'; openSheet(); });
   $('missionModal').addEventListener('click', e => { if (e.target === $('missionModal')) closeMissionModal(); });
   $('offlineClaim').addEventListener('click', () => actClaimOffline());
+  const _zi = $('btnZoomIn'); if (_zi) _zi.addEventListener('click', zoomIn);
+  const _zo = $('btnZoomOut'); if (_zo) _zo.addEventListener('click', zoomOut);
   bindOfflineEvents();
 }
 
