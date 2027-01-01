@@ -129,8 +129,11 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
 .be-hint{font-size:11px!important;color:#93b4d8!important;margin-top:10px}
 .mp-card{max-width:720px;padding:14px 12px}
 .mp-card h2{margin:0 0 8px;font-size:17px;color:#d8eeff;text-align:center}
-#mapWrap{width:100%;overflow:hidden;border-radius:14px;border:1px solid rgba(120,190,255,.28);background:#0a1c34}
-#mapWrap svg{display:block;width:100%;height:auto}
+#mapWrap{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior:contain;border-radius:14px;border:1px solid rgba(120,190,255,.28);background:#0a1c34;scrollbar-width:none}
+#mapWrap::-webkit-scrollbar{display:none}
+#mapWrap svg{display:block;width:900px;height:auto}
+@media (min-width:760px){#mapWrap svg{width:100%}}
+.map-hint{font-size:10.5px;color:#93b4d8;text-align:center;margin-top:5px}
 .legend{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:11px;color:#a8c6e6;margin-top:8px}
 .center{text-align:center}
 .mt8{margin-top:8px}
@@ -202,6 +205,7 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
   <div class="mp-card">
     <h2 id="mapTitle">🌍 세계 노선도</h2>
     <div id="mapWrap"></div>
+    <div class="map-hint">← 좌우로 밀어서 세계 지도 전체 보기 →</div>
     <div class="legend"><span><b style="color:#7fd0ff">━</b> 우리 항공사 노선</span><span><b style="color:#8fa4bd">┅</b> 라이벌 노선</span><span><b style="color:#ffe08a">●</b> 허브(안동)</span></div>
     <div class="rowbtn"><button class="btn wide" onclick="closeMapModal()">닫기</button></div>
   </div>
@@ -5867,16 +5871,31 @@ function buildMapSVG() {
   ROUTES.forEach(r => {
     const [x, y] = mapXY(r.lat, r.lon), open = state.routes[r.id] && state.routes[r.id].open, reg = REGIONS[r.region];
     s += `<circle cx="${x}" cy="${y}" r="${open ? 4.5 : 2.8}" fill="${open ? reg.color : '#4a6a8a'}" stroke="${open ? '#eaf6ff' : 'none'}" stroke-width="${open ? 1.2 : 0}"/>`;
-    if (open) s += `<text x="${x + 6}" y="${y + 3.5}" font-size="11" font-weight="700" fill="#eaf6ff" font-family="Pretendard,sans-serif">${esc(r.city)}</text>`;
   });
   // 허브
   s += `<circle cx="${hx}" cy="${hy}" r="7" fill="none" stroke="#ffe08a" stroke-width="2" opacity=".8"/>`;
   s += `<circle cx="${hx}" cy="${hy}" r="4" fill="#ffe08a"/>`;
-  s += `<text x="${hx - 8}" y="${hy + 17}" font-size="11.5" font-weight="900" fill="#ffe08a" text-anchor="middle" font-family="Pretendard,sans-serif">안동(허브)</text>`;
+  // 도시 이름표 — 겹치지 않게 먼 도시부터 차례로 배치(허브 라벨은 항상 표시)
+  const placed = [{ x: hx - 34, y: hy + 4, w: 68, h: 15 }];
+  s += `<text x="${hx - 8}" y="${hy + 17}" font-size="12.5" font-weight="900" fill="#ffe08a" text-anchor="middle" font-family="Pretendard,sans-serif" stroke="#071224" stroke-width="3" paint-order="stroke">안동(허브)</text>`;
+  const openList = ROUTES.filter(r => state.routes[r.id] && state.routes[r.id].open).sort((a, b) => b.dist - a.dist);
+  openList.forEach(r => {
+    const [x, y] = mapXY(r.lat, r.lon);
+    const tx = x + 7, ty = y + 4, w = r.city.length * 12.5 + 4, h = 14;
+    let hit = false;
+    for (const b of placed) { if (tx < b.x + b.w && tx + w > b.x && ty - 12 < b.y + b.h && ty + 2 > b.y) { hit = true; break; } }
+    if (hit) return;
+    placed.push({ x: tx, y: ty - 12, w, h });
+    s += `<text x="${tx}" y="${ty}" font-size="12.5" font-weight="800" fill="#eaf6ff" font-family="Pretendard,sans-serif" stroke="#071224" stroke-width="3" paint-order="stroke">${esc(r.city)}</text>`;
+  });
   s += '</svg>';
   return s;
 }
-function openMapModal() { const w = $('mapWrap'); if (w) w.innerHTML = buildMapSVG(); $('mapModal').classList.remove('hidden'); Sound.click(); }
+function openMapModal() {
+  $('mapModal').classList.remove('hidden');
+  const w = $('mapWrap'); if (w) { w.innerHTML = buildMapSVG(); w.scrollLeft = Math.max(0, w.scrollWidth - w.clientWidth - 10); }
+  Sound.click();
+}
 function closeMapModal() { $('mapModal').classList.add('hidden'); }
 
 /* ---------- 일일 퀘스트 / 이벤트 모달 ---------- */
