@@ -252,6 +252,21 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 @media (min-width:700px){
   #camBar{max-width:640px;margin:0 auto}
 }
+
+/* ===================== v2.0 부드러운 화면 전환 (GPU transform/opacity) ===================== */
+#sheet{will-change:transform}
+#toast{will-change:transform,opacity}
+/* 모달 오버레이: display:none 대신 페이드 + 카드 스케일 (열기/닫기 매끄럽게) */
+.overlay{opacity:1;visibility:visible;transition:opacity .22s ease,visibility 0s linear 0s}
+.overlay.hidden{display:flex!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility 0s linear .2s}
+.overlay .of-card,.overlay .ms-card,.overlay .be-card,.overlay .mp-card{transform:translateY(0) scale(1);opacity:1;transition:transform .24s cubic-bezier(.2,.8,.3,1),opacity .2s ease;will-change:transform,opacity}
+.overlay.hidden .of-card,.overlay.hidden .ms-card,.overlay.hidden .be-card,.overlay.hidden .mp-card{transform:translateY(10px) scale(.965);opacity:0}
+/* 플로팅 액션 바: 슬라이드 + 페이드 */
+.fbar{opacity:1;transform:translateX(-50%) translateY(0);transition:opacity .18s ease,transform .2s cubic-bezier(.2,.8,.3,1);will-change:transform,opacity}
+.fbar.hidden{display:flex!important;opacity:0;transform:translateX(-50%) translateY(10px);pointer-events:none}
+.fbar .fbtn,.fbar .fb-x{transition:transform .08s ease,filter .12s ease,background .15s ease,border-color .15s ease}
+/* 카메라 프리셋·도크 버튼 색 전환 부드럽게 */
+.cbtn,.dockbtn,.pill,.evbadge,.tab,.qbtn{transition:transform .08s ease,filter .12s ease,background .16s ease,border-color .16s ease,color .16s ease,box-shadow .18s ease}
 </style>
 </head>
 <body>
@@ -6696,7 +6711,8 @@ function showEventBanner(icon, title, sub, tone) {
   el.className = tone || 'gold';
   el.innerHTML = '<div class="eb-ic">' + icon + '</div><div class="eb-t"><b>' + esc(title) + '</b><small>' + esc(sub || '') + '</small></div>';
   el.classList.remove('hidden');
-  requestAnimationFrame(() => { el.classList.add('show'); });
+  void el.offsetWidth; // 강제 리플로우 후 show → 확실한 CSS 페이드/슬라이드 트랜지션
+  el.classList.add('show');
   clearTimeout(_bannerT); clearTimeout(_bannerHideT);
   _bannerT = setTimeout(() => { el.classList.remove('show'); _bannerHideT = setTimeout(() => el.classList.add('hidden'), 340); }, 3400);
 }
@@ -6911,12 +6927,6 @@ function bindPointer() {
       _panVel.t = now;
     }
   });
-  // 데스크톱: 자유 배치 고스트가 마우스 호버를 따라온다
-  canvas.addEventListener('pointermove', e => {
-    if (!placeMode || e.pointerType !== 'mouse' || e.buttons) return;
-    const gp = groundPointAt(e.clientX, e.clientY);
-    if (gp) updatePlaceAt(gp.x, gp.z);
-  }, { passive: true });
   canvas.addEventListener('pointerup', endPtr);
   canvas.addEventListener('pointercancel', endPtr);
   canvas.addEventListener('lostpointercapture', endPtr);
