@@ -1339,6 +1339,44 @@
   .rnk-empty{text-align:center; padding:20px 10px; font-size:12px; color:#b8c7d6; line-height:1.65;}
   .rnk-foot{flex:0 0 auto; padding:5px 14px 2px; font-size:10.5px; color:#8ea0b2; line-height:1.5; word-break:keep-all;}
   .rnk-foot b{color:#ffd282;}
+  /* 순위 시트는 주간 포디움까지 들어가므로 조금 더 높게 연다 */
+  #rnkSheet .rnk-panel{max-height:90vh; max-height:90dvh;}
+  /* ── 🔥 이번 주 / 전체 기간 탭 ── */
+  .rnk-scopes{flex:0 0 auto; display:flex; gap:6px; padding:0 14px 6px;}
+  .rnk-scope{
+    appearance:none; -webkit-appearance:none; cursor:pointer; flex:1 1 0;
+    border:1px solid rgba(255,255,255,.14); background:rgba(255,255,255,.04); color:#aebfd0;
+    border-radius:10px; padding:7px 8px; font-family:'Pretendard',sans-serif; font-size:11.5px; font-weight:800;
+  }
+  .rnk-scope.on{background:rgba(255,213,120,.18); border-color:rgba(255,213,120,.6); color:#ffe9b0;}
+  /* ── 🏆 주간 TOP 3 포디움 — 순위 시트 위쪽에 고정, 주가 바뀌면 그 주 기록으로 바뀐다 ── */
+  .rnk-podium{flex:0 0 auto; margin:0 12px 7px; padding:7px 9px 9px; border-radius:14px; background:linear-gradient(180deg,rgba(255,213,120,.16),rgba(255,213,120,.05)); border:1px solid rgba(255,213,120,.34);}
+  .rnk-pod-head{display:flex; align-items:center; gap:6px; margin:0 2px 6px; min-width:0;}
+  .rnk-pod-title{font-family:'Do Hyeon',sans-serif; font-size:12.5px; color:#ffe66d; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;}
+  .rnk-pod-badge{margin-left:auto; flex:0 0 auto; font-size:10px; font-weight:800; color:#2a1e05; background:linear-gradient(#ffe08c,#ffb545); border-radius:999px; padding:2px 7px; line-height:1.4; white-space:nowrap;}
+  .rnk-pod-row{display:flex; align-items:flex-end; gap:6px;}
+  .rnk-pod-slot{flex:1 1 0; min-width:0; display:flex; align-items:flex-end;}
+  .rnk-pod-slot.s1{flex:1.12 1 0;}
+  .rnk-pod-card{
+    width:100%; min-width:0; border-radius:11px 11px 9px 9px; padding:7px 4px 7px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:1px;
+    border:1px solid rgba(255,255,255,.14); background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.04));
+  }
+  .rnk-pod-slot.s1 .rnk-pod-card{min-height:114px; background:linear-gradient(180deg,rgba(255,214,90,.34),rgba(255,186,64,.12)); border-color:rgba(255,224,120,.72);}
+  .rnk-pod-slot.s2 .rnk-pod-card{min-height:98px; background:linear-gradient(180deg,rgba(210,224,238,.22),rgba(190,205,220,.06)); border-color:rgba(210,224,238,.42);}
+  .rnk-pod-slot.s3 .rnk-pod-card{min-height:82px; background:linear-gradient(180deg,rgba(224,160,108,.24),rgba(190,130,86,.06)); border-color:rgba(230,170,120,.44);}
+  .rnk-pod-card.mine{outline:1.5px solid rgba(126,226,168,.6); outline-offset:-1px;}
+  .rnk-pod-medal{font-size:18px; line-height:1.05;}
+  .rnk-pod-slot.s1 .rnk-pod-medal{font-size:22px;}
+  .rnk-pod-nick{max-width:100%; font-size:12px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .rnk-pod-nick em{font-style:normal; font-size:8.5px; font-weight:800; color:#06210f; background:#7ee2a8; border-radius:4px; padding:0 3px; margin-left:2px; vertical-align:1px;}
+  .rnk-pod-score{font-family:'Barlow Condensed',sans-serif; font-weight:700; color:#ffe66d; font-size:17px; line-height:1;}
+  .rnk-pod-slot.s1 .rnk-pod-score{font-size:19px;}
+  .rnk-pod-score small{font-family:'Pretendard',sans-serif; font-size:9px; font-weight:700; color:#d8c591; margin-left:1px;}
+  .rnk-pod-sub{font-size:9px; color:#9fb0c0; line-height:1.25; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .rnk-pod-card.empty{background:rgba(255,255,255,.03); border-style:dashed; border-color:rgba(255,255,255,.16);}
+  .rnk-pod-card.empty .rnk-pod-medal{opacity:.45; filter:grayscale(1);}
+  .rnk-pod-empty{font-size:10px; font-weight:700; color:#8fa2b4; line-height:1.3; word-break:keep-all;}
   /* ────────── 🎲 부루마불 — 야구 테마 보드게임 ────────── */
   .bm-wrap{display:flex; flex-direction:column; gap:9px; padding-bottom:78px;}
   .bm-head{display:flex; align-items:center; gap:8px; padding:0 2px;}
@@ -2115,13 +2153,24 @@
       </div>
       <button type="button" class="rnk-x" id="rnkClose" aria-label="닫기">✕</button>
     </div>
+    <div class="rnk-scopes" id="rnkScopes" role="group" aria-label="집계 기간">
+      <button type="button" class="rnk-scope on" data-rnkscope="week">🔥 이번 주</button>
+      <button type="button" class="rnk-scope" data-rnkscope="all">🗂️ 전체</button>
+    </div>
     <div class="rnk-tabs" id="rnkTabs">
       <button type="button" class="rnk-tab on" data-rnktab="visit">🏟️ 정복 구장</button>
       <button type="button" class="rnk-tab" data-rnktab="pang">⚾ 야구 팡!</button>
     </div>
+    <div class="rnk-podium" id="rnkPodium" aria-label="이번 주 TOP 3">
+      <div class="rnk-pod-head">
+        <span class="rnk-pod-title" id="rnkPodTitle">🏆 주간 TOP 3</span>
+        <span class="rnk-pod-badge" id="rnkPodBadge">이번 주</span>
+      </div>
+      <div class="rnk-pod-row" id="rnkPodRow"></div>
+    </div>
     <div class="rnk-me" id="rnkMe">내 기록을 확인하는 중…</div>
     <div class="rnk-list" id="rnkList"></div>
-    <div class="rnk-foot" id="rnkFoot">자석 지도에 붙인 구장(직관 일지 기록 포함)과 <b>⚾ 야구 팡!</b> 최고 점수로 순위를 매겨요. 자석을 붙이거나 게임을 하면 내 기록이 바로 올라가요. 닉네임과 이 기록은 앱을 여는 모두에게 보여요.</div>
+    <div class="rnk-foot" id="rnkFoot">자석 지도에 붙인 구장(직관 일지 기록 포함)과 <b>⚾ 야구 팡!</b> 최고 점수로 순위를 매겨요. <b>이번 주</b> 순위는 매주 월요일 00:00(KST)에 새로 시작하고, 자석을 붙이거나 게임을 하면 내 기록이 바로 올라가요. 닉네임과 이 기록은 앱을 여는 모두에게 보여요.</div>
   </div>
 </div>
 
@@ -4324,10 +4373,12 @@ function rnkLoadLib(){
    · Pickle 미니앱은 바깥 그물이 막혀 있어 백엔드 api/rank 로, 웹(GitHub Pages·스토어 앱)은
      Supabase 를 바로 부른다. 한쪽이 막히면 다른 쪽으로 넘어간다. */
 const RNK_URL = RNK_SB + '/rest/v1/kbo_rankings';
-const RNK_MAX = 50;              // 순위표에 받아 오는 사람 수
+const RNK_MAX = 50;              // 순위표에 보여 주는 사람 수
+const RNK_FETCH = 300;           // 서버에서 받아 오는 줄 수 — 0점 줄을 걸러 내고도 50명을 고를 만큼 넉넉히
 const RNK_POLL_MS = 12000;
 let rnkRows = [];
 let rnkTab = 'visit';
+let rnkScope = 'week';           // 'week' 이번 주(월 00:00 KST~) · 'all' 전체
 let rnkOpen = false;
 let rnkBusy = false;
 let rnkSrc = '';
@@ -4408,7 +4459,7 @@ function rnkRow(x){
 }
 function rnkPullSb(){
   const q = '?select=client_id,nickname,visited_count,pang_best,level,updated_at'
-    + '&order=visited_count.desc,pang_best.desc,updated_at.asc&limit=' + RNK_MAX;
+    + '&order=visited_count.desc,pang_best.desc,updated_at.asc&limit=' + RNK_FETCH;
   return rnkJson(RNK_URL + q, { headers: rnkHeaders(), cache: 'no-store' })
     .then(function(rows){
       if (!Array.isArray(rows)) throw new Error('bad answer');
@@ -4416,7 +4467,7 @@ function rnkPullSb(){
     });
 }
 function rnkPullApi(){
-  return rnkJson('api/rank?limit=' + RNK_MAX, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+  return rnkJson('api/rank?limit=' + RNK_FETCH, { headers: { Accept: 'application/json' }, cache: 'no-store' })
     .then(function(d){
       if (!d || !Array.isArray(d.items)) throw new Error('bad answer');
       return { src: 'api', items: d.items.map(rnkRow) };
@@ -4446,6 +4497,8 @@ function rnkAnnounce(){
 function rnkPush(){
   const body = rnkMine();
   if (!body.nickname) return Promise.resolve(false);
+  /* 빈 줄(0곳·0점)은 순위표에 올리지 않는다 — 입장만 해도 0점 줄이 쌓이던 문제를 막는다 */
+  if ((body.visited_count || 0) <= 0 && (body.pang_best || 0) <= 0) return Promise.resolve(false);
   const order = (window.DUBI_WEB_BUILD && rnkSrc !== 'api') ? [rnkPushSb, rnkPushApi] : [rnkPushApi, rnkPushSb];
   return order[0](body)
     .catch(function(){ return order[1](body); })
@@ -4481,43 +4534,67 @@ function rnkLoad(){
     });
 }
 
-/* 순위표 묶음 — 계정이 없는 앱이라 닉네임이 사람을 가리는 이름이다.
-   같은 닉네임이 여러 줄(예: 피클 미니앱과 웹 앱을 같이 쓰는 한 사람)이면
-   한 줄로 묶고 각 항목은 가장 좋은 값을 남긴다. */
-function rnkGroups(){
-  const map = {};
-  const out = [];
-  const myCid = rnkCid();
-  for (let i = 0; i < rnkRows.length; i++) {
-    const r = rnkRows[i];
-    const key = String(r.nickname || '').trim() || r.client_id;
-    let g = map[key];
-    if (!g) {
-      g = { nickname: r.nickname, visited_count: r.visited_count, pang_best: r.pang_best, level: r.level, mine: false };
-      map[key] = g;
-      out.push(g);
-    } else {
-      g.visited_count = Math.max(g.visited_count, r.visited_count);
-      g.pang_best = Math.max(g.pang_best, r.pang_best);
-      g.level = Math.max(g.level, r.level);
-    }
-    if (r.client_id === myCid) g.mine = true;
-  }
-  return out;
+/* 순위표 — 계정이 없는 앱이라 닉네임이 사람을 가리는 이름이다.
+   · 0곳·0점(빈 줄)은 순위에 넣지 않는다.
+   · 같은 닉네임은 해당 탭의 최고 기록 1줄만 남긴다. 동률이면 더 먼저 달성한(updated_at 이른) 줄을 쓴다.
+   · scope 'week' 는 KST 기준 이번 주 월요일 00:00:00 이후에 갱신된 줄만 집계한다(주가 바뀌면 저절로 새로 시작).
+   · scope 'all' 은 전체 기간. */
+function rnkWeekStartMs(now){
+  const KST_MS = 9 * 3600 * 1000;
+  const t = (typeof now === 'number' ? now : Date.now()) + KST_MS;
+  const d = new Date(t);
+  const back = (d.getUTCDay() + 6) % 7;      // 월요일=0 … 일요일=6
+  const mon = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - back);
+  return mon - KST_MS;
+}
+function rnkWeekInfo(now){
+  const KST_MS = 9 * 3600 * 1000;
+  const start = rnkWeekStartMs(now);
+  const end = start + 7 * 24 * 3600 * 1000;
+  const a = new Date(start + KST_MS), b = new Date(end - 1 + KST_MS);
+  const md = function(x){ return (x.getUTCMonth() + 1) + '/' + x.getUTCDate(); };
+  return { start: start, end: end, now: (typeof now === 'number' ? now : Date.now()), label: md(a) + '~' + md(b) };
+}
+function rnkWhen(r){
+  const t = r.updated_at ? Date.parse(r.updated_at) : NaN;
+  return isFinite(t) ? t : Infinity;
 }
 
-function rnkSorted(tab){
-  const rows = (typeof rnkRows !== 'undefined' && rnkRows.length) ? rnkGroups() : [];
-  if (tab === 'pang') {
-    rows.sort(function(a, b){
-      return (b.pang_best - a.pang_best) || (b.visited_count - a.visited_count) || String(a.nickname).localeCompare(String(b.nickname));
-    });
-  } else {
-    rows.sort(function(a, b){
-      return (b.visited_count - a.visited_count) || (b.pang_best - a.pang_best) || String(a.nickname).localeCompare(String(b.nickname));
-    });
+function rnkSorted(tab, scope){
+  const src = (typeof rnkRows !== 'undefined' && rnkRows.length) ? rnkRows : [];
+  const nowMs = Date.now();
+  const wk = rnkWeekInfo(nowMs);
+  const weekOnly = scope === 'week';
+  const myCid = rnkCid();
+  const map = Object.create(null);
+  const out = [];
+  for (let i = 0; i < src.length; i++){
+    const r = rnkRow(src[i]);
+    if (r.visited_count <= 0 && r.pang_best <= 0) continue;          // 빈 줄(0곳·0점) 제외
+    const when = rnkWhen(r);
+    if (weekOnly && !(when >= wk.start && when <= wk.now)) continue;  // 이번 주(월 00:00 KST~지금)에 갱신된 줄만
+    if (myCid && r.client_id === myCid) r.mine = true;
+    const key = 'n:' + (String(r.nickname || '').trim() || ('#' + r.client_id));
+    const val = tab === 'pang' ? r.pang_best : r.visited_count;
+    r._val = val; r._when = when;
+    const g = map[key];
+    if (!g){
+      map[key] = r;
+      out.push(r);
+    } else if (val > g._val || (val === g._val && when < g._when)){
+      // 같은 닉네임은 탭 기준 최고 기록 한 줄만 — 동률이면 더 먼저 달성한 줄
+      for (let k = 0; k < out.length; k++){ if (out[k] === g){ out[k] = r; break; } }
+      map[key] = r;
+    }
   }
-  return rows;
+  out.sort(function(a, b){
+    const pa = tab === 'pang' ? a.pang_best : a.visited_count;
+    const pb = tab === 'pang' ? b.pang_best : b.visited_count;
+    const sa = tab === 'pang' ? a.visited_count : a.pang_best;
+    const sb = tab === 'pang' ? b.visited_count : b.pang_best;
+    return (pb - pa) || (sb - sa) || (a._when - b._when) || String(a.nickname).localeCompare(String(b.nickname));
+  });
+  return out;
 }
 
 function rnkClock(at){
@@ -4528,12 +4605,58 @@ function rnkClock(at){
   } catch(e){ return '-'; }
 }
 
+/* 🏆 주간 TOP 3 포디움 — 늘 이번 주(월 00:00 KST~) 기록만 본다. 현재 고른 탭(정복 구장/야구 팡!) 기준.
+   기록이 3명 미만이면 빈 자리는 '도전자 대기 중'으로 둔다(가짜 이름·점수 없음). */
+function rnkPaintPodium(tab){
+  const box = document.getElementById('rnkPodRow');
+  if (!box) return;
+  const wk = rnkWeekInfo(Date.now());
+  const badge = document.getElementById('rnkPodBadge');
+  const title = document.getElementById('rnkPodTitle');
+  if (badge) badge.textContent = wk.label + ' 주간 TOP 3';
+  if (title) title.textContent = '🏆 주간 TOP 3 · ' + (tab === 'pang' ? '⚾ 야구 팡!' : '🏟️ 정복 구장');
+  const top = rnkSorted(tab, 'week').filter(function(r){
+    return (tab === 'pang' ? r.pang_best : r.visited_count) > 0;   // 고른 탭의 기록이 있는 사람만
+  }).slice(0, 3);
+  const me = rnkMine();
+  const order = [1, 0, 2];      // 왼쪽 2위 · 가운데 1위 · 오른쪽 3위
+  const medals = ['🥇', '🥈', '🥉'];
+  let html = '';
+  for (let k = 0; k < order.length; k++){
+    const idx = order[k];
+    const slot = idx + 1;
+    const r = top[idx];
+    if (r){
+      const isMe = !!(r.mine || (me.nickname && r.nickname === me.nickname));
+      const val = tab === 'pang' ? (rnkNum(r.pang_best) + '<small>점</small>') : (r.visited_count + '<small>곳</small>');
+      const sub = tab === 'pang' ? ('🏟️ ' + r.visited_count + '곳') : ('⚾ ' + rnkNum(r.pang_best) + '점');
+      html += '<div class="rnk-pod-slot s' + slot + '" data-pod-rank="' + slot + '" data-pod-nick="' + escHtml(r.nickname) + '">'
+        + '<div class="rnk-pod-card' + (isMe ? ' mine' : '') + '">'
+        + '<span class="rnk-pod-medal" aria-hidden="true">' + medals[idx] + '</span>'
+        + '<b class="rnk-pod-nick">' + escHtml(r.nickname) + (isMe ? '<em>나</em>' : '') + '</b>'
+        + '<span class="rnk-pod-score">' + val + '</span>'
+        + '<small class="rnk-pod-sub">' + sub + '</small>'
+        + '</div></div>';
+    } else {
+      html += '<div class="rnk-pod-slot s' + slot + ' empty" data-pod-rank="' + slot + '" data-pod-empty="1">'
+        + '<div class="rnk-pod-card empty">'
+        + '<span class="rnk-pod-medal" aria-hidden="true">' + medals[idx] + '</span>'
+        + '<span class="rnk-pod-empty">도전자 대기 중</span>'
+        + '</div></div>';
+    }
+  }
+  box.innerHTML = html;
+}
+
 function rnkPaint(){
   const listEl = document.getElementById('rnkList');
   const meEl = document.getElementById('rnkMe');
   const subEl = document.getElementById('rnkSub');
   if (!meEl || !listEl) return;
-  const rows = rnkSorted(rnkTab);
+  const isWeek = rnkScope === 'week';
+  rnkPaintPodium(rnkTab);
+  const all = rnkSorted(rnkTab, rnkScope);
+  const rows = all.slice(0, RNK_MAX);
   const me = rnkMine();
   let myIdx = -1;
   for (let i = 0; i < rows.length; i++) {
@@ -4542,23 +4665,27 @@ function rnkPaint(){
   const mine = myIdx >= 0 ? rows[myIdx] : me;
 
   if (subEl) {
-    subEl.textContent = rows.length
-      ? '🟢 ' + (rnkRows.length >= RNK_MAX ? RNK_MAX + '명 이상' : rows.length + '명') + ' 참가 · ' + rnkClock(rnkAt) + ' 기준'
-      : (rnkMsg || '순위표를 불러오는 중…');
+    if (rnkMsg) subEl.textContent = rnkMsg;
+    else if (!rnkAt) subEl.textContent = '순위표를 불러오는 중…';
+    else subEl.textContent = '🟢 ' + (isWeek ? '이번 주 ' : '')
+      + (rnkRows.length >= RNK_FETCH ? RNK_FETCH + '명 이상' : all.length + '명')
+      + ' 참가 · ' + rnkClock(rnkAt) + ' 기준';
   }
   meEl.innerHTML = '내 순위 ' + (myIdx >= 0 ? '<b>' + (myIdx + 1) + '위</b>' : '<b>순위 밖</b>')
     + ' · 🏟️ ' + mine.visited_count + '곳 정복 · ⚾ ' + rnkNum(mine.pang_best) + '점'
-    + (myIdx >= 0 ? '' : ' <span style="color:#9fb0c0;font-size:10.5px;">(위 ' + RNK_MAX + '명 안에 들면 여기에 표시돼요)</span>');
+    + (myIdx >= 0 ? '' : ' <span style="color:#9fb0c0;font-size:10.5px;">'
+      + (isWeek ? '(이번 주 기록이 있으면 여기에 표시돼요)' : '(위 ' + RNK_MAX + '명 안에 들면 여기에 표시돼요)') + '</span>');
 
   if (!rows.length) {
     listEl.innerHTML = '<div class="rnk-empty">' + (rnkMsg ? rnkMsg
-      : '아직 참가자가 없어요.<br>자석을 붙이거나 <b>⚾ 야구 팡!</b> 을 하면<br>첫 번째 순위의 주인공이 돼요! 🏆') + '</div>';
+      : (isWeek ? '이번 주 기록이 아직 없어요.<br>자석을 붙이거나 <b>⚾ 야구 팡!</b> 을 하면<br>이번 주 첫 번째 순위의 주인공이 돼요! 🏆'
+                : '아직 참가자가 없어요.<br>자석을 붙이거나 <b>⚾ 야구 팡!</b> 을 하면<br>첫 번째 순위의 주인공이 돼요! 🏆')) + '</div>';
     return;
   }
   let html = '';
   for (let j = 0; j < rows.length; j++) {
     const r = rows[j];
-    const isMe = r.mine || !!(me.nickname && r.nickname === me.nickname);
+    const isMe = !!(r.mine || (me.nickname && r.nickname === me.nickname));
     const medal = j === 0 ? '🥇' : (j === 1 ? '🥈' : (j === 2 ? '🥉' : '<b>' + (j + 1) + '</b>'));
     const sub = rnkTab === 'pang'
       ? ('🏟️ ' + r.visited_count + '곳 정복 · Lv.' + r.level)
@@ -4618,6 +4745,16 @@ function rnkBoot(){
   if (back) back.addEventListener('click', function(){ rnkCloseSheet(); });
   const jump = document.getElementById('fbJumpRank');
   if (jump) jump.addEventListener('click', function(e){ if (e && e.preventDefault) e.preventDefault(); rnkOpenSheet(); });
+  const scopes = document.getElementById('rnkScopes');
+  if (scopes) scopes.addEventListener('click', function(e){
+    const b = (e.target && e.target.closest) ? e.target.closest('[data-rnkscope]') : null;
+    if (!b) return;
+    rnkScope = b.getAttribute('data-rnkscope') === 'all' ? 'all' : 'week';
+    each(document.querySelectorAll('#rnkScopes .rnk-scope'), function(x){
+      x.classList.toggle('on', x.getAttribute('data-rnkscope') === rnkScope);
+    });
+    rnkPaint();
+  });
   const tabs = document.getElementById('rnkTabs');
   if (tabs) tabs.addEventListener('click', function(e){
     const b = (e.target && e.target.closest) ? e.target.closest('[data-rnktab]') : null;
