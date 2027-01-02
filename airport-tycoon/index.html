@@ -13,6 +13,16 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#0a1526;color:#eef4fb;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overscroll-behavior:none;overscroll-behavior-x:none;overscroll-behavior-y:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 #scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;-webkit-touch-callout:none;cursor:grab}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:text;-webkit-touch-callout:default}
+/* v1.1 터치 피드백: 탭 리플 + 선택 하이라이트 링 */
+.ripple{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;border:2px solid rgba(127,208,255,.55);background:radial-gradient(circle,rgba(127,208,255,.22),rgba(127,208,255,0) 70%);animation:rippleOut .48s ease-out forwards;pointer-events:none}
+.ripple.hit{border-color:rgba(255,224,138,.95);background:radial-gradient(circle,rgba(255,224,138,.34),rgba(255,224,138,0) 70%)}
+@keyframes rippleOut{0%{transform:scale(.32);opacity:.95}100%{transform:scale(1.55);opacity:0}}
+.selring{position:absolute;display:none;border:2px solid #7fd0ff;border-radius:14px;box-shadow:0 0 0 2px rgba(127,208,255,.22),0 0 20px rgba(127,208,255,.55),inset 0 0 12px rgba(127,208,255,.18);pointer-events:none;animation:selPulse 1.15s ease-in-out infinite;box-sizing:border-box}
+.selring.plane{border-radius:50%;border-color:#ffe08a;box-shadow:0 0 0 2px rgba(255,224,138,.22),0 0 18px rgba(255,224,138,.55)}
+.selring.zone{border-radius:20px;border-style:dashed}
+@keyframes selPulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.55;transform:scale(1.045)}}
 #bubbles,#fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:20}
 .bub{position:absolute;transform:translate(-50%,-100%);background:rgba(10,22,40,.88);border:1px solid rgba(120,190,255,.55);color:#eaf6ff;padding:4px 9px;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.35);animation:bubIn .18s ease-out}
 .bub i{font-style:normal;margin-right:3px}
@@ -28,7 +38,8 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
 .brand b{display:block;font-size:13px;letter-spacing:-.2px;color:#f2f9ff;white-space:nowrap}
 .brand small{display:block;font-size:10.5px;color:#a8c6e6;margin-top:1px;white-space:nowrap}
 .speeds{display:flex;gap:3px;background:rgba(10,22,42,.8);border:1px solid rgba(120,190,255,.3);border-radius:14px;padding:3px;pointer-events:auto}
-.speeds button{min-width:40px;height:38px;border:0;border-radius:11px;background:transparent;color:#b9d3ee;font-weight:800;font-size:12.5px;font-family:inherit;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
+.speeds button{min-width:40px;height:40px;border:0;border-radius:11px;background:transparent;color:#b9d3ee;font-weight:800;font-size:12.5px;font-family:inherit;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;transition:transform .07s ease,background .12s}
+.speeds button:active{transform:scale(.93);background:rgba(127,208,255,.2)}
 .speeds button.on{background:linear-gradient(135deg,#7fd0ff,#3b8ee0);color:#08182c;box-shadow:0 2px 8px rgba(110,190,255,.4)}
 .moneybox{background:linear-gradient(135deg,rgba(18,38,68,.92),rgba(10,22,42,.84));border:1px solid rgba(120,190,255,.42);border-radius:14px;padding:5px 12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);flex:1;min-width:0}
 .moneybox small{display:block;font-size:10px;color:#93b4d8;letter-spacing:.3px}
@@ -40,8 +51,10 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
 .pill{background:rgba(10,22,42,.74);border:1px solid rgba(140,190,240,.24);border-radius:20px;padding:4px 9px;font-size:11.5px;color:#cfe1f3;font-weight:700;white-space:nowrap}
 .pill b{color:#f2f9ff}
 .pill.gold{border-color:rgba(255,205,110,.55);color:#ffe08a}
-.evbadge{display:none;align-self:flex-start;background:linear-gradient(135deg,rgba(56,40,16,.94),rgba(28,20,10,.92));border:1px solid rgba(255,196,110,.55);border-radius:12px;padding:4px 10px;font-size:11.5px;font-weight:700;color:#ffe2a0;pointer-events:auto;max-width:94%}
+.evbadge{display:none;align-self:flex-start;background:linear-gradient(135deg,rgba(56,40,16,.94),rgba(28,20,10,.92));border:1px solid rgba(255,196,110,.55);border-radius:12px;padding:4px 10px;font-size:11.5px;font-weight:700;color:#ffe2a0;pointer-events:auto;max-width:94%;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .evbadge.show{display:block}
+.evbadge.mission,.evbadge.goal{cursor:pointer;min-height:38px;line-height:28px;transition:transform .07s ease,filter .1s}
+.evbadge.mission:active,.evbadge.goal:active{transform:scale(.98);filter:brightness(1.25)}
 .evbadge.mission{border-color:rgba(120,225,190,.6);color:#c8ffe8;background:linear-gradient(135deg,rgba(14,46,40,.92),rgba(8,26,22,.9));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 24px)}
 .evbadge:not(.mission){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 24px)}
 .evbadge.goal{border-color:rgba(120,200,255,.55);color:#cfeaff;background:linear-gradient(135deg,rgba(12,34,58,.92),rgba(8,20,34,.9));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 24px)}
@@ -52,12 +65,14 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
 .round.zoombtn{border-color:rgba(140,205,255,.66);background:rgba(20,42,72,.92)}
 .round.zoombtn span{font-size:23px;font-weight:900;line-height:1;color:#d8eeff}
 .round small{font-size:9.5px;color:#b4cde6;font-weight:700}
-.round:active{transform:scale(.94)}
+.round:active{transform:scale(.92);filter:brightness(1.18)}
+.round{transition:transform .07s ease,filter .1s}
 
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:32;display:flex;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,rgba(5,12,24,.94),rgba(5,12,24,.58) 70%,transparent);pointer-events:none}
 .dockbtn{pointer-events:auto;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;flex:1;height:52px;border-radius:16px;border:1px solid rgba(120,190,255,.34);background:linear-gradient(180deg,rgba(26,48,80,.96),rgba(12,26,48,.96));color:#eef6ff;font-family:inherit;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .dockbtn span{font-size:18px}
-.dockbtn:active{transform:scale(.97)}
+.dockbtn:active{transform:scale(.97);filter:brightness(1.14)}
+.dockbtn{transition:transform .07s ease,filter .1s}
 .dockbtn.on{border-color:#7fd0ff;box-shadow:0 0 0 1px rgba(127,208,255,.5),0 4px 16px rgba(110,190,255,.25)}
 
 #sheet{touch-action:manipulation;position:fixed;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,#14294a,#0b1a30);border-top:1px solid rgba(120,190,255,.5);border-radius:22px 22px 0 0;max-height:76vh;display:flex;flex-direction:column;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom);transition:transform .24s cubic-bezier(.2,.8,.3,1)}
@@ -65,11 +80,13 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
 .sheet-head{position:relative;padding:14px 14px 8px;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
 .sheet-handle{position:absolute;left:50%;top:6px;width:42px;height:4px;border-radius:4px;background:rgba(140,200,255,.42);transform:translateX(-50%)}
 .sheet-head h2{margin:0;font-size:17px;color:#d8eeff;letter-spacing:-.2px}
-.xbtn{width:40px;height:40px;border-radius:12px;border:1px solid rgba(120,190,255,.32);background:rgba(255,255,255,.06);color:#eef4fb;font-size:15px;font-weight:800;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
-.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 16px;touch-action:manipulation;overscroll-behavior:contain}
+.xbtn{width:44px;height:44px;border-radius:12px;border:1px solid rgba(120,190,255,.32);background:rgba(255,255,255,.06);color:#eef4fb;font-size:15px;font-weight:800;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;transition:transform .07s ease,filter .1s}
+.xbtn:active{transform:scale(.92);filter:brightness(1.3)}
+.sheet-body{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px 16px;touch-action:pan-y;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:1px solid rgba(120,190,255,.26);background:rgba(255,255,255,.05);color:#b9d3ee;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:12.5px;min-height:40px;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
+.tab{flex:0 0 auto;border:1px solid rgba(120,190,255,.26);background:rgba(255,255,255,.05);color:#b9d3ee;border-radius:12px;padding:8px 12px;font-family:inherit;font-weight:800;font-size:12.5px;min-height:44px;min-width:44px;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;transition:transform .07s ease,filter .1s}
+.tab:active{transform:scale(.94);filter:brightness(1.22)}
 .tab.on{background:linear-gradient(135deg,#7fd0ff,#3b8ee0);color:#08182c;border-color:transparent}
 .card{background:rgba(255,255,255,.055);border:1px solid rgba(120,190,255,.2);border-radius:16px;padding:11px 12px;margin-bottom:8px}
 .card.head{display:flex;gap:11px;align-items:flex-start}
@@ -80,13 +97,13 @@ html,body{margin:0;padding:0;position:fixed;inset:0;width:100%;height:100%;overf
 .badge.g{border-color:rgba(255,205,110,.6);color:#ffe08a}
 .badge.r{border-color:rgba(255,140,120,.6);color:#ffb0a0}
 .badge.b{border-color:rgba(120,200,255,.55);color:#a6dcff}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 13px;border-radius:12px;border:1px solid rgba(120,190,255,.36);background:rgba(255,255,255,.07);color:#eef6ff;font-family:inherit;font-weight:800;font-size:12.5px;white-space:nowrap;touch-action:manipulation;cursor:pointer;-webkit-appearance:none}
-.btn:active{transform:scale(.96)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 13px;border-radius:12px;border:1px solid rgba(120,190,255,.36);background:rgba(255,255,255,.07);color:#eef6ff;font-family:inherit;font-weight:800;font-size:12.5px;white-space:nowrap;touch-action:manipulation;cursor:pointer;-webkit-appearance:none;transition:transform .07s ease,filter .1s,opacity .12s}
+.btn:active{transform:scale(.96);filter:brightness(1.2)}
 .btn.gold{background:linear-gradient(135deg,#7fd0ff,#3b8ee0);color:#08182c;border-color:transparent}
 .btn.ghost{background:transparent}
 .btn.danger{border-color:rgba(255,120,100,.5);color:#ffb4a6}
 .btn:disabled,.btn.dis{opacity:.42;filter:grayscale(.5)}
-.btn.sm{min-height:40px;padding:0 12px;font-size:12px;border-radius:11px}
+.btn.sm{min-height:44px;min-width:44px;padding:0 12px;font-size:12px;border-radius:11px}
 .btn.wide{width:100%}
 .rowbtn{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
@@ -3206,14 +3223,21 @@ function refreshZoneVisibility() {
   ZONE_ORDER.forEach(id => { const g = zoneGroups[id]; if (g) g.visible = zoneUnlocked(id); });
   rebuildLockSigns();
 }
+function lockSignPos(id) {
+  return { x: id === 'intl' ? 50 : (id === 'cargo' ? -48 : 15), z: id === 'intl' ? -12 : (id === 'cargo' ? -12 : 44) };
+}
 function rebuildLockSigns() {
   if (!lockRoot) return;
   while (lockRoot.children.length) lockRoot.remove(lockRoot.children[0]);
+  // 이전 잠금 표지판 픽 메시 정리 (개방 후에도 남아 오탭을 유발하던 것 제거)
+  for (let i = pickables.length - 1; i >= 0; i--) {
+    const pk = pickables[i] && pickables[i].userData && pickables[i].userData.pick;
+    if (pk && pk.zone) pickables.splice(i, 1);
+  }
   ZONE_ORDER.forEach(id => {
     if (id === 'domestic' || zoneUnlocked(id)) return;
     const Z = ZONES[id];
-    const px = id === 'intl' ? 50 : (id === 'cargo' ? -48 : 15);
-    const pz = id === 'intl' ? -12 : (id === 'cargo' ? -12 : 44);
+    const lp = lockSignPos(id), px = lp.x, pz = lp.z;
     const g = new THREE.Group(); g.position.set(px, 0, pz); lockRoot.add(g);
     // 잠금 표지판 (탭 가능)
     addCyl(g, 0.22, 5, MAT.charcoal, 0, 2.5, 0);
@@ -5038,6 +5062,14 @@ function actResetGame() {
    ===================================================================== */
 const cam = { target: new THREE.Vector3(0, 1, -4), az: 0.0, el: 0.66, radius: 150 };
 let camTween = null, camPresetName = 'overview';
+/* v1.1 조작감: 드래그 관성 · 부드러운 줌(＋/－·휠) · 러버밴드 경계 */
+const camVel = { az: 0, el: 0 };
+let camPan = { x: 0, y: 0 };          // 두 손가락 팬 관성(px/s)
+let zoomGoal = null, _rubberActive = false;
+const TARGET_BOUNDS = { x0: -118, x1: 146, z0: -54, z1: 120 };
+const TARGET_OVERSHOOT = 24;
+function stopCamMotion() { camVel.az = 0; camVel.el = 0; camPan.x = 0; camPan.y = 0; zoomGoal = null; _rubberActive = false; }
+window.__gtVer = '1.1';
 let lastT = 0, lightHour = CFG.START_HOUR;
 let openPanel = null;          // 'build' | 'manage' | 'settings' | null
 let selTarget = null;          // { kind:'fac', idx } | { kind:'zone', id }
@@ -5097,6 +5129,7 @@ function presetGoal(name) {
 }
 function flyToZone(id) {
   if (!ZONES[id]) return;
+  stopCamMotion();
   camPresetName = 'zone_' + id;
   const g = presetGoal('zone_' + id); g.az = nearestAz(cam.az, g.az);
   camTween = { t: 0, dur: 1.7, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: g };
@@ -5109,11 +5142,13 @@ function nearestAz(cur, az) {
 }
 function setPreset(name, instant) {
   camPresetName = name;
+  stopCamMotion();
   const g = presetGoal(name); g.az = nearestAz(cam.az, g.az);
   if (instant) { cam.target.copy(g.target); cam.az = g.az; cam.el = g.el; cam.radius = g.radius; camTween = null; }
   else camTween = { t: 0, dur: 0.9, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: g };
   updateSideBtns();
 }
+function camAnimating() { return zoomGoal !== null || camVel.az !== 0 || camVel.el !== 0 || camPan.x !== 0 || camPan.y !== 0 || _rubberActive; }
 function updateCameraTween(dt) {
   if (camTween) {
     camTween.t += dt;
@@ -5124,21 +5159,61 @@ function updateCameraTween(dt) {
     cam.el = lerp(camTween.from.el, camTween.to.el, e);
     cam.radius = lerp(camTween.from.radius, camTween.to.radius, e);
     if (k >= 1) camTween = null;
+  } else {
+    // 드래그 후 관성(회전) — 손을 떼면 부드럽게 감속
+    if (camVel.az !== 0 || camVel.el !== 0) {
+      cam.az += camVel.az * dt;
+      cam.el = clamp(cam.el + camVel.el * dt, 0.08, 1.3);
+      if (cam.el <= 0.08 || cam.el >= 1.3) camVel.el = 0;
+      const decay = Math.exp(-dt * 5.2);
+      camVel.az *= decay; camVel.el *= decay;
+      if (Math.abs(camVel.az) < 0.004) camVel.az = 0;
+      if (Math.abs(camVel.el) < 0.004) camVel.el = 0;
+    }
+    // 두 손가락 팬 관성 — 손을 떼면 부드럽게 미끄러지며 멈춤
+    if (camPan.x !== 0 || camPan.y !== 0) {
+      panBy(camPan.x * dt, camPan.y * dt);
+      const dp = Math.exp(-dt * 4.6);
+      camPan.x *= dp; camPan.y *= dp;
+      if (Math.hypot(camPan.x, camPan.y) < 24) { camPan.x = 0; camPan.y = 0; }
+    }
+    // ＋ / － · 휠: 목표 배율까지 부드럽게 보간(연속 탭하면 목표가 누적)
+    if (zoomGoal !== null) {
+      const kz = 1 - Math.exp(-dt * 22);
+      cam.radius += (zoomGoal - cam.radius) * kz;
+      if (Math.abs(zoomGoal - cam.radius) < Math.max(0.05, zoomGoal * 0.012)) { cam.radius = zoomGoal; zoomGoal = null; }
+    }
   }
   cam.el = clamp(cam.el, 0.08, 1.3);
   cam.radius = clamp(cam.radius, ZOOM_MIN, ZOOM_MAX);
-  cam.target.x = clamp(cam.target.x, -118, 146);
-  cam.target.z = clamp(cam.target.z, -54, 120);
+  const B = TARGET_BOUNDS;
+  cam.target.x = clamp(cam.target.x, B.x0 - TARGET_OVERSHOOT, B.x1 + TARGET_OVERSHOOT);
+  cam.target.z = clamp(cam.target.z, B.z0 - TARGET_OVERSHOOT, B.z1 + TARGET_OVERSHOOT);
   cam.target.y = clamp(cam.target.y, 0, 20);
+  // 러버밴드: 경계를 넘어가면 저항으로 늘어났다가, 손을 떼면 스프링처럼 제자리로
+  _rubberActive = false;
+  if (!camTween && _pointerBusy === 0) {
+    const tx = clamp(cam.target.x, B.x0, B.x1), tz = clamp(cam.target.z, B.z0, B.z1);
+    if (Math.abs(tx - cam.target.x) > 0.02 || Math.abs(tz - cam.target.z) > 0.02) {
+      const ks = 1 - Math.exp(-dt * 9);
+      cam.target.x += (tx - cam.target.x) * ks; cam.target.z += (tz - cam.target.z) * ks;
+      _rubberActive = true;
+    } else { cam.target.x = tx; cam.target.z = tz; }
+  }
   if (camera.fov !== fovNow()) { camera.fov = fovNow(); camera.updateProjectionMatrix(); }
   if (scene && scene.fog) {
     const fn0 = Math.max(320, cam.radius * 1.9);
     if (Math.abs(scene.fog.near - fn0) > 4) { scene.fog.near = fn0; scene.fog.far = Math.max(1400, cam.radius * 5.0); }
   }
+  syncCameraPose();
+}
+function syncCameraPose() {
+  if (camera.fov !== fovNow()) { camera.fov = fovNow(); camera.updateProjectionMatrix(); }
   const ce = Math.cos(cam.el), se = Math.sin(cam.el);
   camera.position.set(cam.target.x + cam.radius * ce * Math.sin(cam.az), cam.target.y + cam.radius * se, cam.target.z + cam.radius * ce * Math.cos(cam.az));
   camera.lookAt(cam.target);
   if (skyMesh) skyMesh.position.copy(camera.position);
+  camera.updateMatrixWorld(true);
 }
 function onCameraResize() { if (camera) { camera.aspect = viewSize().w / viewSize().h; camera.updateProjectionMatrix(); } if (camPresetName) setPreset(camPresetName, true); }
 
@@ -5161,55 +5236,148 @@ function floatMoney(amount, wx, wy, wz) {
   setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1300);
 }
 
-/* ---------- 포인터 ---------- */
+/* ---------- 포인터 (v1.1 터치 전면 개선: 탭/드래그 판정 · 관성 · 핀치 앵커 · 멀티터치 가드) ---------- */
 function panBy(dx, dy) {
   const k = cam.radius * 0.0017;
   const sa = Math.sin(cam.az), ca = Math.cos(cam.az);
-  cam.target.x += (-ca * dx - sa * dy) * k;
-  cam.target.z += (sa * dx - ca * dy) * k;
+  let nx = cam.target.x + (-ca * dx - sa * dy) * k;
+  let nz = cam.target.z + (sa * dx - ca * dy) * k;
+  // 러버밴드: 경계를 살짝 넘으면 저항이 걸려 천천히 늘어남 (손을 떼면 스프링 복귀)
+  const B = TARGET_BOUNDS, R = 0.28, OV = TARGET_OVERSHOOT;
+  nx = nx > B.x1 ? B.x1 + Math.min(OV, (nx - B.x1) * R) : (nx < B.x0 ? B.x0 - Math.min(OV, (B.x0 - nx) * R) : nx);
+  nz = nz > B.z1 ? B.z1 + Math.min(OV, (nz - B.z1) * R) : (nz < B.z0 ? B.z0 - Math.min(OV, (B.z0 - nz) * R) : nz);
+  cam.target.x = nx; cam.target.z = nz;
 }
 const pointers = new Map();
-let dragMoved = 0, dragStart = null, panPrev = null;
+let dragMoved = 0, dragStart = null, panPrev = null, pinchPrev = null;
 let pinchDist = 0;
 let _pointerBusy = 0;
 let _lastUserAct = -1e9;
-const TAP_MOVE_MAX = 14;
-const TAP_TIME_MAX = 4000;
-const CAM_DEADZONE = 3;
+const TAP_MOVE_MAX = 12;          // px — 손가락이 살짝 흔들려도(≈12px) 탭 유지
+const TAP_TIME_MAX = 650;         // ms — 길게 누른 뒤 떼면 드래그로 취급(오탭 방지)
+const CAM_DEADZONE = 2;           // px — 이 이상 움직이면 드래그 시작
+const PINCH_COOLDOWN_MS = 300;    // 핀치 직후 탭·점프팬 금지 시간
+let pinchCooldownUntil = 0;
+let _gesture = 'idle';            // 'idle' | 'tap' | 'drag' | 'multi' | 'settle'
+let _tapStart = null, _maxDisp = 0;
+let _dragVel = { az: 0, el: 0, t: 0 };
+let _panVel = { x: 0, y: 0, t: 0 };
+
+function pointerMid(ps) { return { x: (ps[0].x + ps[1].x) / 2, y: (ps[0].y + ps[1].y) / 2 }; }
+function pointerGap(ps) { return Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y); }
+
+/* 두 손가락: 중심점 이동 = 팬, 벌림/모음 = 중심점 아래 지면을 고정한 앵커 줌
+   (touchmove의 touches 배열을 한 번에 읽어 두 손가락 위치를 원자적으로 계산한다) */
+function handlePinchTouches(ts, now) {
+  if (!ts || ts.length < 2) return;
+  const dist = Math.hypot(ts[0].clientX - ts[1].clientX, ts[0].clientY - ts[1].clientY);
+  const mid = { x: (ts[0].clientX + ts[1].clientX) / 2, y: (ts[0].clientY + ts[1].clientY) / 2 };
+  if (!pinchPrev) { pinchPrev = { dist, x: mid.x, y: mid.y }; _panVel.x = 0; _panVel.y = 0; _panVel.t = now; return; }
+  const mx = mid.x - pinchPrev.x, my = mid.y - pinchPrev.y;
+  if (mx || my) {
+    panBy(mx, my);
+    const dtp = Math.max(8, now - (_panVel.t || now - 16)) / 1000;
+    _panVel.x = _panVel.x * 0.45 + (mx / dtp) * 0.55;
+    _panVel.y = _panVel.y * 0.45 + (my / dtp) * 0.55;
+    _panVel.t = now;
+  } else { _panVel.x *= 0.5; _panVel.y *= 0.5; }
+  if (pinchPrev.dist > 8 && dist > 8 && Math.abs(dist - pinchPrev.dist) > 0.01) {
+    syncCameraPose();                          // 현재 위치 기준으로 월드 앵커 계산
+    const anchor = groundPointAt(mid.x, mid.y);
+    const nr = clamp(cam.radius * (pinchPrev.dist / dist), ZOOM_MIN, ZOOM_MAX);
+    if (Math.abs(nr - cam.radius) > 1e-4) {
+      cam.radius = nr;
+      syncCameraPose();
+      if (anchor) {
+        const after = groundPointAt(mid.x, mid.y);
+        if (after) {
+          cam.target.x = clamp(cam.target.x + (anchor.x - after.x), TARGET_BOUNDS.x0 - TARGET_OVERSHOOT, TARGET_BOUNDS.x1 + TARGET_OVERSHOOT);
+          cam.target.z = clamp(cam.target.z + (anchor.z - after.z), TARGET_BOUNDS.z0 - TARGET_OVERSHOOT, TARGET_BOUNDS.z1 + TARGET_OVERSHOOT);
+        }
+      }
+    }
+  }
+  if (mx || my) syncCameraPose();
+  pinchPrev = { dist, x: mid.x, y: mid.y };
+  pinchDist = dist;
+  pinchCooldownUntil = now + PINCH_COOLDOWN_MS;
+  _lastUserAct = now;
+}
+
+/* 화면 좌표 → 지면(y=0) 월드 좌표 (핀치 앵커 줌용) */
+function groundPointAt(cx, cy) {
+  const ray = screenRay(cx, cy);
+  if (!ray || Math.abs(ray.direction.y) < 1e-5) return null;
+  const t = -ray.origin.y / ray.direction.y;
+  if (!(t > 0)) return null;
+  return { x: ray.origin.x + ray.direction.x * t, z: ray.origin.z + ray.direction.z * t };
+}
+
 function bindPointer() {
   const canvas = $('scene');
   const endPtr = e => {
     if (!pointers.has(e.pointerId)) return;
-    const p = pointers.get(e.pointerId);
     pointers.delete(e.pointerId);
     _pointerBusy = Math.max(0, _pointerBusy - 1);
-    if (pointers.size < 2) { panPrev = null; }
-    if (pointers.size === 0) {
-      const ds = dragStart; dragStart = null;
-      const moved = Math.max(dragMoved, (p && p.path) || 0);
-      dragMoved = 0;
-      if (ds && e.type === 'pointerup') {
-        const dtMs = performance.now() - ds.t;
-        if (moved <= TAP_MOVE_MAX && dtMs <= TAP_TIME_MAX) {
-          const okX = typeof e.clientX === 'number' && isFinite(e.clientX), okY = typeof e.clientY === 'number' && isFinite(e.clientY);
-          const tx = okX ? e.clientX : ds.x, ty = okY ? e.clientY : ds.y;
-          handleTap(tx, ty);
-        }
+    const now = performance.now();
+    if (pointers.size >= 1) {
+      // 2 → 1: 남은 손가락은 'settle' 상태 — 손을 뗄 때까지 탭·점프 팬을 무시
+      if (_gesture === 'multi') { _gesture = 'settle'; panPrev = null; pinchPrev = null; pinchCooldownUntil = now + PINCH_COOLDOWN_MS; }
+      else if (pointers.size < 2) panPrev = null;
+      return;
+    }
+    const g = _gesture;
+    _gesture = 'idle'; dragStart = null; panPrev = null; pinchPrev = null;
+    if (g === 'tap' && _tapStart && e.type === 'pointerup' && now >= pinchCooldownUntil) {
+      const dtMs = now - _tapStart.t;
+      if (_maxDisp <= TAP_MOVE_MAX && dtMs <= TAP_TIME_MAX) {
+        const sx = _tapStart.x, sy = _tapStart.y;
+        _tapStart = null; _maxDisp = 0;
+        handleTap(sx, sy);
+      }
+    } else if (g === 'drag' && e.type === 'pointerup') {
+      // 드래그 관성: 최근 이동이 살아 있고 충분히 빠르면 손을 뗀 뒤에도 부드럽게 감속
+      const el = Math.max(0, now - _dragVel.t);
+      if (el < 220) {
+        const dc = Math.exp(-el / 1000 * 5.2);
+        const vaz = clamp(_dragVel.az * dc, -6, 6), vel = clamp(_dragVel.el * dc, -4, 4);
+        if (Math.abs(vaz) > 0.22) camVel.az = vaz;
+        if (Math.abs(vel) > 0.16) camVel.el = vel;
+      }
+    } else if ((g === 'multi' || g === 'settle') && e.type === 'pointerup') {
+      // 두 손가락 팬 관성
+      const elp = Math.max(0, now - _panVel.t);
+      if (elp < 260) {
+        const dc = Math.exp(-elp / 1000 * 4.6);
+        const vx = clamp(_panVel.x * dc, -1500, 1500), vy = clamp(_panVel.y * dc, -1500, 1500);
+        if (Math.hypot(vx, vy) > 200) camPan = { x: vx, y: vy };
       }
     }
+    _tapStart = null; dragStart = null; _maxDisp = 0; dragMoved = 0;
   };
   canvas.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
     if (e.cancelable) e.preventDefault();
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const now = performance.now();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, button: e.button, path: 0 });
-    _pointerBusy++; _lastUserAct = performance.now();
+    _pointerBusy++; _lastUserAct = now;
     Sound.unlock();
-    if (pointers.size === 1) { dragMoved = 0; dragStart = { x: e.clientX, y: e.clientY, t: performance.now(), button: e.button }; camTween = null; }
-    if (pointers.size === 2) {
-      dragStart = null; dragMoved = 0;
+    camTween = null; stopCamMotion();
+    if (pointers.size === 1) {
+      dragMoved = 0; _maxDisp = 0; _gesture = 'tap';
+      _tapStart = { x: e.clientX, y: e.clientY, t: now, id: e.pointerId };
+      dragStart = { x: e.clientX, y: e.clientY, t: now, button: e.button };
+      _dragVel.az = 0; _dragVel.el = 0; _dragVel.t = now;
+    } else if (pointers.size === 2) {
+      _gesture = 'multi'; dragStart = null; _tapStart = null; _maxDisp = TAP_MOVE_MAX + 1; dragMoved = 99;
+      _dragVel.az = 0; _dragVel.el = 0;
+      _dragVel.az = 0; _dragVel.el = 0;
+      _panVel.x = 0; _panVel.y = 0; _panVel.t = now;
       const ps = [...pointers.values()];
-      panPrev = { x: (ps[0].x + ps[1].x) / 2, y: (ps[0].y + ps[1].y) / 2 };
+      panPrev = pointerMid(ps);
+      pinchPrev = { dist: pointerGap(ps), x: panPrev.x, y: panPrev.y };
+      pinchCooldownUntil = now + PINCH_COOLDOWN_MS;
     }
   });
   canvas.addEventListener('pointermove', e => {
@@ -5217,25 +5385,34 @@ function bindPointer() {
     const dx = e.clientX - p.x, dy = e.clientY - p.y;
     if (!dx && !dy) return;
     p.x = e.clientX; p.y = e.clientY;
-    _lastUserAct = performance.now();
-    if (pointers.size >= 2) {
-      const ps = [...pointers.values()];
-      const mx = (ps[0].x + ps[1].x) / 2, my = (ps[0].y + ps[1].y) / 2;
-      if (panPrev) panBy(mx - panPrev.x, my - panPrev.y);
-      panPrev = { x: mx, y: my };
-      dragMoved += 30; dragStart = null; return;
+    const now = performance.now();
+    _lastUserAct = now;
+    if (pointers.size >= 2) return;              // 두 손가락 팬·줌은 touchmove(handlePinchTouches)에서 원자적으로 처리
+    if (!_tapStart || !dragStart) return;
+    if (_gesture === 'multi' || _gesture === 'settle') return;   // 핀치 후 남은 손가락: 점프 팬·탭 금지
+    // 탭 판정은 '누른 지점'에서의 직선 거리로 정확하게 계산
+    _maxDisp = Math.max(_maxDisp, Math.hypot(e.clientX - _tapStart.x, e.clientY - _tapStart.y));
+    dragMoved = _maxDisp;
+    if (_gesture === 'tap') {
+      if (_maxDisp <= TAP_MOVE_MAX) return;
+      _gesture = 'drag';
     }
-    p.path = (p.path || 0) + Math.abs(dx) + Math.abs(dy);
-    dragMoved = p.path;
-    if (dragMoved <= CAM_DEADZONE) return;
     if ((dragStart && dragStart.button === 2) || e.buttons === 2) { panBy(dx, dy); return; }
-    cam.az -= dx * 0.0055;
-    cam.el = clamp(cam.el + dy * 0.0045, 0.08, 1.3);
+    const dAz = -dx * 0.0055, dEl = dy * 0.0045;
+    cam.az += dAz;
+    cam.el = clamp(cam.el + dEl, 0.08, 1.3);
+    const dtm = Math.max(1, now - (_dragVel.t || now - 16)) / 1000;
+    _dragVel.az = _dragVel.az * 0.45 + (dAz / dtm) * 0.55;
+    _dragVel.el = _dragVel.el * 0.45 + (dEl / dtm) * 0.55;
+    _dragVel.t = now;
   });
   canvas.addEventListener('pointerup', endPtr);
   canvas.addEventListener('pointercancel', endPtr);
   canvas.addEventListener('lostpointercapture', endPtr);
-  canvas.addEventListener('wheel', e => { e.preventDefault(); _lastUserAct = performance.now(); camTween = null; cam.radius = clamp(cam.radius * Math.exp(e.deltaY * 0.0011), ZOOM_MIN, ZOOM_MAX); }, { passive: false });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault(); _lastUserAct = performance.now(); camTween = null; camVel.az = 0; camVel.el = 0;
+    zoomGoal = clamp((zoomGoal !== null ? zoomGoal : cam.radius) * Math.exp(e.deltaY * 0.0011), ZOOM_MIN, ZOOM_MAX);
+  }, { passive: false });
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('gesturechange', e => e.preventDefault());
@@ -5244,25 +5421,20 @@ function bindPointer() {
   canvas.addEventListener('touchstart', e => {
     if (e.cancelable) e.preventDefault();
     if (e.touches.length >= 2) {
-      pinchDist = _touchGap(e.touches);
-      dragStart = null; dragMoved = TAP_MOVE_MAX + 1;
+      dragStart = null; _maxDisp = TAP_MOVE_MAX + 1; _gesture = 'multi';
+      pinchPrev = null; pinchDist = _touchGap(e.touches);
+      pinchCooldownUntil = performance.now() + PINCH_COOLDOWN_MS;
+      handlePinchTouches(e.touches, performance.now());
     }
   }, { passive: false });
   canvas.addEventListener('touchmove', e => {
     if (e.cancelable) e.preventDefault();
-    if (e.touches.length >= 2) {
-      const d = _touchGap(e.touches);
-      if (pinchDist > 10 && d > 10) {
-        camTween = null;
-        cam.radius = clamp(cam.radius * (pinchDist / d), ZOOM_MIN, ZOOM_MAX);
-        _lastUserAct = performance.now();
-      }
-      pinchDist = d;
-    }
+    if (e.touches.length >= 2) handlePinchTouches(e.touches, performance.now());
   }, { passive: false });
-  const endTouch = e => { if (e.touches.length < 2) pinchDist = 0; };
+  const endTouch = e => { if (e.touches.length < 2) { pinchDist = 0; pinchPrev = null; } };
   canvas.addEventListener('touchend', endTouch, { passive: true });
   canvas.addEventListener('touchcancel', endTouch, { passive: true });
+  document.addEventListener('touchstart', function () {}, { passive: true });  // iOS :active 눌림 피드백 활성화
   bindScrollGuard();
 }
 /* ---------- 스크롤·닫힘 방지 가드 (iOS Pickle 미니앱 시트 pull-to-dismiss 차단) ---------- */
@@ -5313,53 +5485,248 @@ function bindScrollGuard() {
     if (block && e.cancelable) e.preventDefault();
   }, { capture: true, passive: false });
 }
-/* ---------- 확대·축소 (＋ / － 버튼 · 핀치와 같은 클램프) ---------- */
+/* ---------- 확대·축소 (＋ / － 버튼 · 핀치와 같은 클램프 + 부드러운 보간) ---------- */
 const ZOOM_MIN = 18, ZOOM_MAX = 560;
 const ZOOM_STEP_IN = 0.7, ZOOM_STEP_OUT = 1 / 0.7;
 function zoomCamera(factor) {
-  camTween = null;
+  camTween = null; camVel.az = 0; camVel.el = 0;
   _lastUserAct = performance.now();
-  cam.radius = clamp(cam.radius * factor, ZOOM_MIN, ZOOM_MAX);
-  if (window.__gt2dDirty) window.__gt2dDirty();
+  // 연속 탭하면 목표 배율이 누적되고, 루프에서 부드럽게 보간돼 도달
+  zoomGoal = clamp((zoomGoal !== null ? zoomGoal : cam.radius) * factor, ZOOM_MIN, ZOOM_MAX);
   Sound.click();
 }
 function zoomIn() { zoomCamera(ZOOM_STEP_IN); }
 function zoomOut() { zoomCamera(ZOOM_STEP_OUT); }
+
+/* ---------- 터치 픽킹 (v1.1: 스크린 공간 넉넉한 히트박스 + 가장 가까운 대상 스냅) ----------
+   canvas2d · webgl 모두 동일하게 동작하도록 카메라 레이 × 확장 박스/구체로 판정한다. */
 const raycaster = new THREE.Raycaster();
 const _ndc = new THREE.Vector2();
-function pickNearby(cx, cy) {
+const TAP_PAD_PX = 26;         // 부지·터미널·활주로 여유 반경(px)
+const TAP_PAD_PLANE_PX = 30;   // 항공기 최소 터치 반경(px)
+const TAP_PAD_ZONE_PX = 30;    // 잠긴 구역 표지판 여유 반경(px)
+const TAP_PRIORITY = { plane: 0, fac: 1, zone: 2, struct: 3 };
+/* 터미널·활주로·격납고 등 고정 구조물 픽 박스 (FIXED_RECTS 기준) */
+const STRUCT_PICK_BOXES = [
+  { zone: 'domestic', x: 0, z: 4, hx: 26, hz: 6, h: 9 },
+  { zone: 'domestic', x: -1, z: -38, hx: 47, hz: 3, h: 2 },
+  { zone: 'domestic', x: 0, z: -27, hx: 46, hz: 1.8, h: 2 },
+  { zone: 'intl', x: 78, z: 4, hx: 22, hz: 6, h: 11 },
+  { zone: 'intl', x: 85, z: -40, hx: 35, hz: 3, h: 2 },
+  { zone: 'intl', x: 84, z: -29, hx: 37, hz: 1.8, h: 2 },
+  { zone: 'cargo', x: -102, z: 2, hx: 10, hz: 5, h: 8 },
+  { zone: 'cargo', x: -80, z: 3, hx: 8, hz: 4.5, h: 8 },
+  { zone: 'cargo', x: -80, z: -15, hx: 31, hz: 9, h: 2 },
+  { zone: 'sea', x: 15, z: 82, hx: 17, hz: 5, h: 8 },
+  { zone: 'sea', x: 15, z: 112, hx: 39, hz: 3, h: 2 },
+  { zone: 'sea', x: 15, z: 104, hx: 35, hz: 1.8, h: 2 },
+];
+function screenRay(cx, cy) {
   if (!camera) return null;
-  const H = window.innerHeight || 1;
-  const tanF = Math.tan(camera.fov * Math.PI / 360);
-  let best = null, bestD = 1e9;
-  for (let i = 0; i < pickables.length; i++) {
-    const o = pickables[i]; const pk = o.userData && o.userData.pick; if (!pk) continue;
-    if (o.parent && o.parent.visible === false) continue;
-    const pr = projectToScreen(o.position.x, o.position.y, o.position.z);
-    if (!pr || !pr.vis) continue;
-    const dist = Math.max(1, camera.position.distanceTo(o.position));
-    const pxPerUnit = (H / 2) / (dist * tanF);
-    const rx = (Math.abs(o.scale.x) * 0.5) * pxPerUnit + 16;
-    const ry = (Math.abs(o.scale.y) * 0.5) * pxPerUnit + 16;
-    const nx = Math.abs(cx - pr.x) / Math.max(18, rx), ny = Math.abs(cy - pr.y) / Math.max(18, ry);
-    const d = Math.max(nx, ny);
-    if (d <= 1 && d < bestD) { bestD = d; best = pk; }
-  }
-  return best;
-}
-function handleTap(cx, cy) {
-  if (typeof cx !== 'number' || typeof cy !== 'number' || !isFinite(cx) || !isFinite(cy)) return;
+  camera.updateMatrixWorld(true);
   _ndc.x = (cx / window.innerWidth) * 2 - 1;
   _ndc.y = -(cy / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(_ndc, camera);
-  const hits = raycaster.intersectObjects(pickables, false);
-  let pk = null;
-  for (const h of hits) { if (h.object && h.object.userData && h.object.userData.pick) { pk = h.object.userData.pick; break; } }
-  if (!pk) pk = pickNearby(cx, cy);
-  if (pk) {
-    if (pk.fac !== undefined) { Sound.click(); onPickFac(pk.fac); return; }
-    if (pk.zone) { Sound.click(); onPickZone(pk.zone); return; }
+  return raycaster.ray;
+}
+function rayBoxHit(ray, cx, cy, cz, hx, hy, hz) {
+  const o = ray.origin, d = ray.direction;
+  const ox = [o.x - cx, o.y - cy, o.z - cz], dd = [d.x, d.y, d.z], hh = [hx, hy, hz];
+  let tmin = -Infinity, tmax = Infinity;
+  for (let i = 0; i < 3; i++) {
+    if (Math.abs(dd[i]) < 1e-8) { if (ox[i] < -hh[i] || ox[i] > hh[i]) return -1; }
+    else {
+      let t1 = (-hh[i] - ox[i]) / dd[i], t2 = (hh[i] - ox[i]) / dd[i];
+      if (t1 > t2) { const s = t1; t1 = t2; t2 = s; }
+      if (t1 > tmin) tmin = t1; if (t2 < tmax) tmax = t2;
+      if (tmin > tmax) return -1;
+    }
   }
+  if (tmax < 0) return -1;
+  return tmin >= 0 ? tmin : 0;
+}
+function raySphereHit(ray, cx, cy, cz, r) {
+  const o = ray.origin, d = ray.direction;
+  const t = (cx - o.x) * d.x + (cy - o.y) * d.y + (cz - o.z) * d.z;
+  if (t < -r) return -1;
+  const px = o.x + d.x * t, py = o.y + d.y * t, pz = o.z + d.z * t;
+  return ((cx - px) * (cx - px) + (cy - py) * (cy - py) + (cz - pz) * (cz - pz)) <= r * r ? Math.max(0, t) : -1;
+}
+function pxPerUnitAt(x, y, z) {
+  const H = window.innerHeight || 1;
+  const tanF = Math.tan(camera.fov * Math.PI / 360);
+  const dist = Math.max(4, Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z));
+  return (H / 2) / (dist * tanF);
+}
+function screenDistTo(cx, cy, x, y, z) {
+  const p = projectToScreen(x, y, z);
+  return p ? Math.hypot(cx - p.x, cy - p.y) : 0;
+}
+function pickTapTarget(cx, cy) {
+  if (!camera || !state) return null;
+  const ray = screenRay(cx, cy); if (!ray) return null;
+  const hits = [];
+  // ① 항공기 (게이트 대기·유도로·이륙·착륙 모두) — 최소 30px 반경 보장
+  for (let i = 0; i < planes.length; i++) {
+    const e = planes[i]; if (!e.group || e.group.visible === false) continue;
+    const def = AIRCRAFT_TYPES[e.key]; if (!def) continue;
+    const gx = e.group.position.x, gy = e.group.position.y + 1.5, gz = e.group.position.z;
+    const ppu = pxPerUnitAt(gx, gy, gz);
+    const rWorld = Math.max(Math.max((def.span || 8) * 0.62 * 0.5, (def.len || 8) * 0.62 * 0.5) * 1.1, TAP_PAD_PLANE_PX / ppu);
+    if (raySphereHit(ray, gx, gy, gz, rWorld) >= 0) hits.push({ kind: 'plane', id: e.id, score: screenDistTo(cx, cy, gx, gy, gz) });
+  }
+  // ② 시설 부지 (빈 부지·건설된 시설)
+  for (let i = 0; i < FAC_PLOT_DEFS.length; i++) {
+    const p = FAC_PLOT_DEFS[i]; if (!zoneUnlocked(p.zone)) continue;
+    const built = state.facs[i] && state.facs[i].built;
+    const cyw = built ? 3 : 2.5, hy = built ? 3.2 : 2.5;
+    const padW = TAP_PAD_PX / pxPerUnitAt(p.x, cyw, p.z);
+    if (rayBoxHit(ray, p.x, cyw, p.z, p.w / 2 + padW, hy + padW, p.d / 2 + padW) >= 0) hits.push({ kind: 'fac', idx: i, score: screenDistTo(cx, cy, p.x, 1.5, p.z) });
+  }
+  // ③ 잠긴 구역 표지판
+  for (let zi = 0; zi < ZONE_ORDER.length; zi++) {
+    const id = ZONE_ORDER[zi]; if (zoneUnlocked(id)) continue;
+    const lp = lockSignPos(id);
+    const padW = TAP_PAD_ZONE_PX / pxPerUnitAt(lp.x, 4.2, lp.z);
+    if (rayBoxHit(ray, lp.x, 4.2, lp.z, 7.5 + padW, 4 + padW, 1.5 + padW) >= 0) hits.push({ kind: 'zone', id: id, score: screenDistTo(cx, cy, lp.x, 5.2, lp.z) });
+  }
+  // ④ 터미널·활주로·격납고 등 고정 구조물 (개방된 구역만) — 탭하면 해당 구역 시트
+  for (let si = 0; si < STRUCT_PICK_BOXES.length; si++) {
+    const s = STRUCT_PICK_BOXES[si]; if (!zoneUnlocked(s.zone)) continue;
+    const cyw = s.h / 2;
+    const padW = (TAP_PAD_PX - 8) / pxPerUnitAt(s.x, cyw, s.z);
+    if (rayBoxHit(ray, s.x, cyw, s.z, s.hx + padW, cyw + padW, s.hz + padW) >= 0) hits.push({ kind: 'struct', zone: s.zone, score: screenDistTo(cx, cy, s.x, cyw, s.z) });
+  }
+  if (!hits.length) return null;
+  // 건설 배치 모드에서는 부지를 최우선으로 스냅
+  if (buildSel && buildSel.kind === 'fac') {
+    const facs = hits.filter(h => h.kind === 'fac');
+    if (!facs.length) return null;
+    facs.sort((a, b) => a.score - b.score);
+    return facs[0];
+  }
+  let bestP = 99;
+  for (let i = 0; i < hits.length; i++) { const pr = TAP_PRIORITY[hits[i].kind]; if (pr < bestP) bestP = pr; }
+  const pool = hits.filter(h => TAP_PRIORITY[h.kind] === bestP).sort((a, b) => a.score - b.score);
+  return pool[0];
+}
+function haptic(ms) { try { if (navigator.vibrate) navigator.vibrate(ms || 8); } catch (e) {} }
+function spawnRipple(x, y, hit) {
+  const fx = $('fx'); if (!fx) return;
+  const el = document.createElement('div');
+  el.className = 'ripple' + (hit ? ' hit' : '');
+  el.style.left = x.toFixed(1) + 'px'; el.style.top = y.toFixed(1) + 'px';
+  fx.appendChild(el);
+  setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 520);
+}
+/* 선택 대상 하이라이트 링 (매 프레임 화면 좌표 추적) */
+function hideSelRing() { const el = $('selRing'); if (el && el.style.display !== 'none') el.style.display = 'none'; }
+function placeSelRing(x0, y0, x1, y1) {
+  const el = $('selRing'); if (!el) return;
+  const W = window.innerWidth, H = window.innerHeight;
+  if (!isFinite(x0) || !isFinite(y0) || !isFinite(x1) || !isFinite(y1)) { hideSelRing(); return; }
+  if (x1 < -40 || y1 < -40 || x0 > W + 40 || y0 > H + 40) { hideSelRing(); return; }
+  const w = Math.max(0, x1 - x0), h = Math.max(0, y1 - y0);
+  el.style.display = 'block';
+  el.style.left = x0.toFixed(1) + 'px'; el.style.top = y0.toFixed(1) + 'px';
+  el.style.width = w.toFixed(1) + 'px'; el.style.height = h.toFixed(1) + 'px';
+}
+function projectBoxBounds(cx, cy, cz, hx, hy, hz, minSize) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
+  for (let k = 0; k < 8; k++) {
+    const p = projectToScreen(cx + (k & 1 ? hx : -hx), cy + (k & 2 ? hy : -hy), cz + (k & 4 ? hz : -hz));
+    if (!p) continue; n++;
+    if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x; if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y;
+  }
+  const c = projectToScreen(cx, cy, cz);
+  if (!c) return null;
+  if (n < 4) { // 카메라가 박스 안/뒤에 아주 가까이 붙었을 때: 중심 기준 링
+    x0 = c.x - 46; y0 = c.y - 46; x1 = c.x + 46; y1 = c.y + 46;
+  }
+  const ms = minSize || 44;
+  if (x1 - x0 < ms) { const mid = (x0 + x1) / 2; x0 = mid - ms / 2; x1 = mid + ms / 2; }
+  if (y1 - y0 < ms) { const mid = (y0 + y1) / 2; y0 = mid - ms / 2; y1 = mid + ms / 2; }
+  return { x0: x0 - 6, y0: y0 - 6, x1: x1 + 6, y1: y1 + 6 };
+}
+function updateSelRing() {
+  const fx = $('fx'); if (!fx || !camera) return;
+  let el = $('selRing');
+  if (!el) { el = document.createElement('div'); el.id = 'selRing'; el.className = 'selring'; fx.appendChild(el); }
+  if (!selTarget) { hideSelRing(); el.className = 'selring'; return; }
+  let b = null, cls = 'selring';
+  if (selTarget.kind === 'fac') {
+    const i = selTarget.idx, p = FAC_PLOT_DEFS[i];
+    if (!p || !zoneUnlocked(p.zone)) { hideSelRing(); return; }
+    const built = state.facs[i] && state.facs[i].built;
+    const h = built ? 6.4 : 3.2;
+    b = projectBoxBounds(p.x, h / 2, p.z, p.w / 2, h / 2, p.d / 2, 54);
+  } else if (selTarget.kind === 'zone') {
+    const id = selTarget.idx, Z = ZONES[id]; if (!Z) { hideSelRing(); return; }
+    if (zoneUnlocked(id)) b = projectBoxBounds(Z.tx, 4, Z.tz, Math.min(30, Z.rw * 0.22), 4, Math.min(18, Z.rh * 0.2), 72);
+    else { const lp = lockSignPos(id); b = projectBoxBounds(lp.x, 4.4, lp.z, 7.5, 4.4, 1.5, 64); }
+    cls += ' zone';
+  } else if (selTarget.kind === 'plane') {
+    const e = planes.find(p => p.id === selTarget.id); 
+    if (!e || !e.group || e.group.visible === false) { hideSelRing(); return; }
+    const def = AIRCRAFT_TYPES[e.key] || { span: 8, len: 8 };
+    const gx = e.group.position.x, gy = e.group.position.y + 1.5, gz = e.group.position.z;
+    const c = projectToScreen(gx, gy, gz); if (!c) { hideSelRing(); return; }
+    const ppu = pxPerUnitAt(gx, gy, gz);
+    const r = Math.max(26, Math.max(def.span || 8, def.len || 8) * 0.62 * 0.5 * ppu + 10);
+    b = { x0: c.x - r, y0: c.y - r * 0.8, x1: c.x + r, y1: c.y + r * 0.8 };
+    cls += ' plane';
+  }
+  if (!b) { hideSelRing(); return; }
+  if (el.className !== cls) el.className = cls;
+  placeSelRing(b.x0, b.y0, b.x1, b.y1);
+}
+/* 탭한 대상을 화면 위쪽(시트에 가리지 않는 자리)으로 부드럽게 포커스 */
+function gentleFocus(wx, wy, wz, wantR) {
+  if (!camera || !isFinite(wx) || !isFinite(wz)) return;
+  const W = window.innerWidth, H = window.innerHeight;
+  const pr = projectToScreen(wx, wy, wz);
+  const sx = W * 0.5, sy = H * 0.32;
+  const goalR = Math.min(cam.radius, clamp(wantR || cam.radius, ZOOM_MIN, ZOOM_MAX));
+  if (pr && pr.vis && Math.abs(pr.x - sx) < W * 0.26 && Math.abs(pr.y - sy) < H * 0.16 && goalR >= cam.radius * 0.88) return; // 이미 보기 좋은 자리
+  const off = goalR * 0.15;
+  const B = TARGET_BOUNDS;
+  const gt = new THREE.Vector3(clamp(wx, B.x0, B.x1), Math.min(6, Math.max(0.5, wy)), clamp(wz + off, B.z0, B.z1));
+  stopCamMotion();
+  camTween = { t: 0, dur: 0.46, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: { target: gt, az: cam.az, el: cam.el, radius: goalR } };
+}
+function focusOnFacility(i) {
+  const p = FAC_PLOT_DEFS[i]; if (!p) return;
+  const built = state.facs[i] && state.facs[i].built;
+  gentleFocus(p.x, built ? 2.6 : 1.4, p.z, Math.max(rW(76), rH(56)));
+}
+function focusOnPlane(id) {
+  const e = planes.find(p => p.id === id); if (!e || !e.group) return;
+  gentleFocus(e.group.position.x, 1.4, e.group.position.z, Math.max(rW(50), rH(38)));
+}
+
+function handleTap(cx, cy) {
+  if (typeof cx !== 'number' || typeof cy !== 'number' || !isFinite(cx) || !isFinite(cy)) return;
+  const wasBuild = !!(buildSel && buildSel.kind === 'fac');
+  const hit = pickTapTarget(cx, cy);
+  spawnRipple(cx, cy, !!hit);
+  _lastUserAct = performance.now();
+  if (hit) {
+    if (hit.kind === 'fac') {
+      Sound.click(); haptic(8);
+      if (!wasBuild) focusOnFacility(hit.idx);
+      onPickFac(hit.idx);
+      return;
+    }
+    if (hit.kind === 'plane') {
+      Sound.click(); haptic(8);
+      onPickPlane(hit.id);
+      focusOnPlane(hit.id);
+      return;
+    }
+    if (hit.kind === 'zone') { Sound.click(); haptic(8); onPickZone(hit.id); return; }
+    if (hit.kind === 'struct') { Sound.click(); haptic(6); onPickZone(hit.zone); return; }
+  }
+  if (wasBuild) { toast('빛나는 빈 부지를 탭해 주세요', 1600); return; }
   if (selTarget) { selTarget = null; demolisAsk = false; if (!openPanel) closeSheet(); else renderSheet(); }
 }
 
@@ -5392,6 +5759,38 @@ function onPickFac(i) {
   selTarget = { kind: 'fac', idx: i }; openPanel = null; demolisAsk = false; openSheet();
 }
 function onPickZone(id) { selTarget = { kind: 'zone', idx: id }; openPanel = null; demolisAsk = false; openSheet(); }
+function onPickPlane(id) {
+  const ac = state.fleet.find(a => a.id === id); if (!ac) return;
+  selTarget = { kind: 'plane', id: id }; openPanel = null; demolisAsk = false; openSheet();
+}
+function uiOpenFleetTab() {
+  Sound.click(); selTarget = null; buildSel = null; demolisAsk = false; openPanel = 'manage'; manageTab = 'fleet'; openSheet();
+}
+/* 탭한 항공기 정보 카드 (비행 정보·노선·간단한 조작) */
+function renderPlaneTarget(ac) {
+  const T = AIRCRAFT_TYPES[ac.key]; if (!T) return '';
+  const lvl = ac.lvl || 1;
+  const route = ac.route ? ROUTE_BY_ID[ac.route] : null;
+  const st = state.routes[ac.route];
+  const e = planes.find(p => p.id === ac.id);
+  const ph = !e ? 'parked' : e.phase;
+  const phaseTxt = ph === 'depart' ? '🛫 출발·이륙 중' : ph === 'landing' ? '🛬 착륙·택싱 중' : ph === 'cruise' ? '🛫 순항 중 (하늘 위)' : (route ? '🅿️ 탑승·정비 대기' : '🅿️ 주기 중');
+  const seats = aircraftSeatsAt(ac.key, lvl);
+  let h = `<div class="card head"><div class="ic">${T.icon}</div><div style="flex:1;min-width:0">`
+    + `<div class="ttl">${esc(T.name)} <span class="badge g">Lv${lvl}</span> <span class="badge ${route ? 'b' : ''}">${route ? '🛫 ' + esc(route.city) + ' 운항' : '배정 노선 없음'}</span></div>`
+    + `<div class="sub">${esc(T.desc || '')}</div>`
+    + `<div class="chiprow"><span class="chip">${T.cargo ? '화물 ' + seats + '톤' : '좌석 ' + seats}</span><span class="chip">항속 ${T.range.toLocaleString()}km</span><span class="chip">누적 ${(ac.flights || 0)}편</span></div>`
+    + `</div></div>`;
+  h += `<div class="card"><div class="ttl">✈️ 비행 정보</div>`
+    + `<div class="statline"><span>현재 상태</span><b>${phaseTxt}</b></div>`
+    + (route
+      ? `<div class="statline"><span>배정 노선</span><b>${esc(route.city)} ${route.code} · ${route.dist.toLocaleString()}km</b></div>`
+        + `<div class="statline"><span>운임</span><b>${fmtW(route.fare)}</b></div>`
+        + `<div class="statline"><span>노선 운항</span><b>${st ? (st.flights || 0) + '편 · 누적 ' + fmtW(st.earned || 0) : '-'}</b></div>`
+      : `<div class="note">아직 노선이 배정되지 않았어요. 경영 › ✈️ 운항에서 노선을 배정하면 운항을 시작해요.</div>`)
+    + `<div class="rowbtn">${route ? `<button class="btn sm ghost" onclick="uiUnassignPlane(${ac.id})">노선 해제</button>` : ''}<button class="btn sm gold" onclick="uiOpenFleetTab()">📊 경영 › 운항에서 관리</button></div></div>`;
+  return h;
+}
 
 /* ---------- 시트 렌더 ---------- */
 function renderSheet() {
@@ -5401,11 +5800,16 @@ function renderSheet() {
   if (selTarget) {
     if (selTarget.kind === 'fac') { const p = FAC_PLOT_DEFS[selTarget.idx]; t = '부지 ' + (p ? p.id : '') + (p && p.only ? ' · ' + FACILITY_TYPES[p.only].name : ' · 공항 시설'); html = renderFacTarget(selTarget.idx); }
     else if (selTarget.kind === 'zone') { const Z = ZONES[selTarget.idx]; t = Z ? (Z.icon + ' ' + Z.name) : '확장 구역'; html = renderZoneTarget(selTarget.idx); }
+    else if (selTarget.kind === 'plane') {
+      const ac = state.fleet.find(a => a.id === selTarget.id);
+      t = ac ? ('✈️ ' + AIRCRAFT_TYPES[ac.key].name) : '항공기';
+      html = ac ? renderPlaneTarget(ac) : '<div class="card"><div class="sub">이 항공기는 더 이상 보유하고 있지 않아요.</div></div>';
+    }
   } else if (openPanel === 'build') { t = '건설'; html = renderBuildPanel(); }
   else if (openPanel === 'manage') { t = '경영'; html = renderManagePanel(); }
   else if (openPanel === 'settings') { t = '설정'; html = renderSettingsPanel(); }
   if (title.textContent !== t) title.textContent = t;
-  const ctxKey = [t, selTarget ? selTarget.kind + ':' + selTarget.idx : 'p:' + (openPanel || ''), openPanel === 'build' ? sheetTab : (openPanel === 'manage' ? manageTab : ''), buildSel ? buildSel.key : '', demolisAsk ? 'd' : '', resetAsk ? 'r' : '', prestigeAsk ? 'p' : ''].join('|');
+  const ctxKey = [t, selTarget ? (selTarget.kind + ':' + (selTarget.idx !== undefined ? selTarget.idx : selTarget.id)) : 'p:' + (openPanel || ''), openPanel === 'build' ? sheetTab : (openPanel === 'manage' ? manageTab : ''), buildSel ? buildSel.key : '', demolisAsk ? 'd' : '', resetAsk ? 'r' : '', prestigeAsk ? 'p' : ''].join('|');
   if (body.__html === html && body.__ctx === ctxKey) return;
   const sameCtx = body.__ctx === ctxKey;
   const st = body.scrollTop;
@@ -5753,7 +6157,7 @@ function renderSettingsPanel() {
   h += `<div class="card"><div class="ttl">🔄 게임 초기화</div><div class="sub">모든 진행 상황이 사라지고 처음부터 시작해요.</div><div class="rowbtn"><button class="btn sm danger" onclick="uiAskReset()">초기화</button></div>`;
   if (resetAsk) h += `<div class="note">정말 초기화할까요? 되돌릴 수 없어요.</div><div class="rowbtn"><button class="btn sm danger" onclick="uiConfirmReset()">초기화 확인</button><button class="btn sm" onclick="uiCancelReset()">취소</button></div>`;
   h += '</div>';
-  h += `<div class="card"><div class="sub">✈️ 에어 그랜드: 공항·항공사 타이쿤 3D v1.0 · ${rendererMode === 'canvas2d' ? '2D Canvas 소프트웨어 3D' : 'WebGL 3D'} 렌더러 · 화면 ${renderer ? Math.round(renderer.getPixelRatio() * 100) / 100 : 1}x</div></div>`;
+  h += `<div class="card"><div class="sub">✈️ 에어 그랜드: 공항·항공사 타이쿤 3D v1.1 · ${rendererMode === 'canvas2d' ? '2D Canvas 소프트웨어 3D' : 'WebGL 3D'} 렌더러 · 화면 ${renderer ? Math.round(renderer.getPixelRatio() * 100) / 100 : 1}x</div></div>`;
   return h;
 }
 
@@ -5786,10 +6190,10 @@ function uiShowFacPlot(key) {
   const i = findPlotByKey(key); if (i < 0) return;
   selTarget = { kind: 'fac', idx: i }; openPanel = null; openSheet();
   const p = FAC_PLOT_DEFS[i];
-  if (p && zoneUnlocked(p.zone)) { camTween = null; cam.target.set(p.x, 1.5, p.z); cam.radius = Math.min(cam.radius, Math.max(rW(56), rH(40))); }
+  if (p && zoneUnlocked(p.zone)) { stopCamMotion(); camTween = null; cam.target.set(p.x, 1.5, p.z + Math.min(14, cam.radius * 0.12)); cam.radius = Math.min(cam.radius, Math.max(rW(56), rH(40))); }
 }
 function uiFocusZone(id) { selTarget = null; closeSheet(); flyToZone(id); }
-function uiFocusRoute(id) { const r = ROUTE_BY_ID[id]; if (!r) return; selTarget = null; closeSheet(); camPresetName = 'overview'; camTween = { t: 0, dur: 1.0, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: { target: new THREE.Vector3(0, 2, -6), az: r.lon > 128.7 ? 0.3 : -0.3, el: 0.6, radius: Math.max(rW(110), rH(78)) } }; }
+function uiFocusRoute(id) { const r = ROUTE_BY_ID[id]; if (!r) return; selTarget = null; closeSheet(); camPresetName = 'overview'; stopCamMotion(); camTween = { t: 0, dur: 1.0, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: { target: new THREE.Vector3(0, 2, -6), az: r.lon > 128.7 ? 0.3 : -0.3, el: 0.6, radius: Math.max(rW(110), rH(78)) } }; }
 function uiOpenZone(id) { selTarget = { kind: 'zone', idx: id }; openPanel = null; openSheet(); }
 function uiUnlockZone(id) { if (actUnlockZone(id)) { selTarget = { kind: 'zone', idx: id }; renderSheet(); } }
 function uiBuyPlane(key) { if (actBuyPlane(key)) renderSheet(); }
@@ -6105,7 +6509,7 @@ function loop(now) {
   _rafId = requestAnimationFrame(loop);
   _perf.paused = false;
   try {
-    const interacting = (_pointerBusy > 0) || !!camTween || (now - _lastUserAct < 400);
+    const interacting = (_pointerBusy > 0) || !!camTween || camAnimating() || (now - _lastUserAct < 400);
     const interval = frameIntervalMs(now, interacting);
     _perf.interval = interval; _perf.interacting = interacting;
     if (interval > 0 && _lastFrameAt && (now - _lastFrameAt) < interval - 1.5) return;
@@ -6131,6 +6535,7 @@ function loop(now) {
     }
     if (typeof updateShadowBudget === 'function') updateShadowBudget(now);
     renderer.render(scene, camera);
+    updateSelRing();
     _frameNo++;
     if (_frameNo === 1 || _frameNo === 6) {
       window.__gtBootDone = true;
