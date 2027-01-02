@@ -168,6 +168,7 @@ button:focus{outline:none}
   opacity:0; transition:opacity .18s ease, transform .18s ease; box-shadow:0 6px 20px rgba(0,0,0,.5);
 }
 #toast.show{opacity:1; transform:translate(-50%,0)}
+#stage.has-boss #toast{top:64px}
 #toast.warn{border-color:rgba(255,120,90,.7); color:#ffd6cb}
 #toast.good{border-color:rgba(90,240,160,.6); color:#c9ffe2}
 #toast.dev{border-color:rgba(255,170,60,.8); color:#ffe0a8}
@@ -2233,6 +2234,7 @@ function refreshHud() {
   let boss = null;
   for (let i = 0; i < R.enemies.length; i++) { const e = R.enemies[i]; if (e.isBoss && !e.dead) { boss = e; break; } }
   const bb = $('#bossBar');
+  if (H.hasBoss !== !!boss) { H.hasBoss = !!boss; $('#stage').classList.toggle('has-boss', !!boss); }
   if (boss) {
     if (bb.hidden) bb.hidden = false;
     txt('bbName', (boss.icon || '👑') + ' ' + boss.name + (boss.enraged ? ' · 분노!' : ''));
