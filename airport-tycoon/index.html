@@ -272,12 +272,63 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 .fbar .fbtn,.fbar .fb-x{transition:transform .08s ease,filter .12s ease,background .15s ease,border-color .15s ease}
 /* 카메라 프리셋·도크 버튼 색 전환 부드럽게 */
 .cbtn,.dockbtn,.pill,.evbadge,.tab,.qbtn{transition:transform .08s ease,filter .12s ease,background .16s ease,border-color .16s ease,color .16s ease,box-shadow .18s ease}
+
+/* ===================== v3.0 HUD 재배치 (칩 잘림 0) · 단일 콤보 배지 · 시너지 버블 · 선택 이벤트 ===================== */
+.hud-row.mid{align-items:center;gap:6px}
+.hud-row.mid .moneybox{flex:1 1 auto;max-width:none;min-width:0}
+.hud-row.mid .clockbox{flex:0 0 auto}
+.hud-row.pillsrow{display:flex;justify-content:flex-start}
+.pillrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center;width:100%;overflow:visible;pointer-events:auto;max-width:100%}
+.pillrow .pill{flex:0 0 auto;padding:3px 8px;font-size:10.8px;line-height:1.45;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pill .cmul{color:#9ff0ff;margin-left:3px;font-weight:800}
+.pill.profit{border-color:rgba(130,240,170,.5);color:#bfffd4}
+.pill.loss{border-color:rgba(255,140,120,.55);color:#ffc0b0}
+.evbadge.challenge{cursor:pointer;min-height:38px;line-height:30px;border-color:rgba(255,205,110,.6);color:#ffe9b0;background:linear-gradient(135deg,rgba(46,34,10,.92),rgba(22,16,8,.9));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 24px);pointer-events:auto}
+
+/* 단일 COMBO 배지: 겹침 없이 카운터만 갱신 + 펄스 */
+#comboBadge{position:fixed;left:50%;top:43%;z-index:25;display:flex;align-items:center;gap:8px;padding:7px 14px 7px 10px;border-radius:18px;background:linear-gradient(135deg,rgba(10,34,58,.9),rgba(6,18,36,.86));border:1px solid rgba(110,220,255,.65);box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 18px rgba(90,210,255,.28);pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.86);transition:opacity .18s ease,transform .2s cubic-bezier(.2,.8,.3,1);will-change:transform,opacity;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#comboBadge.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#comboBadge.hidden{display:flex!important;opacity:0;transform:translate(-50%,-50%) scale(.86);pointer-events:none}
+#comboBadge .cb-fire{font-size:22px;line-height:1;filter:drop-shadow(0 0 8px rgba(255,160,60,.7))}
+#comboBadge .cb-t b{display:block;font-size:17px;font-weight:900;color:#9ff0ff;letter-spacing:-.3px;line-height:1.1;white-space:nowrap;text-shadow:0 0 12px rgba(90,210,255,.55)}
+#comboBadge .cb-t small{display:block;font-size:10.5px;font-weight:800;color:#cfeaff;white-space:nowrap}
+#comboBadge.hot{border-color:rgba(255,200,90,.8);box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 22px rgba(255,190,80,.35)}
+#comboBadge.hot .cb-t b{color:#ffe08a;text-shadow:0 0 12px rgba(255,190,80,.6)}
+#comboBadge.pulse{animation:comboPulse .42s ease-out 1}
+@keyframes comboPulse{0%{transform:translate(-50%,-50%) scale(1.22)}55%{transform:translate(-50%,-50%) scale(.96)}100%{transform:translate(-50%,-50%) scale(1)}}
+
+/* 시너지 3D 월드 버블 */
+.synbub{position:absolute;transform:translate(-50%,-100%);background:rgba(10,30,26,.86);border:1px solid rgba(120,240,190,.65);color:#c8ffe8;padding:2px 7px;border-radius:10px;font-size:10.5px;font-weight:800;white-space:nowrap;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.35);opacity:0;transition:opacity .2s ease}
+.synbub.show{opacity:1}
+
+/* 선택형 경영 이벤트 모달 */
+.ch-card{width:100%;max-width:430px;background:linear-gradient(180deg,#152b4c,#0b1a30);border:1px solid rgba(120,190,255,.55);border-radius:22px;padding:16px 14px 14px;box-shadow:0 20px 60px rgba(0,0,0,.6);max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:manipulation;overscroll-behavior:contain;transform:translateY(0) scale(1);opacity:1;transition:transform .24s cubic-bezier(.2,.8,.3,1),opacity .2s ease}
+#choiceModal.hidden .ch-card{transform:translateY(10px) scale(.965);opacity:0}
+.ch-card .ch-ic{font-size:40px;text-align:center;line-height:1}
+.ch-card h2{margin:6px 0 4px;font-size:17.5px;color:#ffe9b4;text-align:center}
+.ch-card .ch-desc{font-size:12.5px;color:#b8d2ec;text-align:center;line-height:1.5;margin:0 0 8px}
+.ch-card .ch-time{text-align:center;font-size:11.5px;font-weight:800;color:#ffd27a;margin-bottom:10px}
+.ch-opt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:52px;padding:9px 12px;margin-bottom:7px;border-radius:14px;border:1px solid rgba(120,190,255,.38);background:rgba(255,255,255,.06);color:#eef6ff;font-family:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;transition:transform .07s ease,filter .1s ease,background .15s ease}
+.ch-opt b{font-size:13.5px;font-weight:800;color:#f2f9ff}
+.ch-opt small{font-size:11px;color:#9fc0e2;line-height:1.35}
+.ch-opt .ch-cost{color:#ffcf8a;font-weight:800}
+.ch-opt:active{transform:scale(.98);filter:brightness(1.15)}
+.ch-opt.dis{opacity:.45;filter:grayscale(.4)}
+.ch-opt.gold{border-color:rgba(255,205,110,.55);background:rgba(60,44,12,.5)}
+.ch-defer{width:100%;min-height:44px;border-radius:12px;border:1px dashed rgba(120,190,255,.35);background:transparent;color:#a8c6e6;font-family:inherit;font-weight:800;font-size:12px;cursor:pointer;touch-action:manipulation;-webkit-appearance:none}
+@media (max-width:480px){
+  .pillrow .pill{font-size:10.2px;padding:2px 7px}
+  .badges{gap:3px}
+  .badges .evbadge{min-height:30px;line-height:20px;padding:3px 9px;font-size:10.5px}
+  .badges .evbadge.mission,.badges .evbadge.goal,.badges .evbadge.challenge{min-height:30px;line-height:20px}
+}
 </style>
 </head>
 <body>
 <canvas id="scene"></canvas>
 <div id="bubbles"></div>
 <div id="fx"></div>
+<div id="comboBadge" class="hidden" aria-hidden="true"><span class="cb-fire">🔥</span><div class="cb-t"><b id="comboNum">COMBO ×2</b><small id="comboMul">+4% 수익</small></div></div>
 
 <div id="hud">
   <div class="hud-row top">
@@ -297,19 +348,23 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   </div>
   <div class="hud-row mid">
     <div class="moneybox" id="moneyBox"><span class="mic">💰</span><div class="mtxt"><small>보유 자금</small><b id="moneyTxt">₩3,000만</b></div></div>
-    <div class="pillscroll" aria-label="현황">
+    <div class="clockbox"><b id="clockTxt">1일차 06:00</b><small id="phaseTxt">🌅 해돋이</small></div>
+  </div>
+  <div class="hud-row pillsrow">
+    <div class="pillrow" id="pillRow" aria-label="현황">
       <span class="pill gold">⭐ <b id="pillStar">1</b></span>
       <span class="pill">🛫 <b id="pillFlights">0</b>편</span>
       <span class="pill">🕒 <b id="pillOnTime">90%</b></span>
       <span class="pill">🧳 <b id="pillPax">0</b>명</span>
-      <span class="pill" id="pillComboPill">🔥 연속 <b id="pillCombo">0</b></span>
+      <span class="pill" id="pillComboPill">🔥 연속 <b id="pillCombo">0</b><span id="pillComboMul"></span></span>
       <span class="pill weather" id="pillWeather" style="display:none"></span>
+      <span class="pill" id="pillProfit" style="display:none"></span>
     </div>
-    <div class="clockbox"><b id="clockTxt">1일차 06:00</b><small id="phaseTxt">🌅 해돋이</small></div>
   </div>
   <div class="badges" id="badgeRow">
     <div class="evbadge" id="evBadge"></div>
     <div class="evbadge mission" id="missionBadge" role="button" aria-label="오늘의 일일 퀘스트 열기"></div>
+    <div class="evbadge challenge" id="challengeBadge" role="button" aria-label="주간 챌린지 열기"></div>
     <div class="evbadge goal" id="goalBadge" role="button" aria-label="다음 목표 열기"></div>
   </div>
 </div>
@@ -317,7 +372,6 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 <div id="eventBanner" class="hidden" role="status" aria-live="polite"></div>
 
 <div id="sideBtns">
-  <button class="round" id="btnZone" aria-label="구역 이동"><span>🗺️</span><small>전체</small></button>
   <button class="round" id="btnTime" aria-label="시간대 변경"><span>☀️</span><small>낮</small></button>
   <button class="round zoombtn" id="btnZoomIn" aria-label="확대"><span>＋</span><small>확대</small></button>
   <button class="round zoombtn" id="btnZoomOut" aria-label="축소"><span>－</span><small>축소</small></button>
@@ -377,6 +431,10 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
     <h2 id="missionTitle">📋 오늘의 일일 퀘스트</h2>
     <div id="missionBody"></div>
   </div>
+</div>
+
+<div id="choiceModal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="choiceTitle">
+  <div class="ch-card" id="choiceCard"></div>
 </div>
 
 <div id="bootError" class="overlay hidden" role="alert">
@@ -541,6 +599,17 @@ const CFG = {
   },
 };
 const V2 = { version: '2.0' }; // v2.0 대폭 업그레이드 마커
+const V3 = { version: '3.0' }; // v3.0 풀 업그레이드 마커 (경제 리밸런스 · 메가 프로젝트 · 노선/기종/이벤트 확장 · UI 버그 3건)
+/* ---------- v3.0 실질 비용 구조 (체감형 유지비 · 세금) ---------- */
+const ECON = {
+  AIRPORT_TAX_RATE: 0.09,      // 공항세: 운항 수입의 9% (여객·화물 공통)
+  RUNWAY_FEE_RATE: 0.06,       // 활주로 사용·정비 분담금: 운항 수입의 6%
+  OPS_FEE_RATE: 0.05,          // 지상조업·운항관리비: 운항 수입의 5%
+  FAC_OPEX_RATE: 0.05,         // 터미널 운영비: 시설 매출의 5%
+  RUNWAY_FIXED_DAILY: { domestic: 600000, intl: 1200000, cargo: 900000, sea: 1800000 }, // 구역별 활주로 일일 정비비
+  MAINT_RATE: 0.03,            // 기체 정비비 = 기재가격 × 3% × Lv (정비 주기마다 1회)
+  HUB_NET_BONUS_PER_ROUTE: 0.005, HUB_NET_BONUS_MAX: 0.10, // 국제선 개척 수 × 0.5% (최대 +10%) 환승 허브 네트워크 보너스
+};
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -846,36 +915,56 @@ function liveryOf(i) { return LIVERIES[((i | 0) % LIVERIES.length + LIVERIES.len
 /* ---------- 항공기 14종 (가상 기재명) ---------- */
 /* class: prop | jet | wide | jumbo | cargo | sonic | vip  ·  seats: 여객석 / cargo: 톤  ·  range: km  ·  speed: km/h  ·  burn: 연비 계수 */
 const AIRCRAFT_TYPES = {
-  hopper:  { name: '하늘나비 24', icon: '🛩️', cls: 'prop',  seats: 24,  cost: 12000000,  range: 900,   speed: 420, burn: 0.7, revMul: 1.0, reqStars: 1, reqZone: 'domestic', span: 6.4, len: 6.0,
+  hopper:  { name: '하늘나비 24', icon: '🛩️', cls: 'prop',  seats: 24,  cost: 12000000,  range: 900,   speed: 420, burn: 0.7, revMul: 1.0, reqStars: 1, reqZone: 'domestic', span: 6.4, len: 6.0, maint: 40,
     desc: '프롭기 · 짧은 국내선을 누비는 첫 기재' },
-  pinwheel:{ name: '바람개비 48', icon: '🛫', cls: 'jet',  seats: 48,  cost: 28000000,  range: 1600,  speed: 640, burn: 0.85, revMul: 1.0, reqStars: 1, reqZone: 'domestic', span: 8.0, len: 8.6,
+  pinwheel:{ name: '바람개비 48', icon: '🛫', cls: 'jet',  seats: 48,  cost: 28000000,  range: 1600,  speed: 640, burn: 0.85, revMul: 1.0, reqStars: 1, reqZone: 'domestic', span: 8.0, len: 8.6, maint: 45,
     desc: '단거리 소형 제트 · 국내선과 가까운 국제선까지' },
-  arirang: { name: '아리랑 96', icon: '✈️', cls: 'jet',  seats: 96,  cost: 55000000,  range: 2800,  speed: 780, burn: 1.0, revMul: 1.0, reqStars: 2, reqZone: 'domestic', span: 9.4, len: 10.6,
+  arirang: { name: '아리랑 96', icon: '✈️', cls: 'jet',  seats: 96,  cost: 55000000,  range: 2800,  speed: 780, burn: 1.0, revMul: 1.0, reqStars: 2, reqZone: 'domestic', span: 9.4, len: 10.6, maint: 55,
     desc: '동아시아 노선을 커버하는 중형 제트' },
-  mirae:   { name: '미래항공 150', icon: '✈️', cls: 'jet', seats: 150, cost: 95000000,  range: 4500,  speed: 830, burn: 1.2, revMul: 1.05, reqStars: 3, reqZone: 'intl', span: 10.4, len: 12.2,
+  mirae:   { name: '미래항공 150', icon: '✈️', cls: 'jet', seats: 150, cost: 95000000,  range: 4500,  speed: 830, burn: 1.2, revMul: 1.05, reqStars: 3, reqZone: 'intl', span: 10.4, len: 12.2, maint: 60,
     desc: '나로바디 제트 · 동남아 노선의 주력' },
-  eco:     { name: '초록 날개 180', icon: '🌱', cls: 'wide', seats: 180, cost: 130000000, range: 5600,  speed: 840, burn: 0.75, revMul: 1.05, reqStars: 5, reqZone: 'intl', span: 11.0, len: 13.2,
+  eco:     { name: '초록 날개 180', icon: '🌱', cls: 'wide', seats: 180, cost: 130000000, range: 5600,  speed: 840, burn: 0.75, revMul: 1.05, reqStars: 5, reqZone: 'intl', span: 11.0, len: 13.2, maint: 65,
     desc: '친환경 바이오 연료 와이드바디 · 연료를 아껴요' },
-  cheongung:{ name: '청운 와이드 250', icon: '🛬', cls: 'wide', seats: 250, cost: 160000000, range: 7600,  speed: 860, burn: 1.5, revMul: 1.1, reqStars: 4, reqZone: 'intl', span: 11.6, len: 14.4,
+  cheongung:{ name: '청운 와이드 250', icon: '🛬', cls: 'wide', seats: 250, cost: 160000000, range: 7600,  speed: 860, burn: 1.5, revMul: 1.1, reqStars: 4, reqZone: 'intl', span: 11.6, len: 14.4, maint: 75,
     desc: '중형 와이드바디 · 장거리 노선의 시작' },
-  sky:     { name: '은하 와이드 320', icon: '🌌', cls: 'wide', seats: 320, cost: 220000000, range: 9600,  speed: 880, burn: 1.75, revMul: 1.15, reqStars: 5, reqZone: 'sea', span: 12.2, len: 15.6,
+  sky:     { name: '은하 와이드 320', icon: '🌌', cls: 'wide', seats: 320, cost: 220000000, range: 9600,  speed: 880, burn: 1.75, revMul: 1.15, reqStars: 5, reqZone: 'sea', span: 12.2, len: 15.6, maint: 85,
     desc: '해상 신공항 전용 장거리 와이드바디' },
-  hanul:   { name: '한울 점보 420', icon: '🛫', cls: 'jumbo', seats: 420, cost: 280000000, range: 10600, speed: 890, burn: 2.3, revMul: 1.2, reqStars: 6, reqZone: 'intl', span: 12.8, len: 17.0,
+  hanul:   { name: '한울 점보 420', icon: '🛫', cls: 'jumbo', seats: 420, cost: 280000000, range: 10600, speed: 890, burn: 2.3, revMul: 1.2, reqStars: 6, reqZone: 'intl', span: 12.8, len: 17.0, maint: 95,
     desc: '초대형 2층 점보기 · 한 번에 420명' },
-  taebaek: { name: '태백 점보 520', icon: '🛫', cls: 'jumbo', seats: 520, cost: 420000000, range: 12200, speed: 900, burn: 2.7, revMul: 1.25, reqStars: 8, reqZone: 'intl', span: 13.6, len: 18.4,
+  taebaek: { name: '태백 점보 520', icon: '🛫', cls: 'jumbo', seats: 520, cost: 420000000, range: 12200, speed: 900, burn: 2.7, revMul: 1.25, reqStars: 8, reqZone: 'intl', span: 13.6, len: 18.4, maint: 105,
     desc: '하늘을 지배하는 최대급 2층 점보기' },
-  cargoS:  { name: '짐꾼 카고 30', icon: '📦', cls: 'cargo', cargo: 30,  cost: 45000000,  range: 3000,  speed: 720, burn: 1.1, revMul: 1.0, reqStars: 1, reqZone: 'cargo', span: 9.0, len: 9.4,
+  cargoS:  { name: '짐꾼 카고 30', icon: '📦', cls: 'cargo', cargo: 30,  cost: 45000000,  range: 3000,  speed: 720, burn: 1.1, revMul: 1.0, reqStars: 1, reqZone: 'cargo', span: 9.0, len: 9.4, maint: 45,
     desc: '화물 전용기 30톤 · 화물 단지가 필요해요' },
-  cargoL:  { name: '황소 카고 90', icon: '🚚', cls: 'cargo', cargo: 90,  cost: 140000000, range: 8000,  speed: 820, burn: 1.9, revMul: 1.1, reqStars: 4, reqZone: 'cargo', span: 11.4, len: 13.6,
+  cargoL:  { name: '황소 카고 90', icon: '🚚', cls: 'cargo', cargo: 90,  cost: 140000000, range: 8000,  speed: 820, burn: 1.9, revMul: 1.1, reqStars: 4, reqZone: 'cargo', span: 11.4, len: 13.6, maint: 80,
     desc: '대형 화물기 90톤 · 장거리 화물 노선용' },
-  cargoXL: { name: '거신 카고 150', icon: '🏋️', cls: 'cargo', cargo: 150, cost: 320000000, range: 11200, speed: 850, burn: 2.6, revMul: 1.2, reqStars: 6, reqZone: 'cargo', span: 13.0, len: 17.4,
+  cargoXL: { name: '거신 카고 150', icon: '🏋️', cls: 'cargo', cargo: 150, cost: 320000000, range: 11200, speed: 850, burn: 2.6, revMul: 1.2, reqStars: 6, reqZone: 'cargo', span: 13.0, len: 17.4, maint: 110,
     desc: '초대형 화물기 150톤 · 하늘을 나는 물류 창고' },
-  sonic:   { name: '섬광 SSJ-1', icon: '🚀', cls: 'sonic', seats: 60,  cost: 380000000, range: 9200,  speed: 1750, burn: 2.2, revMul: 1.9, reqStars: 7, reqZone: 'sea', span: 8.6, len: 15.4,
+  sonic:   { name: '섬광 SSJ-1', icon: '🚀', cls: 'sonic', seats: 60,  cost: 380000000, range: 9200,  speed: 1750, burn: 2.2, revMul: 1.9, reqStars: 7, reqZone: 'sea', span: 8.6, len: 15.4, maint: 80,
     desc: '초음속 비즈니스기 · 두 배 빠르고 수익도 두 배' },
-  royal:   { name: '제왕 VIP 20', icon: '👑', cls: 'vip',   seats: 20,  cost: 500000000, range: 14000, speed: 950, burn: 1.3, revMul: 3.2, reqStars: 9, reqZone: 'sea', span: 9.6, len: 11.6,
+  royal:   { name: '제왕 VIP 20', icon: '👑', cls: 'vip',   seats: 20,  cost: 500000000, range: 14000, speed: 950, burn: 1.3, revMul: 3.2, reqStars: 9, reqZone: 'sea', span: 9.6, len: 11.6, maint: 100,
     desc: '국빈·연예인 전용 VIP기 · 좌석당 수익이 최고' },
+  breeze:  { name: '산들바람 70', icon: '🛩️', cls: 'jet', seats: 70,  cost: 42000000,  range: 2400,  speed: 720, burn: 0.9,  revMul: 1.02, reqStars: 2, reqZone: 'domestic', span: 8.8, len: 10.2, maint: 45,
+    desc: '차세대 리저널 제트 · 근거리 국제선까지 고효율로 누벼요' },
+  nuri:    { name: '누리 200', icon: '✈️', cls: 'jet',  seats: 200, cost: 110000000, range: 5200,  speed: 850, burn: 1.3,  revMul: 1.08, reqStars: 3, reqZone: 'intl', span: 10.8, len: 13.0, maint: 60,
+    desc: '국제선 주력 나로바디 제트 · 가성비 좋은 중장거리' },
+  haneul:  { name: '하늘누리 300', icon: '🌤️', cls: 'wide', seats: 300, cost: 260000000, range: 8800,  speed: 900, burn: 1.6,  revMul: 1.18, reqStars: 5, reqZone: 'intl', span: 12.0, len: 15.2, maint: 80,
+    desc: '차세대 와이드바디 · 유럽·미주 장거리 노선용' },
+  eco2:    { name: '수소 날개 220', icon: '💧', cls: 'wide', seats: 220, cost: 240000000, range: 9800,  speed: 900, burn: 0.5,  revMul: 1.14, reqStars: 6, reqZone: 'intl', span: 11.4, len: 14.0, maint: 70,
+    desc: '수소 연료전지 와이드바디 · 연료비가 절반, 배출 제로' },
+  jumboXL: { name: '하늘제왕 600', icon: '🛫', cls: 'jumbo', seats: 600, cost: 620000000, range: 13000, speed: 920, burn: 2.5, revMul: 1.30, reqStars: 9, reqZone: 'intl', span: 14.2, len: 19.0, maint: 110,
+    desc: '600석 초대형 2층 점보기 · 대륙 간 하늘의 왕좌' },
+  cargoM:  { name: '날쌘 카고 55', icon: '📦', cls: 'cargo', cargo: 55,  cost: 85000000,  range: 5200,  speed: 800, burn: 1.3,  revMul: 1.05, reqStars: 2, reqZone: 'cargo', span: 9.6, len: 11.0, maint: 50,
+    desc: '중형 화물기 55톤 · 동아시아 특송 노선용' },
+  cargoMega:{ name: '타이탄 카고 260', icon: '🏋️', cls: 'cargo', cargo: 260, cost: 580000000, range: 12800, speed: 880, burn: 2.4, revMul: 1.28, reqStars: 8, reqZone: 'cargo', span: 14.0, len: 19.0, maint: 120,
+    desc: '초대형 화물기 260톤 · 글로벌 물류를 지휘해요' },
+  sonic2:  { name: '번개 SSJ-2', icon: '⚡', cls: 'sonic', seats: 90,  cost: 680000000, range: 11200, speed: 2100, burn: 2.4, revMul: 2.10, reqStars: 8, reqZone: 'sea', span: 9.4, len: 16.4, maint: 90,
+    desc: '2세대 초음속기 · 마하 2로 대서양을 3시간에' },
+  sonicX:  { name: '초신성 SSJ-X', icon: '🚀', cls: 'sonic', seats: 120, cost: 1300000000, range: 14500, speed: 2400, burn: 2.2, revMul: 2.50, reqStars: 10, reqZone: 'sea', span: 10.2, len: 18.0, maint: 100,
+    desc: '차세대 초음속 플래그십 · 최고 속도와 최고 수익' },
+  royal2:  { name: '황제 VIP 40', icon: '👑', cls: 'vip',   seats: 40,  cost: 950000000, range: 15500, speed: 980, burn: 1.3, revMul: 3.40, reqStars: 9, reqZone: 'sea', span: 10.4, len: 12.6, maint: 120,
+    desc: '국빈 전용 황제기 · 좌석당 수익이 압도적' },
 };
-const AIRCRAFT_ORDER = ['hopper', 'pinwheel', 'arirang', 'mirae', 'eco', 'cheongung', 'sky', 'hanul', 'taebaek', 'cargoS', 'cargoL', 'cargoXL', 'sonic', 'royal'];
+const AIRCRAFT_ORDER = ['hopper', 'pinwheel', 'arirang', 'mirae', 'eco', 'cheongung', 'sky', 'hanul', 'taebaek', 'cargoS', 'cargoL', 'cargoXL', 'sonic', 'royal', 'breeze', 'nuri', 'haneul', 'eco2', 'jumboXL', 'cargoM', 'cargoMega', 'sonic2', 'sonicX', 'royal2'];
 function aircraftUpgradeCost(key, curLvl) { return Math.round(AIRCRAFT_TYPES[key].cost * 0.42 * curLvl / 1000) * 1000; }
 function aircraftSeatsAt(key, lvl) { const T = AIRCRAFT_TYPES[key]; return T.cargo ? T.cargo : Math.round(T.seats * (1 + 0.07 * ((lvl || 1) - 1))); }
 
@@ -888,7 +977,11 @@ const REGIONS = {
   eu:   { name: '유럽', icon: '🏰', color: '#b48aff', reqStars: 5, reqZone: 'intl' },
   oc:   { name: '대양주', icon: '🦘', color: '#ff8ab0', reqStars: 5, reqZone: 'intl' },
   na:   { name: '미주', icon: '🗽', color: '#8ab8ff', reqStars: 6, reqZone: 'intl' },
+  af:   { name: '아프리카', icon: '🦁', color: '#e8c15a', reqStars: 6, reqZone: 'intl' },
+  sa:   { name: '남미', icon: '🌎', color: '#6fd48a', reqStars: 7, reqZone: 'intl' },
+  ar:   { name: '북극항로', icon: '🧊', color: '#a8e8ff', reqStars: 8, reqZone: 'sea' },
 };
+const REGION_ORDER = ['dom', 'ea', 'sea', 'me', 'eu', 'oc', 'na', 'af', 'sa', 'ar'];
 /* lat/lon: 세계 노선도 표시용 · dist: 허브(안동) 기준 대권거리 근사 km · fare: 좌석당 운임(원) · cargo: 톤당 운임(원) */
 const ROUTES = [
   { id: 'pus', city: '부산', code: 'PUS', region: 'dom', lat: 35.18, lon: 128.94, dist: 130,  fare: 60000,   openCost: 1200000 },
@@ -919,6 +1012,297 @@ const ROUTES = [
   { id: 'sfo', city: '샌프란시스코', code: 'SFO', region: 'na', lat: 37.62, lon: -122.38, dist: 9150, fare: 1680000, openCost: 160000000, world: true },
   { id: 'lax', city: 'LA', code: 'LAX', region: 'na', lat: 33.94, lon: -118.41, dist: 9600, fare: 1750000, openCost: 170000000, world: true },
   { id: 'jfk', city: '뉴욕', code: 'JFK', region: 'na', lat: 40.64, lon: -73.78, dist: 11050, fare: 2100000, openCost: 220000000, world: true },
+  /* ---------- v3.0 세계 노선 확장: 28 → 60개 도시 ---------- */
+  { id: 'cts', city: '삿포로', code: 'CTS', region: 'ea', lat: 41.77, lon: 141.35, dist: 1350, fare: 350000, openCost: 15000000 },
+  { id: 'gum', city: '괌', code: 'GUM', region: 'ea', lat: 13.48, lon: 144.80, dist: 3050, fare: 640000, openCost: 34000000 },
+  { id: 'uln', city: '울란바토르', code: 'ULN', region: 'ea', lat: 47.84, lon: 106.77, dist: 2050, fare: 440000, openCost: 20000000 },
+  { id: 'can', city: '광저우', code: 'CAN', region: 'ea', lat: 23.39, lon: 113.30, dist: 2000, fare: 460000, openCost: 21000000 },
+  { id: 'sgn', city: '호찌민', code: 'SGN', region: 'sea', lat: 10.82, lon: 106.66, dist: 3600, fare: 680000, openCost: 36000000 },
+  { id: 'kul', city: '쿠알라룸푸르', code: 'KUL', region: 'sea', lat: 2.75, lon: 101.71, dist: 4500, fare: 800000, openCost: 46000000 },
+  { id: 'ceb', city: '세부', code: 'CEB', region: 'sea', lat: 10.32, lon: 123.98, dist: 2900, fare: 600000, openCost: 32000000 },
+  { id: 'doh', city: '도하', code: 'DOH', region: 'me', lat: 25.27, lon: 51.61, dist: 6600, fare: 1120000, openCost: 92000000, world: true },
+  { id: 'ist', city: '이스탄불', code: 'IST', region: 'me', lat: 41.28, lon: 28.75, dist: 7900, fare: 1350000, openCost: 112000000, world: true },
+  { id: 'ruh', city: '리야드', code: 'RUH', region: 'me', lat: 24.96, lon: 46.70, dist: 6800, fare: 1150000, openCost: 96000000, world: true },
+  { id: 'ams', city: '암스테르담', code: 'AMS', region: 'eu', lat: 52.31, lon: 4.76, dist: 8950, fare: 1680000, openCost: 150000000, world: true },
+  { id: 'muc', city: '뮌헨', code: 'MUC', region: 'eu', lat: 48.35, lon: 11.79, dist: 8700, fare: 1600000, openCost: 140000000, world: true },
+  { id: 'mad', city: '마드리드', code: 'MAD', region: 'eu', lat: 40.47, lon: -3.56, dist: 9700, fare: 1750000, openCost: 160000000, world: true },
+  { id: 'zrh', city: '취리히', code: 'ZRH', region: 'eu', lat: 47.46, lon: 8.55, dist: 8950, fare: 1700000, openCost: 150000000, world: true },
+  { id: 'hel', city: '헬싱키', code: 'HEL', region: 'eu', lat: 60.32, lon: 24.96, dist: 7400, fare: 1400000, openCost: 120000000, world: true },
+  { id: 'bne', city: '브리즈번', code: 'BNE', region: 'oc', lat: -27.38, lon: 153.12, dist: 8200, fare: 1500000, openCost: 122000000, world: true },
+  { id: 'akl', city: '오클랜드', code: 'AKL', region: 'oc', lat: -37.01, lon: 174.79, dist: 9600, fare: 1750000, openCost: 165000000, world: true },
+  { id: 'per', city: '퍼스', code: 'PER', region: 'oc', lat: -31.94, lon: 115.97, dist: 7700, fare: 1420000, openCost: 118000000, world: true },
+  { id: 'sea', city: '시애틀', code: 'SEA', region: 'na', lat: 47.45, lon: -122.31, dist: 8900, fare: 1650000, openCost: 158000000, world: true },
+  { id: 'ord', city: '시카고', code: 'ORD', region: 'na', lat: 41.98, lon: -87.90, dist: 10200, fare: 1900000, openCost: 185000000, world: true },
+  { id: 'yvr', city: '밴쿠버', code: 'YVR', region: 'na', lat: 49.19, lon: -123.18, dist: 8800, fare: 1650000, openCost: 158000000, world: true },
+  { id: 'hnl', city: '호놀룰루', code: 'HNL', region: 'na', lat: 21.32, lon: -157.92, dist: 7400, fare: 1500000, openCost: 140000000, world: true },
+  { id: 'cai', city: '카이로', code: 'CAI', region: 'af', lat: 30.12, lon: 31.41, dist: 8900, fare: 1600000, openCost: 140000000, world: true },
+  { id: 'nbo', city: '나이로비', code: 'NBO', region: 'af', lat: -1.32, lon: 36.93, dist: 10300, fare: 1850000, openCost: 175000000, world: true },
+  { id: 'jnb', city: '요하네스버그', code: 'JNB', region: 'af', lat: -26.13, lon: 28.24, dist: 12700, fare: 2100000, openCost: 200000000, world: true },
+  { id: 'cpt', city: '케이프타운', code: 'CPT', region: 'af', lat: -33.97, lon: 18.60, dist: 13400, fare: 2200000, openCost: 210000000, world: true },
+  { id: 'gru', city: '상파울루', code: 'GRU', region: 'sa', lat: -23.43, lon: -46.47, dist: 18300, fare: 2900000, openCost: 290000000, world: true },
+  { id: 'eze', city: '부에노스아이레스', code: 'EZE', region: 'sa', lat: -34.82, lon: -58.53, dist: 19200, fare: 3000000, openCost: 300000000, world: true },
+  { id: 'scl', city: '산티아고', code: 'SCL', region: 'sa', lat: -33.39, lon: -70.79, dist: 18000, fare: 2850000, openCost: 285000000, world: true },
+  { id: 'anc', city: '앵커리지', code: 'ANC', region: 'ar', lat: 61.17, lon: -149.99, dist: 6800, fare: 1500000, openCost: 150000000, world: true },
+  { id: 'kef', city: '레이캬비크', code: 'KEF', region: 'ar', lat: 63.99, lon: -22.62, dist: 8300, fare: 1650000, openCost: 170000000, world: true },
+  { id: 'tos', city: '트롬쇠', code: 'TOS', region: 'ar', lat: 69.68, lon: 18.92, dist: 7100, fare: 1550000, openCost: 160000000, world: true },
+];
+/* ---------- v3.0 노선 등급(일반/인기/황금) · 성수기/비수기 ---------- */
+const ROUTE_TIERS = {
+  n: { key: 'n', name: '일반', icon: '○', badge: '', mul: 1.00, tag: '일반 노선' },
+  p: { key: 'p', name: '인기', icon: '🔥', badge: 'b', mul: 1.12, tag: '인기 노선' },
+  g: { key: 'g', name: '황금', icon: '👑', badge: 'g', mul: 1.28, tag: '황금 노선' },
+};
+/* 성수기(peak)·비수기(off) 계수 — 월(1~12) 기준 */
+const SEASONS = {
+  spring: { name: '봄', months: [3, 4, 5], icon: '🌸' },
+  summer: { name: '여름', months: [6, 7, 8], icon: '🏖️' },
+  autumn: { name: '가을', months: [9, 10, 11], icon: '🍁' },
+  winter: { name: '겨울', months: [12, 1, 2], icon: '❄️' },
+};
+const ROUTE_EXTRAS = {
+  cju: { tier: 'p', season: 'summer' }, fuk: { tier: 'p' }, kix: { tier: 'p' }, nrt: { tier: 'g' }, hkg: { tier: 'p' },
+  bkk: { tier: 'p', season: 'winter' }, sin: { tier: 'g' }, dps: { tier: 'g', season: 'summer' }, dxb: { tier: 'g' },
+  syd: { tier: 'g', season: 'winter' }, fra: { tier: 'p' }, lon: { tier: 'g' }, par: { tier: 'p', season: 'summer' },
+  sfo: { tier: 'p' }, lax: { tier: 'g', season: 'summer' }, jfk: { tier: 'g', season: 'winter' },
+  cts: { tier: 'p', season: 'winter' }, gum: { tier: 'p', season: 'summer' }, uln: { tier: 'n', season: 'summer' }, can: { tier: 'p' },
+  sgn: { tier: 'p' }, kul: { tier: 'p', season: 'winter' }, ceb: { tier: 'p', season: 'summer' },
+  doh: { tier: 'g' }, ist: { tier: 'p', season: 'summer' }, ruh: { tier: 'g', season: 'winter' },
+  ams: { tier: 'p', season: 'spring' }, muc: { tier: 'p', season: 'winter' }, mad: { tier: 'p', season: 'summer' }, zrh: { tier: 'g', season: 'winter' }, hel: { tier: 'p', season: 'winter' },
+  bne: { tier: 'p', season: 'winter' }, akl: { tier: 'g', season: 'winter' }, per: { tier: 'p' },
+  sea: { tier: 'p' }, ord: { tier: 'g', season: 'summer' }, yvr: { tier: 'g', season: 'winter' }, hnl: { tier: 'g', season: 'summer' },
+  cai: { tier: 'p', season: 'winter' }, nbo: { tier: 'p', season: 'summer' }, jnb: { tier: 'g' }, cpt: { tier: 'g', season: 'winter' },
+  gru: { tier: 'g' }, eze: { tier: 'g' }, scl: { tier: 'g', season: 'winter' },
+  anc: { tier: 'p', season: 'winter' }, kef: { tier: 'g', season: 'winter' }, tos: { tier: 'p', season: 'winter' },
+};
+ROUTES.forEach(r => {
+  const x = ROUTE_EXTRAS[r.id] || {};
+  r.tier = x.tier || 'n';
+  r.season = x.season || null; // null = 사계절 상시 수요
+  r.hub = r.region !== 'dom';
+});
+function routeTierOf(r) { return ROUTE_TIERS[(r && r.tier) || 'n'] || ROUTE_TIERS.n; }
+function gameMonth() { const d = ((state && state.day) || 1) - 1; return Math.floor((d % 360) / 30) + 1; }
+function seasonOfMonth(m) { for (const k in SEASONS) { if (SEASONS[k].months.indexOf(m) >= 0) return k; } return 'spring'; }
+function currentSeason() { return seasonOfMonth(gameMonth()); }
+function routeSeasonMult(r) {
+  if (!r || !r.season) return 1;
+  return currentSeason() === r.season ? 1.22 : 0.88; // 성수기 +22% · 비수기 -12%
+}
+function routeSeasonState(r) { return !r || !r.season ? 'year' : (currentSeason() === r.season ? 'peak' : 'off'); }
+function hubNetworkBonus() { return Math.min(ECON.HUB_NET_BONUS_MAX, intlRoutesOpen() * ECON.HUB_NET_BONUS_PER_ROUTE); }
+/* 노선 종합 배율: 등급 × 성수기/비수기 × (국제선) 환승 허브 보너스 */
+function routeIncomeMult(r) {
+  let m = routeTierOf(r).mul * routeSeasonMult(r);
+  if (r.hub) m *= (1 + megaHubBonus() + hubNetworkBonus());
+  return m;
+}
+
+/* =========================================================
+   v3.0 메가 프로젝트 12종 (500억 ~ 5조) — 엔게임 돈 쓸 곳
+   ========================================================= */
+const MEGA_PROJECTS = {
+  grandHotel:   { id: 'grandHotel', name: '그랜드 에어포트 호텔', icon: '🏨', cost: 50000000000,  reqStars: 3, upkeep: 400000000,
+    desc: '활주로를 내려다보는 5성급 트랜짓 호텔 · 시설 수입 +12% · 탑승률 +4% · 만족도 +5', fx: { fac: 0.12, load: 0.04, sat: 5 } },
+  runway3:      { id: 'runway3', name: '제3 평행 활주로', icon: '🛫', cost: 80000000000,  reqStars: 3, upkeep: 640000000,
+    desc: '북쪽 부지에 세 번째 평행 활주로 건설 · 모든 운항 수입 +10% · 턴어라운드 -8%', fx: { flightRev: 0.10, turn: -0.08 } },
+  skyBridge:    { id: 'skyBridge', name: '스카이브리지 (T1↔T2↔해상)', icon: '🌉', cost: 120000000000, reqStars: 4, reqZones: ['intl', 'sea'], upkeep: 960000000,
+    desc: '세 터미널을 잇는 공중 스카이브리지 · 환승 허브 +8% · 시설 수입 +10%', fx: { hub: 0.08, fac: 0.10 } },
+  skyTower:     { id: 'skyTower', name: '글로벌 스카이 관제탑 (300m)', icon: '🗼', cost: 150000000000, reqStars: 5, upkeep: 1200000000,
+    desc: '300m 초고층 관제탑 · 정시율 +8% · 만족도 +6 · 운항 수입 +6%', fx: { onTime: 0.08, sat: 6, flightRev: 0.06 } },
+  expressRail:  { id: 'expressRail', name: '공항 철도 급행선', icon: '🚄', cost: 180000000000, reqStars: 4, needFac: 'rail', upkeep: 1440000000,
+    desc: '도심 20분 직통 급행선 · 여객 흐름 +15% · 시설 수입 +15% · 만족도 +4', fx: { paxFlow: 0.15, fac: 0.15, sat: 4 } },
+  runway4:      { id: 'runway4', name: '제4 평행 활주로', icon: '🛬', cost: 200000000000, reqStars: 5, needMega: 'runway3', upkeep: 1600000000,
+    desc: '4중 동시 이착륙 체계 완성 · 운항 수입 +15% · 턴어라운드 -10% · 정시율 +3%', fx: { flightRev: 0.15, turn: -0.10, onTime: 0.03 } },
+  megaCargo:    { id: 'megaCargo', name: '글로벌 화물 메가허브', icon: '📦', cost: 250000000000, reqStars: 6, reqZone: 'cargo', upkeep: 2000000000,
+    desc: '초대형 자동 분류 화물 허브 · 화물 수익 +25%', fx: { cargo: 0.25 } },
+  allianceHQ:   { id: 'allianceHQ', name: '글로벌 얼라이언스 본사', icon: '🌐', cost: 300000000000, reqStars: 7, upkeep: 2400000000,
+    desc: '세계 항공사 연합 본사 유치 · 환승 허브 +10% · 매일 패시브 배당 +6억', fx: { hub: 0.10, dividend: 600000000 } },
+  megaTerminal: { id: 'megaTerminal', name: '해상 초대형 터미널 확장', icon: '🏛️', cost: 500000000000, reqStars: 5, reqZone: 'sea', upkeep: 4000000000,
+    desc: '바다 위 메가 터미널 증축 · 탑승률 +12% · 시설 수입 +20% · 환승 허브 +5%', fx: { load: 0.12, fac: 0.20, hub: 0.05 } },
+  airlineGroup: { id: 'airlineGroup', name: '항공사 그룹 지주회사 설립', icon: '💼', cost: 800000000000, reqStars: 8, upkeep: 6400000000,
+    desc: '자회사 지분을 묶은 그룹 지주회사 · 매일 패시브 배당 +25억 · 모든 운항 수입 +8%', fx: { dividend: 2500000000, flightRev: 0.08 } },
+  groupHQ:      { id: 'groupHQ', name: '공항 그룹 본사 확장', icon: '🏢', cost: 1000000000000, reqStars: 7, upkeep: 8000000000,
+    desc: '공항 그룹 글로벌 본사 타워 · 모든 수입 +8% (운항·시설·배당)', fx: { all: 0.08 } },
+  spaceHub:     { id: 'spaceHub', name: '우주항공 허브 (스페이스포트)', icon: '🚀', cost: 5000000000000, reqStars: 10, upkeep: 40000000000,
+    desc: '차세대 우주항공 거점 · 모든 수입 +20% · 환승 허브 +5% · 매일 패시브 배당 +60억', fx: { all: 0.20, hub: 0.05, dividend: 6000000000 } },
+};
+const MEGA_ORDER = ['grandHotel', 'runway3', 'skyBridge', 'skyTower', 'expressRail', 'runway4', 'megaCargo', 'allianceHQ', 'megaTerminal', 'airlineGroup', 'groupHQ', 'spaceHub'];
+function megaOwned(id) { return !!(state && state.mega && state.mega[id]); }
+function megaCount() { let n = 0; for (let i = 0; i < MEGA_ORDER.length; i++) if (megaOwned(MEGA_ORDER[i])) n++; return n; }
+let _megaFxSig = '', _megaFxC = null;
+function megaFx() {
+  const m = (state && state.mega) || {};
+  let sig = '';
+  for (let i = 0; i < MEGA_ORDER.length; i++) sig += m[MEGA_ORDER[i]] ? '1' : '0';
+  if (sig === _megaFxSig && _megaFxC) return _megaFxC;
+  _megaFxSig = sig;
+  const f = { flightRev: 0, fac: 0, load: 0, onTime: 0, sat: 0, turn: 0, hub: 0, paxFlow: 0, cargo: 0, all: 0, dividend: 0 };
+  for (let i = 0; i < MEGA_ORDER.length; i++) {
+    if (!m[MEGA_ORDER[i]]) continue;
+    const x = MEGA_PROJECTS[MEGA_ORDER[i]].fx || {};
+    for (const k in x) f[k] = (f[k] || 0) + x[k];
+  }
+  _megaFxC = f; return f;
+}
+function megaHubBonus() { return megaFx().hub; }
+function megaAllMult() { return 1 + megaFx().all; }
+function megaUpkeepDaily() {
+  let u = 0; const m = (state && state.mega) || {};
+  for (let i = 0; i < MEGA_ORDER.length; i++) if (m[MEGA_ORDER[i]]) u += MEGA_PROJECTS[MEGA_ORDER[i]].upkeep;
+  return u;
+}
+function megaDividendsDaily() { return megaFx().dividend * (1 + megaFx().all); }
+function megaLockReason(id) {
+  const M = MEGA_PROJECTS[id]; if (!M) return '없는 프로젝트';
+  if (megaOwned(id)) return null;
+  if (starCount() < (M.reqStars || 1)) return '★' + M.reqStars + ' 등급 필요';
+  if (M.reqZone && !zoneUnlocked(M.reqZone)) return ZONES[M.reqZone].icon + ' ' + ZONES[M.reqZone].name + ' 개방 필요';
+  if (M.reqZones) { for (let i = 0; i < M.reqZones.length; i++) { if (!zoneUnlocked(M.reqZones[i])) return ZONES[M.reqZones[i]].icon + ' ' + ZONES[M.reqZones[i]].name + ' 개방 필요'; } }
+  if (M.needMega && !megaOwned(M.needMega)) return MEGA_PROJECTS[M.needMega].name + ' 선행 필요';
+  if (M.needFac && facilityLvl(M.needFac) <= 0) return FACILITY_TYPES[M.needFac].icon + ' ' + FACILITY_TYPES[M.needFac].name + ' 건설 필요';
+  if (state.money < M.cost) return '자금 부족 (' + fmtW(M.cost) + ')';
+  return null;
+}
+
+/* =========================================================
+   v3.0 건물 배치 시너지 8종 — 인접 시 수익·만족도 보너스
+   ========================================================= */
+const SYNERGY_RULES = [
+  { id: 'shopFood',   icon: '🛍️', label: '쇼핑·미식 시너지',     a: ['dutyfree', 'deptstore'], b: ['foodcourt', 'exchange'], bonus: 0.12, desc: '면세점 ↔ 푸드코트/환전소 인접: 두 시설 수입 +12%' },
+  { id: 'loungeDuty', icon: '🥂', label: '프리미엄 라운지 시너지', a: ['lounge'], b: ['dutyfree', 'deptstore'], bonus: 0.10, desc: '라운지 ↔ 면세점 인접: 두 시설 수입 +10%' },
+  { id: 'hotelRail',  icon: '🛏️', label: '호텔·철도 연계',        a: ['capsule'], b: ['rail'], bonus: 0.15, sat: 2, desc: '캡슐호텔 ↔ 공항철도역 인접: 두 시설 수입 +15% · 만족도 +2' },
+  { id: 'cargoMro',   icon: '📦', label: '화물·정비 클러스터',     a: ['cargoHub'], b: ['mro'], bonus: 0.15, cargoBonus: 0.08, desc: '물류 허브 ↔ 대형 정비창 인접: 두 시설 수입 +15% · 화물기 수익 +8%' },
+  { id: 'loungeSky',  icon: '🌐', label: '국제선 라운지',          a: ['lounge'], b: ['skytrain'], bonus: 0.12, desc: '라운지 ↔ 스카이 트레인 인접: 두 시설 수입 +12%' },
+  { id: 'viewTower',  icon: '🗼', label: '관제·전망 시너지',       a: ['tower'], b: ['observatory', 'museum'], bonus: 0.10, sat: 1, desc: '관제탑 ↔ 전망대/항공박물관 인접: 두 시설 수입 +10% · 만족도 +1' },
+  { id: 'fuelMro',    icon: '⛽', label: '에너지·정비 시너지',     a: ['fuel'], b: ['mro', 'cargoHub'], bonus: 0.10, desc: '연료 탱크 ↔ 정비창/물류 허브 인접: 두 시설 수입 +10%' },
+  { id: 'parkRail',   icon: '🅿️', label: '파크 앤 라이드',         a: ['parking'], b: ['rail', 'capsule'], bonus: 0.12, desc: '주차타워 ↔ 철도역/캡슐호텔 인접: 두 시설 수입 +12%' },
+];
+const SYNERGY_GAP = 9; // 두 시설 외곽선 사이 허용 간격(월드 단위)
+function facBoxAt(i) {
+  const e = facEff(i); if (!e) return null;
+  const r = facRotNorm(e.rot || 0); const swap = (r === 90 || r === 270);
+  const hw = (swap ? e.rd : e.rw) / 2, hd = (swap ? e.rw : e.rd) / 2;
+  return { x: e.x, z: e.z, hw: hw, hd: hd };
+}
+let _synSig = '', _synC = null;
+function computeSynergies() {
+  const facs = (state && state.facs) || [];
+  let sig = '';
+  for (let i = 0; i < facs.length; i++) { const b = facs[i] && facs[i].built; if (b) sig += i + ':' + b.key + ':' + (b.lvl || 1) + ':' + (b.x === undefined ? 'p' : Math.round(b.x)) + ',' + (b.z === undefined ? 'p' : Math.round(b.z)) + ':' + (b.rot || 0) + '|'; }
+  if (sig === _synSig && _synC) return _synC;
+  _synSig = sig;
+  const res = { list: [], byFac: {}, sat: 0, cargo: 0, count: 0 };
+  for (let i = 0; i < facs.length; i++) {
+    const bi = facs[i] && facs[i].built; if (!bi) continue;
+    const A = facBoxAt(i); if (!A) continue;
+    for (let j = i + 1; j < facs.length; j++) {
+      const bj = facs[j] && facs[j].built; if (!bj) continue;
+      const B = facBoxAt(j); if (!B) continue;
+      const gapX = Math.max(0, Math.abs(A.x - B.x) - A.hw - B.hw);
+      const gapZ = Math.max(0, Math.abs(A.z - B.z) - A.hd - B.hd);
+      if (gapX > SYNERGY_GAP || gapZ > SYNERGY_GAP) continue;
+      for (let r = 0; r < SYNERGY_RULES.length; r++) {
+        const R = SYNERGY_RULES[r];
+        const ok = (R.a.indexOf(bi.key) >= 0 && R.b.indexOf(bj.key) >= 0) || (R.a.indexOf(bj.key) >= 0 && R.b.indexOf(bi.key) >= 0);
+        if (!ok) continue;
+        const item = { ruleId: R.id, icon: R.icon, label: R.label, bonus: R.bonus, desc: R.desc, aIdx: i, bIdx: j, aKey: bi.key, bKey: bj.key, x: (A.x + B.x) / 2, z: (A.z + B.z) / 2 };
+        res.list.push(item);
+        [i, j].forEach(k => { if (!res.byFac[k]) res.byFac[k] = { bonus: 0, labels: [], partners: [] }; res.byFac[k].bonus += R.bonus; res.byFac[k].labels.push(R.icon + ' ' + R.label + ' +' + Math.round(R.bonus * 100) + '%'); });
+        res.byFac[i].partners.push(j); res.byFac[j].partners.push(i);
+        if (R.sat) res.sat += R.sat;
+        if (R.cargoBonus) res.cargo += R.cargoBonus;
+      }
+    }
+  }
+  res.count = res.list.length;
+  _synC = res; return res;
+}
+function facSynergyBonus(i) { const syn = computeSynergies(); return (syn.byFac[i] && syn.byFac[i].bonus) || 0; }
+
+/* =========================================================
+   v3.0 경영·위기·기회 선택 이벤트 8종 (선택지 대응)
+   ========================================================= */
+const CHOICE_EVENTS = {
+  typhoon: { key: 'typhoon', icon: '🌀', title: '대형 태풍이 북상 중입니다', tone: 'red', minDay: 3, weight: 3,
+    desc: '강풍과 폭우로 활주로 운항이 흔들리고 있어요. 어떻게 대응할까요?',
+    options: [
+      { label: '긴급 대응반 가동', cost: 50000000, desc: '수입 -5% (12시간) · 정시율 +4% (12시간)', fx: { flightRev: -0.05, onTime: 0.04, hours: 12 } },
+      { label: '일부 결항·회항', desc: '수입 -18% (12시간) · 추가 비용 없음', fx: { flightRev: -0.18, hours: 12 }, def: true },
+      { label: '정상 운항 강행', desc: '수입 +5% (12시간) · 만족도 -4', fx: { flightRev: 0.05, satNow: -4, hours: 12 } },
+    ] },
+  snow: { key: 'snow', icon: '❄️', title: '폭설·짙은 안개가 몰려왔습니다', tone: 'cool', minDay: 2, weight: 3,
+    desc: '시정이 나빠지고 활주로에 눈이 쌓이기 시작했어요.',
+    options: [
+      { label: '제설 대응반 즉시 투입', cost: 30000000, desc: '수입 -3% (12시간) · 정시율 +5% (12시간)', fx: { flightRev: -0.03, onTime: 0.05, hours: 12 } },
+      { label: '운항 속도 조절', desc: '수입 -12% (12시간) · 만족도 +1', fx: { flightRev: -0.12, satNow: 1, hours: 12 }, def: true },
+    ] },
+  oil: { key: 'oil', icon: '🛢️', title: '국제 유류비가 급등했습니다', tone: 'gold', minDay: 2, weight: 3,
+    desc: '항공유 가격이 치솟고 있어요. 연료비를 어떻게 헤지할까요?',
+    options: [
+      { label: '선물 헤지 계약', cost: 80000000, desc: '연료비 -28% (72시간)', fx: { fuel: -0.28, hours: 72 } },
+      { label: '현물 시장 구매', desc: '연료비 +14% (48시간) · 비용 없음', fx: { fuel: 0.14, hours: 48 }, def: true },
+      { label: '장기 공급 계약', cost: 250000000, desc: '연료비 -35% (144시간)', fx: { fuel: -0.35, hours: 144 } },
+    ] },
+  stateVisit: { key: 'stateVisit', icon: '👑', title: 'VIP 국빈 전세기 유치 제안', tone: 'gold', minDay: 2, weight: 2,
+    desc: '정상회담 국빈 전용기를 우리 공항으로 유치할 기회가 왔어요.',
+    options: [
+      { label: '전세기 유치 수락', cost: 200000000, reward: 1200000000, xp: 120, desc: '비용 2억 · 즉시 보상 12억 + XP 120 · 만족도 +2', fx: { satNow: 2 } },
+      { label: '사양한다', desc: '변화 없음', fx: {}, def: true },
+    ] },
+  cargoUrgent: { key: 'cargoUrgent', icon: '🚚', title: '글로벌 화물 특송 긴급 수주', tone: 'cool', minDay: 3, weight: 2, reqZone: 'cargo',
+    desc: '반도체 공장이 24시간 내 긴급 수송을 요청했어요.',
+    options: [
+      { label: '긴급 수주 수락', reward: 900000000, xp: 150, desc: '즉시 보상 9억 + XP 150 · 화물 수입 +20% (24시간)', fx: { cargo: 0.20, hours: 24 } },
+      { label: '거절한다', desc: '변화 없음', fx: {}, def: true },
+    ] },
+  audit: { key: 'audit', icon: '🏅', title: '세계 공항 등급 심사단 방문', tone: 'gold', minDay: 4, weight: 2,
+    desc: '스카이트랙스급 공항 등급 심사를 신청할 수 있어요.',
+    options: [
+      { label: '등급 심사 응모', cost: 300000000, reward: 2500000000, xp: 400, desc: '비용 3억 · 즉시 보상 25억 + XP 400 · 만족도 +5', fx: { satNow: 5 } },
+      { label: '다음 기회에', desc: '변화 없음', fx: {}, def: true },
+    ] },
+  dutyFesta: { key: 'dutyFesta', icon: '🛍️', title: '면세점 세일 페스타 개최 제안', tone: 'gold', minDay: 2, weight: 2,
+    desc: '면세점 연합이 대형 세일 페스타를 열자고 합니다.',
+    options: [
+      { label: '세일 페스타 개최', cost: 100000000, desc: '비용 1억 · 시설 수입 +80% (24시간)', fx: { fac: 0.80, hours: 24 } },
+      { label: '패스', desc: '변화 없음', fx: {}, def: true },
+    ] },
+  summit: { key: 'summit', icon: '🌐', title: '글로벌 항공 정상회담 유치', tone: 'gold', minDay: 5, weight: 2,
+    desc: '세계 항공사 CEO들이 모이는 정상회담을 열 수 있어요.',
+    options: [
+      { label: '정상회담 개최', cost: 500000000, xp: 600, desc: '비용 5억 · XP 600 · 모든 운항 수입 +12% (48시간)', fx: { flightRev: 0.12, hours: 48 } },
+      { label: '패스', desc: '변화 없음', fx: {}, def: true },
+    ] },
+};
+const CHOICE_KEYS = ['typhoon', 'snow', 'oil', 'stateVisit', 'cargoUrgent', 'audit', 'dutyFesta', 'summit'];
+function choiceFxList() {
+  const arr = (state && state.choiceFx) || [];
+  return arr.filter(f => state.absH < f.endAbs);
+}
+function choiceFxMul(kind) {
+  const arr = (state && state.choiceFx) || []; let m = 1;
+  for (let i = 0; i < arr.length; i++) { if (state.absH >= arr[i].endAbs) continue; if (arr[i][kind]) m *= (1 + arr[i][kind]); }
+  return m;
+}
+function choiceFxSum(kind) {
+  const arr = (state && state.choiceFx) || []; let m = 0;
+  for (let i = 0; i < arr.length; i++) { if (state.absH >= arr[i].endAbs) continue; if (arr[i][kind]) m += arr[i][kind]; }
+  return m;
+}
+function choiceEventActive() {
+  const ce = state && state.choiceEvent;
+  return (ce && CHOICE_EVENTS[ce.id] && state.absH < ce.expireAbs) ? ce : null;
+}
+
+/* ---------- v3.0 주간 챌린지 풀 ---------- */
+const WEEKLY_POOL = [
+  { type: 'flights',  icon: '🛫', label: '주간 운항',       unit: '편', base: 40,  money: 25000000, xp: 180 },
+  { type: 'pax',      icon: '🧳', label: '주간 수송 여객',   unit: '명', base: 2000, money: 25000000, xp: 180 },
+  { type: 'revenue',  icon: '💰', label: '주간 매출',       unit: '원', base: 0,   money: 30000000, xp: 200 },
+  { type: 'routes',   icon: '🗺️', label: '주간 노선 개척',   unit: '개', base: 2,   money: 30000000, xp: 220 },
+  { type: 'facUps',   icon: '⬆️', label: '주간 시설 업그레이드', unit: '회', base: 2, money: 20000000, xp: 160 },
+  { type: 'planeUps', icon: '🔧', label: '주간 기재 업그레이드', unit: '회', base: 2, money: 20000000, xp: 160 },
+  { type: 'events',   icon: '🎲', label: '주간 이벤트 대응', unit: '건', base: 2,   money: 30000000, xp: 220 },
 ];
 const ROUTE_ORDER = ROUTES.map(r => r.id);
 const ROUTE_BY_ID = {}; ROUTES.forEach(r => { ROUTE_BY_ID[r.id] = r; });
@@ -1001,6 +1385,17 @@ const ACHIEVEMENTS = [
   { id: 'zonesAll', icon: '🏗️', name: '4구역 완공', desc: '4개 구역 모두 개방', metric: 'zonesOpen', goal: 4, money: 100000000, xp: 300 },
   { id: 'daily10', icon: '📋', name: '성실한 CEO', desc: '일일 퀘스트 보상 10회 수령', metric: 'dailyDone', goal: 10, money: 20000000, xp: 120 },
   { id: 'fest5', icon: '🎪', name: '축제의 공항', desc: '특별 이벤트 5회 개최', metric: 'festivals', goal: 5, money: 30000000, xp: 120 },
+  /* ---------- v3.0 추가 업적 ---------- */
+  { id: 'codex24', icon: '🛩️', name: '기재 도감 마스터', desc: '24종 항공기 모두 보유', metric: 'fleetTypes', goal: 24, money: 2000000000, xp: 900 },
+  { id: 'route60', icon: '🌐', name: '세계 60개 도시 취항', desc: '60개 도시 노선 모두 개척', metric: 'routeCount', goal: 60, money: 3000000000, xp: 1500 },
+  { id: 'mega1', icon: '🏛️', name: '첫 메가 프로젝트', desc: '메가 프로젝트 1개 완공', metric: 'megaCount', goal: 1, money: 500000000, xp: 200 },
+  { id: 'mega6', icon: '🌆', name: '메가시티 공항', desc: '메가 프로젝트 6개 완공', metric: 'megaCount', goal: 6, money: 5000000000, xp: 600 },
+  { id: 'megaAll', icon: '🚀', name: '우주항공 시대', desc: '메가 프로젝트 12개 모두 완공', metric: 'megaCount', goal: 12, money: 50000000000, xp: 2000 },
+  { id: 'events5', icon: '🎲', name: '위기 관리의 달인', desc: '경영 이벤트 5건 대응', metric: 'eventsResolved', goal: 5, money: 300000000, xp: 300 },
+  { id: 'syn3', icon: '🔗', name: '시너지 마스터', desc: '건물 배치 시너지 3쌍 동시 활성', metric: 'synergyCount', goal: 3, money: 200000000, xp: 250 },
+  { id: 'weekly5', icon: '🏅', name: '주간 챌린지왕', desc: '주간 챌린지 보상 5회 수령', metric: 'weeklyDone', goal: 5, money: 500000000, xp: 300 },
+  { id: 'star14', icon: '💫', name: '★14 에어 그랜드 전설', desc: '항공사 등급 ★14 달성', metric: 'starsMax', goal: 14, money: 5000000000, xp: 0 },
+  { id: 'prestige3', icon: '🛫', name: '공항 그룹 회장', desc: '프레스티지 3회 달성', metric: 'prestige', goal: 3, money: 3000000000, xp: 1000 },
 ];
 const ACH_BY_ID = {}; ACHIEVEMENTS.forEach(a => { ACH_BY_ID[a.id] = a; });
 
@@ -1026,6 +1421,13 @@ const GOAL_CHAIN = [
   { icon: '🚀', name: '초음속기 보유', desc: '초음속 항공기 구매', metric: 'hasSonic', goal: 1, money: 200000000, xp: 400 },
   { icon: '🏗️', name: '시설 12곳', desc: '공항 시설 12곳 보유', metric: 'facCount', goal: 12, money: 250000000, xp: 400 },
   { icon: '👑', name: '라이벌 6사 완파', desc: '경쟁 항공사 6개사 모두 인수', metric: 'acqCount', goal: 6, money: 1000000000, xp: 1500 },
+  /* ---------- v3.0 목표 확장 (21~26단계) ---------- */
+  { icon: '🏨', name: '메가 프로젝트 첫 삽', desc: '메가 프로젝트 1개 완공', metric: 'megaCount', goal: 1, money: 500000000, xp: 250 },
+  { icon: '🌐', name: '세계 40개 도시', desc: '노선 40개 개척', metric: 'routeCount', goal: 40, money: 1000000000, xp: 500 },
+  { icon: '🛫', name: '제4 활주로 시대', desc: '메가 프로젝트 4개 완공', metric: 'megaCount', goal: 4, money: 2000000000, xp: 600 },
+  { icon: '💫', name: '★12 항공 제국', desc: '항공사 등급 ★12 달성', metric: 'starsMax', goal: 12, money: 3000000000, xp: 0 },
+  { icon: '🌆', name: '메가시티 완성', desc: '메가 프로젝트 8개 완공', metric: 'megaCount', goal: 8, money: 10000000000, xp: 1200 },
+  { icon: '🚀', name: '우주항공 허브 개항', desc: '스페이스포트 포함 메가 프로젝트 12개 완공', metric: 'megaCount', goal: 12, money: 50000000000, xp: 3000 },
 ];
 
 /* ---------- 일일 퀘스트 풀 ---------- */
@@ -1067,10 +1469,13 @@ const FESTIVALS = {
 const FESTIVAL_ORDER = ['expo', 'airshow', 'fireworks', 'forum'];
 
 /* ---------- 등급(★) · XP ---------- */
-const STAR_XP = [0, 400, 1500, 4500, 10000, 22000, 45000, 90000, 170000, 300000];
+const STAR_XP = [0, 400, 1500, 4500, 10000, 22000, 45000, 90000, 170000, 300000, 520000, 900000, 1600000, 3000000];
 function starCount() { const xp = (state && state.xp) || 0; let n = 1; for (let i = 0; i < STAR_XP.length; i++) if (xp >= STAR_XP[i]) n = i + 1; return n; }
-function nextStarXp() { const s = starCount(); return s >= 10 ? null : STAR_XP[s]; }
-function starTitle(s) { return ['', '신생 항공사', '지역 항공사', '국가 항공사', '국제 항공사', '글로벌 항공사', '프리미엄 항공사', '메가 캐리어', '하늘의 지배자', '항공 제국', '전설의 에어 그랜드'][s] || '항공사'; }
+function nextStarXp() { const s = starCount(); return s >= STAR_XP.length ? null : STAR_XP[s]; }
+function starTitle(s) { return ['', '신생 항공사', '지역 항공사', '국가 항공사', '국제 항공사', '글로벌 항공사', '프리미엄 항공사', '메가 캐리어', '하늘의 지배자', '항공 제국', '전설의 에어 그랜드', '하늘의 제왕', '글로벌 제국', '항공 문명', '에어 그랜드 전설'][s] || '항공사'; }
+const STAR_MAX = STAR_XP.length; // v3.0: ★1~★14 (스카이트랙스급 확장)
+const CODEX_AIR_TIERS = [4, 8, 14, 20, 24];
+const CODEX_CITY_TIERS = [10, 20, 30, 40, 48, 60];
 function addXp(n) { if (!n) return; state.xp = (state.xp || 0) + n; }
 
 /* ---------- 파생 배율 ---------- */
@@ -1085,8 +1490,8 @@ function acqBonus() { return (1 + 0.08 * acqCount()) * (allAcquired() ? 1.30 : 1
 function ctrlBonus() { return 1 + 0.04 * (ctrlCount() + acqCount()); }
 function codexTierCount() {
   let n = 0; const c = state.codex || {};
-  [4, 8, 14].forEach(t => { if (c.rewards && c.rewards['air' + t]) n++; });
-  [10, 20, 28].forEach(t => { if (c.rewards && c.rewards['city' + t]) n++; });
+  CODEX_AIR_TIERS.forEach(t => { if (c.rewards && c.rewards['air' + t]) n++; });
+  CODEX_CITY_TIERS.forEach(t => { if (c.rewards && c.rewards['city' + t]) n++; });
   return n;
 }
 function codexBonus() { return 1 + 0.02 * codexTierCount(); }
@@ -1116,6 +1521,7 @@ function loadFactor() {
   if (rndOn('ecoFleet')) l += 0.02;
   const ev = dayEvent(); if (ev.load) l += ev.load;
   if (liveEventKey() === 'rain') l -= 0.08;
+  l += megaFx().load + choiceFxSum('load');
   l *= festivalPaxMult();
   return clamp(l, 0.5, 0.99);
 }
@@ -1125,6 +1531,7 @@ function onTimeRate() {
   if (ev.key === 'typhoon') r -= Math.max(0.04, 0.16 - 0.02 * fireLvl());
   const lk = liveEventKey();
   if (lk === 'fog') r -= 0.08; else if (lk === 'crosswind') r -= 0.04;
+  r += megaFx().onTime + choiceFxSum('onTime');
   return clamp(r, 0.45, 0.99);
 }
 function satisfactionTarget() {
@@ -1137,14 +1544,16 @@ function satisfactionTarget() {
   const ev = dayEvent();
   if (ev.key === 'typhoon') s -= Math.max(2, 8 - 1.5 * fireLvl());
   if (ev.key === 'vip') s += 4;
-  return clamp(s, 30, 100);
+  s += megaFx().sat + computeSynergies().sat + choiceFxSum('sat');
+  return clamp(s, 25, 100);
 }
 function flightIncomeMult() {
   return starRevBonus() * prestigeMult() * acqBonus() * ctrlBonus() * codexBonus()
     * pilotMult() * atcMult() * gmMult()
     * (1 + 0.05 * towerLvl()) * (mroLvl() > 0 ? 1.05 : 1)
     * (rndOn('globalSlots') ? 1.10 : 1)
-    * festivalRevMult() * (dayEvent().rev || 1);
+    * festivalRevMult() * (dayEvent().rev || 1)
+    * (1 + megaFx().flightRev) * megaAllMult() * choiceFxMul('flightRev');
 }
 function fuelCost(route, planeDef, planeLvl) {
   let f = route.dist * planeDef.burn * CFG.FUEL_RATE;
@@ -1153,6 +1562,7 @@ function fuelCost(route, planeDef, planeLvl) {
   f *= (1 - 0.06 * fuelTankLvl());
   f *= (1 - 0.02 * mroLvl());
   const ev = dayEvent(); if (ev.fuel) f *= ev.fuel;
+  f *= choiceFxMul('fuel');
   return Math.max(1000, Math.round(f));
 }
 function turnaroundHours(planeDef) {
@@ -1161,7 +1571,8 @@ function turnaroundHours(planeDef) {
   if (rndOn('aiATC')) t *= 0.75;
   t *= (1 - 0.05 * mroLvl());
   const ev = dayEvent(); if (ev.turn) t *= ev.turn;
-  return Math.max(0.5, t);
+  t *= Math.max(0.45, 1 + megaFx().turn);
+  return Math.max(0.45, t);
 }
 function flightHours(route, planeDef) {
   const h = 2 + route.dist / 450 * (830 / planeDef.speed);
@@ -1172,10 +1583,13 @@ function facilityHourly(key) {
   const T = FACILITY_TYPES[key]; const lvl = b.lvl || 1;
   let r = T.base * facLvlMult(lvl) + (T.fee || 0) * paxFlowPerHour() * facLvlMult(lvl);
   r *= facilityIncomeMult(key);
+  const pi = findPlotByKey(key);
+  if (pi >= 0) r *= (1 + facSynergyBonus(pi)); // v3.0 배치 시너지
   return r;
 }
 function facilityIncomeMult(key) {
-  let m = starRevBonus() * prestigeMult() * acqBonus() * ctrlBonus() * codexBonus() * groundMult() * gmMult() * festivalFacMult();
+  let m = starRevBonus() * prestigeMult() * acqBonus() * ctrlBonus() * codexBonus() * groundMult() * gmMult() * festivalFacMult()
+    * (1 + megaFx().fac) * megaAllMult() * choiceFxMul('fac');
   const ev = dayEvent();
   if (key === 'baggage' && rndOn('baggage')) m *= 1.35;
   if ((key === 'dutyfree' || key === 'deptstore') && rndOn('dutyMarket')) m *= 1.40;
@@ -1197,13 +1611,25 @@ function paxFlowPerHour() {
     const cycle = flightHours(r, T) + turnaroundHours(T);
     pax += seats * loadFactor() / cycle;
   }
-  return pax;
+  return pax * (1 + megaFx().paxFlow);
 }
 function totalUpkeep() {
   let u = 0;
   for (let i = 0; i < state.facs.length; i++) { const b = state.facs[i].built; if (b) u += facUpkeepAt(b.key, b.lvl || 1); }
   return Math.round(u * mechanicUpkeepMult());
 }
+/* ---------- v3.0 실질 비용 도우미 ---------- */
+function runwayUpkeepDaily() { // 구역별 활주로 정비비(고정) — 개방한 구역만
+  let u = 0; ZONE_ORDER.forEach(z => { if (zoneUnlocked(z)) u += ECON.RUNWAY_FIXED_DAILY[z] || 0; });
+  return Math.round(u);
+}
+function fixedCostDaily() { return totalWages() + totalUpkeep() + runwayUpkeepDaily() + megaUpkeepDaily(); }
+function airportTaxOf(rev) { return Math.max(0, Math.round(rev * ECON.AIRPORT_TAX_RATE)); }
+function runwayFeeOf(rev) { return Math.max(0, Math.round(rev * ECON.RUNWAY_FEE_RATE)); }
+function opsFeeOf(rev) { return Math.max(0, Math.round(rev * ECON.OPS_FEE_RATE)); }
+function planeMaintCost(ac) { const T = AIRCRAFT_TYPES[ac.key]; if (!T) return 0; return Math.round(T.cost * ECON.MAINT_RATE * (ac.lvl || 1) / 1000) * 1000; }
+function planeMaintEvery(ac) { const T = AIRCRAFT_TYPES[ac.key]; return (T && T.maint) || 60; }
+function facilityOpexRate() { return ECON.FAC_OPEX_RATE; }
 function totalFacilityIncomePerHour() {
   let t = 0; for (let i = 0; i < state.facs.length; i++) { const b = state.facs[i].built; if (b) t += facilityHourly(b.key); }
   return t;
@@ -1243,6 +1669,10 @@ function metricVal(name) {
     case 'zone_intl': return zoneUnlocked('intl') ? 1 : 0;
     case 'zone_cargo': return zoneUnlocked('cargo') ? 1 : 0;
     case 'zone_sea': return zoneUnlocked('sea') ? 1 : 0;
+    case 'megaCount': return megaCount();
+    case 'eventsResolved': return (state.cum && state.cum.events) || 0;
+    case 'synergyCount': return computeSynergies().count;
+    case 'weeklyDone': return (state.cum && state.cum.weeklyDone) || 0;
   }
   return 0;
 }
@@ -1313,9 +1743,12 @@ function defaultState() {
     festival: null, festEnds: {},
     dayEvent: { day: 1, key: 'none' },
     airportName: '에어 그랜드', terminalName: '국내선 터미널',
-    liveEvent: null, nextLiveAt: 0, combo: 0,
-    cum: { flights: 0, pax: 0, revenue: 0, buildUps: 0, hires: 0, routes: 0, planeUps: 0, stockBuys: 0, facUps: 0, dailyDone: 0, festivals: 0, zones: 0, acq: 0 },
-    dayStats: { day: 1, revenue: 0, flights: 0, pax: 0, cost: 0 },
+    liveEvent: null, nextLiveAt: 0, combo: 0, lastLiveKey: '',
+    cum: { flights: 0, pax: 0, revenue: 0, buildUps: 0, hires: 0, routes: 0, planeUps: 0, stockBuys: 0, facUps: 0, dailyDone: 0, festivals: 0, zones: 0, acq: 0, mega: 0, events: 0, weeklyDone: 0, taxPaid: 0, maintPaid: 0, cost: 0 },
+    dayStats: { day: 1, revenue: 0, flights: 0, pax: 0, cost: 0, fuel: 0, tax: 0, runwayFee: 0, ops: 0, runwayUp: 0, maint: 0, facOpex: 0, wages: 0, upkeep: 0, megaUpkeep: 0, div: 0, other: 0 },
+    /* v3.0: 메가 프로젝트 · 선택 이벤트 · 주간 챌린지 · 일일 정산 리포트 */
+    mega: {}, choiceEvent: null, choiceFx: [], nextChoiceAt: 42, lastChoiceKey: '', choiceHistory: [],
+    weekly: null, lastReport: null, reportHistory: [],
     lastActiveAt: 0, offlinePending: null, lastSaveAt: 0, playSec: 0,
   };
   RIVALS.forEach(d => { st.stocks[d.id] = { price: d.base, prev: d.base, held: 0, acquired: false }; });
@@ -1330,7 +1763,9 @@ function serializeState() {
     ach: state.ach, goals: state.goals, daily: state.daily, codex: state.codex,
     festival: state.festival, festEnds: state.festEnds, dayEvent: state.dayEvent,
     airportName: state.airportName, terminalName: state.terminalName,
-    liveEvent: state.liveEvent || null, nextLiveAt: state.nextLiveAt || 0, combo: state.combo || 0,
+    liveEvent: state.liveEvent || null, nextLiveAt: state.nextLiveAt || 0, combo: state.combo || 0, lastLiveKey: state.lastLiveKey || '',
+    mega: state.mega || {}, choiceEvent: state.choiceEvent || null, choiceFx: (state.choiceFx || []).slice(-12), nextChoiceAt: state.nextChoiceAt || 0, lastChoiceKey: state.lastChoiceKey || '', choiceHistory: (state.choiceHistory || []).slice(-12),
+    weekly: state.weekly || null, lastReport: state.lastReport || null, reportHistory: (state.reportHistory || []).slice(-7),
     cum: state.cum, dayStats: state.dayStats,
     lastActiveAt: state.lastActiveAt || 0, offlinePending: state.offlinePending || null, lastSaveAt: Date.now(), playSec: Math.round(state.playSec || 0),
   };
@@ -1421,6 +1856,21 @@ function hydrateState(s) {
     out.hour = out.absH % 24;
   }
   out.money = +out.money || 0; out.xp = +out.xp || 0; out.prestige = out.prestige | 0;
+  /* ---------- v3.0 마이그레이션 (구세이브 100% 호환: 기존 자금은 그대로 보존) ---------- */
+  out.mega = {};
+  if (s.mega && typeof s.mega === 'object') MEGA_ORDER.forEach(id => { if (s.mega[id]) out.mega[id] = true; });
+  out.choiceEvent = (s.choiceEvent && CHOICE_EVENTS[s.choiceEvent.id] && +s.choiceEvent.expireAbs > out.absH) ? { id: s.choiceEvent.id, expireAbs: +s.choiceEvent.expireAbs } : null;
+  out.choiceFx = Array.isArray(s.choiceFx) ? s.choiceFx.filter(f => f && +f.endAbs > out.absH).map(f => Object.assign({}, f)) : [];
+  out.nextChoiceAt = (+s.nextChoiceAt > 0) ? +s.nextChoiceAt : out.absH + rand(20, 40);
+  out.lastChoiceKey = s.lastChoiceKey || '';
+  out.choiceHistory = Array.isArray(s.choiceHistory) ? s.choiceHistory.slice(-12) : [];
+  out.weekly = (s.weekly && s.weekly.week === Math.floor((out.day - 1) / 7) + 1 && Array.isArray(s.weekly.quests)) ? Object.assign({ week: 1, quests: [], claimed: {}, snap: {} }, s.weekly) : null;
+  out.lastReport = s.lastReport || null;
+  out.reportHistory = Array.isArray(s.reportHistory) ? s.reportHistory.slice(-7) : [];
+  out.dayStats = Object.assign({}, dr.dayStats, s.dayStats || {});
+  if (!out.dayStats.day || out.dayStats.day !== out.day) out.dayStats.day = out.day;
+  out.fleet.forEach(a => { if (a.livery === undefined) a.livery = -1; });
+  _megaFxSig = ''; _megaFxC = null; _synSig = ''; _synC = null;
   return out;
 }
 function saveSettings() { try { localStorage.setItem(CFG.SET_KEY, JSON.stringify(settings)); } catch (e) {} }
@@ -3067,6 +3517,7 @@ const waterTime = { value: 0 }, waterNight = { value: 0 };
 const G = {}, TEX = {}, MAT = {};
 let rendererMode = 'webgl';
 let skyTrainMesh = null, radarHeads = [];
+let megaRoot = null, megaTrain = null, _megaSeqBase = null;
 /* v2.0: 구름 · 지상 조업 차량 · 파티클 풀 · 유도등 시퀀스 · 고스트 미리보기 · 커스텀 간판 */
 let cloudRoot = null, vehRoot = null, ghostRoot = null, rainPoints = null;
 let seqRuns = [], vehicles = [], cloudSprites = [], cloudShadows = [], fxPool = [], fxCursor = 0;
@@ -4265,6 +4716,8 @@ async function initWorld(canvas) {
   buildAllZones();
 
   facRoot = new THREE.Group(); scene.add(facRoot);
+  megaRoot = new THREE.Group(); scene.add(megaRoot);
+  _megaSeqBase = seqRuns.length;
   decoRoot = new THREE.Group(); scene.add(decoRoot);
   fxRoot = new THREE.Group(); fxRoot.userData.dyn = true; scene.add(fxRoot);
   planeRoot = new THREE.Group(); planeRoot.userData.dyn = true; scene.add(planeRoot);
@@ -4276,6 +4729,7 @@ async function initWorld(canvas) {
   buildFxPool();
   buildRain();
   buildVehicles();
+  if (typeof rebuildMegaVisuals === 'function') rebuildMegaVisuals(); // v3.0 메가 프로젝트 3D
 
   applyLighting(state.hour || CFG.START_HOUR);
 
@@ -4717,6 +5171,12 @@ function animateWorld(dt, now, simDt) {
     const r = radarHeads[i];
     if (r.obj && r.obj.parent) r.obj.rotation.y += dt * (r.speed || 1.5);
   }
+  // v3.0 공항 철도 급행선 열차 왕복
+  if (megaTrain && megaTrain.visible) {
+    const t = (now * 0.000045) % 1;
+    const tri = t < 0.5 ? t * 2 : (1 - t) * 2;
+    megaTrain.position.x = -112 + tri * 224;
+  }
   // 스카이 트레인 (T1 ↔ T2 왕복)
   if (skyTrainMesh && skyTrainMesh.visible) {
     const t = (now * 0.00012) % 1;
@@ -4777,7 +5237,140 @@ function animateWorld(dt, now, simDt) {
   }
 }
 
+/* =========================================================
+   v3.0 메가 프로젝트 3D 씬 변화 (완공 시에만 표시)
+   ========================================================= */
+function rebuildMegaVisuals() {
+  if (!megaRoot) return;
+  while (megaRoot.children.length) { const c = megaRoot.children[0]; megaRoot.remove(c); disposeGroup(c); }
+  megaTrain = null;
+  if (_megaSeqBase !== null) seqRuns.length = _megaSeqBase;
+  const built = (typeof state !== 'undefined' && state && typeof MEGA_ORDER !== 'undefined') ? MEGA_ORDER.filter(id => megaOwned(id)) : [];
+  for (let bi = 0; bi < built.length; bi++) {
+    const id = built[bi];
+    const g = new THREE.Group(); megaRoot.add(g);
+    const T = function (text, w, h, x, y, z, sub) { const sg = makeSign(text, w, h, { color: '#dff4ff', sub: sub || '', tw: 640, th: 160 }); sg.position.set(x, y, z); g.add(sg); return sg; };
+    if (id === 'runway3') {
+      buildRunway(g, -42, -55, 150, 6, ['09', '27']);
+      buildTaxiway(g, -42, -47.5, 142, 3.4);
+      T('🛫 RWY 3', 14, 3.2, -42, 4.6, -49.5, 'THIRD PARALLEL RUNWAY');
+      glowSprite(g, 0x7fd0ff, 20, -42, 3, -55, 0.22);
+    } else if (id === 'runway4') {
+      buildRunway(g, -42, -76, 150, 6, ['09', '27']);
+      buildTaxiway(g, -42, -67.5, 142, 3.4);
+      T('🛬 RWY 4', 14, 3.2, -42, 4.6, -69.5, 'FOURTH PARALLEL RUNWAY');
+      glowSprite(g, 0x9fe8ff, 20, -42, 3, -76, 0.22);
+    } else if (id === 'skyTower') {
+      addBox(g, 9, 3, 9, MAT.charcoal, -40, 1.5, -14, { cast: true });
+      addCyl(g, 2.6, 32, MAT.silver, -40, 18, -14, { cast: true });
+      addCyl(g, 4.8, 3.6, MAT.towerGlass, -40, 35.5, -14);
+      addCyl(g, 6.2, 0.8, MAT.steel, -40, 37.6, -14);
+      addCyl(g, 0.3, 9, MAT.steel, -40, 42, -14);
+      addSph(g, 1.1, MAT.redBeacon, -40, 46.4, -14, { ns: true });
+      addCyl(g, 6.3, 0.3, MAT.neonCyan, -40, 33.7, -14, { ns: true });
+      addCyl(g, 6.3, 0.3, MAT.neonCyan, -40, 37.3, -14, { ns: true });
+      glowSprite(g, 0x7feaff, 16, -40, 36, -14, 0.45);
+      T('🗼 SKY TOWER 300', 16, 3.4, -40, 27, -10.5, 'GLOBAL CONTROL TOWER');
+    } else if (id === 'skyBridge') {
+      // T1 ↔ T2 스카이브리지
+      addBox(g, 30, 1.5, 3.6, MAT.silver, 41, 9.6, 2, { cast: true });
+      addBox(g, 30, 0.6, 0.4, MAT.glass, 41, 10.8, 0.4); addBox(g, 30, 0.6, 0.4, MAT.glass, 41, 10.8, 3.6);
+      addBox(g, 30, 0.22, 0.22, MAT.neonGold, 41, 10.9, 2, { ns: true });
+      for (let x = 30; x <= 52; x += 11) addBox(g, 1.2, 9, 1.2, MAT.steel, x, 4.5, 2, { cast: true });
+      // T1 ↔ 해상 신공항 남쪽 스팬
+      addBox(g, 3.4, 1.5, 54, MAT.silver, 15, 12.2, 37, { cast: true });
+      addBox(g, 0.4, 0.6, 54, MAT.glass, 13.6, 13.4, 37); addBox(g, 0.4, 0.6, 54, MAT.glass, 16.4, 13.4, 37);
+      addBox(g, 0.22, 0.22, 54, MAT.neonGold, 15, 13.5, 37, { ns: true });
+      for (let z = 16; z <= 60; z += 11) addBox(g, 1.2, 11.4, 1.2, MAT.steel, 15, 5.7, z, { cast: true });
+      glowSprite(g, 0xffe08a, 14, 41, 11, 2, 0.34); glowSprite(g, 0xffe08a, 14, 15, 13, 40, 0.34);
+      T('🌉 SKY BRIDGE', 15, 3.2, 41, 13.2, 2, 'T1 · T2 · SEA TERMINAL');
+    } else if (id === 'expressRail') {
+      addBox(g, 236, 0.9, 2.6, MAT.concrete, 0, 7.2, 39.5, { cast: true });
+      for (let x = -114; x <= 116; x += 14) addBox(g, 1.1, 7, 1.1, MAT.steel, x, 3.5, 39.5, { cast: true });
+      addBox(g, 236, 0.18, 0.18, MAT.neonCyan, 0, 7.75, 38.4, { ns: true });
+      addBox(g, 236, 0.18, 0.18, MAT.neonCyan, 0, 7.75, 40.6, { ns: true });
+      // 역사 2곳
+      addBox(g, 16, 4.6, 7, MAT.glass, 40, 9.5, 39.5); addBox(g, 17, 0.5, 8, MAT.blue, 40, 12, 39.5, { cast: true });
+      addBox(g, 16, 4.6, 7, MAT.glass, -70, 9.5, 39.5); addBox(g, 17, 0.5, 8, MAT.blue, -70, 12, 39.5, { cast: true });
+      glowSprite(g, 0x40d8f0, 12, 40, 10, 39.5, 0.36);
+      T('🚄 EXPRESS RAIL', 15, 3.0, 40, 14, 39.5, 'CITY 20 MIN');
+      // 움직이는 급행 열차 (병합 제외)
+      const tr = new THREE.Group();
+      addBox(tr, 12, 1.2, 1.7, MAT.white, 0, 8.4, 39.5, { ns: true });
+      addBox(tr, 12, 0.5, 0.12, MAT.win2, 0, 8.6, 38.62, { ns: true });
+      addBox(tr, 12, 0.5, 0.12, MAT.win2, 0, 8.6, 40.38, { ns: true });
+      addBox(tr, 1.2, 0.5, 1.0, MAT.blue, 6.2, 8.4, 39.5, { ns: true });
+      addBox(tr, 3, 0.25, 0.25, MAT.neonGold, 0, 9.1, 39.5, { ns: true });
+      tr.position.set(-112, 0, 0);
+      megaRoot.add(tr); megaTrain = tr;
+    } else if (id === 'megaCargo') {
+      addBox(g, 34, 8, 12, MAT.hangarWall, -85, 4, -44, { cast: true });
+      addBox(g, 35, 1.2, 13, MAT.blue, -85, 8.6, -44, { cast: true });
+      for (let k = 0; k < 5; k++) addBox(g, 4.6, 4.2, 0.4, MAT.charcoal, -98 + k * 6.5, 2.2, -37.7);
+      for (let k = 0; k < 5; k++) addBox(g, 4.2, 0.6, 0.5, MAT.win2, -98 + k * 6.5, 3.4, -37.5, { ns: true });
+      addBox(g, 34, 0.3, 0.3, MAT.neonGold, -85, 9.4, -37.4, { ns: true });
+      glowSprite(g, 0xffc46a, 18, -85, 9, -43, 0.32);
+      T('📦 GLOBAL CARGO HUB', 22, 3.6, -85, 11.6, -37.6, 'MEGA CARGO TERMINAL');
+    } else if (id === 'allianceHQ') {
+      addBox(g, 8, 26, 8, MAT.towerGlass, 116, 13, -10, { cast: true });
+      addBox(g, 9, 1.0, 9, MAT.gold, 116, 26.6, -10);
+      addCyl(g, 0.4, 8, MAT.steel, 116, 31, -10);
+      addSph(g, 1.1, MAT.neonGold, 116, 35.2, -10, { ns: true });
+      addBox(g, 8.3, 0.3, 8.3, MAT.neonCyan, 116, 20, -10, { ns: true });
+      glowSprite(g, 0xffe08a, 16, 116, 32, -10, 0.45);
+      T('🌐 GLOBAL ALLIANCE', 17, 3.3, 116, 12, -5.4, 'WORLD AIRLINE HQ');
+    } else if (id === 'megaTerminal') {
+      addBox(g, 24, 0.8, 18, MAT.concrete, 49, 0.65, 93, { ns: true });
+      addBox(g, 22, 7, 16, MAT.glass, 49, 4.6, 93);
+      addBox(g, 23, 0.8, 17, MAT.white, 49, 8.4, 93, { cast: true });
+      addCyl(g, 9, 6, MAT.glass, 49, 11, 93, { rx: Math.PI / 2, sz: 1 }).rotation.z = 0;
+      addBox(g, 22, 0.3, 0.3, MAT.neonCyan, 49, 8.9, 84.8, { ns: true });
+      addBox(g, 0.3, 0.3, 16, MAT.neonCyan, 37.9, 8.9, 93, { ns: true });
+      glowSprite(g, 0x7fd0ff, 26, 49, 10, 93, 0.34);
+      T('🏛️ MEGA TERMINAL', 20, 3.4, 49, 13.5, 84.2, 'SEA RECLAIMED EXPANSION');
+    } else if (id === 'airlineGroup') {
+      addBox(g, 14, 16, 9, MAT.towerGlass, -40, 8, 34, { cast: true });
+      addBox(g, 15, 0.9, 10, MAT.gold, -40, 16.4, 34);
+      addBox(g, 14.3, 0.3, 9.3, MAT.neonCyan, -40, 11, 34, { ns: true });
+      glowSprite(g, 0xffd060, 14, -40, 18, 34, 0.36);
+      T('💼 AIRLINE GROUP', 16, 3.2, -40, 9, 38.9, 'HOLDING COMPANY');
+    } else if (id === 'groupHQ') {
+      addBox(g, 10, 22, 10, MAT.towerGlass, 40, 11, -14, { cast: true });
+      addBox(g, 11, 1.0, 11, MAT.blue, 40, 22.6, -14);
+      addBox(g, 10.3, 0.3, 10.3, MAT.neonGold, 40, 15, -14, { ns: true });
+      addCyl(g, 0.5, 7, MAT.steel, 40, 26.5, -14);
+      addSph(g, 1.2, MAT.redBeacon, 40, 30.2, -14, { ns: true });
+      glowSprite(g, 0x7fd0ff, 16, 40, 26, -14, 0.4);
+      T('🏢 AIR GRAND GROUP', 18, 3.4, 40, 12, -8.4, 'GLOBAL HEADQUARTERS');
+    } else if (id === 'grandHotel') {
+      addBox(g, 13, 20, 10, MAT.towerGlass, -88, 10, 34, { cast: true });
+      addBox(g, 14, 1.0, 11, MAT.gold, -88, 20.6, 34);
+      addBox(g, 13.3, 0.3, 10.3, MAT.neonGold, -88, 14, 34, { ns: true });
+      for (let k = 0; k < 4; k++) addBox(g, 1.2, 5, 1.2, MAT.white, -93 + k * 3.4, 2.5, 29.2);
+      addBox(g, 11, 1.6, 3, MAT.blue, -88, 24, 34); // 옥상 수영장/라운지
+      glowSprite(g, 0xffe6a0, 16, -88, 22, 34, 0.42);
+      T('🏨 GRAND AIRPORT HOTEL', 20, 3.4, -88, 10, 39.3, '5 STAR TRANSIT HOTEL');
+    } else if (id === 'spaceHub') {
+      addCyl(g, 13, 1.2, MAT.concrete, 40, 0.6, -100, { cast: true });
+      addCyl(g, 11, 0.3, MAT.neonCyan, 40, 1.3, -100, { ns: true });
+      addCyl(g, 1.8, 26, MAT.white, 40, 14, -100, { cast: true });
+      addCone(g, 1.8, 6, MAT.red, 40, 30, -100);
+      addBox(g, 2.6, 14, 2.6, MAT.steel, 46, 8, -100, { cast: true });
+      addBox(g, 2.0, 3, 2.0, MAT.blue, 43.5, 15, -100);
+      addBox(g, 4.5, 0.6, 4.5, MAT.charcoal, 40, 1.8, -100);
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + 0.4; addCyl(g, 0.3, 8, MAT.steel, 40 + Math.cos(a) * 11, 4, -100 + Math.sin(a) * 11); glowSprite(g, 0xbff2ff, 6, 40 + Math.cos(a) * 11, 8.4, -100 + Math.sin(a) * 11, 0.5); }
+      glowSprite(g, 0x9fe8ff, 26, 40, 28, -100, 0.45);
+      T('🚀 SPACE HUB', 20, 3.6, 40, 12, -86, 'ORBITAL AEROSPACE PORT');
+    }
+    mergeStaticGroup(g, { chunkFaces: 1300 });
+  }
+  window.__gtMega = { built: built, groups: built.length, objects: megaRoot.children.length, train: !!megaTrain };
+  if (window.__gt2dDirty) window.__gt2dDirty();
+  bumpDyn();
+  if (typeof refreshShadowMap === 'function' && rendererMode === 'webgl') refreshShadowMap();
+}
 </script>
+
 <script>window.__gtStage&&window.__gtStage('build-loaded');</script>
 <script data-file="build.js">
 /* ==================== build.js ==================== */
@@ -5395,6 +5988,8 @@ function attachPlaneLights(group, def, kind) {
 }
 
 /* ---------- 엔티티 ---------- */
+function acLivery(ac) { const i = (ac && ac.livery !== undefined && ac.livery !== null && ac.livery >= 0) ? ac.livery : state.livery; return liveryOf(i); }
+function acLiveryIdx(ac) { return (ac && ac.livery !== undefined && ac.livery !== null && ac.livery >= 0) ? ac.livery : state.livery; }
 function planeStandIdx(ac) {
   const idx = state.fleet.indexOf(ac);
   return (ac.stand !== undefined && ac.stand !== null) ? ac.stand : Math.max(0, idx);
@@ -5402,7 +5997,7 @@ function planeStandIdx(ac) {
 function createPlaneEntity(ac) {
   const def = AIRCRAFT_TYPES[ac.key];
   const zone = def.reqZone || 'domestic';
-  const group = buildAircraftModel(def, liveryOf(state.livery), ac.lvl || 1);
+  const group = buildAircraftModel(def, acLivery(ac), ac.lvl || 1);
   mergeStaticGroup(group, { chunkFaces: 900 });
   group.scale.setScalar(0.62);
   const sp = standPos(zone, planeStandIdx(ac));
@@ -5427,7 +6022,7 @@ function syncPlanes() {
   // 새 기재 추가 + 외형 변경 감지
   state.fleet.forEach(ac => {
     let e = planes.find(p => p.id === ac.id);
-    const sig = ac.key + ':' + (ac.lvl || 1) + ':' + state.livery + ':' + planeStandIdx(ac);
+    const sig = ac.key + ':' + (ac.lvl || 1) + ':' + acLiveryIdx(ac) + ':' + planeStandIdx(ac);
     if (!e) {
       e = createPlaneEntity(ac); e.sig = sig; planes.push(e); bumpDyn();
     } else if (e.sig !== sig) {
@@ -5440,14 +6035,14 @@ function syncPlanes() {
 function rebuildPlaneEntity(e, ac) {
   const def = AIRCRAFT_TYPES[ac.key];
   if (e.group) { if (e.group.parent) e.group.parent.remove(e.group); disposeGroup(e.group); }
-  const group = buildAircraftModel(def, liveryOf(state.livery), ac.lvl || 1);
+  const group = buildAircraftModel(def, acLivery(ac), ac.lvl || 1);
   mergeStaticGroup(group, { chunkFaces: 900 });
   group.scale.setScalar(0.62);
   const sp = standPos(def.reqZone || 'domestic', planeStandIdx(ac));
   group.position.set(sp.x, 0.05, sp.z); group.rotation.y = 0;
   e.lights = attachPlaneLights(group, def, null);
   if (planeRoot) planeRoot.add(group);
-  e.group = group; e.sig = e.pendingSig = ac.key + ':' + (ac.lvl || 1) + ':' + state.livery + ':' + planeStandIdx(ac);
+  e.group = group; e.sig = e.pendingSig = ac.key + ':' + (ac.lvl || 1) + ':' + acLiveryIdx(ac) + ':' + planeStandIdx(ac);
   e.phase = 'parked'; e.anim = null; e.touched = false;
   bumpDyn();
 }
@@ -5493,15 +6088,18 @@ function completeFlight(e, routeId, ac) {
   const lvl = ac.lvl || 1;
   const seats = aircraftSeatsAt(ac.key, lvl);
   const load = loadFactor();
+  const syn = computeSynergies();
   let rev, pax = 0;
   let m = flightIncomeMult();
+  const rMul = routeIncomeMult(route); // v3.0 노선 등급 × 성수기/비수기 × 환승 허브
   if (def.cargo) {
-    rev = routeCargoFare(route) * seats * load * def.revMul * m;
+    rev = routeCargoFare(route) * seats * load * def.revMul * m * rMul;
     if (rndOn('cargoNet')) rev *= 1.30;
     const ch = cargoHubLvl(); if (ch > 0) rev *= (1 + 0.06 * ch);
+    rev *= (1 + megaFx().cargo) * (1 + syn.cargo) * choiceFxMul('cargo');
   } else {
-    rev = route.fare * seats * load * def.revMul * m;
-    if ((ac.key === 'sonic' || ac.key === 'royal') && rndOn('supersonic')) rev *= 1.30;
+    rev = route.fare * seats * load * def.revMul * m * rMul;
+    if ((def.cls === 'sonic' || def.cls === 'vip') && rndOn('supersonic')) rev *= 1.30;
     if (rndOn('loungePremium')) rev *= 1.08;
     pax = Math.round(seats * load);
   }
@@ -5514,18 +6112,34 @@ function completeFlight(e, routeId, ac) {
     if (lk === 'crosswind') rev *= 1.25;
     rev *= comboBonus();
   } else { state.combo = 0; rev *= 0.88; }
+  rev = Math.round(rev);
+  /* ---------- v3.0 실질 비용 구조: 연료비 · 공항세 · 활주로 사용료 · 정비비 ---------- */
   const fuel = fuelCost(route, def, lvl);
-  const net = Math.round(rev - fuel);
+  const tax = airportTaxOf(rev);
+  const runwayFee = runwayFeeOf(rev);
+  const opsFee = opsFeeOf(rev);
+  ac.flights = (ac.flights || 0) + 1;
+  const maintEvery = planeMaintEvery(ac);
+  let maint = 0;
+  if (maintEvery > 0 && ac.flights % maintEvery === 0) maint = planeMaintCost(ac);
+  const cost = fuel + tax + runwayFee + opsFee + maint;
+  const net = Math.round(rev - cost);
   state.money += net;
-  state.cum.revenue = (state.cum.revenue || 0) + Math.round(rev);
+  state.cum.revenue = (state.cum.revenue || 0) + rev;
+  state.cum.cost = (state.cum.cost || 0) + cost;
+  state.cum.taxPaid = (state.cum.taxPaid || 0) + tax;
+  state.cum.maintPaid = (state.cum.maintPaid || 0) + maint;
   state.cum.flights = (state.cum.flights || 0) + 1;
   state.cum.pax = (state.cum.pax || 0) + pax;
-  state.dayStats.revenue += rev; state.dayStats.flights += 1; state.dayStats.pax += pax; state.dayStats.cost += fuel;
+  const ds = state.dayStats;
+  ds.revenue += rev; ds.flights += 1; ds.pax += pax; ds.cost += cost;
+  ds.fuel = (ds.fuel || 0) + fuel; ds.tax = (ds.tax || 0) + tax; ds.runwayFee = (ds.runwayFee || 0) + runwayFee; ds.ops = (ds.ops || 0) + opsFee;
+  if (maint) { ds.maint = (ds.maint || 0) + maint; if (typeof floatChip === 'function') floatChip('🔧 정비 -' + fmtW(maint), 'minus', e.group.position.x, 7.4, e.group.position.z); }
   const rt = state.routes[routeId]; if (rt) { rt.flights = (rt.flights || 0) + 1; rt.earned = (rt.earned || 0) + net; }
-  ac.flights = (ac.flights || 0) + 1;
-  addXp(2 + Math.round(route.dist / 500));
+  addXp(2 + Math.round(route.dist / 500) + (route.tier === 'g' ? 2 : 0));
   if (typeof floatMoney === 'function') floatMoney(net, e.group.position.x, 6, e.group.position.z);
-  if (onTime && comboNow >= 2 && typeof floatChip === 'function') floatChip('COMBO x' + comboNow + '!', 'combo', e.group.position.x, 8.4, e.group.position.z);
+  /* v3.0: 콤보는 겹치는 플로팅 텍스트 대신 단일 배지(카운터 갱신 + 펄스)로 표시 */
+  if (onTime && comboNow >= 2 && typeof updateComboBadge === 'function') updateComboBadge(comboNow, route, e.group ? e.group.position.x : 0, e.group ? e.group.position.z : 0);
   if (onTime && comboNow >= 5 && comboNow % 5 === 0 && typeof fxCelebrate === 'function') fxCelebrate(e.group.position.x, 4, e.group.position.z, 10, false);
   if (typeof Sound !== 'undefined') Sound.cash();
   return net;
@@ -5560,8 +6174,9 @@ function updateMarket(dtHours) {
 
 /* ---------- 시간당 요율 ---------- */
 function flightRates() {
-  let gross = 0, fuel = 0;
+  let gross = 0, fuel = 0, tax = 0, runwayFee = 0, ops = 0, maint = 0;
   const load = loadFactor();
+  const syn = computeSynergies();
   state.fleet.forEach(ac => {
     if (!ac.route) return; const r = ROUTE_BY_ID[ac.route]; if (!r) return;
     const def = AIRCRAFT_TYPES[ac.key]; const lvl = ac.lvl || 1;
@@ -5569,22 +6184,32 @@ function flightRates() {
     const cycle = Math.max(0.5, flightHours(r, def) + turnaroundHours(def));
     let rev;
     if (def.cargo) {
-      rev = routeCargoFare(r) * seats * load * def.revMul * (rndOn('cargoNet') ? 1.30 : 1) * (cargoHubLvl() > 0 ? (1 + 0.06 * cargoHubLvl()) : 1);
+      rev = routeCargoFare(r) * seats * load * def.revMul * (rndOn('cargoNet') ? 1.30 : 1) * (cargoHubLvl() > 0 ? (1 + 0.06 * cargoHubLvl()) : 1)
+        * (1 + megaFx().cargo) * (1 + syn.cargo) * choiceFxMul('cargo');
     } else {
-      rev = r.fare * seats * load * def.revMul * ((ac.key === 'sonic' || ac.key === 'royal') && rndOn('supersonic') ? 1.30 : 1) * (rndOn('loungePremium') ? 1.08 : 1);
+      rev = r.fare * seats * load * def.revMul * ((def.cls === 'sonic' || def.cls === 'vip') && rndOn('supersonic') ? 1.30 : 1) * (rndOn('loungePremium') ? 1.08 : 1);
     }
-    rev *= flightIncomeMult();
-    gross += rev / cycle;
+    rev *= flightIncomeMult() * routeIncomeMult(r);
+    const fl = rev / cycle;
+    gross += fl;
     fuel += fuelCost(r, def, lvl) / cycle;
+    tax += fl * ECON.AIRPORT_TAX_RATE;
+    runwayFee += fl * ECON.RUNWAY_FEE_RATE;
+    ops += fl * ECON.OPS_FEE_RATE;
+    const me = planeMaintEvery(ac);
+    if (me > 0) maint += (planeMaintCost(ac) / me) * (1 / cycle);
   });
-  return { gross, fuel, net: gross - fuel };
+  return { gross, fuel, tax, runwayFee, ops, maint, net: gross - fuel - tax - runwayFee - ops - maint };
 }
 function hourlyRates() {
   const fr = flightRates();
   const fac = totalFacilityIncomePerHour();
-  const wages = totalWages() / 24, upkeep = totalUpkeep() / 24;
-  const div = dailyDividends() / 24;
-  return { flightGross: fr.gross, fuel: fr.fuel, flightNet: fr.net, fac, wages, upkeep, div, net: fr.net + fac + div - wages - upkeep };
+  const facOpex = fac * facilityOpexRate();
+  const wages = totalWages() / 24, upkeep = totalUpkeep() / 24, runwayUp = runwayUpkeepDaily() / 24, megaUp = megaUpkeepDaily() / 24;
+  const div = (dailyDividends() + megaDividendsDaily()) / 24;
+  return { flightGross: fr.gross, fuel: fr.fuel, tax: fr.tax, runwayFee: fr.runwayFee, ops: fr.ops, maint: fr.maint, flightNet: fr.net,
+    fac, facOpex, wages, upkeep, runwayUp, megaUp, div,
+    net: fr.net + fac - facOpex + div - wages - upkeep - runwayUp - megaUp };
 }
 
 /* ---------- 일일 퀘스트 ---------- */
@@ -5611,7 +6236,34 @@ function rollDailyQuests(silent) {
     snap: { revenue: state.cum.revenue || 0, flights: state.cum.flights || 0, pax: state.cum.pax || 0, buildUps: state.cum.buildUps || 0, hires: state.cum.hires || 0, routes: state.cum.routes || 0, planeUps: state.cum.planeUps || 0, stockBuys: state.cum.stockBuys || 0, facUps: state.cum.facUps || 0, rnd: rndCount() },
   };
   if (!silent && typeof toast === 'function') toast('📋 오늘의 일일 퀘스트 3종이 새로 나왔어요', 2200);
+  if (!state.weekly || state.weekly.week !== weeklyIndex()) rollWeeklyQuests(silent);
 }
+/* ---------- v3.0 주간 챌린지 ---------- */
+function weeklyIndex() { return Math.floor(((state.day || 1) - 1) / 7) + 1; }
+function weeklySnap() { return { flights: state.cum.flights || 0, pax: state.cum.pax || 0, revenue: state.cum.revenue || 0, routes: state.cum.routes || 0, facUps: state.cum.facUps || 0, planeUps: state.cum.planeUps || 0, events: state.cum.events || 0 }; }
+function rollWeeklyQuests(silent) {
+  const pool = WEEKLY_POOL.slice(); const chosen = [];
+  const sc = starCount();
+  while (chosen.length < 3 && pool.length) { const i = Math.floor(Math.random() * pool.length); chosen.push(pool.splice(i, 1)[0]); }
+  const quests = chosen.map((q, i) => {
+    let n = q.base;
+    if (q.type === 'flights') n = 30 + 8 * sc;
+    else if (q.type === 'pax') n = Math.max(500, Math.round(paxFlowPerHour() * 24 * 5 / 100) * 100);
+    else if (q.type === 'revenue') n = Math.max(50000000, Math.round(Math.max(1000000, hourlyRates().net) * 24 * 5 / 1000000) * 1000000);
+    const rewardMul = 1 + 0.4 * (sc - 1);
+    return { id: 'w' + i, type: q.type, icon: q.icon, label: q.label, unit: q.unit, n, money: Math.round(q.money * rewardMul / 1000000) * 1000000, xp: q.xp, rewardMul };
+  });
+  state.weekly = { week: weeklyIndex(), quests, claimed: {}, snap: weeklySnap() };
+  if (!silent && typeof toast === 'function') toast('🏅 새 주간 챌린지 3종이 시작됐어요', 2400);
+}
+function weeklyQuests() { return (state.weekly && Array.isArray(state.weekly.quests)) ? state.weekly.quests : []; }
+function weeklyClaimed(id) { return !!(state.weekly && state.weekly.claimed && state.weekly.claimed[id]); }
+function weeklyProgress(q) {
+  const sn = state.weekly && state.weekly.snap; if (!sn) return 0;
+  const cur = weeklySnap();
+  return Math.max(0, (cur[q.type] || 0) - (sn[q.type] || 0));
+}
+function weeklyAllDone() { const q = weeklyQuests(); return q.length > 0 && q.every(x => weeklyClaimed(x.id) || weeklyProgress(x) >= x.n); }
 function dailyQuests() { return (state.daily && Array.isArray(state.daily.quests)) ? state.daily.quests : []; }
 function dailyClaimed(id) { return !!(state.daily && state.daily.claimed && state.daily.claimed[id]); }
 function dailyProgress(q) {
@@ -5637,16 +6289,32 @@ function pickDayEvent() {
   }
 }
 function onNewDay() {
+  const ds = state.dayStats;
+  const dayNo = state.day;
+  /* v3.0 일일 정산 리포트 — 수입·비용 항목별 요약 저장 */
+  const totalCost = (ds.fuel || 0) + (ds.tax || 0) + (ds.runwayFee || 0) + (ds.ops || 0) + (ds.runwayUp || 0) + (ds.maint || 0) + (ds.facOpex || 0) + (ds.wages || 0) + (ds.upkeep || 0) + (ds.megaUpkeep || 0) + (ds.other || 0);
+  const revenue = Math.round(ds.revenue || 0);
+  const rep = {
+    day: dayNo, revenue, cost: Math.round(totalCost), net: Math.round(revenue - totalCost), flights: ds.flights || 0, pax: ds.pax || 0, div: Math.round(ds.div || 0),
+    fuel: Math.round(ds.fuel || 0), tax: Math.round(ds.tax || 0), runwayFee: Math.round(ds.runwayFee || 0), ops: Math.round(ds.ops || 0), runwayUp: Math.round(ds.runwayUp || 0), maint: Math.round(ds.maint || 0),
+    facOpex: Math.round(ds.facOpex || 0), wages: Math.round(ds.wages || 0), upkeep: Math.round(ds.upkeep || 0), megaUpkeep: Math.round(ds.megaUpkeep || 0), other: Math.round(ds.other || 0),
+  };
+  state.lastReport = rep;
+  state.reportHistory = (state.reportHistory || []).concat([rep]).slice(-7);
+  if (rep.flights > 0 || rep.revenue > 0) {
+    if (typeof toast === 'function') toast('📊 ' + dayNo + '일차 정산 · 수입 ' + fmtW(rep.revenue) + ' · 비용 ' + fmtW(rep.cost) + ' · 순이익 ' + (rep.net >= 0 ? '+' : '-') + fmtW(Math.abs(rep.net)), 3600);
+  }
   state.day += 1;
-  state.dayStats = { day: state.day, revenue: 0, flights: 0, pax: 0, cost: 0 };
-  // 배당
-  const div = dailyDividends();
+  state.dayStats = { day: state.day, revenue: 0, flights: 0, pax: 0, cost: 0, fuel: 0, tax: 0, runwayFee: 0, ops: 0, runwayUp: 0, maint: 0, facOpex: 0, wages: 0, upkeep: 0, megaUpkeep: 0, div: 0, other: 0 };
+  // 배당 (라이벌 지분 + 메가 프로젝트 패시브)
+  const div = dailyDividends() + megaDividendsDaily();
   if (div > 0) {
-    state.money += div; state.cum.revenue = (state.cum.revenue || 0) + div; state.dayStats.revenue += div;
-    if (typeof toast === 'function') toast('🏦 라이벌 지분 배당 ' + fmtW(div) + ' 입금', 2400);
+    state.money += div; state.cum.revenue = (state.cum.revenue || 0) + div; state.dayStats.revenue += div; state.dayStats.div = div;
+    if (typeof toast === 'function') toast('🏦 배당 ' + fmtW(div) + ' 입금 (라이벌 지분 + 메가 프로젝트)', 2600);
   }
   pickDayEvent();
   rollDailyQuests(false);
+  if (!state.weekly || state.weekly.week !== weeklyIndex()) rollWeeklyQuests(false);
   if (typeof refreshHUD === 'function') refreshHUD(true);
   saveState(true);
 }
@@ -5654,20 +6322,103 @@ function onNewDay() {
 /* ---------- 연속 수입/지출 ---------- */
 function accrueEconomy(dtHours, dt) {
   if (dtHours <= 0) return;
+  const ds = state.dayStats;
   const fac = totalFacilityIncomePerHour();
   if (fac > 0) {
     const inc = fac * dtHours;
-    state.money += inc; state.cum.revenue = (state.cum.revenue || 0) + inc; state.dayStats.revenue += inc;
+    state.money += inc; state.cum.revenue = (state.cum.revenue || 0) + inc; ds.revenue += inc;
+    // v3.0 터미널 운영비 (시설 매출의 4%)
+    const opex = inc * facilityOpexRate();
+    state.money -= opex; ds.cost += opex; ds.facOpex = (ds.facOpex || 0) + opex; state.cum.cost = (state.cum.cost || 0) + opex;
   }
-  const costPerHour = (totalWages() + totalUpkeep()) / 24;
+  const wageH = totalWages() / 24, upH = totalUpkeep() / 24, runH = runwayUpkeepDaily() / 24, megaH = megaUpkeepDaily() / 24;
+  const costPerHour = wageH + upH + runH + megaH;
   if (costPerHour > 0) {
     const c = costPerHour * dtHours;
-    state.money -= c; state.dayStats.cost += c;
+    state.money -= c; ds.cost += c; state.cum.cost = (state.cum.cost || 0) + c;
+    ds.wages = (ds.wages || 0) + wageH * dtHours; ds.upkeep = (ds.upkeep || 0) + upH * dtHours;
+    ds.runwayUp = (ds.runwayUp || 0) + runH * dtHours; ds.megaUpkeep = (ds.megaUpkeep || 0) + megaH * dtHours;
+  }
+  // v3.0 파산 방지 안전망: 자금이 0 아래로 내려가지 않게 보호
+  if (state.money < 0) {
+    const saved = -state.money; state.money = 0;
+    ds.bailout = (ds.bailout || 0) + saved;
+    if (typeof toast === 'function' && (!accrueEconomy._lastBail || state.absH - accrueEconomy._lastBail > 12)) {
+      accrueEconomy._lastBail = state.absH;
+      toast('🏦 자금이 바닥나 긴급 운영 지원금 ' + fmtW(saved) + '을 받았어요', 2600);
+    }
   }
   // 만족도 목표로 서서히 이동
   const tgt = satisfactionTarget();
   state.satisfaction += (tgt - state.satisfaction) * Math.min(1, dtHours * 1.5);
   if (state.satisfaction < 20) state.satisfaction = 20; if (state.satisfaction > 100) state.satisfaction = 100;
+}
+
+/* =========================================================
+   v3.0 경영·위기·기회 선택 이벤트
+   ========================================================= */
+function startChoiceEvent(forceKey) {
+  if (!state || choiceEventActive()) return null;
+  let key = forceKey;
+  if (!key) {
+    const pool = CHOICE_KEYS.filter(k => {
+      const E = CHOICE_EVENTS[k];
+      if (state.day < (E.minDay || 1)) return false;
+      if (E.reqZone && !zoneUnlocked(E.reqZone)) return false;
+      if (k === state.lastChoiceKey) return false;
+      return true;
+    });
+    if (!pool.length) return null;
+    let tw = 0; pool.forEach(k => { tw += (CHOICE_EVENTS[k].weight || 1); });
+    let r = Math.random() * tw;
+    for (let i = 0; i < pool.length; i++) { r -= (CHOICE_EVENTS[pool[i]].weight || 1); if (r <= 0) { key = pool[i]; break; } }
+    if (!key) key = pool[0];
+  }
+  const E = CHOICE_EVENTS[key]; if (!E) return null;
+  state.choiceEvent = { id: key, expireAbs: state.absH + 8 };
+  state.lastChoiceKey = key;
+  if (typeof openChoiceModal === 'function') openChoiceModal();
+  if (typeof Sound !== 'undefined') { try { Sound.tone(660, 0.16, 'triangle', 0.045); } catch (er) {} }
+  return E;
+}
+function resolveChoiceEvent(idx, auto) {
+  const ce = state.choiceEvent; if (!ce) return false;
+  const E = CHOICE_EVENTS[ce.id];
+  if (!E) { state.choiceEvent = null; return false; }
+  if (idx === undefined || idx === null) { idx = E.options.findIndex(o => o.def); if (idx < 0) idx = E.options.length - 1; }
+  const o = E.options[idx] || E.options[0];
+  if (o.cost && state.money < o.cost) { // 자금 부족 시 무난한 대안으로 자동 전환
+    const di = E.options.findIndex(x => x.def);
+    if (di >= 0 && di !== idx) return resolveChoiceEvent(di, auto);
+  }
+  state.choiceEvent = null;
+  state.cum.events = (state.cum.events || 0) + 1;
+  const ds = state.dayStats;
+  if (o.cost) { state.money -= o.cost; ds.cost += o.cost; ds.other = (ds.other || 0) + o.cost; state.cum.cost = (state.cum.cost || 0) + o.cost; }
+  if (o.reward) { state.money += o.reward; state.cum.revenue = (state.cum.revenue || 0) + o.reward; ds.revenue += o.reward; }
+  if (o.xp) addXp(o.xp);
+  const fx = o.fx || {};
+  if (fx.satNow) state.satisfaction = clamp(state.satisfaction + fx.satNow, 20, 100);
+  if (fx.hours) {
+    const entry = { id: ce.id, label: o.label, endAbs: state.absH + fx.hours };
+    ['flightRev', 'fac', 'fuel', 'cargo', 'load', 'onTime', 'sat'].forEach(k => { if (fx[k] !== undefined) entry[k] = fx[k]; });
+    state.choiceFx = (state.choiceFx || []).filter(f => f.endAbs > state.absH);
+    state.choiceFx.push(entry); if (state.choiceFx.length > 12) state.choiceFx.shift();
+  }
+  state.choiceHistory = (state.choiceHistory || []).concat([{ day: state.day, id: ce.id, opt: o.label, auto: !!auto }]).slice(-12);
+  if (typeof toast === 'function') toast((auto ? '⏳ 자동 대응 · ' : '✅ ') + E.icon + ' ' + o.label + (o.reward ? ' (+' + fmtW(o.reward) + ')' : ''), 3000);
+  if (typeof floatChip === 'function') floatChip(E.icon + ' ' + o.label, 'event', 0, 12, 8);
+  if (typeof refreshHUD === 'function') refreshHUD(true);
+  saveState(true);
+  return true;
+}
+function updateChoiceEvents(dtHours) {
+  const ce = state.choiceEvent;
+  if (ce && state.absH >= ce.expireAbs) resolveChoiceEvent(null, true);
+  if (state.choiceFx && state.choiceFx.length && state.choiceFx[0].endAbs <= state.absH) state.choiceFx = choiceFxList();
+  if (!state.choiceEvent && state.speed > 0 && state.day >= 2 && state.absH >= (state.nextChoiceAt || 0)) {
+    if (startChoiceEvent()) state.nextChoiceAt = state.absH + rand(36, 70); else state.nextChoiceAt = state.absH + 12;
+  }
 }
 
 /* ---------- 메인 시뮬 ---------- */
@@ -5736,6 +6487,8 @@ function updateSim(dt, wallDt) {
   }
   // v2.0 돌발·날씨 라이브 이벤트 + VIP/긴급회항 특별기
   updateLiveEvents(dtHours, dtAnim);
+  // v3.0 선택형 경영 이벤트
+  updateChoiceEvents(dtHours);
   // 자동 저장 (실시간)
   autoSaveT += wallDt;
   if (autoSaveT > CFG.OFFLINE.AUTOSAVE_SEC) { autoSaveT = 0; saveState(true); }
@@ -5870,9 +6623,9 @@ function calcOfflineSettlement(now) {
   const r = hourlyRates();
   const k = CFG.OFFLINE.RATE * hours;
   const flightAmt = Math.max(0, r.flightNet * k);
-  const facAmt = r.fac * k;
+  const facAmt = Math.max(0, (r.fac - r.facOpex) * k);
   const divAmt = r.div * k;
-  const costAmt = (r.wages + r.upkeep) * k;
+  const costAmt = (r.wages + r.upkeep + r.runwayUp + r.megaUp) * k;
   let total = flightAmt + facAmt + divAmt - costAmt;
   let bonusAmt = 0;
   if (total < 0) { bonusAmt = -total; total = 0; }
@@ -6114,7 +6867,7 @@ function actBuyPlane(key) {
   if (state.money < cost) return _no('자금이 부족해요 · ' + fmtW(cost) + ' 필요');
   state.money -= cost;
   const zone = T.reqZone || 'domestic';
-  const ac = { id: state.fleetSeq++, key, lvl: 1, route: null, stand: nextStandIndex(zone), flights: 0 };
+  const ac = { id: state.fleetSeq++, key, lvl: 1, route: null, stand: nextStandIndex(zone), flights: 0, livery: -1 };
   state.fleet.push(ac);
   state.codex.aircraft[key] = true;
   addXp(12);
@@ -6411,10 +7164,12 @@ function actPrestige() {
   state.rnd = {};
   state.festival = null;
   state.daily = null;
+  state.mega = {}; state.choiceEvent = null; state.choiceFx = []; state.weekly = null; state.nextChoiceAt = state.absH + 42;
+  if (typeof rebuildMegaVisuals === 'function') rebuildMegaVisuals();
   state.satisfaction = 76;
   state.hour = CFG.START_HOUR;
   state.absH = Math.floor(state.absH / 24) * 24 + CFG.START_HOUR;
-  refreshZoneVisibility(); expandShadowBounds(); rebuildAllFacilities(); initSim();
+  refreshZoneVisibility(); expandShadowBounds(); rebuildAllFacilities(); if (typeof rebuildMegaVisuals === 'function') rebuildMegaVisuals(); initSim();
   rollDailyQuests(true);
   setFestivalVisual(null);
   if (typeof Sound !== 'undefined') Sound.fanfare();
@@ -6435,6 +7190,7 @@ function actResetGame() {
   if (typeof applyLiveEventVisual === 'function') applyLiveEventVisual(null);
   refreshZoneVisibility(); expandShadowBounds();
   if (typeof rebuildAllFacilities === 'function') rebuildAllFacilities();
+  if (typeof rebuildMegaVisuals === 'function') rebuildMegaVisuals();
   initSim();
   rollDailyQuests(true);
   setFestivalVisual(null);
@@ -6445,7 +7201,62 @@ function actResetGame() {
   return true;
 }
 
+/* =========================================================
+   v3.0 액션: 메가 프로젝트 · 기체별 도색 · 주간 챌린지 · 선택 이벤트
+   ========================================================= */
+function actBuildMega(id) {
+  const M = MEGA_PROJECTS[id]; if (!M) return _no('없는 메가 프로젝트예요');
+  if (megaOwned(id)) return _no('이미 완공된 프로젝트예요');
+  const lock = megaLockReason(id);
+  if (lock) return _no('건설 불가: ' + lock);
+  state.money -= M.cost;
+  state.mega[id] = true;
+  state.cum.mega = (state.cum.mega || 0) + 1;
+  state.cum.buildUps = (state.cum.buildUps || 0) + 1;
+  addXp(180);
+  _megaFxSig = ''; _megaFxC = null;
+  if (typeof rebuildMegaVisuals === 'function') rebuildMegaVisuals();
+  if (typeof Sound !== 'undefined') { try { Sound.acquire(); } catch (e) {} }
+  if (typeof fxCelebrate === 'function') fxCelebrate(0, 8, 4, 24, true);
+  if (typeof floatChip === 'function') floatChip(M.icon + ' ' + M.name + ' 완공!', 'lvl', 0, 14, 6);
+  if (typeof expandShadowBounds === 'function') expandShadowBounds();
+  _ok(M.icon + ' ' + M.name + ' 완공! ' + M.desc);
+  refreshHUD(true); saveState(true);
+  return true;
+}
+function actSetPlaneLivery(id, idx) {
+  const ac = state.fleet.find(a => a.id === id); if (!ac) return _no('없는 기재예요');
+  idx = parseInt(idx, 10);
+  ac.livery = (!isNaN(idx) && idx >= 0 && idx < LIVERIES.length) ? idx : -1; // -1 = 항공사 공통 도색
+  syncPlanes();
+  _ok('🎨 ' + AIRCRAFT_TYPES[ac.key].name + ' 도색: ' + (ac.livery >= 0 ? liveryOf(ac.livery).name : '항공사 공통 도색'));
+  return true;
+}
+function actClaimWeekly(id) {
+  const q = weeklyQuests().find(x => x.id === id); if (!q) return false;
+  if (weeklyClaimed(id)) return false;
+  if (weeklyProgress(q) < q.n) return _no('아직 주간 챌린지를 완료하지 못했어요');
+  state.weekly.claimed[id] = true;
+  state.money += q.money; addXp(q.xp);
+  state.cum.weeklyDone = (state.cum.weeklyDone || 0) + 1;
+  if (typeof Sound !== 'undefined') Sound.cash();
+  _ok(q.icon + ' 주간 챌린지 보상 ' + fmtW(q.money) + ' + XP ' + q.xp);
+  return true;
+}
+function actChoicePick(idx) {
+  const ok = resolveChoiceEvent(idx, false);
+  if (ok && typeof renderChoiceModal === 'function') renderChoiceModal();
+  return ok;
+}
+function actChoiceDefer() {
+  // '나중에' — 시간이 지나면 자동으로 무난한 선택지로 대응
+  if (!state.choiceEvent) return false;
+  if (typeof closeChoiceModal === 'function') closeChoiceModal();
+  if (typeof toast === 'function') toast('⏳ 시간이 지나면 자동으로 대응합니다', 2000);
+  return true;
+}
 </script>
+
 <script>window.__gtStage&&window.__gtStage('ui-loaded');</script>
 <script data-file="ui.js">
 /* ==================== ui.js ==================== */
@@ -6694,9 +7505,11 @@ function projectToScreen(x, y, z) {
   if (_pv.z > 1 || _pv.z < -1) return null;
   return { x: (_pv.x * 0.5 + 0.5) * window.innerWidth, y: (-_pv.y * 0.5 + 0.5) * window.innerHeight, vis: _pv.z < 1 };
 }
-/* v2.0 플로팅 텍스트 — DOM 요소 재사용 풀(최대 14개)로 생성/삭제 비용과 렉 방지 */
+/* v2.0 플로팅 텍스트 — DOM 요소 재사용 풀(최대 14개)로 생성/삭제 비용과 렉 방지
+   v3.0: 같은 자리에 겹치지 않게 빈 레인으로 자동 스택 · 콤보 텍스트는 단일 배지로 우회 */
 const FX_CHIPS = [];
 function floatChip(text, cls, wx, wy, wz) {
+  if (cls && String(cls).indexOf('combo') >= 0) { updateComboBadge(state ? (state.combo || 2) : 2); return; }
   const p = projectToScreen(wx, wy, wz); if (!p) return;
   const fx = $('fx'); if (!fx) return;
   let el = null;
@@ -6706,11 +7519,65 @@ function floatChip(text, cls, wx, wy, wz) {
   el.className = 'fchip' + (cls ? ' ' + cls : '');
   el.textContent = text;
   el.style.display = 'block';
-  el.style.left = (p.x + (Math.random() - 0.5) * 26).toFixed(1) + 'px';
-  el.style.top = p.y.toFixed(1) + 'px';
+  const px = p.x + (Math.random() - 0.5) * 18;
+  let py = p.y, yOff = 0;
+  for (let g = 0; g < 12; g++) {
+    let clash = false;
+    for (let k = 0; k < FX_CHIPS.length; k++) {
+      const c2 = FX_CHIPS[k]; if (c2 === el || !c2.__busy || c2.style.display === 'none') continue;
+      if (Math.abs(parseFloat(c2.style.left) - px) < 72 && Math.abs(parseFloat(c2.style.top) - (py + yOff)) < 18) { clash = true; break; }
+    }
+    if (!clash) break; yOff -= 19;
+  }
+  el.style.left = px.toFixed(1) + 'px';
+  el.style.top = (py + yOff).toFixed(1) + 'px';
   el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
   clearTimeout(el.__t);
   el.__t = setTimeout(() => { el.__busy = false; el.style.display = 'none'; }, 1700);
+}
+/* v3.0 단일 콤보 배지 — 카운터만 갱신하고 펄스 애니메이션 (절대 겹치지 않음) */
+function updateComboBadge(n, route) {
+  const el = $('comboBadge'); if (!el) return;
+  n = Math.max(0, Math.round(n || 0));
+  const num = $('comboNum'), mul = $('comboMul');
+  setTxt(num, 'COMBO ×' + n.toLocaleString());
+  const pct = Math.round((comboBonus() - 1) * 100);
+  setTxt(mul, '+' + pct + '% 수익' + (route && route.city ? ' · ' + route.city : '') + ' · 연속 ' + n.toLocaleString() + '편');
+  if (!el.classList.contains('show')) { el.classList.remove('hidden'); void el.offsetWidth; el.classList.add('show'); }
+  setClass(el, 'hot', pct >= 20);
+  el.classList.remove('pulse'); void el.offsetWidth; el.classList.add('pulse');
+  clearTimeout(updateComboBadge._t);
+  updateComboBadge._t = setTimeout(() => { el.classList.remove('show'); }, 2300);
+}
+/* v3.0 건물 배치 시너지 3D 월드 버블 */
+const SYN_BUBBLES = [];
+const _synPlaced = [];
+function updateSynergyBubbles() {
+  const host = $('bubbles'); if (!host) return;
+  const syn = computeSynergies();
+  const src = syn.list.slice(0, 8);
+  const hudEl = $('hud'); const hudBottom = hudEl ? hudEl.getBoundingClientRect().bottom : 0;
+  _synPlaced.length = 0;
+  for (let i = 0; i < 8; i++) {
+    let el = SYN_BUBBLES[i];
+    if (i >= src.length) { if (el) { if (el.className !== 'synbub') el.className = 'synbub'; } continue; }
+    if (!el) { el = document.createElement('div'); el.className = 'synbub'; host.appendChild(el); SYN_BUBBLES.push(el); }
+    const it = src[i];
+    const p = projectToScreen(it.x, 8.8, it.z);
+    if (!p || p.y < hudBottom + 14 || p.x < 40 || p.x > window.innerWidth - 40) { if (el.className !== 'synbub') el.className = 'synbub'; continue; }
+    let px = p.x, py = p.y;
+    for (let g = 0; g < 4; g++) {
+      let clash = false;
+      for (let k = 0; k < _synPlaced.length; k++) { if (Math.abs(_synPlaced[k].x - px) < 120 && Math.abs(_synPlaced[k].y - py) < 22) { clash = true; break; } }
+      if (!clash) break; py -= 24;
+    }
+    if (py < hudBottom + 14) { if (el.className !== 'synbub') el.className = 'synbub'; continue; }
+    _synPlaced.push({ x: px, y: py });
+    const txt = it.icon + ' 시너지 +' + Math.round(it.bonus * 100) + '%';
+    if (el.textContent !== txt) el.textContent = txt;
+    el.style.left = px.toFixed(1) + 'px'; el.style.top = py.toFixed(1) + 'px';
+    if (el.className !== 'synbub show') el.className = 'synbub show';
+  }
 }
 function floatMoney(amount, wx, wy, wz) {
   floatChip((amount < 0 ? '-' : '+') + fmtW(Math.abs(amount)), amount < 0 ? 'minus' : '', wx, wy, wz);
@@ -7340,7 +8207,7 @@ function renderFacBar(force) {
   facBarSig = sig;
   const el = $('facBar'); if (!el) return;
   let h = '<div class="fb-title"><b>' + T.icon + ' ' + esc(T.name) + ' <span class="badge g">Lv' + lvl + '</span></b>'
-    + '<small>' + esc(T.levels[lvl - 1] || '') + ' · ' + fmtW(facilityHourly(b.key)) + '/h' + (b.tint ? ' · ' + esc(FAC_TINTS[b.tint].name) : '') + '</small></div>';
+    + '<small>' + esc(T.levels[lvl - 1] || '') + ' · ' + fmtW(facilityHourly(b.key)) + '/h' + (b.tint ? ' · ' + esc(FAC_TINTS[b.tint].name) : '') + (facSynergyBonus(i) > 0 ? ' · 🔗+' + Math.round(facSynergyBonus(i) * 100) + '%' : '') + '</small></div>';
   if (facBarConfirm) {
     h += '<button class="fbtn danger" onclick="uiConfirmDemolishFac(' + i + ')"><i>💥</i>철거 확인</button>'
       + '<button class="fbtn" onclick="uiCancelDemolishFac()"><i>↩</i>취소</button>';
@@ -7502,7 +8369,7 @@ function renderPlaneTarget(ac) {
   let h = `<div class="card head"><div class="ic">${T.icon}</div><div style="flex:1;min-width:0">`
     + `<div class="ttl">${esc(T.name)} <span class="badge g">Lv${lvl}</span> <span class="badge ${route ? 'b' : ''}">${route ? '🛫 ' + esc(route.city) + ' 운항' : '배정 노선 없음'}</span></div>`
     + `<div class="sub">${esc(T.desc || '')}</div>`
-    + `<div class="chiprow"><span class="chip">${T.cargo ? '화물 ' + seats + '톤' : '좌석 ' + seats}</span><span class="chip">항속 ${T.range.toLocaleString()}km</span><span class="chip">누적 ${(ac.flights || 0)}편</span></div>`
+    + `<div class="chiprow"><span class="chip">${T.cargo ? '화물 ' + seats + '톤' : '좌석 ' + seats}</span><span class="chip">항속 ${T.range.toLocaleString()}km</span><span class="chip">누적 ${(ac.flights || 0)}편</span><span class="chip">🎨 ${esc(ac.livery >= 0 ? liveryOf(ac.livery).name : '항공사 공통')}</span><span class="chip">🔧 정비 ${planeMaintEvery(ac)}편마다 ${fmtW(planeMaintCost(ac))}</span></div>`
     + `</div></div>`;
   h += `<div class="card"><div class="ttl">✈️ 비행 정보</div>`
     + `<div class="statline"><span>현재 상태</span><b>${phaseTxt}</b></div>`
@@ -7593,17 +8460,22 @@ function renderBuildPanel() {
         + `</div></div>`;
     });
   } else if (sheetTab === 'route') {
-    h += '<div class="note" style="margin:0 0 8px">도시 노선을 개척한 뒤 경영 › 운항에서 기재를 배정하면 자동으로 운항 수익이 들어와요.</div>';
-    const regOrder = ['dom', 'ea', 'sea', 'me', 'eu', 'oc', 'na'];
-    regOrder.forEach(rk => {
+    const openAll = routeCountOpen();
+    h += `<div class="note" style="margin:0 0 8px">도시 노선을 개척한 뒤 경영 › 운항에서 기재를 배정하면 자동으로 운항 수익이 들어와요. · 현재 ${currentSeason() ? SEASONS[currentSeason()].icon + ' ' + SEASONS[currentSeason()].name : ''} 시즌 · 개척 ${openAll}/${ROUTES.length}</div>`;
+    h += `<div class="card"><div class="ttl">🗺️ 노선 등급 안내</div><div class="chiprow"><span class="chip">○ 일반 ×1.00</span><span class="chip">🔥 인기 ×1.12</span><span class="chip">👑 황금 ×1.28</span><span class="chip">🌸 성수기 ×1.22</span><span class="chip">🍂 비수기 ×0.88</span>${megaHubBonus() + hubNetworkBonus() > 0 ? `<span class="chip">🔁 환승 허브 +${Math.round((megaHubBonus() + hubNetworkBonus()) * 100)}%</span>` : ''}</div></div>`;
+    REGION_ORDER.forEach(rk => {
       const reg = REGIONS[rk], list = ROUTES.filter(r => r.region === rk);
-      h += `<div class="card"><div class="ttl">${reg.icon} ${reg.name} <span class="badge">${list.length}개 도시 · ★${reg.reqStars}</span></div>`;
+      const opened = list.filter(r => state.routes[r.id] && state.routes[r.id].open).length;
+      h += `<div class="card"><div class="ttl">${reg.icon} ${reg.name} <span class="badge">${opened}/${list.length}개 도시 · ★${reg.reqStars}</span></div>`;
       list.forEach(r => {
         const st = state.routes[r.id], open = st && st.open, lock = routeLockReason(r.id);
         const assigned = state.fleet.filter(a => a.route === r.id).length;
+        const tier = routeTierOf(r), ss = routeSeasonState(r);
+        const seaTxt = r.season ? (ss === 'peak' ? SEASONS[r.season].icon + ' 성수기 +22%' : SEASONS[r.season].icon + ' 비수기 -12%') : '사계절';
+        const hubTxt = r.hub && (megaHubBonus() + hubNetworkBonus()) > 0 ? ' · 🔁 환승 +' + Math.round((megaHubBonus() + hubNetworkBonus()) * 100) + '%' : '';
         h += `<div class="routeitem"><span class="pdot" style="background:${reg.color}"></span><div class="ri-mid">`
-          + `<div class="ri-name">${esc(r.city)} <span style="color:#93b4d8;font-weight:700">${r.code}</span>${open ? ` <span class="badge b">취항 중${assigned ? ' · ' + assigned + '대' : ''}</span>` : ''}</div>`
-          + `<div class="ri-sub">${r.dist.toLocaleString()}km · 운임 ${fmtW(r.fare)} · 개척 ${fmtW(routeOpenCost(r.id))}${!open && lock ? ' · 🔒 ' + esc(lock) : ''}</div></div>`
+          + `<div class="ri-name">${esc(r.city)} <span style="color:#93b4d8;font-weight:700">${r.code}</span>${tier.key !== 'n' ? ` <span class="badge ${tier.badge}">${tier.icon} ${tier.name}</span>` : ''}${open ? ` <span class="badge b">취항 중${assigned ? ' · ' + assigned + '대' : ''}</span>` : ''}</div>`
+          + `<div class="ri-sub">${r.dist.toLocaleString()}km · 운임 ${fmtW(r.fare)} · ${seaTxt}${hubTxt} · 개척 ${fmtW(routeOpenCost(r.id))}${!open && lock ? ' · 🔒 ' + esc(lock) : ''}</div></div>`
           + (open ? `<button class="btn sm" onclick="uiFocusRoute('${r.id}')">보기</button>` : `<button class="btn sm ${lock ? 'dis' : 'gold'}" onclick="uiOpenRoute('${r.id}')">개척</button>`)
           + `</div>`;
       });
@@ -7624,8 +8496,10 @@ function renderFacTarget(i) {
     const T = FACILITY_TYPES[built.key], lvl = built.lvl || 1;
     const inc = facilityHourly(built.key), up = facUpkeepAt(built.key, lvl);
     const upCost = facUpgradeCostAt(i);
+    const synI = computeSynergies().byFac[i];
     h += `<div class="card"><div class="ttl">${T.icon} ${esc(T.name)} <span class="badge g">Lv${lvl} ${T.levels[lvl - 1]}</span></div><div class="sub">${esc(T.desc)}</div>`
       + `<div class="statline"><span>시간당 수입</span><b>${fmtW(inc)}</b></div>`
+      + (synI ? `<div class="statline"><span>🔗 배치 시너지</span><b style="color:#9ff0c8">+${Math.round(synI.bonus * 100)}%</b></div><div class="chiprow">${synI.labels.map(l => `<span class="chip">${esc(l)}</span>`).join('')}</div>` : `<div class="note">🔗 인접 시너지: 면세점↔푸드코트/환전소, 캡슐호텔↔철도역, 물류허브↔정비창, 라운지↔스카이트레인 등 가까이 지으면 두 시설 수입이 +10~15% 늘어요.</div>`)
       + `<div class="statline"><span>일 유지비</span><b>-${fmtW(up)}</b></div>`
       + `<div class="statline"><span>다음 등급</span><b>${lvl >= FAC_MAX_LVL ? 'MAX (Lv5)' : 'Lv' + (lvl + 1) + ' ' + T.levels[lvl] + ' · 수입 +55%'}</b></div>`
       + (T.effect ? `<div class="note">효과: ${esc(T.effect)}</div>` : '')
@@ -7671,16 +8545,18 @@ function renderZoneTarget(id) {
 
 /* ---------- 경영 패널 ---------- */
 function renderManagePanel() {
-  const tabs = [['map', '🗺️ 노선도'], ['fleet', '✈️ 운항'], ['fac', '🏢 시설'], ['staff', '👥 직원'], ['rnd', '🔬 연구'], ['market', '📈 M&A'], ['goal', '🎯 목표'], ['ach', '🏆 업적'], ['codex', '📖 도감'], ['event', '🎪 이벤트'], ['grade', '🌟 등급']];
+  const tabs = [['map', '📊 손익'], ['mega', '🏛️ 메가'], ['fleet', '✈️ 운항'], ['fac', '🏢 시설'], ['staff', '👥 직원'], ['rnd', '🔬 연구'], ['market', '📈 M&A'], ['goal', '🎯 목표'], ['challenge', '🏅 챌린지'], ['ach', '🏆 업적'], ['codex', '📖 도감'], ['event', '🎪 이벤트'], ['grade', '🌟 등급']];
   let h = '<div class="tabs">' + tabs.map(([k, nm]) => `<button class="tab ${manageTab === k ? 'on' : ''}" onclick="uiSetManageTab('${k}')">${nm}</button>`).join('') + '</div>';
   switch (manageTab) {
     case 'map': h += renderMapTab(); break;
+    case 'mega': h += renderMegaTab(); break;
     case 'fleet': h += renderFleetTab(); break;
     case 'fac': h += renderFacManageTab(); break;
     case 'staff': h += renderStaffTab(); break;
     case 'rnd': h += renderRndTab(); break;
     case 'market': h += renderMarketTab(); break;
     case 'goal': h += renderGoalTab(); break;
+    case 'challenge': h += renderChallengeTab(); break;
     case 'ach': h += renderAchTab(); break;
     case 'codex': h += renderCodexTab(); break;
     case 'event': h += renderEventTab(); break;
@@ -7688,17 +8564,119 @@ function renderManagePanel() {
   }
   return h;
 }
+/* ---------- v3.0 메가 프로젝트 패널 ---------- */
+function megaFxText(x) {
+  const p = [];
+  if (x.flightRev) p.push('운항 수입 +' + Math.round(x.flightRev * 100) + '%');
+  if (x.fac) p.push('시설 수입 +' + Math.round(x.fac * 100) + '%');
+  if (x.hub) p.push('환승 허브 +' + Math.round(x.hub * 100) + '%');
+  if (x.load) p.push('탑승률 +' + Math.round(x.load * 100) + '%');
+  if (x.paxFlow) p.push('여객 흐름 +' + Math.round(x.paxFlow * 100) + '%');
+  if (x.cargo) p.push('화물 수익 +' + Math.round(x.cargo * 100) + '%');
+  if (x.onTime) p.push('정시율 +' + Math.round(x.onTime * 100) + '%');
+  if (x.turn) p.push('턴어라운드 ' + Math.round(x.turn * 100) + '%');
+  if (x.sat) p.push('만족도 +' + x.sat);
+  if (x.dividend) p.push('배당 +' + fmtW(x.dividend) + '/일');
+  if (x.all) p.push('모든 수입 +' + Math.round(x.all * 100) + '%');
+  return p;
+}
+function renderMegaTab() {
+  const fx = megaFx(), cnt = megaCount();
+  let h = `<div class="card"><div class="ttl">🏛️ 메가 프로젝트 <span class="badge g">${cnt}/${MEGA_ORDER.length} 완공</span></div>`
+    + `<div class="sub">500억 ~ 5조 원 규모의 대형 투자예요. 완공하면 3D 공항에 실제 건물·활주로가 지어지고 영구 효과가 붙으며, 매일 유지비가 나가요.</div>`
+    + `<div class="chiprow"><span class="chip">✈️ 운항 +${Math.round(fx.flightRev * 100)}%</span><span class="chip">🛍️ 시설 +${Math.round(fx.fac * 100)}%</span><span class="chip">🔁 허브 +${Math.round(fx.hub * 100)}%</span><span class="chip">🎫 탑승률 +${Math.round(fx.load * 100)}%</span><span class="chip">📦 화물 +${Math.round(fx.cargo * 100)}%</span><span class="chip">⏱ 정시율 +${Math.round(fx.onTime * 100)}%</span></div>`
+    + `<div class="statline"><span>모든 수입 보너스</span><b>+${Math.round(fx.all * 100)}%</b></div>`
+    + `<div class="statline"><span>패시브 배당</span><b>+${fmtW(megaDividendsDaily())}/일</b></div>`
+    + `<div class="statline"><span>메가 유지비</span><b>-${fmtW(megaUpkeepDaily())}/일</b></div></div>`;
+  MEGA_ORDER.forEach(id => {
+    const M = MEGA_PROJECTS[id], owned = megaOwned(id), lock = owned ? null : megaLockReason(id);
+    const req = [];
+    if (M.reqStars) req.push('★' + M.reqStars);
+    if (M.reqZone) req.push(ZONES[M.reqZone].icon + ' ' + ZONES[M.reqZone].name);
+    if (M.reqZones) M.reqZones.forEach(z => req.push(ZONES[z].icon + ' ' + ZONES[z].name));
+    if (M.needMega) req.push(MEGA_PROJECTS[M.needMega].name);
+    if (M.needFac) req.push(FACILITY_TYPES[M.needFac].name);
+    h += `<div class="card head"><div class="ic">${M.icon}</div><div style="flex:1;min-width:0">`
+      + `<div class="ttl">${esc(M.name)} ${owned ? '<span class="badge g">✅ 완공</span>' : (lock ? `<span class="badge r">${esc(lock)}</span>` : '<span class="badge b">건설 가능</span>')}</div>`
+      + `<div class="sub">${esc(M.desc)}</div>`
+      + `<div class="chiprow"><span class="chip">건설 ${fmtW(M.cost)}</span><span class="chip">유지 ${fmtW(M.upkeep)}/일</span>${megaFxText(M.fx).map(t => `<span class="chip">${esc(t)}</span>`).join('')}${req.length ? `<span class="chip">조건 ${esc(req.join(' · '))}</span>` : ''}</div>`
+      + (owned ? '' : `<div class="rowbtn"><button class="btn sm ${lock ? 'dis' : 'gold'}" onclick="uiBuildMega('${id}')">${lock ? '🔒 ' + esc(lock) : '🏗 ' + fmtW(M.cost) + ' 건설'}</button></div>`)
+      + `</div></div>`;
+  });
+  h += `<div class="card"><div class="ttl">🛫 공항 그룹 프레스티지 · 신공항 설립 <span class="badge g">Lv${state.prestige || 0}</span></div>`
+    + `<div class="sub">★10 달성 후 원할 때 신공항을 설립해 영구 수익 배율 +25%와 그룹 배지를 얻을 수 있어요(강제 아님 · 선택형). 업적·도감·목표·XP는 유지됩니다.</div>`
+    + `<div class="rowbtn"><button class="btn sm ${prestigeReady() ? 'gold' : 'dis'}" onclick="uiSetManageTab('grade')">🌟 등급 탭에서 신공항 설립 보기</button></div></div>`;
+  return h;
+}
+
+/* ---------- v3.0 주간 챌린지 · 목표 허브 ---------- */
+function renderChallengeTab() {
+  const wq = weeklyQuests(); const wk = weeklyIndex(); const leftDays = 7 - (((state.day - 1) % 7));
+  let h = `<div class="card"><div class="ttl">🏅 주간 챌린지 ${wk}주차 <span class="badge g">${wq.filter(q => weeklyClaimed(q.id)).length}/${wq.length} 수령</span></div>`
+    + `<div class="sub">게임 날짜 7일마다 새 챌린지 3종이 나와요. ${leftDays}일 뒤 갱신 · 일일 퀘스트보다 큰 보상!</div></div>`;
+  if (!wq.length) h += '<div class="card"><div class="sub">주간 챌린지를 준비 중이에요.</div></div>';
+  wq.forEach(q => {
+    const p = Math.min(weeklyProgress(q), q.n), done = p >= q.n, claimed = weeklyClaimed(q.id);
+    h += `<div class="card"><div class="ttl">${q.icon} ${esc(q.label)} ${claimed ? '<span class="badge g">✅ 수령</span>' : ''}</div>`
+      + `<div class="ms-goal"><span>진행</span><b>${q.type === 'revenue' ? fmtW(p) + ' / ' + fmtW(q.n) : p.toLocaleString() + ' / ' + q.n.toLocaleString() + q.unit}</b></div>`
+      + `<div class="bar"><i style="width:${clamp(p / q.n * 100, 0, 100)}%"></i></div>`
+      + `<div class="rowbtn"><button class="btn sm ${claimed ? 'dis' : (done ? 'gold' : 'dis')}" onclick="uiClaimWeekly('${q.id}')">${claimed ? '✅ 수령 완료' : '🎁 보상 ' + fmtW(q.money) + ' + XP ' + q.xp}</button></div></div>`;
+  });
+  // 목표 · 업적 · 일일 현황 요약
+  const g = currentGoal();
+  h += `<div class="card"><div class="ttl">🎯 진행 중인 목표</div>`;
+  if (g) {
+    const cur = Math.min(goalCur(g), g.goal), done = cur >= g.goal;
+    h += `<div class="statline"><span>${(state.goals.idx || 0) + 1}/${GOAL_CHAIN.length} ${g.icon} ${esc(g.name)}</span><b>${cur}/${g.goal}</b></div><div class="bar"><i style="width:${clamp(cur / g.goal * 100, 0, 100)}%"></i></div>`
+      + `<div class="rowbtn"><button class="btn sm ${done ? 'gold' : 'dis'}" onclick="uiClaimGoal()">🎁 목표 보상 ${fmtW(g.money)}</button><button class="btn sm" onclick="uiSetManageTab('goal')">전체 목표 보기</button></div>`;
+  } else h += '<div class="sub">목표 체인을 모두 완주했어요! 메가 프로젝트에 도전해 보세요.</div>';
+  const qs = dailyQuests();
+  if (qs.length) h += `<div class="note">📋 오늘의 일일 퀘스트 ${qs.filter(q => dailyClaimed(q.id)).length}/${qs.length} 수령 · 🏆 수령 가능한 업적 ${ACHIEVEMENTS.filter(a => !achClaimed(a.id) && achProgress(a) >= a.goal).length}개</div>`;
+  h += `<div class="rowbtn"><button class="btn sm" onclick="uiSetManageTab('ach')">🏆 업적 보기</button><button class="btn sm" onclick="openDailyModal()">📋 일일 퀘스트</button></div></div>`;
+  return h;
+}
 function renderMapTab() {
   const r = hourlyRates();
-  let h = `<div class="card"><div class="ttl">📊 시간당 손익</div>`
+  let h = `<div class="card"><div class="ttl">📊 시간당 손익 <span class="badge ${r.net >= 0 ? 'g' : 'r'}">${r.net >= 0 ? '흑자' : '적자'}</span></div>`
     + `<div class="statline"><span>✈️ 운항 수입</span><b>${fmtW(r.flightGross)}</b></div>`
     + `<div class="statline"><span>⛽ 연료비</span><b>-${fmtW(r.fuel)}</b></div>`
+    + `<div class="statline"><span>🏛️ 공항세 (${Math.round(ECON.AIRPORT_TAX_RATE * 100)}%)</span><b>-${fmtW(r.tax)}</b></div>`
+    + `<div class="statline"><span>🛫 활주로 사용료 (${Math.round(ECON.RUNWAY_FEE_RATE * 100)}%)</span><b>-${fmtW(r.runwayFee)}</b></div>`
+    + `<div class="statline"><span>🧰 지상조업·운항관리 (${Math.round(ECON.OPS_FEE_RATE * 100)}%)</span><b>-${fmtW(r.ops)}</b></div>`
+    + `<div class="statline"><span>🔧 기체 정비비</span><b>-${fmtW(r.maint)}</b></div>`
     + `<div class="statline"><span>🛍️ 시설 수입</span><b>${fmtW(r.fac)}</b></div>`
-    + `<div class="statline"><span>🏦 지분 배당</span><b>${fmtW(r.div)}</b></div>`
+    + `<div class="statline"><span>🧾 터미널 운영비 (${Math.round(facilityOpexRate() * 100)}%)</span><b>-${fmtW(r.facOpex)}</b></div>`
+    + `<div class="statline"><span>🏦 지분·메가 배당</span><b>${fmtW(r.div)}</b></div>`
     + `<div class="statline"><span>👔 인건비</span><b>-${fmtW(r.wages)}</b></div>`
-    + `<div class="statline"><span>🔧 시설 유지비</span><b>-${fmtW(r.upkeep)}</b></div>`
+    + `<div class="statline"><span>🏢 시설 유지비</span><b>-${fmtW(r.upkeep)}</b></div>`
+    + `<div class="statline"><span>🛣️ 활주로 정비비</span><b>-${fmtW(r.runwayUp)}</b></div>`
+    + `<div class="statline"><span>🏛️ 메가 프로젝트 유지비</span><b>-${fmtW(r.megaUp)}</b></div>`
     + `<div class="statline"><span>순이익</span><b style="color:${r.net >= 0 ? '#8affb0' : '#ffb0a0'}">${r.net >= 0 ? '+' : '-'}${fmtW(Math.abs(r.net))}/h</b></div>`
+    + `<div class="note">하루 환산 순이익 약 ${r.net >= 0 ? '+' : '-'}${fmtW(Math.abs(r.net) * 24)} · 파산 방지 안전망: 자금이 0 아래로 내려가지 않아요.</div>`
     + `<div class="rowbtn"><button class="btn gold wide" onclick="openMapModal()">🌍 세계 노선도 크게 보기</button></div></div>`;
+  // v3.0 일일 정산 리포트
+  const lr = state.lastReport;
+  h += `<div class="card"><div class="ttl">🧾 일일 정산 리포트 ${lr ? `<span class="badge b">${lr.day}일차</span>` : ''}</div>`;
+  if (lr) {
+    h += `<div class="statline"><span>✈️ 총수입 (운항·시설)</span><b>${fmtW(lr.revenue - (lr.div || 0))}</b></div>`
+      + `<div class="statline"><span>🏦 배당 수입</span><b>+${fmtW(lr.div || 0)}</b></div>`
+      + `<div class="statline"><span>⛽ 연료비</span><b>-${fmtW(lr.fuel)}</b></div>`
+      + `<div class="statline"><span>🏛️ 공항세</span><b>-${fmtW(lr.tax)}</b></div>`
+      + `<div class="statline"><span>🛫 활주로 사용료</span><b>-${fmtW(lr.runwayFee)}</b></div>`
+      + `<div class="statline"><span>🧰 지상조업·운항관리</span><b>-${fmtW(lr.ops || 0)}</b></div>`
+      + `<div class="statline"><span>🛣️ 활주로 정비비</span><b>-${fmtW(lr.runwayUp)}</b></div>`
+      + `<div class="statline"><span>🔧 기체 정비비</span><b>-${fmtW(lr.maint)}</b></div>`
+      + `<div class="statline"><span>🧾 터미널 운영비</span><b>-${fmtW(lr.facOpex)}</b></div>`
+      + `<div class="statline"><span>👔 인건비</span><b>-${fmtW(lr.wages)}</b></div>`
+      + `<div class="statline"><span>🏢 시설 유지비</span><b>-${fmtW(lr.upkeep)}</b></div>`
+      + `<div class="statline"><span>🏛️ 메가 유지비</span><b>-${fmtW(lr.megaUpkeep)}</b></div>`
+      + (lr.other ? `<div class="statline"><span>🎲 이벤트·기타</span><b>-${fmtW(lr.other)}</b></div>` : '')
+      + `<div class="statline"><span>📊 ${lr.day}일차 순이익</span><b style="color:${lr.net >= 0 ? '#8affb0' : '#ffb0a0'}">${lr.net >= 0 ? '+' : '-'}${fmtW(Math.abs(lr.net))}</b></div>`
+      + `<div class="note">운항 ${lr.flights}편 · 수송 ${lr.pax.toLocaleString()}명</div>`;
+  } else h += '<div class="sub">아직 정산된 하루가 없어요. 자정이 지나면 어제의 손익 리포트가 여기에 쌓여요.</div>';
+  const hist = (state.reportHistory || []).slice(-5).reverse();
+  if (hist.length > 1) h += '<div class="chiprow">' + hist.map(x => `<span class="chip">${x.day}일차 ${x.net >= 0 ? '+' : '-'}${fmtW(Math.abs(x.net))}</span>`).join('') + '</div>';
+  h += '</div>';
   const open = ROUTES.filter(r2 => state.routes[r2.id] && state.routes[r2.id].open);
   h += `<div class="card"><div class="ttl">🛫 취항 노선 ${open.length}개 <span class="badge">${ROUTES.length}개 도시 중</span></div>`;
   if (!open.length) h += '<div class="sub">아직 개척한 노선이 없어요. 건설 › 노선에서 첫 노선을 개척해 보세요!</div>';
@@ -7724,10 +8702,16 @@ function renderFleetTab() {
     const e = planes.find(p => p.id === ac.id);
     const stTxt = route ? `🛫 ${route.city} 운항 중` : '🅿️ 대기 중';
     const upCost = aircraftUpgradeCost(ac.key, lvl);
+    const livIdx = (ac.livery !== undefined && ac.livery !== null && ac.livery >= 0) ? ac.livery : -1;
+    const nextLiv = (livIdx + 2) % (LIVERIES.length + 1) - 1;
+    const livName = livIdx >= 0 ? liveryOf(livIdx).name : '항공사 공통';
+    const mEvery = planeMaintEvery(ac), mCost = planeMaintCost(ac), mNext = mEvery - ((ac.flights || 0) % mEvery);
     h += `<div class="card head"><div class="ic">${T.icon}</div><div style="flex:1;min-width:0">`
       + `<div class="ttl">${esc(T.name)} <span class="badge g">Lv${lvl}</span> <span class="badge ${route ? 'b' : ''}">${stTxt}</span></div>`
       + `<div class="sub">${T.cargo ? '화물 ' + aircraftSeatsAt(ac.key, lvl) + '톤' : '좌석 ' + aircraftSeatsAt(ac.key, lvl)} · 항속 ${T.range.toLocaleString()}km · 누적 ${ac.flights || 0}편</div>`
+      + `<div class="chiprow"><span class="chip">🎨 ${esc(livName)}</span><span class="chip">🔧 정비 ${mEvery}편마다 ${fmtW(mCost)}</span><span class="chip">다음 정비 ${mNext}편 후</span></div>`
       + `<div class="rowbtn">${lvl < FAC_MAX_LVL ? `<button class="btn sm ${state.money < upCost ? 'dis' : 'gold'}" onclick="uiUpgradePlane(${ac.id})">⬆️ Lv${lvl + 1} ${fmtW(upCost)}</button>` : '<span class="badge g">MAX Lv5</span>'}`
+      + `<button class="btn sm" onclick="uiSetPlaneLivery(${ac.id},${nextLiv})">🎨 도색 변경</button>`
       + (route ? `<button class="btn sm" onclick="uiUnassignPlane(${ac.id})">노선 해제</button>` : '')
       + `<button class="btn sm danger" onclick="uiSellPlane(${ac.id})">매각</button></div></div></div>`;
   });
@@ -7797,10 +8781,10 @@ function renderMarketTab() {
 function renderGoalTab() {
   const g = currentGoal();
   let h = '';
-  if (!g) h += `<div class="card"><div class="ttl">👑 목표 체인 20단계 완주!</div><div class="sub">에어 그랜드의 전설이 되었어요. 프레스티지(제2 허브공항)로 영구 배율을 쌓고 계속 경영해 보세요.</div></div>`;
+  if (!g) h += `<div class="card"><div class="ttl">👑 목표 체인 ${GOAL_CHAIN.length}단계 완주!</div><div class="sub">에어 그랜드의 전설이 되었어요. 프레스티지(제2 허브공항)로 영구 배율을 쌓고 계속 경영해 보세요.</div></div>`;
   else {
     const cur = Math.min(goalCur(g), g.goal), done = cur >= g.goal;
-    h += `<div class="card"><div class="ttl">🎯 ${(state.goals.idx || 0) + 1}/20 · ${g.icon} ${esc(g.name)} ${done ? '<span class="badge g">달성!</span>' : ''}</div><div class="sub">${esc(g.desc)}</div>`
+    h += `<div class="card"><div class="ttl">🎯 ${(state.goals.idx || 0) + 1}/${GOAL_CHAIN.length} · ${g.icon} ${esc(g.name)} ${done ? '<span class="badge g">달성!</span>' : ''}</div><div class="sub">${esc(g.desc)}</div>`
       + `<div class="ms-goal"><span>진행</span><b>${cur} / ${g.goal}</b></div><div class="bar"><i style="width:${clamp(cur / g.goal * 100, 0, 100)}%"></i></div>`
       + `<div class="note">보상: ${fmtW(g.money)}${g.xp ? ' + XP ' + g.xp : ''}</div>`
       + `<div class="rowbtn"><button class="btn gold wide ${done ? '' : 'dis'}" onclick="uiClaimGoal()">🎁 목표 보상 받기</button></div></div>`;
@@ -7808,7 +8792,7 @@ function renderGoalTab() {
   const idx = state.goals.idx || 0;
   h += `<div class="card"><div class="ttl">🗒️ 다음 목표 미리보기</div>`;
   GOAL_CHAIN.slice(idx + 1, idx + 6).forEach((gg, k) => { h += `<div class="statline"><span>${idx + 2 + k}. ${gg.icon} ${esc(gg.name)}</span><b>${fmtW(gg.money)}</b></div>`; });
-  h += '<div class="note">완료 ' + Math.min(idx, GOAL_CHAIN.length) + '/20</div></div>';
+  h += '<div class="note">완료 ' + Math.min(idx, GOAL_CHAIN.length) + '/' + GOAL_CHAIN.length + '</div></div>';
   return h;
 }
 function renderAchTab() {
@@ -7830,18 +8814,28 @@ function renderCodexTab() {
     const T = AIRCRAFT_TYPES[k], has = !!state.codex.aircraft[k];
     h += `<div style="text-align:center;padding:6px 2px;border-radius:12px;background:rgba(255,255,255,${has ? .09 : .03});border:1px solid rgba(120,190,255,${has ? .5 : .14});opacity:${has ? 1 : .5}"><div style="font-size:22px">${has ? T.icon : '❔'}</div><div style="font-size:10px;font-weight:800;color:#dff0ff;line-height:1.25;margin-top:2px">${has ? esc(T.name) : '???'}</div></div>`;
   });
-  h += '</div><div class="rowbtn">' + [4, 8, 14].map(t => { const key = 'air' + t, got = codexClaimed(key), ok = airN >= t; return got ? `<span class="badge g">${t}종 보상 ✅</span>` : `<button class="btn sm ${ok ? 'gold' : 'dis'}" onclick="uiClaimCodex('air',${t})">${t}종 보상 ${fmtW(t * 1000000)}</button>`; }).join('') + '</div></div>';
+  h += '</div><div class="rowbtn">' + CODEX_AIR_TIERS.map(t => { const key = 'air' + t, got = codexClaimed(key), ok = airN >= t; return got ? `<span class="badge g">${t}종 보상 ✅</span>` : `<button class="btn sm ${ok ? 'gold' : 'dis'}" onclick="uiClaimCodex('air',${t})">${t}종 보상 ${fmtW(t * 1000000)}</button>`; }).join('') + '</div></div>';
   h += `<div class="card"><div class="ttl">🌍 도시 도감 <span class="badge g">${cityN}/${ROUTES.length}개 도시</span></div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:6px">`;
   ROUTES.forEach(r => {
     const has = !!state.codex.routes[r.id], reg = REGIONS[r.region];
     h += `<div style="text-align:center;padding:5px 2px;border-radius:10px;background:rgba(255,255,255,${has ? .09 : .03});border:1px solid ${has ? reg.color : 'rgba(120,190,255,.14)'};opacity:${has ? 1 : .55}"><div style="font-size:10.5px;font-weight:800;color:#dff0ff">${has ? esc(r.city) : '???'}</div><div style="font-size:9px;color:#93b4d8">${has ? r.code : '미취항'}</div></div>`;
   });
-  h += '</div><div class="rowbtn">' + [10, 20, 28].map(t => { const key = 'city' + t, got = codexClaimed(key), ok = cityN >= t; return got ? `<span class="badge g">${t}개 보상 ✅</span>` : `<button class="btn sm ${ok ? 'gold' : 'dis'}" onclick="uiClaimCodex('city',${t})">${t}개 보상 ${fmtW(t * 1000000)}</button>`; }).join('') + '</div></div>';
+  h += '</div><div class="rowbtn">' + CODEX_CITY_TIERS.map(t => { const key = 'city' + t, got = codexClaimed(key), ok = cityN >= t; return got ? `<span class="badge g">${t}개 보상 ✅</span>` : `<button class="btn sm ${ok ? 'gold' : 'dis'}" onclick="uiClaimCodex('city',${t})">${t}개 보상 ${fmtW(t * 1000000)}</button>`; }).join('') + '</div></div>';
   return h;
 }
 function renderEventTab() {
   const ev = dayEvent(), fest = festivalActive() ? FESTIVALS[state.festival.key] : null;
-  let h = `<div class="card"><div class="ttl">📅 오늘의 이벤트: ${ev.icon} ${esc(ev.name)}</div><div class="sub">${esc(ev.desc)}</div></div>`;
+  let h = '';
+  const ce = choiceEventActive();
+  if (ce) { const E = CHOICE_EVENTS[ce.id]; h += `<div class="card"><div class="ttl">${E.icon} ${esc(E.title)} <span class="badge r">대응 필요</span></div><div class="sub">${esc(E.desc)}</div><div class="rowbtn"><button class="btn gold wide" onclick="openChoiceModal()">⚡ 지금 대응하기 (⏳ ${Math.max(0, ce.expireAbs - state.absH).toFixed(1)}시간)</button></div></div>`; }
+  const fxList = choiceFxList();
+  if (fxList.length) {
+    h += `<div class="card"><div class="ttl">✨ 적용 중인 이벤트 효과</div>` + fxList.map(f => `<div class="statline"><span>${esc(f.label)}</span><b>${Math.max(0, f.endAbs - state.absH).toFixed(1)}시간 남음</b></div>`).join('') + '</div>';
+  }
+  h += `<div class="card"><div class="ttl">🎲 경영·위기·기회 이벤트 <span class="badge">${(state.cum.events || 0)}건 대응</span></div><div class="sub">태풍·폭설·유류비 급등 같은 위기와 VIP 전세기·긴급 화물 수주·공항 등급 심사 같은 기회가 찾아와요. 선택지에 따라 수입·비용·만족도가 달라집니다. (대응하지 않으면 무난한 선택지로 자동 대응)</div>`;
+  if ((state.choiceHistory || []).length) h += '<div class="chiprow">' + state.choiceHistory.slice(-6).reverse().map(x => `<span class="chip">${x.day}일차 ${CHOICE_EVENTS[x.id] ? CHOICE_EVENTS[x.id].icon : ''} ${esc(x.opt)}${x.auto ? ' (자동)' : ''}</span>`).join('') + '</div>';
+  h += '</div>';
+  h += `<div class="card"><div class="ttl">📅 오늘의 이벤트: ${ev.icon} ${esc(ev.name)}</div><div class="sub">${esc(ev.desc)}</div></div>`;
   if (fest) h += `<div class="card"><div class="ttl">🎪 진행 중: ${fest.icon} ${esc(fest.name)} <span class="badge g">${Math.ceil(state.festival.endAbs - state.absH)}시간 남음</span></div><div class="sub">${esc(fest.desc)}</div></div>`;
   h += `<div class="card"><div class="ttl">🎪 시즌 이벤트 개최</div><div class="sub">직접 개최해 수요·수입을 끌어올려요. 한 번에 하나만 진행돼요.</div></div>`;
   FESTIVAL_ORDER.forEach(key => {
@@ -7863,13 +8857,13 @@ function renderGradeTab() {
   const sc = starCount(), nx = nextStarXp();
   const pct = nx ? clamp((state.xp - STAR_XP[sc - 1]) / (nx - STAR_XP[sc - 1]) * 100, 0, 100) : 100;
   let h = `<div class="card"><div class="ttl">🌟 ★${sc} ${starTitle(sc)} <span class="badge g">XP ${Math.round(state.xp).toLocaleString()}</span></div>`
-    + `<div class="sub">${nx ? '다음 등급 ★' + (sc + 1) + '까지 ' + Math.max(0, Math.round(nx - state.xp)).toLocaleString() + ' XP' : '최고 등급 ★10 달성!'}</div><div class="bar"><i style="width:${pct}%"></i></div>`
+    + `<div class="sub">${nx ? '다음 등급 ★' + (sc + 1) + '까지 ' + Math.max(0, Math.round(nx - state.xp)).toLocaleString() + ' XP' : '최고 등급 ★' + STAR_MAX + ' 달성!'}</div><div class="bar"><i style="width:${pct}%"></i></div>`
     + `<div class="statline"><span>등급 수익 보너스</span><b>×${starRevBonus().toFixed(2)}</b></div>`
     + `<div class="statline"><span>프레스티지 배율</span><b>×${prestigeMult().toFixed(2)}</b></div>`
     + `<div class="statline"><span>인수 보너스</span><b>×${acqBonus().toFixed(2)}</b></div>`
     + `<div class="statline"><span>도감 보너스</span><b>×${codexBonus().toFixed(2)}</b></div>`
     + `<div class="statline"><span>운항 종합 배율</span><b>×${flightIncomeMult().toFixed(2)}</b></div></div>`;
-  h += `<div class="card"><div class="ttl">🛫 제2 허브공항 프레스티지 <span class="badge g">${state.prestige || 0}회</span></div>`
+  h += `<div class="card"><div class="ttl">🛫 공항 그룹 프레스티지 · 신공항 설립 <span class="badge g">Lv${state.prestige || 0} ${(state.prestige || 0) >= 3 ? '👑 회장' : ((state.prestige || 0) >= 1 ? '🏅 그룹' : '')}</span></div>`
     + `<div class="sub">★10 달성 시 프레스티지 가능. 자금·구역·시설·기재·노선·직원·연구를 새 출발하지만 업적·도감·목표·라이벌 지분·XP(★)는 유지되고 영구 수익 배율 +25%가 붙어요.</div>`
     + `<div class="rowbtn">${prestigeReady() ? '<button class="btn gold wide" onclick="uiAskPrestige()">🛫 제2 허브공항 개항</button>' : `<button class="btn wide dis" onclick="uiAskPrestige()">🔒 ★10 달성 필요</button>`}</div>`;
   if (prestigeAsk) h += `<div class="note">정말 프레스티지를 실행할까요? 프레스티지 ${(state.prestige || 0) + 1} · 영구 배율 ×${(1 + 0.25 * ((state.prestige || 0) + 1)).toFixed(2)}</div><div class="rowbtn"><button class="btn gold sm" onclick="uiConfirmPrestige()">확인</button><button class="btn sm" onclick="uiCancelPrestige()">취소</button></div>`;
@@ -7900,7 +8894,7 @@ function renderSettingsPanel() {
   h += `<div class="card"><div class="ttl">🔄 게임 초기화</div><div class="sub">모든 진행 상황이 사라지고 처음부터 시작해요.</div><div class="rowbtn"><button class="btn sm danger" onclick="uiAskReset()">초기화</button></div>`;
   if (resetAsk) h += `<div class="note">정말 초기화할까요? 되돌릴 수 없어요.</div><div class="rowbtn"><button class="btn sm danger" onclick="uiConfirmReset()">초기화 확인</button><button class="btn sm" onclick="uiCancelReset()">취소</button></div>`;
   h += '</div>';
-  h += `<div class="card"><div class="sub">✈️ 에어 그랜드: 공항·항공사 타이쿤 3D v${V2.version} · ${rendererMode === 'canvas2d' ? '2D Canvas 소프트웨어 3D' : 'WebGL 3D'} 렌더러 · 화면 ${renderer ? Math.round(renderer.getPixelRatio() * 100) / 100 : 1}x · 그래픽 ${q === 'high' ? '높음' : (q === 'balanced' ? '균형' : '절전')}</div></div>`;
+  h += `<div class="card"><div class="sub">✈️ 에어 그랜드: 공항·항공사 타이쿤 3D v${V3.version} · ${rendererMode === 'canvas2d' ? '2D Canvas 소프트웨어 3D' : 'WebGL 3D'} 렌더러 · 화면 ${renderer ? Math.round(renderer.getPixelRatio() * 100) / 100 : 1}x · 그래픽 ${q === 'high' ? '높음' : (q === 'balanced' ? '균형' : '절전')}</div></div>`;
   return h;
 }
 
@@ -7966,6 +8960,9 @@ function uiAskReset() { resetAsk = true; renderSheet(); }
 function uiCancelReset() { resetAsk = false; renderSheet(); }
 function uiConfirmReset() { resetAsk = false; closeSheet(); actResetGame(); }
 function uiSetLivery(i) { actSetLivery(i); renderSheet(); }
+function uiSetPlaneLivery(id, idx) { if (actSetPlaneLivery(id, idx)) renderSheet(); }
+function uiBuildMega(id) { if (actBuildMega(id)) renderSheet(); }
+function uiClaimWeekly(id) { if (actClaimWeekly(id)) { renderSheet(); } }
 function uiToggleSound() { settings.sound = !settings.sound; saveSettings(); Sound.applyGains(); Sound.click(); renderSheet(); }
 function uiTogglePowerSaver() {
   uiSetQuality(powerSaverOn() ? (IS_MOBILE_UI ? 'balanced' : 'high') : 'saver');
@@ -8079,6 +9076,49 @@ function renderDailyModal() {
   if (body.__html !== h) { const st = body.scrollTop; body.innerHTML = h; body.__html = h; body.scrollTop = st; }
 }
 
+/* ---------- v3.0 선택형 경영 이벤트 모달 ---------- */
+let _choiceRenderedId = null, _choiceDeferredId = null;
+function renderChoiceModalTime() {
+  const ce = choiceEventActive(); const tEl = document.getElementById('choiceTime');
+  if (tEl && ce) tEl.textContent = '⏳ 남은 시간 ' + Math.max(0, ce.expireAbs - state.absH).toFixed(1) + '시간';
+}
+function renderChoiceModal() {
+  const ce = choiceEventActive(); const card = $('choiceCard'); if (!card) return;
+  if (!ce) { closeChoiceModal(); return; }
+  const E = CHOICE_EVENTS[ce.id];
+  if (_choiceRenderedId !== ce.id) {
+    _choiceRenderedId = ce.id;
+    let h = '<div class="ch-ic">' + E.icon + '</div><h2 id="choiceTitle">' + esc(E.title) + '</h2><p class="ch-desc">' + esc(E.desc) + '</p><div class="ch-time" id="choiceTime"></div>';
+    E.options.forEach((o, i) => {
+      const aff = !o.cost || state.money >= o.cost;
+      h += '<button class="ch-opt ' + (o.def ? '' : 'gold ') + (aff ? '' : 'dis') + '" onclick="uiChoicePick(' + i + ')"><b>' + esc(o.label) + (o.cost ? ' <span class="ch-cost">· ' + fmtW(o.cost) + '</span>' : '') + (o.reward ? ' <span style="color:#a8ffc8">→ +' + fmtW(o.reward) + '</span>' : '') + '</b><small>' + esc(o.desc) + '</small></button>';
+    });
+    h += '<button class="ch-defer" onclick="uiChoiceDefer()">⏳ 나중에 결정 (시간이 지나면 자동 대응)</button>';
+    card.innerHTML = h;
+  }
+  renderChoiceModalTime();
+}
+function openChoiceModal() {
+  const ce = choiceEventActive(); if (!ce) return;
+  _choiceRenderedId = null; _choiceDeferredId = null;
+  renderChoiceModal();
+  const m = $('choiceModal'); if (m) m.classList.remove('hidden');
+}
+function closeChoiceModal() { _choiceRenderedId = null; const m = $('choiceModal'); if (m) m.classList.add('hidden'); }
+function uiChoicePick(i) {
+  if (typeof Sound !== 'undefined') Sound.click();
+  actChoicePick(i);
+  if (!state.choiceEvent) closeChoiceModal(); else renderChoiceModal();
+  refreshHUD(true);
+}
+function uiChoiceDefer() {
+  const ce = choiceEventActive(); if (!ce) { closeChoiceModal(); return; }
+  _choiceDeferredId = ce.id;
+  actChoiceDefer();
+  refreshHUD(true);
+}
+function uiOpenChoice() { const ce = choiceEventActive(); if (ce) openChoiceModal(); else toast('지금 대응할 이벤트가 없어요', 1800); }
+
 /* ---------- 오프라인 수익 ---------- */
 function renderOfflineModal(st) {
   $('offDur').textContent = '⏰ ' + fmtOfflineDur(st.elapsedSec) + (st.capped ? ' (최대 24시간 상한)' : '');
@@ -8168,6 +9208,17 @@ function refreshHUD(force) {
   setTxt($('pillPax'), fmtNum(state.cum.pax || 0));
   setTxt($('pillCombo'), String(Math.max(0, state.combo || 0)));
   setClass($('pillComboPill'), 'hot', (state.combo || 0) >= 2);
+  setTxt($('pillComboMul'), (state.combo || 0) > 0 ? ' (+' + Math.round((comboBonus() - 1) * 100) + '%)' : '');
+  // v3.0 시간당 순이익 pill (실질 비용 반영)
+  const _pr = $('pillProfit');
+  if (_pr) {
+    const hr = hourlyRates();
+    const n = Math.round(hr.net);
+    _pr.style.display = '';
+    setTxt(_pr, '📈 ' + (n >= 0 ? '+' : '-') + fmtW(Math.abs(n)) + '/h');
+    const cls2 = 'pill ' + (n >= 0 ? 'profit' : 'loss');
+    if (_pr.className !== cls2) _pr.className = cls2;
+  }
   setTxt($('brandSub'), '공항·항공사 타이쿤 3D · 구역 ' + zoneUnlockedCount() + '/4' + (state.prestige ? ' · 명성 ' + state.prestige : ''));
   // v2.0 라이브 이벤트 표시(상단 pill + 화면 날씨 효과)
   const lv = liveEvent();
@@ -8184,8 +9235,20 @@ function refreshHUD(force) {
   const eb = $('evBadge');
   if (eb) {
     let evHtml = '', show = false;
-    if (fest) { evHtml = fest.icon + ' ' + esc(fest.name) + ' 진행 중 (' + Math.ceil(state.festival.endAbs - state.absH) + '시간)'; show = true; }
-    else if (ev.key !== 'none') { evHtml = ev.icon + ' 오늘의 이벤트: ' + esc(ev.name); show = true; }
+    const ce = choiceEventActive();
+    if (ce) {
+      const CE = CHOICE_EVENTS[ce.id];
+      evHtml = CE.icon + ' ' + esc(CE.title) + ' — 탭해서 대응 (⏳ ' + Math.max(0, ce.expireAbs - state.absH).toFixed(1) + 'h)'; show = true;
+      setClass(eb, 'choiceopen', true);
+    } else {
+      setClass(eb, 'choiceopen', false);
+      if (fest) { evHtml = fest.icon + ' ' + esc(fest.name) + ' 진행 중 (' + Math.ceil(state.festival.endAbs - state.absH) + '시간)'; show = true; }
+      else if (ev.key !== 'none') { evHtml = ev.icon + ' 오늘의 이벤트: ' + esc(ev.name); show = true; }
+      else {
+        const act = choiceFxList();
+        if (act.length) { const f = act[0]; evHtml = '✨ ' + esc(f.label) + ' 효과 진행 중 (' + Math.max(0, f.endAbs - state.absH).toFixed(1) + 'h)'; show = true; }
+      }
+    }
     setClass(eb, 'show', show);
     if (show) setHTML(eb, evHtml);
   }
@@ -8199,6 +9262,19 @@ function refreshHUD(force) {
       setHTML(mb, (can ? '🎁 퀘스트 완료! 탭해서 받기 — ' : '📋 일일 퀘스트 ' + dn + '/' + qs.length + ' · ') + '📖 ' + codexCount('aircraft') + '/' + AIRCRAFT_ORDER.length + ' · 🌍 ' + codexCount('routes') + '/' + ROUTES.length);
     } else setClass(mb, 'show', false);
   }
+  const cb = $('challengeBadge');
+  if (cb) {
+    const wq = weeklyQuests();
+    if (wq.length) {
+      const dn = wq.filter(q => weeklyClaimed(q.id)).length;
+      const can = wq.filter(q => !weeklyClaimed(q.id) && weeklyProgress(q) >= q.n).length;
+      const nx = wq.find(q => !weeklyClaimed(q.id) && weeklyProgress(q) < q.n);
+      let txt = can ? ('🎁 주간 챌린지 완료! 탭해서 받기 (' + can + ')') : ('🏅 주간 ' + weeklyIndex() + '주차 ' + dn + '/' + wq.length);
+      if (!can && nx) txt += ' · ' + nx.icon + ' ' + (nx.type === 'revenue' ? fmtW(Math.min(weeklyProgress(nx), nx.n)) + '/' + fmtW(nx.n) : Math.min(weeklyProgress(nx), nx.n).toLocaleString() + '/' + nx.n.toLocaleString() + nx.unit);
+      setClass(cb, 'show', true);
+      setHTML(cb, txt);
+    } else setClass(cb, 'show', false);
+  }
   const gb = $('goalBadge');
   if (gb) {
     const g = currentGoal();
@@ -8210,6 +9286,11 @@ function refreshHUD(force) {
   }
   checkStarUp(starCount());
   refreshFacBar();
+  updateSynergyBubbles();
+  // v3.0 선택 이벤트: '나중에'를 누르지 않았는데 모달이 닫혀 있으면 다시 띄운다
+  const ce2 = choiceEventActive();
+  if (ce2 && _choiceDeferredId !== ce2.id && $('choiceModal').classList.contains('hidden') && !_offlineBusy) openChoiceModal();
+  else if (!ce2 && !$('choiceModal').classList.contains('hidden')) closeChoiceModal(); // 자동 대응·만료 후 모달 정리
   if (force) updateSideBtns();
   queueSheetRender();
 }
@@ -8260,13 +9341,13 @@ function bindEvents() {
   }));
   document.querySelectorAll('.dockbtn').forEach(b => b.addEventListener('click', () => onDock(b.dataset.panel)));
   $('sheetClose').addEventListener('click', () => { Sound.click(); closeSheet(); });
-  $('btnZone').addEventListener('click', () => { Sound.unlock(); actCycleZone(); });
   $('btnTime').addEventListener('click', () => { Sound.unlock(); actCycleTime(); });
   // v2.0 카메라 프리셋 바: 전체 · 활주로 · 터미널 · 비행기 추적(탑승 시점)
   document.querySelectorAll('#camBar .cbtn').forEach(b => b.addEventListener('click', () => {
     Sound.unlock(); Sound.click();
     const c2 = b.dataset.cam;
     if (c2 === 'plane') startFollowPlane();
+    else if (c2 === 'overview' && camPresetName === 'overview') { actCycleZone(); updateCamBar(); } // 전체 버튼 하나로: 전체 ↔ 구역 순환
     else { setPreset(c2, false); updateCamBar(); }
   }));
   // v2.0 키보드: WASD/방향키 이동 · Q/E 회전 · Shift 가속 · R 회전(배치) · Enter 확인 · Esc 취소
@@ -8289,6 +9370,8 @@ function bindEvents() {
     refreshHUD(true);
   };
   $('missionBadge').addEventListener('click', () => { openDailyModal(); });
+  const _cb = $('challengeBadge'); if (_cb) _cb.addEventListener('click', () => { Sound.click(); selTarget = null; hideFacBar(); openPanel = 'manage'; manageTab = 'challenge'; openSheet(); });
+  const _eb = $('evBadge'); if (_eb) _eb.addEventListener('click', () => { if (choiceEventActive()) { Sound.click(); openChoiceModal(); } });
   const _gb = $('goalBadge'); if (_gb) _gb.addEventListener('click', () => { Sound.click(); selTarget = null; hideFacBar(); openPanel = 'manage'; manageTab = 'goal'; openSheet(); });
   $('missionModal').addEventListener('click', e => { if (e.target === $('missionModal')) closeDailyModal(); });
   $('mapModal').addEventListener('click', e => { if (e.target === $('mapModal')) closeMapModal(); });
@@ -8360,7 +9443,7 @@ function loop(now) {
       }
     }
     _hudT += dt;
-    if (_hudT > 0.25) { _hudT = 0; refreshHUD(); }
+    if (_hudT > 0.25) { _hudT = 0; refreshHUD(); updateSynergyBubbles(); renderChoiceModalTime(); }
     if (_pointerBusy === 0) {
       if (openPanel === 'manage' && !selTarget) { _sheetT += dt; if (_sheetT > 1.3) { _sheetT = 0; renderSheet(); } }
       if (openPanel === 'settings' && !selTarget) { _sheetT += dt; if (_sheetT > 3) { _sheetT = 0; renderSheet(); } }
@@ -8395,6 +9478,7 @@ async function initGame() {
     bindLoopVisibility();
     if (!state.dayEvent || state.dayEvent.day !== state.day) state.dayEvent = { day: state.day, key: 'none' };
     rollDailyQuests(true);
+    if (state.choiceEvent && typeof openChoiceModal === 'function') openChoiceModal();
     setFestivalVisual(festivalActive() ? state.festival.key : null);
     if (typeof applyLiveEventVisual === 'function') applyLiveEventVisual(state.liveEvent ? state.liveEvent.key : null);
     _lastStarShown = null;
