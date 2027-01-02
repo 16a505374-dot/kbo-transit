@@ -166,12 +166,12 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
 .brand small{font-size:9.5px}
 .speeds{padding:2px;border-radius:12px;gap:2px}
 .speeds button{min-width:38px;height:38px;border-radius:10px;font-size:11.5px}
-.moneybox{flex:0 1 auto;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:12px;max-width:47vw;min-width:0}
+.moneybox{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:12px;max-width:52vw;min-width:0}
 .moneybox .mic{font-size:17px;line-height:1}
 .moneybox .mtxt{min-width:0}
-.moneybox small{font-size:9px;line-height:1.1}
+.moneybox small{font-size:9px;line-height:1.1;white-space:nowrap;display:block}
 .moneybox b{font-size:17px;white-space:nowrap;line-height:1.15}
-.pillscroll{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-overflow-scrolling:touch;padding:1px 0}
+.pillscroll{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;pointer-events:auto;-webkit-overflow-scrolling:touch;padding:1px 0}
 .pillscroll::-webkit-scrollbar{display:none}
 .pill{padding:3px 7px;font-size:10.5px;border-radius:14px;flex:0 0 auto}
 .pill.hot{border-color:rgba(255,150,80,.7);color:#ffd6a0;background:rgba(60,26,8,.55)}
@@ -239,7 +239,9 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   .brand small{display:none}
   .brand b{font-size:12px;max-width:36vw}
   .speeds button{min-width:36px;height:36px}
-  .moneybox b{font-size:16px}
+  .moneybox{padding:3px 8px 3px 6px;gap:5px}
+  .moneybox b{font-size:15px}
+  .moneybox .mic{font-size:15px}
   .hud-row.mid{gap:5px}
   .clockbox{padding:3px 7px}
   .clockbox b{font-size:11px}
@@ -6585,7 +6587,9 @@ function updateCameraTween(dt) {
     const fe = findFollowEntity();
     if (!fe) { camFollow = null; camPresetName = 'free'; updateCamBar(); }
     else if (!camFollow._tweening && fe.group && fe.group.visible !== false) {
-      const kf = 1 - Math.exp(-dt * 4.6);
+      // 고배속에서도 기체를 놓치지 않게 배속에 따라 추적 속도를 높인다
+      const spdF = 4.6 + 2.4 * Math.max(0, (state ? state.speed : 1) - 1);
+      const kf = 1 - Math.exp(-dt * spdF);
       cam.target.x += (fe.group.position.x - cam.target.x) * kf;
       cam.target.z += (fe.group.position.z - cam.target.z) * kf;
       cam.target.y += (2.2 - cam.target.y) * kf;
