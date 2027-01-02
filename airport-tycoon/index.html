@@ -246,8 +246,11 @@ input,textarea,select,[contenteditable]{user-select:text;-webkit-user-select:tex
   .cbtn{height:38px;padding:0 9px;font-size:11px}
   #toast{top:calc(132px + env(safe-area-inset-top))}
   #eventBanner{top:calc(132px + env(safe-area-inset-top))}
-  .fbar .fb-title b{max-width:28vw}
-  .fbar .fb-title small{max-width:30vw}
+  .fbar .fb-title b{max-width:24vw;font-size:11px}
+  .fbar .fb-title small{max-width:24vw;display:block}
+  .fbar{gap:4px;padding:5px 6px}
+  .fbar .fbtn{min-width:43px;padding:0 5px;font-size:10px}
+  .fbar .fb-x{width:36px}
 }
 @media (min-width:700px){
   #camBar{max-width:640px;margin:0 auto}
@@ -3535,7 +3538,7 @@ function buildMats() {
   MAT.tints = {};
   FAC_TINTS.forEach(function (T) {
     if (!T.color) return;
-    const m = new THREE.MeshStandardMaterial({ color: T.color, emissive: T.color, emissiveIntensity: 0.42, roughness: 0.42, metalness: 0.25 });
+    const m = new THREE.MeshStandardMaterial({ color: T.color, emissive: T.color, emissiveIntensity: 0.62, roughness: 0.38, metalness: 0.25 });
     m.color.convertSRGBToLinear(); m.emissive.convertSRGBToLinear();
     MAT.tints[T.key] = m;
   });
@@ -4959,15 +4962,16 @@ function applyFacTint(g, tintIdx, e) {
   const mat = MAT.tints && MAT.tints[T.key]; if (!mat) return;
   const w = e ? Math.min(e.w || 10, 10.2) : 10, d = e ? Math.min(e.d || 8, 8.2) : 8;
   // 바닥 테두리 + 모서리 기둥 + 정면 배너(공유 재질 캐시 사용)
-  addBox(g, w - 0.8, 0.22, 0.24, mat, 0, 0.18, (d - 0.8) / 2, { ns: true });
-  addBox(g, w - 0.8, 0.22, 0.24, mat, 0, 0.18, -(d - 0.8) / 2, { ns: true });
-  addBox(g, 0.24, 0.22, d - 0.8, mat, (w - 0.8) / 2, 0.18, 0, { ns: true });
-  addBox(g, 0.24, 0.22, d - 0.8, mat, -(w - 0.8) / 2, 0.18, 0, { ns: true });
-  const bw = Math.min(7.2, w - 2.4);
-  addBox(g, bw, 0.24, 0.4, mat, 0, 3.05, d / 2 - 0.55, { ns: true });
-  addBox(g, 0.2, 1.5, 0.2, mat, -(w / 2 - 0.75), 0.95, d / 2 - 0.75, { ns: true });
-  addBox(g, 0.2, 1.5, 0.2, mat, (w / 2 - 0.75), 0.95, d / 2 - 0.75, { ns: true });
-  glowSprite(g, T.color, 8, 0, 2.2, d / 2 - 0.3, 0.26);
+  addBox(g, w - 0.6, 0.3, 0.32, mat, 0, 0.2, (d - 0.8) / 2, { ns: true });
+  addBox(g, w - 0.6, 0.3, 0.32, mat, 0, 0.2, -(d - 0.8) / 2, { ns: true });
+  addBox(g, 0.32, 0.3, d - 0.8, mat, (w - 0.8) / 2, 0.2, 0, { ns: true });
+  addBox(g, 0.32, 0.3, d - 0.8, mat, -(w - 0.8) / 2, 0.2, 0, { ns: true });
+  const bw = Math.min(7.6, w - 2.2);
+  addBox(g, bw, 0.34, 0.46, mat, 0, 3.05, d / 2 - 0.55, { ns: true });
+  addBox(g, 0.24, 2.0, 0.24, mat, -(w / 2 - 0.75), 1.2, d / 2 - 0.75, { ns: true });
+  addBox(g, 0.24, 2.0, 0.24, mat, (w / 2 - 0.75), 1.2, d / 2 - 0.75, { ns: true });
+  addBox(g, bw, 0.18, 0.18, mat, 0, 4.1, d / 2 - 0.55, { ns: true });
+  glowSprite(g, T.color, 9, 0, 2.3, d / 2 - 0.3, 0.32);
 }
 function buildFacilityModel(key, lvl, tint) {
   const g = new THREE.Group();
@@ -6566,7 +6570,9 @@ function startFollowPlane(id) {
   stopCamMotion(); camTween = null;
   if (e.group && e.group.visible !== false) {
     const gx = e.group.position.x, gz = e.group.position.z;
-    camTween = { t: 0, dur: 0.8, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: { target: new THREE.Vector3(gx, 2.2, gz), az: cam.az, el: 0.52, radius: clamp(Math.max(rW(52), rH(40)), ZOOM_MIN, ZOOM_MAX) } };
+    // 터미널이 기체를 가리지 않는 쪽(국내·국제·화물은 활주로 쪽 북쪽, 해상은 남쪽)에서 부드럽게 접근
+    const wantAz = (e.zone === 'sea') ? 0.12 : Math.PI;
+    camTween = { t: 0, dur: 0.95, from: { target: cam.target.clone(), az: cam.az, el: cam.el, radius: cam.radius }, to: { target: new THREE.Vector3(gx, 2.2, gz), az: nearestAz(cam.az, wantAz), el: 0.6, radius: clamp(Math.max(rW(74), rH(54)), ZOOM_MIN, ZOOM_MAX) } };
     camFollow._tweening = true;
   }
   if (e.phase === 'cruise') toast('✈️ 지금은 순항 중이에요 · 착륙하면 자동으로 따라갈게요', 2200);
