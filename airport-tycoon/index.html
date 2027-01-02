@@ -1394,6 +1394,12 @@ function hydrateState(s) {
   out.festEnds = Object.assign({}, s.festEnds || {});
   out.daily = (s.daily && s.daily.day === out.day && Array.isArray(s.daily.quests)) ? Object.assign({ snap: {}, claimed: {}, quests: [] }, s.daily) : null;
   if (typeof out.absH !== 'number' || !isFinite(out.absH)) out.absH = (out.day - 1) * 24 + (out.hour || CFG.START_HOUR);
+  // 날짜는 절대 시간(absH)과 항상 일치하도록 보정 (구버전 세이브의 날짜 폭주 복구)
+  {
+    const _calDay = Math.floor(out.absH / 24) + 1;
+    if (!(out.day >= 1) || out.day !== _calDay) out.day = Math.max(1, _calDay);
+    out.hour = out.absH % 24;
+  }
   out.money = +out.money || 0; out.xp = +out.xp || 0; out.prestige = out.prestige | 0;
   return out;
 }
@@ -5664,7 +5670,15 @@ function updateSim(dt, wallDt) {
     state.absH += dtHours;
     // 하루 경계 넘기
     let newDay = Math.floor(state.absH / 24) + 1;
-    if (newDay !== state.day) { state.day = newDay; onNewDay(); }
+    // 🐞 v2.0 수정: 기존에는 state.day=newDay 뒤 onNewDay()가 또 +1 해 '날짜 역주행'이 생겨
+    //  하루가 지날 때마다 매 프레임 onNewDay가 반복 호출됐다(돈·일일퀘스트 폭주). now 정확히 하루씩만 넘긴다.
+    if (state.day < newDay) {
+      let _dayGuard = 0;
+      while (state.day < newDay && _dayGuard++ < 40) onNewDay();
+      if (state.day < newDay) state.day = newDay;
+    } else if (state.day > newDay + 1) {
+      state.day = newDay;
+    }
     state.hour = state.absH % 24;
   }
   if (state.offlinePending === undefined) state.offlinePending = null;
